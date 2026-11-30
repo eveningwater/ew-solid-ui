@@ -18,7 +18,7 @@ pnpm add ew-solid-ui solid-js
 
 - Repository: https://github.com/eveningwater/ew-solid-ui
 - Documentation: `docs/` — `pnpm docs:dev` → http://localhost:5181
-- Playground (interactive samples + new-window online editor): http://localhost:5181/#/en/playground
+- Playground (interactive samples + embedded online editor): http://localhost:5181/#/en/playground
 - Examples page: `pnpm dev` → http://localhost:5180
 - My website: https://www.eveningwater.com
 
@@ -487,7 +487,7 @@ pnpm docs:dev    # docs site with zh/en switch, 5 live themes, Playground (http:
 pnpm docs:build  # static build into docs-dist/
 ```
 
-The site is a small Vite + Solid app that reuses the library itself. The Playground offers interactive samples and links to the online editor in a new window (no iframe is embedded).
+The site is a small Vite + Solid app that reuses the library itself. The Playground offers interactive samples and embeds the online editor via `ew-iframe-editor`, preloading each sample as Solid TypeScript code.
 
 The online editor loads `ew-solid-ui` and the companion packages from npm (via esm.sh) through an import map, so publishing a new version is enough to keep its Solid template up to date.
 

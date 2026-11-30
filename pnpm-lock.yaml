@@ -78,6 +78,9 @@ importers:
       esbuild-plugin-solid:
         specifier: ^0.6.0
         version: 0.6.0(esbuild@0.27.7)(solid-js@1.9.20)
+      ew-iframe-editor:
+        specifier: 0.0.3
+        version: 0.0.3
       ew-solid-bits:
         specifier: workspace:*
         version: link:packages/ew-solid-bits
@@ -1134,6 +1137,9 @@ packages:
 
   ew-color-picker@2.0.18:
     resolution: {integrity: sha512-l7g2ABtFx3PxRUx2hS44oJBRGmNXzEOOSrGpL95wf8gzqi8VoM9JV27R3NPkro95t+UoZweGK7zcT4K5ZW7u4w==}
+
+  ew-iframe-editor@0.0.3:
+    resolution: {integrity: sha512-niosEPKsq7WoIk5YhMCJOXzV2sKNIq6rUKfCC/Nk6/yEo1U/AExtJtQzRw0m9EEIuflOHCJWbDWhgKgS2NDolQ==}
 
   ew-message@0.1.10:
     resolution: {integrity: sha512-JPDpCfGpFlSTwjtUqnWm4rl4+OEJMhW5WiNkNjCCZoNmTvayEe8xXRuLzGlyjJ2cnMy5M4DByFxIHbVy44GS+A==}
@@ -2652,6 +2658,8 @@ snapshots:
     dependencies:
       '@ew-color-picker/ew-color-picker': 2.0.18
       '@ew-color-picker/style': 2.0.18
+
+  ew-iframe-editor@0.0.3: {}
 
   ew-message@0.1.10(@ew-color-picker/core@2.0.18):
     dependencies:

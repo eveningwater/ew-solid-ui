@@ -18,7 +18,7 @@
 
 - 仓库：https://github.com/eveningwater/ew-solid-ui
 - 文档站：`docs/` — `pnpm docs:dev` → http://localhost:5181
-- Playground（在线示例 + 新窗口打开的在线编辑器）：http://localhost:5181/#/zh/playground
+- Playground（在线示例 + 内嵌在线编辑器）：http://localhost:5181/#/zh/playground
 - 示例页：`pnpm dev` → http://localhost:5180
 - 个人网站：https://www.eveningwater.com
 
@@ -423,7 +423,7 @@ pnpm docs:build     # 构建静态文档站到 docs-dist/
 ```
 
 文档站支持中 / 英切换、5 套主题实时预览、每个组件的示例与 API 表；Playground 提供可交互示例，
-在线编辑器改为在新窗口打开，不再嵌入页面。
+并通过 `ew-iframe-editor` 内嵌在线编辑器，切换示例时会把对应代码以 Solid TypeScript 注入编辑器。
 
 在线编辑器的 Solid 模板通过 import map 从 npm（esm.sh）加载 `ew-solid-ui` 与各扩展包，
 发版后无需额外部署静态产物。

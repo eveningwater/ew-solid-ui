@@ -1,5 +1,6 @@
-import { For, Show, createSignal, createMemo, type JSX } from 'solid-js'
+import { For, Show, createEffect, createMemo, createSignal, onCleanup, type JSX } from 'solid-js'
 import { Dynamic } from 'solid-js/web'
+import { createEditor, type EditorInstance } from 'ew-iframe-editor'
 import {
   Button,
   Checkbox,
@@ -19,6 +20,8 @@ interface Sample {
   zh: string
   en: string
   code: string
+  /** 注入在线编辑器的完整可运行代码（Solid TypeScript） */
+  editor: string
   demo: () => JSX.Element
 }
 
@@ -123,6 +126,35 @@ const SAMPLES: Sample[] = [
   <Icon name="refresh" size="sm" />
   Reset
 </Button>`,
+    editor: `import { createSignal } from 'solid-js'
+import { render } from 'solid-js/web'
+import { Button, Icon, StatusBadge } from 'ew-solid-ui'
+
+const App = () => {
+  const [saved, setSaved] = createSignal(false)
+
+  return (
+    <div style={{ display: 'flex', 'flex-direction': 'column', gap: '12px' }}>
+      <div style={{ display: 'flex', gap: '8px', 'flex-wrap': 'wrap' }}>
+        <Button variant="primary" onClick={() => setSaved(true)}>
+          <Icon name="check" size="sm" /> Save
+        </Button>
+        <Button onClick={() => setSaved(false)}>
+          <Icon name="refresh" size="sm" /> Reset
+        </Button>
+        <Button variant="ghost">
+          <Icon name="upload" size="sm" /> Upload
+        </Button>
+        <Button variant="danger">
+          <Icon name="trash" size="sm" /> Delete
+        </Button>
+      </div>
+      {saved() && <StatusBadge label="Saved" tone="success" />}
+    </div>
+  )
+}
+
+render(() => <App />, document.getElementById('root'))`,
   },
   {
     id: 'form',
@@ -138,6 +170,38 @@ const [agree, setAgree] = createSignal(true)
 <Select value={visibility()} options={options} onSelect={setVisibility} />
 <Checkbox checked={agree()} onChange={setAgree} label="I agree to the publishing terms" />
 <Button variant="primary" disabled={!agree()}>Publish</Button>`,
+    editor: `import { createSignal } from 'solid-js'
+import { render } from 'solid-js/web'
+import { Button, Checkbox, InputField, Select } from 'ew-solid-ui'
+
+const App = () => {
+  const [title, setTitle] = createSignal('ew-solid-ui')
+  const [visibility, setVisibility] = createSignal('public')
+  const [agree, setAgree] = createSignal(true)
+  const options = [
+    { label: 'Public', value: 'public' },
+    { label: 'Signed-in only', value: 'login' },
+    { label: 'Specific people', value: 'custom' },
+  ]
+
+  return (
+    <div style={{ display: 'flex', 'flex-direction': 'column', gap: '12px' }}>
+      <InputField
+        label="Title"
+        value={title()}
+        onInput={setTitle}
+        hint={title().length + ' / 40'}
+      />
+      <Select value={visibility()} options={options} onSelect={setVisibility} />
+      <Checkbox checked={agree()} onChange={setAgree} label="I agree to the publishing terms" />
+      <div>
+        <Button variant="primary" disabled={!agree()}>Publish</Button>
+      </div>
+    </div>
+  )
+}
+
+render(() => <App />, document.getElementById('root'))`,
   },
   {
     id: 'color',
@@ -149,16 +213,66 @@ const [agree, setAgree] = createSignal(true)
   <ColorPicker value={color()} onChange={setColor} presets={presets} />
   <Button variant="primary">Primary button</Button>
 </div>`,
+    editor: `import { createSignal } from 'solid-js'
+import { render } from 'solid-js/web'
+import { Button, ColorPicker, StatusBadge } from 'ew-solid-ui'
+
+const App = () => {
+  const [color, setColor] = createSignal('#2d8f73')
+
+  return (
+    <div style={{ display: 'flex', 'flex-direction': 'column', gap: '16px', '--ew-accent': color() }}>
+      <ColorPicker
+        label="Brand color"
+        value={color()}
+        onChange={setColor}
+        presets={['#9a5b33', '#2d8f73', '#c96286', '#2e6fb4', '#1e2b3a']}
+      />
+      <Button variant="primary">Primary button follows the brand color</Button>
+      <StatusBadge label="Scoped --ew-accent override" tone="primary" />
+    </div>
+  )
+}
+
+render(() => <App />, document.getElementById('root'))`,
   },
 ]
 
 const EDITOR_URL = 'https://ew-code-editor.eveningwater.com'
+
+/** 注入在线编辑器的示例基础样式 */
+const EDITOR_CSS = `body { margin: 0; padding: 20px; background: #f6f4ef; font-family: system-ui, sans-serif; }`
+
+/** 内嵌 iframe 的尺寸与外观 */
+const EDITOR_IFRAME_STYLE = `.ew-iframe { display: block; width: 100%; height: 620px; border: 1px solid rgba(0, 0, 0, 0.12); border-radius: 12px; background: #fff; }`
 
 export function Playground(props: { lang: Lang }) {
   const t = (zh: string, en: string) => (props.lang === 'zh' ? zh : en)
   const [active, setActive] = createSignal(SAMPLES[0].id)
 
   const sample = createMemo(() => SAMPLES.find(item => item.id === active()) ?? SAMPLES[0])
+
+  let editorHost: HTMLDivElement | undefined
+  let editor: EditorInstance | undefined
+
+  // 切换示例时重建内嵌编辑器，并注入当前示例的 Solid TypeScript 代码
+  createEffect(() => {
+    const current = sample()
+    if (!editorHost) return
+    editor?.destroy()
+    editor = createEditor({
+      container: editorHost,
+      code: {
+        html: '<div id="root"></div>',
+        css: EDITOR_CSS,
+        js: current.editor,
+        framework: 'solid-ts',
+      },
+      iframeStyle: EDITOR_IFRAME_STYLE,
+    })
+  })
+
+  onCleanup(() => editor?.destroy())
 
   return (
     <div class="doc-page">
@@ -194,8 +308,16 @@ export function Playground(props: { lang: Lang }) {
       <h2>{t('在线代码编辑器', 'Online code editor')}</h2>
       <p class="doc-note">
         {t(
-          '需要自由改代码时，在新窗口打开基于 ew-code-editor 的在线编辑器，不再嵌入本页。',
-          'For free-form editing, open the ew-code-editor online editor in a new window instead of embedding it here.',
+          '下方内嵌基于 ew-code-editor 的在线编辑器，已注入当前示例的 Solid TypeScript 代码，可直接运行、修改并实时预览。',
+          'The embedded ew-code-editor below already contains the current sample as Solid TypeScript code — run, edit and preview it in place.',
+        )}
+      </p>
+      <div class="doc-embed" ref={editorHost} />
+
+      <p class="doc-note">
+        {t(
+          '需要独立窗口时，可在新页面打开同一个编辑器。',
+          'Prefer a standalone window? Open the same editor in a new page.',
         )}
       </p>
       <Button
