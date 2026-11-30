@@ -427,7 +427,7 @@ pnpm docs:build     # 构建静态文档站到 docs-dist/，并生成 docs-dist/
 
 `docs:build` 会额外把 `ew-solid-ui`、`ew-solid-pro`、`ew-solid-bits`、`ew-solid-charts` 的 ESM/CSS 产物
 汇总到 `docs-dist/lib`，供 `ew-code-editor` 的 Solid 模板通过 import map 加载（`solid-js` 走 esm.sh）。
-文档站部署后，用 `VITE_EW_SOLID_CDN=https://你的文档域名/lib` 指定实际地址（默认 `https://ew-solid-ui.eveningwater.com/lib`）。
+文档站部署后，用 `VITE_EW_SOLID_CDN=https://你的文档域名/lib` 指定实际地址（默认 `https://eveningwater.github.io/ew-solid-ui/lib`）。
 
 构建产物：
 

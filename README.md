@@ -489,7 +489,7 @@ pnpm docs:build  # static build into docs-dist/, plus docs-dist/lib for the onli
 
 The site is a small Vite + Solid app that reuses the library itself. The Playground offers interactive samples and links to the online editor in a new window (no iframe is embedded).
 
-`docs:build` also copies the ESM/CSS output of `ew-solid-ui`, `ew-solid-pro`, `ew-solid-bits` and `ew-solid-charts` into `docs-dist/lib`, which `ew-code-editor` loads through an import map (`solid-js` comes from esm.sh). After deploying the docs site, point the editor at the real path via `VITE_EW_SOLID_CDN=https://your-docs-host/lib` (default: `https://ew-solid-ui.eveningwater.com/lib`).
+`docs:build` also copies the ESM/CSS output of `ew-solid-ui`, `ew-solid-pro`, `ew-solid-bits` and `ew-solid-charts` into `docs-dist/lib`, which `ew-code-editor` loads through an import map (`solid-js` comes from esm.sh). After deploying the docs site, point the editor at the real path via `VITE_EW_SOLID_CDN=https://your-docs-host/lib` (default: `https://eveningwater.github.io/ew-solid-ui/lib`).
 
 ## Development
 
