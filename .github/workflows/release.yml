@@ -75,4 +75,5 @@ jobs:
           publish packages/ew-solid-charts
           publish packages/ew-solid-bits
           publish packages/pro-components
+          publish packages/admin
           publish .

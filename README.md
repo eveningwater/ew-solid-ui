@@ -25,7 +25,7 @@ pnpm add ew-solid-ui solid-js
 ## Features
 
 - **Token-driven theming** — every component CSS rule references `var(--ew-*)`; a theme is just a set of variable values
-- **Complete component set** — 80+ core components, plus companion packages: `ew-solid-pro` (ProCard / ProDescriptions / ProTable / ProForm / ProList / ProLayout / JsonSchemaForm), `ew-solid-bits` (effects and animated backgrounds) and `ew-solid-charts` (ECharts wrappers)
+- **Complete component set** — 80+ core components, plus companion packages: `ew-solid-pro` (ProCard / ProDescriptions / ProTable / ProForm / ProList / ProLayout / JsonSchemaForm), `ew-solid-bits` (effects and animated backgrounds), `ew-solid-charts` (ECharts wrappers) and `ew-solid-ui-admin` (one-stop admin solution)
 - **5 preset themes** — Classic / Ink (dark) / Mint / Sakura / Sky, switched by a single `data-theme` attribute
 - **Built-in i18n** — `zh-CN` and `en-US` dictionaries for tables, pagination, dialogs, date panels, color picker buttons and more
 - **80 bundled icons** — a dependency-free `Icon` component with `size` / `color` / `spin` / `ariaLabel`
@@ -447,6 +447,51 @@ Supported: scalar types + `enum`, nested `object` (fieldset), `array` (add / rem
 `required`, `minLength` / `maxLength` / `pattern`, `minimum` / `maximum`, `minItems` / `maxItems`,
 `format: email / date / textarea`, `ui:order`, `ui:widget`, `ui:placeholder`, `ui:help`,
 `ui:options` (`addable` / `removable` / `orderable`), error summary and live validation.
+
+## Admin solution (optional package)
+
+`ew-solid-ui-admin` builds a ready-to-use admin shell on top of `ew-solid-ui` and `ew-solid-pro`:
+
+```bash
+pnpm add ew-solid-ui-admin ew-solid-pro
+```
+
+```tsx
+import { AdminProvider, AdminLayout, createAuth } from 'ew-solid-ui-admin'
+import 'ew-solid-ui-admin/styles.css'
+
+const auth = createAuth({ onSignIn: values => login(values) })
+
+<AdminProvider>
+  <AdminLayout
+    title="Console"
+    navItems={[{ key: '/dashboard', label: 'Dashboard' }]}
+    selectedKey="/dashboard"
+    user={auth.user()}
+  >
+    {/* page content */}
+  </AdminLayout>
+</AdminProvider>
+```
+
+- `AdminLayout` — sider navigation, breadcrumb, multi tabs, theme switch and user dropdown; a drawer menu on mobile
+- `createAuth` — sign-in state, role / permission checks and localStorage persistence; `AuthButton` hides actions by role / permission
+- `LoginPage` / `PageContainer` / `DashboardPage` / `CrudTable` / `FormPage` / `DetailPage` / `ExceptionPage` cover common admin pages
+- `CrudTable` ships create / edit / delete with confirmation; `AdminProvider` mounts the confirm dialog and toast hosts
+
+For router integration use `ew-solid-ui-admin/router` (optional `@solidjs/router` peer). It adds login
+guarding, permission checks and generates the menu, breadcrumb and tabs from the current route:
+
+```tsx
+import { AdminRouter, type AdminRoute } from 'ew-solid-ui-admin/router'
+
+const routes: AdminRoute[] = [
+  { path: '/dashboard', meta: { title: 'Dashboard' }, component: Dashboard },
+  { path: '/users', meta: { title: 'Users', roles: ['admin'] }, component: UserList },
+]
+
+<AdminRouter routes={routes} auth={auth} layout={{ title: 'Console' }} />
+```
 
 ## Utilities
 

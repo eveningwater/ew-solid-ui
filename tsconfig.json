@@ -20,7 +20,8 @@
       "ew-solid-ui/charts": ["./src/charts/index.ts"],
       "ew-solid-charts": ["./packages/ew-solid-charts/src/index.ts"],
       "ew-solid-bits": ["./packages/ew-solid-bits/src/index.ts"],
-      "ew-solid-pro": ["./packages/pro-components/src/index.ts"]
+      "ew-solid-pro": ["./packages/pro-components/src/index.ts"],
+      "ew-solid-ui-admin": ["./packages/admin/src/index.ts"]
     },
     "types": ["vitest/globals"]
   },
@@ -31,6 +32,7 @@
     "packages/ew-solid-charts/src",
     "packages/ew-solid-bits/src",
     "packages/pro-components/src",
+    "packages/admin/src",
     "vite.config.ts",
     "docs/vite.config.ts",
     "tsup.config.ts",

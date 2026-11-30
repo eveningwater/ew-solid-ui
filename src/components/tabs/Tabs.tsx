@@ -1,4 +1,6 @@
 import { For, Show, createMemo, createSignal, splitProps, type JSX } from 'solid-js'
+import { Icon } from '../icon'
+import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
 
 export interface TabItem {
@@ -6,6 +8,8 @@ export interface TabItem {
   label: JSX.Element | string
   children?: JSX.Element
   disabled?: boolean
+  /** 单独控制该标签是否可关闭，优先于 Tabs 的 closable */
+  closable?: boolean
 }
 
 export interface TabsProps {
@@ -15,6 +19,9 @@ export interface TabsProps {
   onChange?: (key: string) => void
   position?: 'top' | 'bottom' | 'left' | 'right'
   type?: 'line' | 'card'
+  /** 全部标签可关闭（tab 自身 closable=false 时不渲染关闭按钮） */
+  closable?: boolean
+  onClose?: (key: string) => void
   class?: string
 }
 
@@ -23,6 +30,7 @@ export interface TabsProps {
  * 标签是固定数量的 role=tab 控件，语义与 Button 变体不同，使用原生 button。
  */
 export function Tabs(props: TabsProps) {
+  const t = useLocale()
   const [local] = splitProps(props, [
     'items',
     'activeKey',
@@ -30,6 +38,8 @@ export function Tabs(props: TabsProps) {
     'onChange',
     'position',
     'type',
+    'closable',
+    'onClose',
     'class',
   ])
   const [inner, setInner] = createSignal(local.defaultActiveKey ?? local.items[0]?.key ?? '')
@@ -62,9 +72,13 @@ export function Tabs(props: TabsProps) {
 
     const target = enabled[next]
     select(target.item.key)
-    const tab = trigger.parentElement?.querySelectorAll<HTMLElement>('[role="tab"]')[target.i]
+    const tab = (trigger.closest('[role="tablist"]') as HTMLElement | null)?.querySelectorAll<
+      HTMLElement
+    >('[role="tab"]')[target.i]
     tab?.focus()
   }
+
+  const canClose = (item: TabItem) => !!local.closable && item.closable !== false && !item.disabled
 
   return (
     <div
@@ -78,21 +92,42 @@ export function Tabs(props: TabsProps) {
       <div class="ew-tabs__nav" role="tablist" aria-orientation={vertical() ? 'vertical' : 'horizontal'}>
         <For each={local.items}>
           {(item, index) => (
-            <button
-              type="button"
-              role="tab"
-              class="ew-tabs__tab"
-              classList={{ 'ew-tabs__tab--active': item.key === active() }}
-              aria-selected={item.key === active()}
-              aria-controls={`ew-tabs-panel-${item.key}`}
-              id={`ew-tabs-tab-${item.key}`}
-              tabindex={item.key === active() ? 0 : -1}
-              disabled={item.disabled}
-              onClick={() => select(item.key)}
-              onKeyDown={event => onKeyDown(event, index())}
+            <div
+              class="ew-tabs__item"
+              classList={{
+                'ew-tabs__item--active': item.key === active(),
+                'ew-tabs__item--closable': canClose(item),
+              }}
             >
-              {item.label}
-            </button>
+              <button
+                type="button"
+                role="tab"
+                class="ew-tabs__tab"
+                classList={{ 'ew-tabs__tab--active': item.key === active() }}
+                aria-selected={item.key === active()}
+                aria-controls={`ew-tabs-panel-${item.key}`}
+                id={`ew-tabs-tab-${item.key}`}
+                tabindex={item.key === active() ? 0 : -1}
+                disabled={item.disabled}
+                onClick={() => select(item.key)}
+                onKeyDown={event => onKeyDown(event, index())}
+              >
+                {item.label}
+              </button>
+              <Show when={canClose(item)}>
+                <button
+                  type="button"
+                  class="ew-tabs__close"
+                  aria-label={t.tabs.close}
+                  onClick={event => {
+                    event.stopPropagation()
+                    local.onClose?.(item.key)
+                  }}
+                >
+                  <Icon name="close" size="xs" />
+                </button>
+              </Show>
+            </div>
           )}
         </For>
       </div>

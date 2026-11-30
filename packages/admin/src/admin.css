@@ -1,0 +1,317 @@
+/* ==========================================================================
+ * ew-solid-ui-admin · 后台方案样式
+ * 只使用 ew-solid-ui 的 --ew-* 设计令牌，类名统一 ew-admin-* 前缀
+ * ========================================================================== */
+
+/* ===== AdminLayout ===== */
+
+.ew-admin-layout .ew-pro-layout__content {
+  padding: 0;
+}
+
+.ew-admin-layout__tabs {
+  padding: 0 var(--ew-space-4);
+  border-bottom: 1px solid var(--ew-line);
+  background: var(--ew-card);
+}
+
+.ew-admin-layout__tabs .ew-tabs__nav {
+  border-bottom: 0;
+}
+
+/* 页签只作为导航，不渲染内容面板 */
+.ew-admin-layout__tabs .ew-tabs__panel {
+  display: none;
+}
+
+.ew-admin-layout__body {
+  padding: var(--ew-space-5);
+  min-width: 0;
+}
+
+.ew-admin-layout__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--ew-space-2);
+}
+
+.ew-admin-layout__user {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ew-space-2);
+}
+
+.ew-admin-layout__user-name {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ew-admin-layout__mobile-header {
+  gap: var(--ew-space-2);
+  padding: 0 var(--ew-space-3);
+  justify-content: space-between;
+  border-bottom: 1px solid var(--ew-line);
+  background: var(--ew-card);
+}
+
+.ew-admin-layout__mobile-brand {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--ew-space-2);
+  min-width: 0;
+  font-size: var(--ew-font-size-lg);
+  font-weight: var(--ew-font-weight-semibold);
+}
+
+.ew-admin-layout__mobile-content {
+  padding: 0;
+}
+
+.ew-admin-layout__mobile-content .ew-admin-layout__body {
+  padding: var(--ew-space-4);
+}
+
+.ew-admin-layout__drawer-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--ew-space-2);
+  padding: var(--ew-space-3) var(--ew-space-2) var(--ew-space-4);
+  font-size: var(--ew-font-size-lg);
+  font-weight: var(--ew-font-weight-semibold);
+}
+
+/* ===== PageContainer ===== */
+
+.ew-admin-page {
+  min-width: 0;
+  color: var(--ew-ink);
+}
+
+.ew-admin-page__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--ew-space-3);
+  margin-bottom: var(--ew-space-4);
+}
+
+.ew-admin-page__heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ew-space-1);
+  min-width: 0;
+}
+
+.ew-admin-page__back {
+  align-self: flex-start;
+  margin-left: calc(-1 * var(--ew-space-2));
+}
+
+.ew-admin-page__title {
+  margin: 0;
+  font-size: var(--ew-font-size-xl);
+  font-weight: var(--ew-font-weight-semibold);
+  line-height: 1.35;
+}
+
+.ew-admin-page__subtitle {
+  margin: 0;
+  color: var(--ew-muted);
+  font-size: var(--ew-font-size-sm);
+}
+
+.ew-admin-page__extra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ew-space-2);
+}
+
+.ew-admin-page__body {
+  min-width: 0;
+}
+
+.ew-admin-page__loading {
+  display: flex;
+  justify-content: center;
+  padding: var(--ew-space-6);
+}
+
+.ew-admin-page__footer {
+  margin-top: var(--ew-space-4);
+  padding-top: var(--ew-space-4);
+  border-top: 1px solid var(--ew-line);
+}
+
+/* ===== LoginPage ===== */
+
+.ew-admin-login {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ew-space-4);
+  min-height: 100vh;
+  padding: var(--ew-space-6) var(--ew-space-4);
+  background: var(--ew-paper);
+  color: var(--ew-ink);
+  font-family: inherit;
+}
+
+.ew-admin-login__card {
+  width: 100%;
+  max-width: 400px;
+  padding: var(--ew-space-6);
+  border: 1px solid var(--ew-line);
+  border-radius: var(--ew-radius-lg);
+  background: var(--ew-card);
+  box-shadow: var(--ew-shadow-lg, 0 12px 32px rgb(0 0 0 / 10%));
+}
+
+.ew-admin-login__brand {
+  margin-bottom: var(--ew-space-5);
+  text-align: center;
+}
+
+.ew-admin-login__logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--ew-space-3);
+}
+
+.ew-admin-login__title {
+  margin: 0;
+  font-size: var(--ew-font-size-xl);
+  font-weight: var(--ew-font-weight-semibold);
+}
+
+.ew-admin-login__subtitle {
+  margin: var(--ew-space-2) 0 0;
+  color: var(--ew-muted);
+  font-size: var(--ew-font-size-sm);
+}
+
+.ew-admin-login__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ew-space-4);
+}
+
+.ew-admin-login__error {
+  margin-bottom: 0;
+}
+
+.ew-admin-login__submit {
+  margin-top: var(--ew-space-2);
+}
+
+.ew-admin-login__extra,
+.ew-admin-login__footer {
+  margin-top: var(--ew-space-4);
+  color: var(--ew-muted);
+  font-size: var(--ew-font-size-sm);
+  text-align: center;
+}
+
+/* ===== DashboardPage ===== */
+
+.ew-admin-dashboard__stats {
+  display: grid;
+  grid-template-columns: repeat(var(--ew-admin-dashboard-columns, 4), minmax(0, 1fr));
+  gap: var(--ew-space-4);
+}
+
+.ew-admin-dashboard__stat {
+  min-width: 0;
+}
+
+.ew-admin-dashboard__stat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ew-space-2);
+  margin-bottom: var(--ew-space-2);
+}
+
+.ew-admin-dashboard__stat-title {
+  color: var(--ew-muted);
+  font-size: var(--ew-font-size-sm);
+}
+
+.ew-admin-dashboard__stat-icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--ew-accent);
+}
+
+.ew-admin-dashboard__stat-footer {
+  margin-top: var(--ew-space-2);
+  color: var(--ew-muted);
+  font-size: var(--ew-font-size-xs);
+}
+
+.ew-admin-dashboard__content {
+  margin-top: var(--ew-space-4);
+  min-width: 0;
+}
+
+/* ===== ExceptionPage ===== */
+
+.ew-admin-exception {
+  padding: var(--ew-space-7) var(--ew-space-4);
+}
+
+.ew-admin-exception__actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--ew-space-2);
+}
+
+/* ===== CrudTable ===== */
+
+.ew-admin-crud__actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ew-space-1);
+  white-space: nowrap;
+}
+
+/* ===== DetailPage ===== */
+
+.ew-admin-detail-page__extra {
+  margin-top: var(--ew-space-4);
+  min-width: 0;
+}
+
+/* ===== 响应式 ===== */
+
+@media (max-width: 1023px) {
+  .ew-admin-dashboard__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .ew-admin-layout__body {
+    padding: var(--ew-space-4);
+  }
+
+  .ew-admin-dashboard__stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ew-admin-page__header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .ew-admin-login__card {
+    padding: var(--ew-space-5);
+  }
+}

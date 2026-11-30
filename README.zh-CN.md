@@ -5,7 +5,7 @@
 夕水前端组件库：**Solid.js + TypeScript + 原生 CSS（CSS 变量驱动主题）**，一套完整的组件体系。
 
 - 80+ 基础组件，覆盖表单、数据展示、导航、反馈、AI 对话与媒体
-- 配套扩展包：`ew-solid-pro`（ProTable / ProForm / ProLayout / JsonSchemaForm 等）、`ew-solid-bits`（动效与动态背景）、`ew-solid-charts`（ECharts 图表）
+- 配套扩展包：`ew-solid-pro`（ProTable / ProForm / ProLayout / JsonSchemaForm 等）、`ew-solid-bits`（动效与动态背景）、`ew-solid-charts`（ECharts 图表）、`ew-solid-ui-admin`（一站式后台方案）
 - 零业务依赖，可独立发布到 npm
 - 统一设计令牌、统一 `ew-` 类命名空间
 - 明暗主题 + 5 套预设主题，切换只改一个 `data-theme` 属性
@@ -366,6 +366,51 @@ import 'ew-solid-bits/styles.css'
 `Lottie` 动画播放、`BorderBeam` 边框流光，以及四种动态背景：`AuroraBackground`、`DotGridBackground`、`GridBeamsBackground`、`ParticleField`。Lottie 依赖可选的 `lottie-web`。
 全部由令牌驱动并尊重 `prefers-reduced-motion`；安装后 `ew-solid-ui/bits` 会转发同一套 API。
 
+## 后台管理方案（可选包）
+
+`ew-solid-ui-admin` 在 `ew-solid-ui` + `ew-solid-pro` 之上提供可直接使用的后台骨架：
+
+```bash
+pnpm add ew-solid-ui-admin ew-solid-pro
+```
+
+```tsx
+import { AdminProvider, AdminLayout, createAuth } from 'ew-solid-ui-admin'
+import 'ew-solid-ui-admin/styles.css'
+
+const auth = createAuth({ onSignIn: values => login(values) })
+
+<AdminProvider>
+  <AdminLayout
+    title="运营后台"
+    navItems={[{ key: '/dashboard', label: '仪表盘' }]}
+    selectedKey="/dashboard"
+    user={auth.user()}
+  >
+    {/* 页面内容 */}
+  </AdminLayout>
+</AdminProvider>
+```
+
+- `AdminLayout`：侧栏导航 + 面包屑 + 多页签 + 主题切换 + 用户下拉，移动端自动切为抽屉菜单
+- `createAuth`：登录态、角色 / 权限判断与 localStorage 持久化；`AuthButton` 按角色 / 权限显隐按钮
+- `LoginPage` / `PageContainer` / `DashboardPage` / `CrudTable` / `FormPage` / `DetailPage` / `ExceptionPage` 覆盖常见后台页面
+- `CrudTable` 内置新建、编辑、删除与二次确认；`AdminProvider` 挂载确认弹窗与 toast 宿主
+
+需要路由联动时使用 `ew-solid-ui-admin/router`（可选依赖 `@solidjs/router`），内置登录拦截、权限校验，
+并按当前路由自动生成菜单、面包屑与页签：
+
+```tsx
+import { AdminRouter, type AdminRoute } from 'ew-solid-ui-admin/router'
+
+const routes: AdminRoute[] = [
+  { path: '/dashboard', meta: { title: '仪表盘' }, component: Dashboard },
+  { path: '/users', meta: { title: '用户管理', roles: ['admin'] }, component: UserList },
+]
+
+<AdminRouter routes={routes} auth={auth} layout={{ title: '运营后台' }} />
+```
+
 ## 纯函数工具
 
 ```ts
@@ -405,6 +450,11 @@ src/
 ├── utils/                  # cn / color / date 纯函数
 └── styles/                 # tokens.css / themes.css / reset.css
     └── vendor/             # ew-color-picker 样式（.ewcp- 前缀，pnpm vendor:css 生成）
+packages/
+├── pro-components/         # ew-solid-pro：ProTable / ProForm / ProLayout 等
+├── admin/                  # ew-solid-ui-admin：后台布局、登录、CRUD 页面与路由适配
+├── ew-solid-bits/          # ew-solid-bits：动效与动态背景
+└── ew-solid-charts/        # ew-solid-charts：ECharts 图表
 examples/                   # 本地示例页（pnpm dev）
 docs/                       # 官方文档站 + 在线 Playground（pnpm docs:dev）
 scripts/                    # build-css.mjs / vendor-color-picker-css.mjs / release.mjs

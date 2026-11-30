@@ -183,6 +183,46 @@ export interface LocaleMessages {
     /** 强度文案，下标 0-4 */
     strength: readonly string[]
   }
+  tabs: {
+    close: string
+  }
+  /** 后台管理方案（ew-solid-ui-admin）文案 */
+  admin: {
+    signIn: string
+    signInTitle: string
+    signInSubtitle: string
+    username: string
+    usernamePlaceholder: string
+    password: string
+    passwordPlaceholder: string
+    usernameRequired: string
+    passwordRequired: string
+    signInFailed: string
+    signOut: string
+    profile: string
+    settings: string
+    theme: string
+    notifications: string
+    menu: string
+    create: string
+    edit: string
+    delete: string
+    save: string
+    cancel: string
+    actions: string
+    back: string
+    home: string
+    empty: string
+    deleteConfirm: (name: string) => string
+    deleteSuccess: string
+    saveSuccess: string
+    forbiddenTitle: string
+    forbiddenDesc: string
+    notFoundTitle: string
+    notFoundDesc: string
+    serverErrorTitle: string
+    serverErrorDesc: string
+  }
   /** 高级组件（ew-solid-pro）文案 */
   pro: {
     search: string

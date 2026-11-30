@@ -41,6 +41,13 @@
   border-bottom: 0;
 }
 
+.ew-tabs__item {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
 .ew-tabs__tab {
   position: relative;
   flex-shrink: 0;
@@ -53,6 +60,39 @@
   line-height: 1.4;
   cursor: pointer;
   transition: color 0.15s;
+}
+
+.ew-tabs__item--closable .ew-tabs__tab {
+  padding-right: 6px;
+}
+
+.ew-tabs__close {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-right: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ew-radius-sm);
+  background: transparent;
+  color: var(--ew-muted);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.ew-tabs__close:hover {
+  background: var(--ew-fill-strong);
+  color: var(--ew-ink);
+}
+
+.ew-tabs__close:focus-visible {
+  outline: 2px solid var(--ew-accent);
+  outline-offset: 1px;
 }
 
 .ew-tabs__tab:hover:not(:disabled) {
@@ -121,15 +161,24 @@
   border-bottom-color: transparent;
 }
 
-.ew-tabs--card .ew-tabs__tab {
+.ew-tabs--card .ew-tabs__item {
   border: 1px solid var(--ew-line);
   border-radius: var(--ew-radius-sm) var(--ew-radius-sm) 0 0;
   background: var(--ew-fill);
 }
 
-.ew-tabs--card .ew-tabs__tab--active {
+.ew-tabs--card .ew-tabs__item--active {
   border-bottom-color: var(--ew-card);
   background: var(--ew-card);
+}
+
+.ew-tabs--card .ew-tabs__item .ew-tabs__tab {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.ew-tabs--card .ew-tabs__item--active .ew-tabs__tab {
   color: var(--ew-ink);
 }
 
