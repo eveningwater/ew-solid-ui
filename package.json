@@ -75,7 +75,7 @@
     "build:pro": "pnpm --filter ew-solid-pro build",
     "build": "export NODE_OPTIONS=--max-old-space-size=8192; node scripts/vendor-color-picker-css.mjs && node scripts/vendor-ew-message-css.mjs && node scripts/vendor-player-css.mjs && pnpm build:charts && pnpm build:bits && pnpm build:pro && tsup && node scripts/build-css.mjs",
     "build:examples": "vite build",
-    "docs:build": "vite build --config docs/vite.config.ts && node scripts/prepare-docs-lib.mjs",
+    "docs:build": "vite build --config docs/vite.config.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",

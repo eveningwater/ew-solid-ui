@@ -419,15 +419,14 @@ pnpm docs:dev       # 文档站 + Playground（默认 http://localhost:5181）
 pnpm typecheck
 pnpm test           # vitest 跑 utils / 分页纯函数
 pnpm build          # tsup 产出 dist + 合并样式
-pnpm docs:build     # 构建静态文档站到 docs-dist/，并生成 docs-dist/lib
+pnpm docs:build     # 构建静态文档站到 docs-dist/
 ```
 
 文档站支持中 / 英切换、5 套主题实时预览、每个组件的示例与 API 表；Playground 提供可交互示例，
 在线编辑器改为在新窗口打开，不再嵌入页面。
 
-`docs:build` 会额外把 `ew-solid-ui`、`ew-solid-pro`、`ew-solid-bits`、`ew-solid-charts` 的 ESM/CSS 产物
-汇总到 `docs-dist/lib`，供 `ew-code-editor` 的 Solid 模板通过 import map 加载（`solid-js` 走 esm.sh）。
-文档站部署后，用 `VITE_EW_SOLID_CDN=https://你的文档域名/lib` 指定实际地址（默认 `https://eveningwater.github.io/ew-solid-ui/lib`）。
+在线编辑器的 Solid 模板通过 import map 从 npm（esm.sh）加载 `ew-solid-ui` 与各扩展包，
+发版后无需额外部署静态产物。
 
 构建产物：
 

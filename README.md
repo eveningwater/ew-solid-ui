@@ -484,12 +484,12 @@ import { Button } from 'ew-solid-ui/components/button'
 
 ```bash
 pnpm docs:dev    # docs site with zh/en switch, 5 live themes, Playground (http://localhost:5181)
-pnpm docs:build  # static build into docs-dist/, plus docs-dist/lib for the online editor
+pnpm docs:build  # static build into docs-dist/
 ```
 
 The site is a small Vite + Solid app that reuses the library itself. The Playground offers interactive samples and links to the online editor in a new window (no iframe is embedded).
 
-`docs:build` also copies the ESM/CSS output of `ew-solid-ui`, `ew-solid-pro`, `ew-solid-bits` and `ew-solid-charts` into `docs-dist/lib`, which `ew-code-editor` loads through an import map (`solid-js` comes from esm.sh). After deploying the docs site, point the editor at the real path via `VITE_EW_SOLID_CDN=https://your-docs-host/lib` (default: `https://eveningwater.github.io/ew-solid-ui/lib`).
+The online editor loads `ew-solid-ui` and the companion packages from npm (via esm.sh) through an import map, so publishing a new version is enough to keep its Solid template up to date.
 
 ## Development
 
