@@ -1,0 +1,65 @@
+/* ===== Splitter（分栏容器） ===== */
+
+.ew-splitter {
+  display: flex;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--ew-radius-md);
+  font-family: inherit;
+}
+
+.ew-splitter--vertical {
+  flex-direction: column;
+}
+
+.ew-splitter__panel {
+  min-width: 0;
+  min-height: 0;
+  flex-grow: 0;
+  flex-shrink: 1;
+  overflow: auto;
+}
+
+.ew-splitter__bar {
+  position: relative;
+  flex: 0 0 6px;
+  background: transparent;
+  cursor: col-resize;
+  outline: none;
+  touch-action: none;
+}
+
+.ew-splitter--vertical .ew-splitter__bar {
+  cursor: row-resize;
+}
+
+.ew-splitter__bar::after {
+  content: '';
+  position: absolute;
+  inset: 0 2px;
+  border-radius: var(--ew-radius-full);
+  background: var(--ew-line);
+  transition: background 0.15s;
+}
+
+.ew-splitter--vertical .ew-splitter__bar::after {
+  inset: 2px 0;
+}
+
+.ew-splitter__bar:hover::after,
+.ew-splitter__bar:focus-visible::after {
+  background: var(--ew-accent);
+}
+
+/* 拖动时遮住两侧面板，避免 iframe / 媒体选区打断拖拽 */
+.ew-splitter__mask {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ew-z-popover);
+  cursor: col-resize;
+}
+
+.ew-splitter--vertical .ew-splitter__mask {
+  cursor: row-resize;
+}

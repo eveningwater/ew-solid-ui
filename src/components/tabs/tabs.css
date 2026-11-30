@@ -1,0 +1,138 @@
+/* ===== Tabs ===== */
+
+.ew-tabs {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-family: inherit;
+  font-size: var(--ew-font-size);
+  color: var(--ew-ink);
+}
+
+.ew-tabs--bottom {
+  flex-direction: column-reverse;
+}
+
+.ew-tabs--left {
+  flex-direction: row;
+}
+
+.ew-tabs--right {
+  flex-direction: row-reverse;
+}
+
+.ew-tabs__nav {
+  display: flex;
+  flex-shrink: 0;
+  gap: 2px;
+  border-bottom: 1px solid var(--ew-line);
+  overflow-x: auto;
+}
+
+.ew-tabs--left .ew-tabs__nav,
+.ew-tabs--right .ew-tabs__nav {
+  flex-direction: column;
+  border-bottom: 0;
+  border-right: 1px solid var(--ew-line);
+}
+
+.ew-tabs--bottom .ew-tabs__nav {
+  border-top: 1px solid var(--ew-line);
+  border-bottom: 0;
+}
+
+.ew-tabs__tab {
+  position: relative;
+  flex-shrink: 0;
+  padding: 9px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--ew-muted);
+  font-family: inherit;
+  font-size: var(--ew-font-size);
+  line-height: 1.4;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.ew-tabs__tab:hover:not(:disabled) {
+  color: var(--ew-ink);
+}
+
+.ew-tabs__tab:focus-visible {
+  outline: 2px solid var(--ew-accent);
+  outline-offset: -2px;
+}
+
+.ew-tabs__tab:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ew-tabs__tab--active {
+  color: var(--ew-accent-strong);
+  font-weight: var(--ew-font-weight-medium);
+}
+
+.ew-tabs--top .ew-tabs__tab--active::after,
+.ew-tabs--bottom .ew-tabs__tab--active::after {
+  content: '';
+  position: absolute;
+  right: 10px;
+  bottom: -1px;
+  left: 10px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ew-accent);
+}
+
+.ew-tabs--bottom .ew-tabs__tab--active::after {
+  top: -1px;
+  bottom: auto;
+}
+
+.ew-tabs--left .ew-tabs__tab--active::after,
+.ew-tabs--right .ew-tabs__tab--active::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  right: -1px;
+  bottom: 8px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--ew-accent);
+}
+
+.ew-tabs__panel {
+  flex: 1;
+  min-width: 0;
+  padding: var(--ew-space-4) var(--ew-space-1);
+}
+
+.ew-tabs--left .ew-tabs__panel,
+.ew-tabs--right .ew-tabs__panel {
+  padding: 0 var(--ew-space-4);
+}
+
+/* ---------- card 形态 ---------- */
+
+.ew-tabs--card .ew-tabs__nav {
+  gap: 4px;
+  border-bottom-color: transparent;
+}
+
+.ew-tabs--card .ew-tabs__tab {
+  border: 1px solid var(--ew-line);
+  border-radius: var(--ew-radius-sm) var(--ew-radius-sm) 0 0;
+  background: var(--ew-fill);
+}
+
+.ew-tabs--card .ew-tabs__tab--active {
+  border-bottom-color: var(--ew-card);
+  background: var(--ew-card);
+  color: var(--ew-ink);
+}
+
+.ew-tabs--card .ew-tabs__tab--active::after {
+  display: none;
+}

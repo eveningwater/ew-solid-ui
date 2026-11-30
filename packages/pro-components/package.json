@@ -1,0 +1,47 @@
+{
+  "name": "ew-solid-pro",
+  "version": "0.0.1",
+  "description": "Schema-driven heavyweight components for Solid.js, built on ew-solid-ui",
+  "keywords": [
+    "solid-js",
+    "pro-components",
+    "pro-table",
+    "pro-form",
+    "admin"
+  ],
+  "type": "module",
+  "license": "MIT",
+  "author": "eveningwater",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    },
+    "./styles.css": "./dist/pro.css",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsup && node scripts/copy-css.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "ew-solid-ui": "workspace:*",
+    "solid-js": "^1.9.0"
+  },
+  "devDependencies": {
+    "esbuild-plugin-solid": "^0.6.0",
+    "solid-js": "^1.9.5",
+    "tsup": "^8.3.5",
+    "typescript": "~5.7.2"
+  }
+}

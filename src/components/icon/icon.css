@@ -1,0 +1,35 @@
+/* ===== Icon ===== */
+
+.ew-icon {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+  color: inherit;
+  transition: color 0.15s;
+}
+
+.ew-icon--sm {
+  --ew-icon-size: 16px;
+}
+
+.ew-icon--md {
+  --ew-icon-size: 20px;
+}
+
+.ew-icon--lg {
+  --ew-icon-size: 24px;
+}
+
+.ew-icon--xs {
+  --ew-icon-size: 14px;
+}
+
+.ew-icon--spin {
+  animation: ew-icon-spin 0.9s linear infinite;
+}
+
+@keyframes ew-icon-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

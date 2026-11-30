@@ -1,0 +1,13 @@
+/* ===== Affix（固钉） ===== */
+
+/* 用 sticky 实现：跟随最近的滚动容器，保留原占位，top 由组件内联给出 */
+.ew-affix {
+  position: sticky;
+  z-index: var(--ew-z-sticky);
+  min-width: 0;
+}
+
+/* 吸顶状态，供业务做投影、描边等视觉区分 */
+.ew-affix--fixed {
+  box-shadow: var(--ew-shadow-sm);
+}

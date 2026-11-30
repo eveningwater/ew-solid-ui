@@ -1,0 +1,25 @@
+/* ===== Watermark（水印） ===== */
+
+.ew-watermark {
+  position: relative;
+  overflow: hidden;
+}
+
+.ew-watermark--fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+.ew-watermark__layer {
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat;
+  pointer-events: none;
+}
+
+.ew-watermark--fullscreen .ew-watermark__layer {
+  position: fixed;
+  inset: 0;
+}

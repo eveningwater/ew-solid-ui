@@ -1,0 +1,64 @@
+/* ===== Divider ===== */
+
+.ew-divider {
+  box-sizing: border-box;
+  margin: 0;
+  border-color: var(--ew-line);
+}
+
+.ew-divider--horizontal {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  margin: var(--ew-space-4) 0;
+  border-top: 1px solid var(--ew-line);
+}
+
+.ew-divider--horizontal.ew-divider--dashed {
+  border-top-style: dashed;
+}
+
+.ew-divider--vertical {
+  display: inline-block;
+  height: 1em;
+  margin: 0 var(--ew-space-2);
+  border-left: 1px solid var(--ew-line);
+  vertical-align: middle;
+}
+
+.ew-divider--vertical.ew-divider--dashed {
+  border-left-style: dashed;
+}
+
+/* ---------- 带文案 ---------- */
+
+.ew-divider--with-text {
+  border-top: 0;
+}
+
+.ew-divider--with-text::before,
+.ew-divider--with-text::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--ew-line);
+}
+
+.ew-divider--with-text.ew-divider--dashed::before,
+.ew-divider--with-text.ew-divider--dashed::after {
+  border-top-style: dashed;
+}
+
+.ew-divider__label {
+  padding: 0 var(--ew-space-3);
+  color: var(--ew-muted);
+  font-size: var(--ew-font-size-sm);
+  white-space: nowrap;
+}
+
+.ew-divider--label-left::before {
+  flex: 0 0 5%;
+}
+
+.ew-divider--label-right::after {
+  flex: 0 0 5%;
+}

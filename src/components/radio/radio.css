@@ -1,0 +1,83 @@
+/* ===== Radio / RadioGroup ===== */
+
+.ew-radio {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ew-space-2);
+  min-height: 22px;
+  color: var(--ew-ink);
+  font-family: inherit;
+  font-size: var(--ew-font-size);
+  line-height: 1.4;
+  cursor: pointer;
+  user-select: none;
+}
+
+.ew-radio--disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ew-radio__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ew-radio__dot {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--ew-line-strong);
+  border-radius: 50%;
+  background: var(--ew-card);
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+
+.ew-radio:hover .ew-radio__dot {
+  border-color: var(--ew-accent);
+}
+
+.ew-radio__input:checked + .ew-radio__dot {
+  border-color: var(--ew-accent);
+}
+
+.ew-radio__input:checked + .ew-radio__dot::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ew-accent);
+}
+
+.ew-radio__input:focus-visible + .ew-radio__dot {
+  outline: 2px solid var(--ew-accent-soft);
+  outline-offset: 2px;
+}
+
+.ew-radio__label {
+  min-width: 0;
+}
+
+.ew-radio-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ew-space-3);
+}
+
+.ew-radio-group--vertical {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ew-space-2);
+}

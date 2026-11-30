@@ -1,0 +1,493 @@
+# ew-solid-ui
+
+**[English](./README.md) | 中文**
+
+夕水前端组件库：**Solid.js + TypeScript + 原生 CSS（CSS 变量驱动主题）**，一套完整的组件体系。
+
+- 80+ 基础组件，覆盖表单、数据展示、导航、反馈、AI 对话与媒体
+- 配套扩展包：`ew-solid-pro`（ProTable / ProForm / ProLayout / JsonSchemaForm 等）、`ew-solid-bits`（动效与动态背景）、`ew-solid-charts`（ECharts 图表）
+- 零业务依赖，可独立发布到 npm
+- 统一设计令牌、统一 `ew-` 类命名空间
+- 明暗主题 + 5 套预设主题，切换只改一个 `data-theme` 属性
+- 三层架构：纯函数 utils → 无头 hooks → 有样式组件
+- 支持按需引入与 tree-shaking
+- 内置 80 个描边图标（`Icon`），零运行时依赖
+- 组件文案内置中文 / 英文，`LocaleProvider` 一行切换
+
+**文档**（`pnpm docs:dev` 启动的本地文档站） · **[Playground](./docs/pages/Playground.tsx)**（`#/zh/playground`） · **[示例页](./examples)**（`pnpm dev`） · **[个人网站](https://www.eveningwater.com)**
+
+- 仓库：https://github.com/eveningwater/ew-solid-ui
+- 文档站：`docs/` — `pnpm docs:dev` → http://localhost:5181
+- Playground（在线示例 + 新窗口打开的在线编辑器）：http://localhost:5181/#/zh/playground
+- 示例页：`pnpm dev` → http://localhost:5180
+- 个人网站：https://www.eveningwater.com
+
+## 安装
+
+```bash
+pnpm add ew-solid-ui
+# 想用 beta
+pnpm add ew-solid-ui@beta
+```
+
+`solid-js` 是 peerDependency（`^1.9`），需由使用方提供。
+
+## 快速上手
+
+```tsx
+import { render } from 'solid-js/web'
+import { Button, ThemeProvider, Toasts, ConfirmHost } from 'ew-solid-ui'
+import 'ew-solid-ui/styles.css'
+
+render(
+  () => (
+    <ThemeProvider defaultTheme="classic">
+      <Button variant="primary">开始使用</Button>
+      <Toasts />
+      <ConfirmHost />
+    </ThemeProvider>
+  ),
+  document.getElementById('root')!,
+)
+```
+
+样式只需引入一次 `ew-solid-ui/styles.css`；也可按需只引某个组件：
+
+```ts
+import 'ew-solid-ui/styles.css'          // 令牌 + 主题 + 全部组件
+import 'ew-solid-ui/components/button.css' // 只用 Button 时
+```
+
+## 主题
+
+组件 CSS 只引用 `var(--ew-*)`，**主题 = 一组变量值**，切换主题不涉及任何组件选择器改动。
+
+```tsx
+import { useTheme } from 'ew-solid-ui'
+
+function ThemeSwitch() {
+  const { themeId, themes, setTheme } = useTheme()
+  return themes.map(theme => (
+    <button aria-pressed={themeId() === theme.id} onClick={() => setTheme(theme.id)}>
+      {theme.name}
+    </button>
+  ))
+}
+```
+
+| 主题 id | 名称 | 类型 |
+|---|---|---|
+| `classic` | 纸韵 | 浅色（默认） |
+| `ink` | 墨夜 | 深色 |
+| `mint` | 薄荷 | 浅色 |
+| `sakura` | 樱粉 | 浅色 |
+| `sky` | 晴空 | 浅色 |
+
+- 主题持久化 key 默认 `ew-ui-theme`，可通过 `<ThemeProvider storageKey="xxx">` 隔离多应用
+- 深色主题会同时写入 `data-ew-dark` 属性，便于宿主工程写 `[data-ew-dark] .my-xxx`
+- 运行时覆写单个变量：
+
+```ts
+import { setCssVar, removeCssVar } from 'ew-solid-ui'
+
+setCssVar('--ew-accent', '#7c5cff')  // 立即生效
+removeCssVar('--ew-accent')          // 回落到主题值
+```
+
+**防闪烁**：在 `index.html` 的 `<head>` 里同步读取 localStorage 并写 `data-theme`：
+
+```html
+<script>
+  try {
+    document.documentElement.setAttribute(
+      'data-theme',
+      localStorage.getItem('ew-ui-theme') || 'classic',
+    )
+  } catch (e) {}
+</script>
+```
+
+## 国际化
+
+组件内置中文与英文文案（表格空态、分页、日期面板、确认框、取色器按钮、密码强度等）。
+默认中文，包一层 `LocaleProvider` 即可切换；显式传入的 props 永远优先于语言包。
+
+```tsx
+import { LocaleProvider, enUS, zhCN, type LocaleMessages } from 'ew-solid-ui'
+
+<LocaleProvider locale={enUS}>
+  <App />
+</LocaleProvider>
+
+// 自定义语言包：以 zhCN 为底，覆盖需要的分组
+const ja: LocaleMessages = {
+  ...zhCN,
+  pagination: { ...zhCN.pagination, prev: '前へ', next: '次へ' },
+}
+```
+
+也可以从 `ew-solid-ui/locale` 单独引入 `LocaleProvider / useLocale / zhCN / enUS / LocaleMessages`。
+
+## 组件
+
+| 组件 | 说明 |
+|---|---|
+| `Button` | 基于 `@ew-color-picker/button`：变体/尺寸/block，有 `href` 时渲染 `<a>` |
+| `Typography` | `Text` / `Title` / `Paragraph` / `Link` 原子组件：语义色、强调、行内代码、省略与复制 |
+| `Space` | flex + gap 间距排列，支持方向、换行、对齐与 `split` |
+| `Divider` | 横向 / 纵向分割线，支持虚线与带文案 |
+| `Flex` | `display: flex` 薄封装：方向、换行、gap、对齐 |
+| `Grid` | `Row` / `Col` 12 栅格，gutter 与 xs–xl 断点 |
+| `Layout` | `Layout` / `Header` / `Sider` / `Content` / `Footer` 骨架，侧栏可折叠 |
+| `Alert` | info / success / warning / error 提示条，支持描述、关闭与操作区 |
+| `Tag` | 语义色、可关闭、可选中标签 |
+| `Avatar` | 图片头像，失败回退文字/图标，圆形或方形 |
+| `Empty` | 空状态，内置线性插图与操作区 |
+| `Spin` | 独立加载指示器，或包裹内容时的遮罩 |
+| `Skeleton` | 标题 / 头像 / 段落占位与微光动画 |
+| `Form` | `createForm` + `Form` / `FormItem`：值、规则、校验与布局 |
+| `Radio` | `Radio` / `RadioGroup`，支持选项数组或子元素、横向/纵向 |
+| `Switch` | `role=switch` 开关，支持尺寸、加载态与文案 |
+| `Slider` | 原生 range 滑块，渐变轨道与步长 |
+| `Rate` | 星级评分，支持半星、再次点击清零与键盘操作 |
+| `Tabs` | line / card 标签页，四向位置与方向键切换 |
+| `Menu` | vertical / inline / horizontal 菜单，支持子菜单 |
+| `Dropdown` | 基于 Popover 的下拉菜单，点击/悬停触发与危险项 |
+| `Drawer` | 四向滑入抽屉，Esc / 遮罩关闭 |
+| `Popover` | 基于 Tooltip 的气泡卡片，标题与可移入内容 |
+| `Descriptions` | 网格描述列表，支持跨列与边框形态 |
+| `List` | antd 风格列表：`dataSource` / `renderItem`、`List.Item` + `List.Item.Meta`、头尾、栅格、分页、加载与空态 |
+| `ListItem` | 条目容器，支持 `actions` / `extra`；`ListItem.Meta` 渲染头像、标题与描述 |
+| `Statistic` | 数值统计，精度、千分位与前后缀 |
+| `Progress` | 线性 / 环形进度条，状态与尺寸 |
+| `Timeline` | 时间轴，语义色、图标与交替布局 |
+| `Collapse` | 折叠面板，手风琴模式与禁用项 |
+| `Upload` | 点击 / 拖拽上传，自定义请求、数量限制与进度 |
+| `Tree` | 可展开树，选中、复选联动与半选态 |
+| `Cascader` | 多列级联选择，支持清空与禁用项 |
+| `TreeSelect` | 触发器 + 下拉树，单选或复选多选 |
+| `Transfer` | 穿梭框，搜索、全选与半选 |
+| `AutoComplete` | 输入过滤候选，键盘上下选择 |
+| `Bubble` / `BubbleList` | 对话气泡与列表：角色对齐、四种外观、逐字输出、生成中动画、自动滚动 |
+| `Sender` | 消息输入框：自动增高、Enter 发送、输入法安全、loading 切停止、可选语音输入 |
+| `Conversations` | 会话列表：分组、选中态、更多操作复用 Dropdown |
+| `Welcome` / `Prompts` | 对话首页欢迎区与提示词卡片组 |
+| `Suggestion` | 快捷回复胶囊组，超出部分收进 Popover |
+| `VideoPlayer` | 封装 `ew-video-player-pro`：进度 / 音量 / 倍速 / 清晰度 / 全屏、自定义按钮，HLS 按需加载 |
+| `AudioPlayer` | 封装 `ew-audio-player`：播放列表、歌词、循环 / 单曲 / 随机模式 |
+| `Segmented` | 分段控制器，radiogroup 语义 + 等宽滑块指示器 |
+| `Carousel` | 轮播：滑动 / 渐隐 / 百叶窗 / 3D 四种效果，`loop` 无缝循环，自动播放、拖拽与四向指示点 |
+| `Result` | 结果页：语义状态或 HTTP 状态码 + 标题 / 描述 / 操作区 |
+| `FloatButton` | 视口悬浮操作按钮，可带 Tooltip，复用 Button |
+| `BackTop` | 滚动超过阈值后出现的回到顶部按钮，复用 FloatButton |
+| `Notification` | 右上角通知卡片堆叠：类型、操作区、key 覆盖、悬停暂停 |
+| `Splitter` | 两栏拖动分栏，separator 支持方向键微调 |
+| `Affix` | 固钉：超过 offsetTop 转 fixed 并保留占位 |
+| `Calendar` | 月历视图，可切月份网格，支持全屏与单元格自定义内容 |
+| `InputOTP` | 分格验证码输入：自动前进、退格回退、粘贴分发、密文 |
+| `Mentions` | 文本域 @ 提及：触发字符过滤、键盘选择、Shift+Enter 换行 |
+| `Anchor` | 锚点导航：滚动高亮、嵌套子项、自定义滚动容器 |
+| `Breadcrumb` | 面包屑：层级路径，支持链接、点击回调与自定义分隔符 |
+| `Watermark` | Canvas 平铺水印：多行文字 / 图片、角度、间距、全屏 |
+| `Masonry` | CSS 多列瀑布流，窄屏自动单列 |
+| `QRCode` | 二维码：qrcode 动态加载，纠错级别、配色、静区、失败降级 |
+| `Tour` | 分步引导：聚光灯高亮、placement 定位、受控步数 |
+| `InputField` / `PasswordField` / `TextareaField` | 单行输入基于 `@ew-color-picker/input`，多行保留原生 textarea 以支持自动增高；共用字段外壳、前后缀、错误与提示 |
+| `Checkbox` | 基于 `@ew-color-picker/checkbox`：三态（`indeterminate`）、JSX label、表单属性 |
+| `ChipGroup` | 受控 Chip / Tab 组，支持角标与 `allowEmpty` |
+| `StatusBadge` | 通用语义徽章（`default` / `muted` / `primary` / `success` / `warning` / `danger`） |
+| `Icon` | 内置 80 个 24×24 描边图标，`name` / `size` / `color` / `spin` / `ariaLabel` |
+| `CodeBlock` | 基于 highlight.js 的代码高亮块（tsx/css/html/json/bash/md），内置复制按钮，令牌主题 |
+| `Select` | 基于 `@ew-color-picker/select`：ARIA listbox、键盘导航、可 teleport 的下拉浮层 |
+| `Tooltip` | 基于 `@ew-color-picker/tooltip` 的文字提示：自动定位、四种触发、主题化浮层 |
+| `Modal` | Portal 挂载、Esc/遮罩关闭、滚动锁定、焦点还原 |
+| `ConfirmHost` + `confirmDialog` | 命令式确认框，返回 `Promise<boolean>` |
+| `Toasts` + `toast` | 基于 ew-message 的命令式提示：`success / error / info / warning`，点击关闭、自动消失 |
+| `Card` | 通用卡片容器：标题区 / 封面 / 内容 / 操作区，PcMobData 移动端卡片基于它 |
+| `DataTable` | 纯 PC 泛型表格：行选择、加载态与空态 |
+| `PcMobData` | 组合组件：宽屏渲染 DataTable，窄屏渲染 Card 列表（支持 `hideOnMobile`） |
+| `Pagination` | 省略号分页，支持每页条数切换、快速跳页、自定义统计与 `itemRender` |
+| `DatePicker` / `TimePicker` / `DateTimePicker` | 自绘日历与时分面板 |
+| `DateRangePicker` | 日期区间：两次点击选起止、区间高亮、悬停预览、年份跳转与可选范围 |
+| `TimeRangePicker` | 时间区间：单面板同时选起止时分，倒序自动交换 |
+| `DateTimeRangePicker` | 日期区间 + 时间区间组合，可只选日期或补全时间 |
+| `ColorPicker` | 基于 [ew-color-picker](https://github.com/eveningwater/ew-color-picker) 封装：色相条 + 饱和度面板 + 预置色板 + HEX 编辑 |
+| `NumberInput` | 基于 `@ew-color-picker/input-number` 的数字输入：步进、精度、边界、变体与状态 |
+| `EWImage` | 懒加载、骨架、失败兜底、点击大图预览（预览由 `ew-viewer` 提供缩放/旋转/翻转/全屏） |
+| `AutoImage` | 长图按比例裁剪 + 悬停放大（`ew-auto-image`，支持 `scale`、`direction`） |
+
+```tsx
+<PcMobData
+  columns={[
+    { key: 'title', title: '标题', field: 'title' },
+    { key: 'status', title: '状态', render: row => <StatusBadge label={row.status} tone="success" /> },
+    { key: 'updated', title: '更新时间', field: 'updated', hideOnMobile: true },
+    { key: 'action', title: '操作', align: 'right', render: row => <Button variant="link">编辑</Button> },
+  ]}
+  data={rows}
+  rowKey={row => row.id}
+  selectable
+  selectedKeys={selected()}
+  onSelect={(key, checked) => toggle(key, checked)}
+/>
+```
+
+`PcMobData` = `DataTable`（宽屏表格）+ `Card`（窄屏卡片）的组合：`hideOnMobile` 的列在卡片中不展示，
+`actionKey`（默认 `action`）列单独渲染到卡片底部，最多展示 `mobileColumnCount`（默认 3）列。
+只想要 PC 表格时直接用 `DataTable`。
+
+## AutoImage 长图裁剪
+
+把长图（聊天截图、漫画、信息长图）按固定比例裁剪，鼠标悬停时按原高度展示光标所在区域。封装 [`ew-auto-image`](https://eveningwater.github.io/ew-viewer/packages/auto-image.html)，厂商类名统一改用组件库令牌配色。
+
+```tsx
+import { AutoImage } from 'ew-solid-ui'
+
+// 默认 16:9 裁剪
+<AutoImage src="/long.png" alt="长图" />
+
+// 更高的裁剪比例，悬停放大跟随纵向位置
+<AutoImage src="/long.png" scale={2} direction="horizontal" />
+```
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `src` | `string` | — | 长图地址（必填） |
+| `scale` | `number` | `16 / 9` | 裁剪宽高比（不是缩放倍数），预览高度 = 宽度 / `scale` |
+| `direction` | `'vertical' \| 'horizontal'` | `'vertical'` | 悬停放大的跟随轴：`vertical` 跟随横向位置，`horizontal` 跟随纵向位置 |
+| `alt` | `string` | 厂商默认值 | 图片描述 |
+| `class` | `string` | — | 挂到宿主元素上的额外类名 |
+
+说明：
+
+- `ew-auto-image@0.0.1` 的 `style.css` 缺少悬停层（`.ew-auto-image-item-show`）的定位与初始隐藏规则，默认会盖住裁剪区；组件库在自身样式中补齐并交给厂商 hover 时切换，见 `src/components/auto-image/auto-image.css`。
+- `src` / `scale` / `direction` 变化会重建厂商实例；包裹的 `div` 就是挂载容器，同一容器可放多个实例。
+- 按需引入时用 `ew-solid-ui/components/auto-image.css`，已包含厂商样式。
+
+## 代码高亮
+
+```tsx
+import { CodeBlock } from 'ew-solid-ui'
+
+<CodeBlock language="tsx" title="TSX" code={source} />
+<CodeBlock language="bash" code="pnpm add ew-solid-ui" />
+<CodeBlock language="json" copyable={false} wrap code={json} />
+
+// 代码过长时折叠，点击头部下方按钮展开 / 收起
+<CodeBlock language="tsx" collapsible code={longSource} />
+<CodeBlock language="tsx" collapsible defaultExpanded maxHeight={320} code={longSource} />
+```
+
+支持 `ts/tsx`、`js/jsx`、`css`、`html/vue/svg`、`json`、`bash`、`markdown`；未注册语言按转义后的纯文本展示。
+颜色全部来自 `--ew-*` 令牌，5 套主题（含墨夜深色）自动适配。
+`collapsible` 折叠态默认高度由 `maxHeight` 控制（默认 200px），底部开关文案随 `LocaleProvider` 切换中英文。
+
+## 无头组件（headless）
+
+```tsx
+import { useSelect, useModal, useDatePicker, useDismiss } from 'ew-solid-ui/headless'
+
+const select = useSelect({
+  options: () => options,
+  value,
+  onChange: setValue,
+})
+
+<div ref={select.setRootRef}>
+  <button {...select.getTriggerProps()}>{select.selected()?.label}</button>
+  <Show when={select.open()}>
+    <ul {...select.getMenuProps()}>
+      <For each={options}>{(option, i) => <li {...select.getItemProps(option, i())}>{option.label}</li>}</For>
+    </ul>
+  </Show>
+</div>
+```
+
+`Modal` / `DatePicker` 等有样式组件本身就是这些 hooks 的封装；`Select` 的交互改由 `@ew-color-picker/select` 提供，
+`useSelect` 仍保留给需要完全自绘下拉的场景。
+
+对话场景的状态机同样在 headless 层：
+
+```tsx
+import { createChat } from 'ew-solid-ui/headless'
+
+const chat = createChat({
+  request: ({ messages, signal }) =>
+    fetch('/api/chat', { method: 'POST', body: JSON.stringify({ messages }), signal })
+      .then(res => res.body!.pipeThrough(new TextDecoderStream())),
+})
+
+await chat.send('你好') // 流式追加到最后一条 assistant 消息
+chat.abort()            // 中止，消息状态置为 done
+```
+
+## 图表（可选包）
+
+图表放在独立包里，ECharts 保持可选：
+
+```bash
+pnpm add ew-solid-charts echarts
+```
+
+```tsx
+import { Chart } from 'ew-solid-charts'
+import 'ew-solid-charts/styles.css'
+
+<Chart
+  type="line"
+  categories={['一月', '二月', '三月']}
+  series={[{ name: '访问量', data: [820, 932, 901] }]}
+  height={280}
+/>
+```
+
+支持六种类型（`line` / `area` / `bar` / `pie` / `donut` / `scatter`），配色与文字自动取自 `--ew-*` 令牌，
+内置 `loading` / `empty` 状态，并提供 `options` 逃生口。安装 `ew-solid-charts` 后，
+`ew-solid-ui/charts` 会转发同一套 API。
+
+## 动效小品（可选包）
+
+小而精的动效组件放在独立包里，零第三方依赖：
+
+```bash
+pnpm add ew-solid-bits
+```
+
+```tsx
+import { CountUp, Marquee, ShinyText } from 'ew-solid-bits'
+import 'ew-solid-bits/styles.css'
+
+<ShinyText>ew-solid-ui</ShinyText>
+<CountUp value={1280} prefix="$" />
+<Marquee content={() => <div>...</div>} />
+```
+
+包含 `ShinyText`、`GradientText`、`Marquee`、`SpotlightCard`、`CountUp`、`Typewriter`，
+`Lottie` 动画播放、`BorderBeam` 边框流光，以及四种动态背景：`AuroraBackground`、`DotGridBackground`、`GridBeamsBackground`、`ParticleField`。Lottie 依赖可选的 `lottie-web`。
+全部由令牌驱动并尊重 `prefers-reduced-motion`；安装后 `ew-solid-ui/bits` 会转发同一套 API。
+
+## 纯函数工具
+
+```ts
+import { cn, parseDate, formatDate, buildCalendar, hexToHsl, readableTextColor } from 'ew-solid-ui'
+```
+
+全部无 DOM、无 Solid 依赖，可在 Node 环境独立单测。颜色工具（`hexToHsl`、`readableTextColor`、
+`getColorBrightness` 等）的实现来自 `@ew-color-picker/utils`，HSL 的 `s / l` 为 0-100。
+
+## 按需引入
+
+```ts
+import { Button } from 'ew-solid-ui'
+// 或
+import { Button } from 'ew-solid-ui/components/button'
+```
+
+## 样式约定
+
+- 所有 CSS 变量以 `--ew-` 前缀命名，定义见 `src/styles/tokens.css`
+- 类名使用 BEM-like：`.ew-{component}`、`.ew-{component}--{modifier}`、`.ew-{component}__{element}`
+- 组件 CSS 中不允许出现硬编码颜色，只能引用 `var(--ew-*)`
+- 组件根节点不依赖全局 reset；需要时可额外引入 `ew-solid-ui/styles/reset.css`
+
+> 关于旧类名别名：首版**不内置** `.btn`、`.modal` 等旧类名。迁移期由宿主工程保留自有 CSS
+> （配合下文的过渡层），避免组件库往全局注入可能冲突的选择器。
+
+## 目录结构
+
+```
+src/
+├── index.ts                # 统一出口
+├── theme/                  # 令牌、预设主题、ThemeProvider、useTheme
+├── locale/                 # LocaleProvider / useLocale / zhCN / enUS
+├── headless/               # useSelect / useModal / useDatePicker / useDismiss / createChat
+├── components/             # 有样式组件（每个目录含 xxx.tsx + xxx.css + index.ts）
+├── utils/                  # cn / color / date 纯函数
+└── styles/                 # tokens.css / themes.css / reset.css
+    └── vendor/             # ew-color-picker 样式（.ewcp- 前缀，pnpm vendor:css 生成）
+examples/                   # 本地示例页（pnpm dev）
+docs/                       # 官方文档站 + 在线 Playground（pnpm docs:dev）
+scripts/                    # build-css.mjs / vendor-color-picker-css.mjs / release.mjs
+```
+
+## 本地开发
+
+```bash
+pnpm install
+pnpm dev            # examples 示例页（默认 http://localhost:5180）
+pnpm docs:dev       # 文档站 + Playground（默认 http://localhost:5181）
+pnpm typecheck
+pnpm test           # vitest 跑 utils / 分页纯函数
+pnpm build          # tsup 产出 dist + 合并样式
+pnpm docs:build     # 构建静态文档站到 docs-dist/，并生成 docs-dist/lib
+```
+
+文档站支持中 / 英切换、5 套主题实时预览、每个组件的示例与 API 表；Playground 提供可交互示例，
+在线编辑器改为在新窗口打开，不再嵌入页面。
+
+`docs:build` 会额外把 `ew-solid-ui`、`ew-solid-pro`、`ew-solid-bits`、`ew-solid-charts` 的 ESM/CSS 产物
+汇总到 `docs-dist/lib`，供 `ew-code-editor` 的 Solid 模板通过 import map 加载（`solid-js` 走 esm.sh）。
+文档站部署后，用 `VITE_EW_SOLID_CDN=https://你的文档域名/lib` 指定实际地址（默认 `https://ew-solid-ui.eveningwater.com/lib`）。
+
+构建产物：
+
+| 文件 | 说明 |
+|---|---|
+| `dist/index.mjs` / `dist/index.cjs` | 主入口（ESM / CJS） |
+| `dist/headless.mjs` | 无头 hooks 入口 |
+| `dist/locale.mjs` | 文案入口（LocaleProvider / zhCN / enUS） |
+| `dist/components/*.mjs` | 按组件引入的入口 |
+| `dist/index.d.ts` | 类型声明 |
+| `dist/styles.css` | 合并后的完整样式（含 ew-color-picker 的 vendor 样式） |
+| `dist/styles/*.css` | tokens / themes / reset 单独引入 |
+| `dist/styles/vendor/*.css` | ew-color-picker 样式（`.ewcp-` 前缀） |
+| `dist/components/*.css` | 单个组件样式（`button` / `field` / `checkbox` / `select` / `color-picker` / `tooltip` / `number-input` 已内联各自 vendor 样式，自包含） |
+
+### 基于 ew-color-picker 的组件
+
+`Button`、`Checkbox`、`Select`、`InputField`、`PasswordField`、`ColorPicker`、`Tooltip`、`NumberInput`、`Toasts` 都不自研交互，
+直接复用对应的 `@ew-color-picker/*` 或 `ew-message` 包（`TextareaField` 保留原生 textarea，因为 vendor 没有多行输入组件）：
+
+- 依赖：`ew-color-picker`、`@ew-color-picker/{core,button,checkbox,select,input,input-number,tooltip,style,utils}`；Toast 另用 `ew-message`
+- 样式通过 `pnpm vendor:css` 从 `@ew-color-picker/style` 生成到 `src/styles/vendor/`，
+  并把 `.ew-` 前缀改写为 `.ewcp-`、`:root` 变量收敛到 `.ewcp-scope`，避免与库内 `.ew-*` 类冲突。
+  产物：`ew-color-picker.css`（面板）、`ew-color-picker-{input,button,checkbox,select,tooltip,input-number}.css`、`ew-message.css`
+- `src/styles/vendor/ew-color-picker-tokens.css` 把全部 `--ewcp-*` 变量桥接到本库 `--ew-*` 令牌，
+  因此 5 套主题（含墨夜深色）无需逐条覆盖即可生效
+- 升级 `ew-color-picker` 后需重新执行 `pnpm vendor:css`（`pnpm build` 已内置该步骤）
+- 面板主题由 `color-picker.css` 完整接管：容器、色相条、滑块、SL 光标、输入框、模式切换、预置色块、
+  清空/确定按钮、禁用与 focus-visible 全部映射到 `--ew-*` 令牌
+
+Solid 包装层只负责生命周期、受控同步，以及把 JSX（`children`、`label`、`renderLabel`）渲染成 DOM 节点；
+vendor 样式按需内联进各自的组件 CSS。
+
+## 发布
+
+`package.json` 里**始终保存稳定版号**，beta 版本发布时临时注入、发布后恢复：
+
+```bash
+pnpm release:beta --version 0.0.0-beta.3   # npm publish --tag beta
+pnpm release:stable                        # npm publish --tag latest
+```
+
+| 版本类型 | dist-tag | 安装命令 |
+|---|---|---|
+| beta | `beta` | `npm install ew-solid-ui@beta` |
+| stable | `latest` | `npm install ew-solid-ui` |
+
+## 从 ew-article-system 迁移
+
+保留业务工程里的组件文件作为过渡层，逐个替换为 re-export，全部验证通过后再删除：
+
+```tsx
+// web/ew-article-system/src/components/Button.tsx
+export { Button } from 'ew-solid-ui'
+export type { ButtonProps } from 'ew-solid-ui'
+```
+
+## 已知待办
+
+- 视觉回归：当前靠 `examples/` 手工验收，后续可接截图对比
+- 文档站与 Playground 目前只做本地预览与静态构建，未接入 CI 发布
+- 发布流程无 CI，`npm publish` 依赖本地脚本
+- 包名 `ew-solid-ui` 是否可用于 npm 发布需最终确认

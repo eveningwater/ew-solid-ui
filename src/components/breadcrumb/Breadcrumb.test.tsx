@@ -1,0 +1,43 @@
+import { fireEvent, render } from '@solidjs/testing-library'
+import { Breadcrumb } from './Breadcrumb'
+
+const items = [
+  { title: '首页', href: '/' },
+  { title: '组件', href: '/components' },
+  { title: '面包屑' },
+]
+
+describe('Breadcrumb', () => {
+  it('渲染全部条目并标记最后一项为当前页', () => {
+    const { getByText, getAllByRole } = render(() => <Breadcrumb items={items} />)
+    expect(getByText('首页')).toBeTruthy()
+    expect(getByText('面包屑')).toBeTruthy()
+    const current = getByText('面包屑')
+    expect(current.getAttribute('aria-current')).toBe('page')
+    expect(getAllByRole('listitem')).toHaveLength(3)
+  })
+
+  it('默认分隔符数量为条目数减一，支持自定义分隔符', () => {
+    const { getAllByText } = render(() => <Breadcrumb items={items} separator=">" />)
+    expect(getAllByText('>')).toHaveLength(2)
+  })
+
+  it('有 href 的条目渲染为链接，点击触发 onClick', () => {
+    const onClick = vi.fn()
+    const { getByText } = render(() => (
+      <Breadcrumb items={[{ title: '文档', href: '/docs', onClick }, { title: '详情' }]} />
+    ))
+    const link = getByText('文档').closest('a') as HTMLAnchorElement
+    expect(link).toBeTruthy()
+    expect(link.getAttribute('href')).toBe('/docs')
+    fireEvent.click(link)
+    expect(onClick).toHaveBeenCalledTimes(1)
+  })
+
+  it('支持自定义无障碍名称', () => {
+    const { getByRole } = render(() => (
+      <Breadcrumb items={[{ title: '首页' }]} ariaLabel="当前位置" />
+    ))
+    expect(getByRole('navigation', { name: '当前位置' })).toBeTruthy()
+  })
+})

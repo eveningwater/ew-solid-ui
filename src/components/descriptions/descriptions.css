@@ -1,0 +1,68 @@
+/* ===== Descriptions ===== */
+
+.ew-descriptions {
+  font-family: inherit;
+  font-size: var(--ew-font-size);
+  color: var(--ew-ink);
+}
+
+.ew-descriptions__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ew-space-3);
+  margin-bottom: var(--ew-space-3);
+}
+
+.ew-descriptions__title {
+  font-size: var(--ew-font-size-lg);
+  font-weight: var(--ew-font-weight-semibold);
+}
+
+.ew-descriptions__grid {
+  display: grid;
+  min-width: 0;
+}
+
+.ew-descriptions__item {
+  display: flex;
+  gap: var(--ew-space-2);
+  min-width: 0;
+  padding: 6px 0;
+}
+
+.ew-descriptions--sm .ew-descriptions__item {
+  padding: 4px 0;
+}
+
+.ew-descriptions__label {
+  flex-shrink: 0;
+  color: var(--ew-muted);
+  white-space: nowrap;
+}
+
+.ew-descriptions__value {
+  flex: 1;
+  min-width: 0;
+  color: var(--ew-ink);
+  word-break: break-word;
+}
+
+/* ---------- 带边框 ---------- */
+
+.ew-descriptions--bordered .ew-descriptions__grid {
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--ew-line);
+  border-radius: var(--ew-radius-md);
+  background: var(--ew-line);
+}
+
+.ew-descriptions--bordered .ew-descriptions__item {
+  padding: 10px 12px;
+  background: var(--ew-card);
+}
+
+.ew-descriptions--sm.ew-descriptions--bordered .ew-descriptions__item {
+  padding: 8px 10px;
+}

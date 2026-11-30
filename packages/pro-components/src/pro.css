@@ -1,0 +1,520 @@
+/* ==========================================================================
+ * ew-solid-pro · ProComponents 样式
+ * 只使用 ew-solid-ui 的 --ew-* 设计令牌，不引入任何第三方 CSS
+ * ========================================================================== */
+
+/* ===== ProCard ===== */
+
+.ew-pro-card {
+  overflow: hidden;
+  border: 1px solid var(--ew-line);
+  border-radius: var(--ew-radius-lg);
+  background: var(--ew-card);
+  color: var(--ew-ink);
+  font-family: inherit;
+  font-size: var(--ew-font-size);
+}
+
+.ew-pro-card--borderless {
+  border-color: transparent;
+}
+
+.ew-pro-card--ghost {
+  border-color: transparent;
+  background: transparent;
+}
+
+.ew-pro-card__cover {
+  overflow: hidden;
+  border-bottom: 1px solid var(--ew-line);
+}
+
+.ew-pro-card__cover > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ew-pro-card__header {
+  display: flex;
+  align-items: center;
+  gap: var(--ew-space-3);
+  padding: var(--ew-space-4);
+}
+
+.ew-pro-card__avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.ew-pro-card__heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.ew-pro-card__title {
+  font-size: var(--ew-font-size-lg);
+  font-weight: var(--ew-font-weight-semibold);
+  line-height: 1.4;
+}
+
+.ew-pro-card__subtitle {
+  margin-top: 2px;
+  color: var(--ew-muted);
+  font-size: var(--ew-font-size-sm);
+}
+
+.ew-pro-card__header-extra {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--ew-space-2);
+}
+
+.ew-pro-card__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ew-space-1);
+  padding: 0 var(--ew-space-4);
+  border-bottom: 1px solid var(--ew-line);
+}
+
+.ew-pro-card__tab {
+  display: inline-flex;
+}
+
+.ew-pro-card__tab button {
+  border-radius: 0;
+  box-shadow: inset 0 -2px 0 transparent;
+  color: var(--ew-muted);
+}
+
+.ew-pro-card__tab.is-active button {
+  box-shadow: inset 0 -2px 0 var(--ew-accent);
+  color: var(--ew-accent);
+  font-weight: var(--ew-font-weight-medium);
+}
+
+.ew-pro-card__body {
+  padding: var(--ew-space-4);
+  min-width: 0;
+}
+
+.ew-pro-card--padding-none .ew-pro-card__body {
+  padding: 0;
+}
+
+.ew-pro-card--padding-sm .ew-pro-card__body {
+  padding: var(--ew-space-3);
+}
+
+.ew-pro-card--padding-lg .ew-pro-card__body {
+  padding: var(--ew-space-5);
+}
+
+.ew-pro-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ew-space-2);
+  padding: var(--ew-space-3) var(--ew-space-4);
+  border-top: 1px solid var(--ew-line);
+}
+
+.ew-pro-card__action {
+  gap: var(--ew-space-1);
+}
+
+.ew-pro-card__action-icon {
+  display: inline-flex;
+  align-items: center;
+}
+
+.ew-pro-card__footer {
+  padding: var(--ew-space-3) var(--ew-space-4);
+  border-top: 1px solid var(--ew-line);
+  background: var(--ew-fill);
+ 	color: var(--ew-muted);
+  font-size: var(--ew-font-size-sm);
+}
+
+/* ===== ProDescriptions ===== */
+
+.ew-pro-descriptions__loading,
+.ew-pro-descriptions__empty {
+  padding: var(--ew-space-4);
+  border: 1px solid var(--ew-line);
+  border-radius: var(--ew-radius-md);
+  background: var(--ew-card);
+}
+
+/* ===== ProForm ===== */
+
+.ew-pro-form__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--ew-pro-form-columns, 2), minmax(0, 1fr));
+  gap: var(--ew-space-4);
+}
+
+.ew-pro-form__cell {
+  min-width: 0;
+}
+
+.ew-pro-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--ew-space-2);
+  margin-top: var(--ew-space-5);
+}
+
+@media (max-width: 720px) {
+  .ew-pro-form__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ew-pro-form__cell {
+    grid-column: span 1 !important;
+  }
+}
+
+/* ===== ProTable ===== */
+
+.ew-pro-table {
+  overflow: hidden;
+  border: 1px solid var(--ew-line);
+  border-radius: var(--ew-radius-lg);
+  background: var(--ew-card);
+  color: var(--ew-ink);
+  font-family: inherit;
+  font-size: var(--ew-font-size);
+}
+
+.ew-pro-table__query {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--ew-space-3);
+  padding: var(--ew-space-4);
+  border-bottom: 1px solid var(--ew-line);
+  background: var(--ew-fill);
+}
+
+.ew-pro-table__query-item {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.ew-pro-table__query-label {
+  display: block;
+  margin-bottom: var(--ew-space-1);
+  color: var(--ew-muted);
+  font-size: var(--ew-font-size-xs);
+}
+
+.ew-pro-table__query-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--ew-space-2);
+}
+
+.ew-pro-table__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ew-space-3);
+  padding: var(--ew-space-3) var(--ew-space-4);
+}
+
+.ew-pro-table__title {
+  font-size: var(--ew-font-size-lg);
+  font-weight: var(--ew-font-weight-semibold);
+}
+
+.ew-pro-table__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ew-space-2);
+}
+
+.ew-pro-table .ew-table__th {
+  background: var(--ew-fill);
+}
+
+.ew-pro-table--middle .ew-table__th,
+.ew-pro-table--middle .ew-table__td {
+  padding: 8px 10px;
+}
+
+.ew-pro-table--small .ew-table__th,
+.ew-pro-table--small .ew-table__td {
+  padding: 4px 8px;
+  font-size: var(--ew-font-size-sm);
+}
+
+.ew-pro-table__footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--ew-space-3) var(--ew-space-4);
+  border-top: 1px solid var(--ew-line);
+}
+
+/* ===== ProList ===== */
+
+.ew-pro-list__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ew-space-3);
+}
+
+.ew-pro-list__heading {
+  display: flex;
+  align-items: center;
+  gap: var(--ew-space-3);
+  min-width: 0;
+}
+
+.ew-pro-list__title {
+  font-size: var(--ew-font-size-lg);
+  font-weight: var(--ew-font-weight-semibold);
+}
+
+.ew-pro-list__toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--ew-space-2);
+}
+
+.ew-pro-list__search {
+  width: 220px;
+}
+
+.ew-pro-list .ew-list__header {
+  background: var(--ew-card);
+}
+
+.ew-list--grid .ew-pro-list__item.ew-list__item {
+  padding: var(--ew-space-4);
+  border: 1px solid var(--ew-line);
+  border-radius: var(--ew-radius-lg);
+  background: var(--ew-card);
+}
+
+.ew-pro-list__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ew-space-1);
+  margin-top: var(--ew-space-2);
+}
+
+.ew-pro-list__content {
+  margin-top: var(--ew-space-3);
+  color: var(--ew-ink-soft);
+  font-size: var(--ew-font-size-sm);
+}
+
+/* ===== ProLayout ===== */
+
+.ew-pro-layout {
+  min-height: 100%;
+}
+
+.ew-pro-layout__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--ew-space-2);
+  padding: var(--ew-space-3) var(--ew-space-2) var(--ew-space-4);
+  font-size: var(--ew-font-size-lg);
+  font-weight: var(--ew-font-weight-semibold);
+}
+
+.ew-pro-layout__logo {
+  display: inline-flex;
+  align-items: center;
+}
+
+.ew-pro-layout__main {
+  min-width: 0;
+}
+
+.ew-pro-layout__header {
+  justify-content: space-between;
+}
+
+.ew-pro-layout__header-title {
+  font-weight: var(--ew-font-weight-semibold);
+}
+
+.ew-pro-layout__header-extra {
+  display: flex;
+  align-items: center;
+  gap: var(--ew-space-2);
+}
+
+.ew-pro-layout__content {
+  padding: var(--ew-space-5);
+}
+
+.ew-pro-layout--dark-sider .ew-pro-layout__brand {
+  color: var(--ew-on-accent);
+}
+
+@media (max-width: 720px) {
+  .ew-pro-layout__content {
+    padding: var(--ew-space-4);
+  }
+}
+
+/* ===== JsonSchemaForm ===== */
+
+.ew-json-form {
+  color: var(--ew-ink);
+  font-family: inherit;
+  font-size: var(--ew-font-size);
+}
+
+.ew-json-form__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--ew-json-form-columns, 2), minmax(0, 1fr));
+  gap: var(--ew-space-4);
+}
+
+.ew-json-form__cell {
+  min-width: 0;
+}
+
+.ew-json-form__cell--full {
+  grid-column: 1 / -1;
+}
+
+.ew-json-form__object {
+  min-width: 0;
+  margin: 0 0 var(--ew-space-4);
+  padding: var(--ew-space-4);
+  border: 1px solid var(--ew-line);
+  border-radius: var(--ew-radius-lg);
+  background: var(--ew-card);
+}
+
+.ew-json-form__object:last-child {
+  margin-bottom: 0;
+}
+
+.ew-json-form__legend {
+  margin-bottom: var(--ew-space-1);
+  padding: 0 var(--ew-space-1);
+  color: var(--ew-ink);
+  font-size: var(--ew-font-size-lg);
+  font-weight: var(--ew-font-weight-semibold);
+}
+
+.ew-json-form__object-desc {
+  margin-bottom: var(--ew-space-3);
+}
+
+.ew-json-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ew-space-1);
+  min-width: 0;
+}
+
+.ew-json-form__label {
+  color: var(--ew-ink-soft);
+  font-size: var(--ew-font-size-sm);
+  font-weight: var(--ew-font-weight-medium);
+}
+
+.ew-json-form__required {
+  margin-left: 2px;
+  color: var(--ew-danger);
+}
+
+.ew-json-form__hint {
+  margin: 0;
+  color: var(--ew-muted);
+  font-size: var(--ew-font-size-xs);
+  line-height: 1.6;
+}
+
+.ew-json-form__error {
+  margin: 0;
+  color: var(--ew-danger);
+  font-size: var(--ew-font-size-xs);
+  line-height: 1.6;
+}
+
+.ew-json-form__array {
+  min-width: 0;
+  padding: var(--ew-space-3);
+  border: 1px solid var(--ew-line);
+  border-radius: var(--ew-radius-lg);
+  background: var(--ew-card);
+}
+
+.ew-json-form__array-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ew-space-2);
+  margin-bottom: var(--ew-space-3);
+}
+
+.ew-json-form__array-title {
+  color: var(--ew-ink-soft);
+  font-size: var(--ew-font-size-sm);
+  font-weight: var(--ew-font-weight-medium);
+}
+
+.ew-json-form__array-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ew-space-2);
+  margin-bottom: var(--ew-space-3);
+  padding: var(--ew-space-3);
+  border: 1px dashed var(--ew-line-strong);
+  border-radius: var(--ew-radius-md);
+  background: var(--ew-paper);
+}
+
+.ew-json-form__array-item:last-child {
+  margin-bottom: 0;
+}
+
+.ew-json-form__array-item-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--ew-space-1);
+}
+
+.ew-json-form__empty {
+  margin: 0;
+  color: var(--ew-muted);
+  font-size: var(--ew-font-size-sm);
+}
+
+.ew-json-form__error-list {
+  margin: 0;
+  padding-left: var(--ew-space-4);
+  font-size: var(--ew-font-size-sm);
+}
+
+.ew-json-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--ew-space-2);
+  margin-top: var(--ew-space-5);
+}
+
+@media (max-width: 720px) {
+  .ew-json-form__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ew-json-form__cell--full {
+    grid-column: span 1;
+  }
+}

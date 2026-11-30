@@ -1,0 +1,10 @@
+node_modules
+dist
+examples-dist
+docs-dist
+tsup.config.bundled_*.mjs
+*.log
+.DS_Store
+.trae
+DESIGN.md
+.trae-html-share-packages

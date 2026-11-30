@@ -1,0 +1,75 @@
+/* ===== ChipGroup ===== */
+
+.ew-chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-family: inherit;
+}
+
+.ew-chip-group--sm {
+  gap: 4px;
+}
+
+.ew-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  border: 1px solid var(--ew-line);
+  border-radius: var(--ew-radius-full);
+  background: var(--ew-card);
+  color: var(--ew-ink-soft);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+
+.ew-chip:hover:not(:disabled) {
+  border-color: var(--ew-accent);
+  color: var(--ew-ink);
+}
+
+.ew-chip:focus-visible {
+  outline: 2px solid var(--ew-accent);
+  outline-offset: 2px;
+}
+
+.ew-chip:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ew-chip--active {
+  border-color: var(--ew-accent);
+  background: var(--ew-accent);
+  color: var(--ew-on-accent);
+}
+
+.ew-chip--active:hover:not(:disabled) {
+  color: var(--ew-on-accent);
+}
+
+.ew-chip__count {
+  padding: 0 6px;
+  border-radius: var(--ew-radius-full);
+  background: var(--ew-accent-soft);
+  color: var(--ew-accent-strong);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.ew-chip--active .ew-chip__count {
+  background: color-mix(in srgb, var(--ew-on-accent) 25%, transparent);
+  color: var(--ew-on-accent);
+}
+
+.ew-chip-group--sm .ew-chip {
+  padding: 2px 10px;
+  font-size: 12px;
+}

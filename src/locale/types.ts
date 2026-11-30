@@ -1,0 +1,213 @@
+/** 组件内置文案字典：所有语言包都必须实现该结构 */
+
+export interface LocaleMessages {
+  pagination: {
+    label: string
+    prev: string
+    next: string
+    info: (total: number, current: number, totalPages: number) => string
+    pageSize: (size: number) => string
+    jumpTo: string
+    page: string
+    jump: string
+  }
+  table: {
+    empty: string
+    loading: string
+    selectAll: string
+    selectRow: string
+  }
+  select: {
+    placeholder: string
+  }
+  modal: {
+    close: string
+  }
+  confirm: {
+    title: string
+    cancel: string
+    confirm: string
+    /** 单按钮提示弹窗的按钮文案 */
+    ok: string
+    infoTitle: string
+    successTitle: string
+    warningTitle: string
+    errorTitle: string
+  }
+  toast: {
+    close: string
+  }
+  codeBlock: {
+    copy: string
+    copied: string
+    expand: string
+    collapse: string
+  }
+  typography: {
+    copy: string
+    copied: string
+  }
+  layout: {
+    collapse: string
+    expand: string
+  }
+  alert: {
+    close: string
+  }
+  tag: {
+    close: string
+  }
+  empty: {
+    description: string
+  }
+  upload: {
+    text: string
+    dragText: string
+    hint: string
+    remove: string
+  }
+  cascader: {
+    placeholder: string
+    empty: string
+  }
+  tree: {
+    empty: string
+  }
+  treeSelect: {
+    placeholder: string
+    selectedPrefix: string
+    clear: string
+  }
+  transfer: {
+    sourceTitle: string
+    targetTitle: string
+    searchPlaceholder: string
+    empty: string
+  }
+  autoComplete: {
+    empty: string
+  }
+  bubble: {
+    loading: string
+    copy: string
+    copied: string
+    backToBottom: string
+  }
+  sender: {
+    placeholder: string
+    send: string
+    cancel: string
+    speech: string
+  }
+  conversations: {
+    more: string
+  }
+  welcome: {
+    title: string
+    description: string
+  }
+  suggestion: {
+    more: string
+  }
+  carousel: {
+    prev: string
+    next: string
+  }
+  notification: {
+    close: string
+  }
+  backTop: {
+    label: string
+  }
+  calendar: {
+    prevYear: string
+    nextYear: string
+    backToMonth: string
+  }
+  otp: {
+    label: (index: number, total: number) => string
+  }
+  mentions: {
+    empty: string
+  }
+  qrcode: {
+    failed: string
+  }
+  tour: {
+    prev: string
+    next: string
+    finish: string
+    step: (current: number, total: number) => string
+  }
+  datePicker: {
+    placeholder: string
+    clear: string
+    clearLabel: string
+    today: string
+    backToDate: string
+    prevMonth: string
+    nextMonth: string
+    prevYearPage: string
+    nextYearPage: string
+    selectYearTitle: string
+    yearUnit: string
+    monthUnit: string
+    yearRange: (start: number, end: number) => string
+    weekdays: readonly string[]
+    startDate: string
+    endDate: string
+    selectStart: string
+    selectEnd: string
+  }
+  timePicker: {
+    placeholder: string
+    hour: string
+    minute: string
+    cancel: string
+    confirm: string
+    start: string
+    end: string
+  }
+  colorPicker: {
+    clear: string
+    confirm: string
+  }
+  image: {
+    placeholder: string
+    preview: string
+    close: string
+  }
+  password: {
+    show: string
+    hide: string
+    /** 强度文案，下标 0-4 */
+    strength: readonly string[]
+  }
+  /** 高级组件（ew-solid-pro）文案 */
+  pro: {
+    search: string
+    reset: string
+    submit: string
+    expand: string
+    collapse: string
+    density: string
+    densityDefault: string
+    densityMiddle: string
+    densitySmall: string
+    /** JSON Schema 表单校验与操作文案 */
+    jsonRequired: (label: string) => string
+    jsonType: (label: string, type: string) => string
+    jsonRange: (label: string, min?: number, max?: number) => string
+    jsonLength: (label: string, min?: number, max?: number) => string
+    jsonPattern: (label: string) => string
+    jsonEmail: (label: string) => string
+    jsonEnum: (label: string) => string
+    jsonItems: (label: string, min?: number, max?: number) => string
+    jsonErrors: (count: number) => string
+    jsonAdd: string
+    jsonRemove: string
+    jsonMoveUp: string
+    jsonMoveDown: string
+    jsonEmpty: string
+  }
+}

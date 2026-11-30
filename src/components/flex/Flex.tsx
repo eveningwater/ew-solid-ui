@@ -1,0 +1,68 @@
+import { splitProps, type JSX } from 'solid-js'
+import { cn } from '../../utils/cn'
+
+export type FlexAlign = 'start' | 'center' | 'end' | 'baseline' | 'stretch'
+export type FlexJustify = 'start' | 'center' | 'end' | 'between' | 'around' | 'evenly'
+
+export interface FlexProps {
+  vertical?: boolean
+  wrap?: boolean
+  /** 间距：数字按 px 处理 */
+  gap?: number | string
+  align?: FlexAlign
+  justify?: FlexJustify
+  /** 自身 flex 简写，用于占满剩余空间 */
+  flex?: number | string
+  inline?: boolean
+  class?: string
+  children?: JSX.Element
+}
+
+const ALIGN: Record<FlexAlign, string> = {
+  start: 'flex-start',
+  center: 'center',
+  end: 'flex-end',
+  baseline: 'baseline',
+  stretch: 'stretch',
+}
+
+const JUSTIFY: Record<FlexJustify, string> = {
+  start: 'flex-start',
+  center: 'center',
+  end: 'flex-end',
+  between: 'space-between',
+  around: 'space-around',
+  evenly: 'space-evenly',
+}
+
+/** 弹性布局：vertical / wrap / gap / align / justify / flex 的薄封装 */
+export function Flex(props: FlexProps) {
+  const [local] = splitProps(props, [
+    'vertical',
+    'wrap',
+    'gap',
+    'align',
+    'justify',
+    'flex',
+    'inline',
+    'class',
+    'children',
+  ])
+
+  return (
+    <div
+      class={cn('ew-flex', local.class)}
+      style={{
+        display: local.inline ? 'inline-flex' : 'flex',
+        'flex-direction': local.vertical ? 'column' : 'row',
+        'flex-wrap': local.wrap ? 'wrap' : undefined,
+        gap: typeof local.gap === 'number' ? `${local.gap}px` : local.gap,
+        'align-items': local.align ? ALIGN[local.align] : undefined,
+        'justify-content': local.justify ? JUSTIFY[local.justify] : undefined,
+        flex: local.flex,
+      }}
+    >
+      {local.children}
+    </div>
+  )
+}

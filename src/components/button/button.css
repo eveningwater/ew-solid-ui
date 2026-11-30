@@ -1,0 +1,102 @@
+/* ===== Button（包装 @ew-color-picker/button） ===== */
+
+/* 宿主节点不参与布局，按钮直接成为父容器的子元素 */
+.ew-btn-host {
+  display: contents;
+}
+
+.ew-btn__content {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ewcp-button {
+  --btn-radius: var(--ew-radius-sm);
+  height: var(--ew-control-md);
+  padding: 0 14px;
+  border-color: var(--ew-line);
+  font-size: var(--ew-font-size);
+}
+
+.ewcp-button:focus-visible {
+  outline: 2px solid var(--ew-accent);
+  outline-offset: 2px;
+}
+
+.ewcp-button--small {
+  height: var(--ew-control-sm);
+  padding: 0 11px;
+}
+
+.ewcp-button--large {
+  height: var(--ew-control-lg);
+  padding: 0 19px;
+}
+
+/* ---------- 各变体的文字色（vendor 基类不带颜色，避免覆盖变体） ---------- */
+
+.ewcp-button--default {
+  color: var(--ew-ink-soft);
+}
+
+.ewcp-button--default:hover {
+  border-color: var(--ew-accent);
+  color: var(--ew-accent-strong);
+}
+
+.ewcp-button--primary {
+  border-color: var(--ew-accent);
+  color: var(--ew-on-accent);
+}
+
+.ewcp-button--primary:hover {
+  border-color: var(--ew-accent-strong);
+  background: var(--ew-accent-strong);
+  color: var(--ew-on-accent);
+}
+
+.ewcp-button--danger {
+  color: var(--ew-on-accent);
+}
+
+.ewcp-button--danger:hover {
+  border-color: var(--ew-danger-strong);
+  background: var(--ew-danger-strong);
+  color: var(--ew-on-accent);
+}
+
+.ewcp-button--ghost {
+  border-color: var(--ew-line);
+  color: var(--ew-ink-soft);
+}
+
+.ewcp-button--ghost:hover {
+  border-color: var(--ew-accent);
+  background: var(--ew-accent-soft);
+  color: var(--ew-accent-strong);
+}
+
+.ewcp-button--link {
+  color: var(--ew-accent-strong);
+}
+
+.ewcp-button--link:hover {
+  color: var(--ew-accent);
+}
+
+/* 禁用态统一用透明度，保留变体色 */
+.ewcp-button:disabled,
+.ewcp-button--disabled {
+  border-color: var(--ew-line);
+  background: var(--ew-fill);
+  color: var(--ew-muted);
+}
+
+.ewcp-button--primary:disabled,
+.ewcp-button--danger:disabled,
+.ewcp-button--ghost:disabled {
+  border-color: var(--ew-line);
+  background: var(--ew-fill-strong);
+  color: var(--ew-muted);
+}

@@ -1,0 +1,32 @@
+/* ===== Checkbox（包装 @ew-color-picker/checkbox） ===== */
+
+.ew-checkbox-host {
+  display: contents;
+}
+
+.ew-checkbox__label-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ewcp-checkbox {
+  --checkbox-box-size: 16px;
+  --checkbox-box-radius: var(--ew-radius-sm);
+  --checkbox-gap: 8px;
+  --checkbox-font-size: 13px;
+  color: var(--ew-ink-soft);
+}
+
+.ewcp-checkbox__input:focus-visible + .ewcp-checkbox__box {
+  box-shadow: 0 0 0 2px var(--ew-accent-soft);
+}
+
+.ewcp-checkbox__check-icon,
+.ewcp-checkbox__indeterminate-icon {
+  color: var(--ew-on-accent);
+}
+
+.ewcp-checkbox--disabled {
+  opacity: 0.6;
+}

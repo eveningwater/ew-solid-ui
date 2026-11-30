@@ -1,0 +1,198 @@
+/* ===== NumberInput（包装 @ew-color-picker/input-number） ===== */
+
+.ew-number-field {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  font-family: inherit;
+  font-size: var(--ew-font-size);
+  color: var(--ew-ink);
+}
+
+/* 把 vendor 的私有变量接到组件库令牌 */
+.ew-number-field .ewcp-input-number {
+  --input-number-border-width: 1px;
+  --input-number-radius: var(--ew-radius-sm);
+  --input-number-height: var(--ew-control-md);
+  --input-number-height-sm: var(--ew-control-sm);
+  --input-number-height-lg: var(--ew-control-lg);
+  --input-number-input-padding: 0 10px;
+  --input-number-input-font-size: 13px;
+  --input-number-buttons-width: 26px;
+  --input-number-icon-size: 9px;
+
+  border-color: var(--ew-line);
+  background: var(--ew-card);
+  color: var(--ew-ink);
+  transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+}
+
+.ew-number-field .ewcp-input-number:hover {
+  border-color: var(--ew-line-strong);
+}
+
+.ew-number-field .ewcp-input-number:focus-within {
+  border-color: var(--ew-accent);
+  box-shadow: 0 0 0 2px var(--ew-accent-soft);
+}
+
+.ew-number-field .ewcp-input-number__input {
+  color: var(--ew-ink);
+  font-family: inherit;
+}
+
+.ew-number-field .ewcp-input-number__input::placeholder {
+  color: var(--ew-muted);
+}
+
+.ew-number-field .ewcp-input-number__buttons {
+  border-left-color: var(--ew-line);
+  background: var(--ew-card);
+}
+
+.ew-number-field .ewcp-input-number__button {
+  color: var(--ew-muted);
+  background: transparent;
+}
+
+.ew-number-field .ewcp-input-number__button:hover:not(:disabled) {
+  background: var(--ew-accent-soft);
+  color: var(--ew-accent-strong);
+}
+
+.ew-number-field .ewcp-input-number__button:active:not(:disabled) {
+  background: var(--ew-accent-soft);
+}
+
+.ew-number-field .ewcp-input-number__button--up {
+  border-bottom-color: var(--ew-line);
+}
+
+.ew-number-field .ewcp-input-number__button:disabled {
+  color: var(--ew-line-strong);
+  background: transparent;
+}
+
+/* 横向步进 */
+.ew-number-field .ewcp-input-number--horizontal {
+  border-radius: var(--ew-radius-sm);
+}
+
+.ew-number-field .ewcp-input-number--horizontal:focus-within {
+  border-color: var(--ew-accent);
+  box-shadow: 0 0 0 2px var(--ew-accent-soft);
+}
+
+.ew-number-field .ewcp-input-number--horizontal .ewcp-input-number__button:hover:not(:disabled) {
+  background: var(--ew-accent-soft);
+  color: var(--ew-accent-strong);
+}
+
+.ew-number-field .ewcp-input-number--horizontal .ewcp-input-number__button--down {
+  border-right-color: var(--ew-line);
+  border-bottom: none;
+}
+
+.ew-number-field .ewcp-input-number--horizontal .ewcp-input-number__button--up {
+  border-left-color: var(--ew-line);
+  border-bottom: none;
+}
+
+/* 前后缀 */
+.ew-number-field .ewcp-input-number__prefix,
+.ew-number-field .ewcp-input-number__suffix {
+  color: var(--ew-muted);
+  font-size: 13px;
+}
+
+.ew-number-field .ewcp-input-number__addon {
+  background: var(--ew-fill);
+  color: var(--ew-ink-soft);
+  font-size: 13px;
+}
+
+.ew-number-field .ewcp-input-number__addon--before {
+  border-right-color: var(--ew-line);
+}
+
+/* 清除按钮 */
+.ew-number-field .ewcp-input-number__clear {
+  background: var(--ew-line-strong);
+  color: var(--ew-card);
+}
+
+.ew-number-field .ewcp-input-number__clear:hover {
+  background: var(--ew-muted);
+}
+
+/* 变体 */
+.ew-number-field .ewcp-input-number--filled {
+  background: var(--ew-fill);
+  border-color: transparent;
+}
+
+.ew-number-field .ewcp-input-number--filled:focus-within {
+  background: var(--ew-card);
+  border-color: var(--ew-accent);
+}
+
+.ew-number-field .ewcp-input-number--borderless {
+  background: transparent;
+  border-color: transparent;
+}
+
+.ew-number-field .ewcp-input-number--borderless:focus-within {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.ew-number-field .ewcp-input-number--underlined {
+  background: transparent;
+  border-width: 0 0 1px 0;
+  border-radius: 0;
+}
+
+/* 状态 */
+.ew-number-field .ewcp-input-number--error,
+.ew-number-field .ewcp-input-number--error:focus-within {
+  border-color: var(--ew-danger);
+  box-shadow: 0 0 0 2px var(--ew-danger-soft);
+}
+
+.ew-number-field .ewcp-input-number--warning,
+.ew-number-field .ewcp-input-number--warning:focus-within {
+  border-color: var(--ew-warn);
+  box-shadow: 0 0 0 2px var(--ew-warn-soft);
+}
+
+/* 只读 / 禁用 */
+.ew-number-field .ewcp-input-number--readonly,
+.ew-number-field .ewcp-input-number--disabled {
+  background: var(--ew-fill-strong);
+  border-color: var(--ew-line);
+  cursor: not-allowed;
+}
+
+.ew-number-field .ewcp-input-number--disabled .ewcp-input-number__input {
+  color: var(--ew-muted);
+  cursor: not-allowed;
+}
+
+/* 拨轮模式 */
+.ew-number-field .ewcp-input-number--spinner {
+  border: none;
+  background: transparent;
+}
+
+.ew-number-field .ewcp-input-number__spinner-item {
+  color: var(--ew-muted);
+  font-size: 13px;
+}
+
+.ew-number-field .ewcp-input-number__spinner-item:hover {
+  color: var(--ew-accent-strong);
+}
+
+.ew-number-field .ewcp-input-number__spinner-item--active {
+  color: var(--ew-ink);
+}

@@ -1,0 +1,35 @@
+/* ===== Avatar ===== */
+
+.ew-avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--ew-fill-strong);
+  color: var(--ew-ink-soft);
+  font-family: inherit;
+  font-weight: var(--ew-font-weight-medium);
+  line-height: 1;
+  vertical-align: middle;
+  user-select: none;
+}
+
+.ew-avatar--square {
+  border-radius: var(--ew-radius-sm);
+}
+
+.ew-avatar__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ew-avatar__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ew-muted);
+}

@@ -1,0 +1,467 @@
+/* ==========================================================================
+ * ColorPicker（包装 ew-color-picker）
+ * 面板样式全部走 --ew-* 令牌，5 套主题（含墨夜深色）自动适配。
+ * 选择器统一以 .ew-color-field 收口，避免影响库外同名类。
+ * ========================================================================== */
+
+.ew-color-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  font-family: inherit;
+  font-size: var(--ew-font-size);
+  color: var(--ew-ink);
+}
+
+.ew-color-field__label {
+  color: var(--ew-ink-soft);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.ew-color-field__body {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+}
+
+.ew-color-field--disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------
+ * 1. 尺寸与圆角：把面板内的私有变量接到组件库令牌
+ * ------------------------------------------------------------------ */
+
+.ew-color-field .ewcp-scope {
+  --container-padding: 12px;
+  --container-margin-top: 8px;
+  --container-radius: var(--ew-radius-lg);
+  --content-gap: 10px;
+  --panel-radius: var(--ew-radius-sm);
+  --slider-gap: 8px;
+  --slider-width-v: 14px;
+  --slider-height-h: 14px;
+  --slider-hue-top-margin: 10px;
+
+  --input-height: var(--ew-control-sm);
+  --input-line-height: var(--ew-control-sm);
+  --input-font-size: 13px;
+  --input-padding: 0 8px;
+  --input-radius: var(--ew-radius-sm);
+
+  --default-input-height: var(--ew-control-sm);
+  --default-input-padding: 0 8px;
+  --default-input-font-size: 12px;
+
+  --input-number-height: var(--ew-control-sm);
+  --input-number-border-width: 1px;
+  --input-number-radius: var(--ew-radius-sm);
+  --input-number-input-font-size: 12px;
+
+  --select-height: var(--ew-control-sm);
+  --select-border-width: 1px;
+  --select-radius: var(--ew-radius-sm);
+  --select-font-size: 12px;
+
+  --btn-min-width: 64px;
+  --btn-font-size: 13px;
+  --btn-radius: var(--ew-radius-sm);
+
+  --predefine-item-size: 20px;
+  --predefine-item-radius: var(--ew-radius-sm);
+  --predefine-gap: 6px;
+  --predefine-margin-top: 10px;
+  --predefine-font-size: 12px;
+
+  --drop-container-margin-top: 10px;
+  --drop-container-padding-top: 8px;
+  --bottom-row-gap: 8px;
+  --bottom-row-margin-top: 8px;
+
+  --mode-container-gap: 6px;
+  --mode-container-padding: 6px;
+  --mode-container-radius: var(--ew-radius-sm);
+  --mode-btn-radius: var(--ew-radius-sm);
+  --mode-text-font-size: 13px;
+
+  --hsl-input-height: var(--ew-control-sm);
+  --gradient-bar-radius: var(--ew-radius-full);
+  --gradient-text-font-size: 12px;
+  --gradient-btn-font-size: 12px;
+  --gradient-label-font-size: 12px;
+}
+
+/* ------------------------------------------------------------------
+ * 2. 面板容器
+ * ------------------------------------------------------------------ */
+
+.ew-color-field .ewcp-color-picker-panel-container {
+  z-index: var(--ew-z-popover);
+  border: 1px solid var(--ew-line);
+  border-radius: var(--ew-radius-lg);
+  background: var(--ew-card);
+  box-shadow: var(--ew-shadow-lg);
+  color: var(--ew-ink);
+}
+
+.ew-color-field .ewcp-color-picker-panel {
+  border-radius: var(--ew-radius-sm);
+  box-shadow: inset 0 0 0 1px var(--ew-line);
+}
+
+/* 色相条 / alpha 条：细长圆角 + 内描边，保证浅色纸面上也有边界 */
+.ew-color-field .ewcp-color-picker-slider-bar,
+.ew-color-field .ewcp-color-picker-alpha-slider-bar {
+  border-radius: var(--ew-radius-full);
+  box-shadow: inset 0 0 0 1px var(--ew-line-strong);
+}
+
+.ew-color-field .ewcp-color-picker-slider,
+.ew-color-field .ewcp-color-picker-alpha-slider-wrapper {
+  border-radius: var(--ew-radius-full);
+}
+
+/* 滑块：纸色圆片 + 柔和投影，深色主题自动跟随 */
+.ew-color-field .ewcp-color-picker-slider-thumb,
+.ew-color-field .ewcp-color-picker-alpha-slider-thumb {
+  border: 1px solid var(--ew-line-strong);
+  border-radius: var(--ew-radius-full);
+  background: var(--ew-card);
+  box-shadow: var(--ew-shadow-sm);
+}
+
+.ew-color-field .ewcp-color-picker-slider-thumb:hover,
+.ew-color-field .ewcp-color-picker-alpha-slider-thumb:hover {
+  border-color: var(--ew-accent);
+}
+
+/* SL 面板光标：白环 + 深影，任何底色上都清晰 */
+.ew-color-field .ewcp-color-picker-panel-cursor {
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--ew-ink);
+  border-radius: var(--ew-radius-full);
+  box-shadow: 0 0 0 3px var(--ew-card), 0 0 0 4px var(--ew-line-strong);
+}
+
+/* ------------------------------------------------------------------
+ * 3. 输入区（hex / rgb / hsl）
+ * ------------------------------------------------------------------ */
+
+.ew-color-field .ewcp-color-picker-input,
+.ew-color-field .ewcp-color-picker-input-default,
+.ew-color-field .ewcp-input,
+.ew-color-field .ewcp-input-number,
+.ew-color-field .ewcp-select {
+  border: 1px solid var(--ew-line);
+  border-radius: var(--ew-radius-sm);
+  background: var(--ew-fill);
+  color: var(--ew-ink);
+  font-family: inherit;
+  transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+}
+
+.ew-color-field .ewcp-color-picker-input:hover,
+.ew-color-field .ewcp-color-picker-input-default:hover,
+.ew-color-field .ewcp-input:hover,
+.ew-color-field .ewcp-input-number:hover,
+.ew-color-field .ewcp-select:hover {
+  border-color: var(--ew-line-strong);
+  background: var(--ew-card);
+}
+
+.ew-color-field .ewcp-color-picker-input:focus,
+.ew-color-field .ewcp-color-picker-input-default:focus,
+.ew-color-field .ewcp-input:focus,
+.ew-color-field .ewcp-input-number:focus-within,
+.ew-color-field .ewcp-select:focus-within {
+  border-color: var(--ew-accent);
+  background: var(--ew-card);
+  box-shadow: 0 0 0 2px var(--ew-accent-soft);
+}
+
+.ew-color-field .ewcp-color-picker-input-label,
+.ew-color-field .ewcp-color-picker-inputs-label {
+  color: var(--ew-muted);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.ew-color-field .ewcp-color-picker-input-number__buttons,
+.ew-color-field .ewcp-input-number__buttons {
+  border-left: 1px solid var(--ew-line);
+  color: var(--ew-muted);
+}
+
+.ew-color-field .ewcp-color-picker-drop-container {
+  border-top: 1px solid var(--ew-line);
+}
+
+/* 禁用态 */
+.ew-color-field .ewcp-color-picker-input:disabled,
+.ew-color-field .ewcp-color-picker-input-default:disabled,
+.ew-color-field .ewcp-input:disabled,
+.ew-color-field .ewcp-input--disabled,
+.ew-color-field .ewcp-input-number-input:disabled,
+.ew-color-field .ewcp-color-picker-box-disabled {
+  background: var(--ew-fill-strong);
+  border-color: var(--ew-line);
+  color: var(--ew-muted);
+  cursor: not-allowed;
+}
+
+/* ------------------------------------------------------------------
+ * 4. 颜色模式 / 取色器 / 复制
+ * ------------------------------------------------------------------ */
+
+.ew-color-field .ewcp-color-picker-mode-container,
+.ew-color-field .ewcp-color-mode-container {
+  border: 1px solid var(--ew-line);
+  border-radius: var(--ew-radius-sm);
+  background: var(--ew-fill);
+}
+
+.ew-color-field .ewcp-color-picker-mode-text,
+.ew-color-field .ewcp-color-mode-title {
+  color: var(--ew-ink-soft);
+  font-weight: 600;
+}
+
+.ew-color-field .ewcp-color-picker-mode-up-btn,
+.ew-color-field .ewcp-color-picker-mode-down-btn {
+  border: 1px solid var(--ew-line);
+  border-radius: var(--ew-radius-sm);
+  background: var(--ew-card);
+  color: var(--ew-ink-soft);
+}
+
+.ew-color-field .ewcp-color-picker-mode-up-btn:hover,
+.ew-color-field .ewcp-color-picker-mode-down-btn:hover {
+  border-color: var(--ew-accent);
+  color: var(--ew-accent-strong);
+  background: var(--ew-accent-soft);
+}
+
+.ew-color-field .ewcp-color-mode-container .ewcp-color-mode-up,
+.ew-color-field .ewcp-color-mode-container .ewcp-color-mode-down {
+  border-color: var(--ew-muted) transparent transparent;
+}
+
+.ew-color-field .ewcp-color-mode-container .ewcp-color-mode-up {
+  border-color: transparent transparent var(--ew-muted);
+}
+
+.ew-color-field .ewcp-color-picker-eyedropper-btn,
+.ew-color-field .ewcp-color-picker-copy-btn {
+  border: 1px solid var(--ew-line);
+  border-radius: var(--ew-radius-sm);
+  background: var(--ew-card);
+  color: var(--ew-ink-soft);
+}
+
+.ew-color-field .ewcp-color-picker-eyedropper-btn:hover,
+.ew-color-field .ewcp-color-picker-copy-btn:hover {
+  border-color: var(--ew-accent);
+  color: var(--ew-accent-strong);
+}
+
+.ew-color-field .ewcp-color-picker-copy-tip {
+  border-radius: var(--ew-radius-sm);
+  background: var(--ew-ink);
+  color: var(--ew-card);
+  font-size: 12px;
+}
+
+/* ------------------------------------------------------------------
+ * 5. 操作按钮
+ * ------------------------------------------------------------------ */
+
+.ew-color-field .ewcp-button,
+.ew-color-field .ewcp-color-picker-drop-btn {
+  height: var(--ew-control-sm);
+  padding: 0 12px;
+  border: 1px solid var(--ew-line);
+  border-radius: var(--ew-radius-sm);
+  background: var(--ew-card);
+  color: var(--ew-ink-soft);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+}
+
+.ew-color-field .ewcp-button:hover,
+.ew-color-field .ewcp-color-picker-drop-btn:hover {
+  border-color: var(--ew-accent);
+  background: var(--ew-accent-soft);
+  color: var(--ew-accent-strong);
+}
+
+.ew-color-field .ewcp-button:focus-visible,
+.ew-color-field .ewcp-color-picker-drop-btn:focus-visible,
+.ew-color-field .ewcp-color-picker-predefine-color:focus-visible,
+.ew-color-field .ewcp-color-picker-box:focus-visible {
+  outline: 2px solid var(--ew-accent);
+  outline-offset: 2px;
+}
+
+.ew-color-field .ewcp-color-picker-clear-btn {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ew-accent-strong);
+  padding: 0 4px;
+}
+
+.ew-color-field .ewcp-color-picker-clear-btn:hover {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ew-accent);
+}
+
+.ew-color-field .ewcp-color-picker-sure-btn,
+.ew-color-field .ewcp-button--primary {
+  border-color: var(--ew-accent);
+  background: var(--ew-accent);
+  color: var(--ew-on-accent);
+}
+
+.ew-color-field .ewcp-color-picker-sure-btn:hover,
+.ew-color-field .ewcp-button--primary:hover {
+  border-color: var(--ew-accent-strong);
+  background: var(--ew-accent-strong);
+  color: var(--ew-on-accent);
+}
+
+.ew-color-field .ewcp-color-picker-sure-btn:active,
+.ew-color-field .ewcp-button--primary:active {
+  transform: translateY(1px);
+}
+
+.ew-color-field .ewcp-button--text {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ew-accent-strong);
+}
+
+.ew-color-field .ewcp-button--text:hover {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ew-accent);
+}
+
+.ew-color-field .ewcp-button:disabled,
+.ew-color-field .ewcp-button--disabled {
+  border-color: var(--ew-line);
+  background: var(--ew-fill-strong);
+  color: var(--ew-muted);
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ------------------------------------------------------------------
+ * 6. 预置色块
+ * ------------------------------------------------------------------ */
+
+.ew-color-field .ewcp-color-picker-predefine-color {
+  border: 1px solid var(--ew-line-strong);
+  border-radius: var(--ew-radius-sm);
+  transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+
+.ew-color-field .ewcp-color-picker-predefine-color-item {
+  border-radius: 2px;
+}
+
+.ew-color-field
+  .ewcp-color-picker-predefine-color:not(
+    .ewcp-color-picker-predefine-color-disabled
+  ):hover {
+  opacity: 1;
+  transform: scale(1.12);
+  border-color: var(--ew-accent);
+}
+
+.ew-color-field .ewcp-color-picker-predefine-color-active {
+  border-color: var(--ew-accent);
+  box-shadow: 0 0 0 2px var(--ew-accent-soft), 0 0 0 3px var(--ew-accent);
+}
+
+.ew-color-field .ewcp-color-picker-predefine-color.ewcp-color-picker-predefine-color-disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ------------------------------------------------------------------
+ * 7. 触发色块（面板外）
+ * ------------------------------------------------------------------ */
+
+.ew-color-field .ewcp-color-picker-box {
+  border: 1px solid var(--ew-line-strong);
+  border-radius: var(--ew-radius-sm);
+  background: var(--ew-card);
+  color: var(--ew-ink-soft);
+  box-shadow: var(--ew-shadow-sm);
+}
+
+.ew-color-field .ewcp-color-picker-box:hover {
+  border-color: var(--ew-accent);
+  box-shadow: 0 0 0 2px var(--ew-accent-soft);
+}
+
+.ew-color-field .ewcp-color-picker-box:active {
+  border-color: var(--ew-accent-strong);
+  box-shadow: 0 0 0 2px var(--ew-accent-soft);
+}
+
+.ew-color-field .ewcp-color-picker-box.is-disabled {
+  background: var(--ew-fill-strong);
+  border-color: var(--ew-line);
+  opacity: 0.7;
+}
+
+.ew-color-field .ewcp-color-picker-no {
+  border-color: var(--ew-line-strong);
+  border-radius: var(--ew-radius-sm);
+  background: var(--ew-card);
+  color: var(--ew-muted);
+}
+
+/* ------------------------------------------------------------------
+ * 8. 墨夜深色微调：加深投影、压暗棋盘格与面板光圈
+ * ------------------------------------------------------------------ */
+
+[data-theme='ink'] .ew-color-field .ewcp-color-picker-panel-container {
+  background: var(--ew-card);
+  border-color: var(--ew-line-strong);
+}
+
+[data-theme='ink'] .ew-color-field .ewcp-color-picker-panel {
+  box-shadow: inset 0 0 0 1px var(--ew-line-strong);
+}
+
+[data-theme='ink'] .ew-color-field .ewcp-color-picker-alpha-slider-wrapper,
+[data-theme='ink'] .ew-color-field .ewcp-color-picker-predefine-color.ewcp-color-picker-has-alpha {
+  opacity: 0.85;
+}
+
+[data-theme='ink'] .ew-color-field .ewcp-color-picker-slider-thumb,
+[data-theme='ink'] .ew-color-field .ewcp-color-picker-alpha-slider-thumb {
+  background: var(--ew-card);
+  border-color: var(--ew-line-strong);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+[data-theme='ink'] .ew-color-field .ewcp-color-picker-panel-cursor {
+  border-color: var(--ew-fill-strong);
+  box-shadow: 0 0 0 3px var(--ew-card), 0 0 0 4px var(--ew-line-strong);
+}
+
+[data-theme='ink'] .ew-color-field .ewcp-color-picker-panel-container {
+  box-shadow: var(--ew-shadow-lg);
+}

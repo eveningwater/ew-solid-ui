@@ -1,0 +1,46 @@
+/* ===== Welcome（欢迎区） ===== */
+
+.ew-welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ew-space-2);
+  box-sizing: border-box;
+  padding: var(--ew-space-6) var(--ew-space-4);
+  text-align: center;
+  font-family: inherit;
+  color: var(--ew-ink);
+}
+
+.ew-welcome__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: var(--ew-space-1);
+  border-radius: var(--ew-radius-full);
+  background: var(--ew-accent-soft);
+  color: var(--ew-accent-strong);
+}
+
+.ew-welcome__title {
+  font-size: var(--ew-font-size-xl);
+  font-weight: var(--ew-font-weight-semibold);
+  line-height: 1.4;
+}
+
+.ew-welcome__description {
+  max-width: 520px;
+  color: var(--ew-muted);
+  font-size: var(--ew-font-size);
+  line-height: var(--ew-line-height);
+}
+
+.ew-welcome__extra {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--ew-space-2);
+  margin-top: var(--ew-space-2);
+}

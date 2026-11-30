@@ -1,0 +1,39 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "preserve",
+    "jsxImportSource": "solid-js",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+    "allowSyntheticDefaultImports": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "baseUrl": ".",
+    "paths": {
+      "ew-solid-ui": ["./src/index.ts"],
+      "ew-solid-ui/headless": ["./src/headless/index.ts"],
+      "ew-solid-ui/locale": ["./src/locale/index.ts"],
+      "ew-solid-ui/charts": ["./src/charts/index.ts"],
+      "ew-solid-charts": ["./packages/ew-solid-charts/src/index.ts"],
+      "ew-solid-bits": ["./packages/ew-solid-bits/src/index.ts"],
+      "ew-solid-pro": ["./packages/pro-components/src/index.ts"]
+    },
+    "types": ["vitest/globals"]
+  },
+  "include": [
+    "src",
+    "examples",
+    "docs",
+    "packages/ew-solid-charts/src",
+    "packages/ew-solid-bits/src",
+    "packages/pro-components/src",
+    "vite.config.ts",
+    "docs/vite.config.ts",
+    "tsup.config.ts",
+    "vitest.config.ts"
+  ]
+}

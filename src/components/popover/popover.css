@@ -1,0 +1,40 @@
+/* ===== Popover ===== */
+
+.ew-popover-trigger {
+  display: inline-flex;
+}
+
+/* 外层由厂商 popper 承载定位，这里只重置外观 */
+.ew-popover-popper,
+.ew-popover-popper.ewcp-tooltip {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  max-width: 360px;
+}
+
+.ew-popover {
+  min-width: 160px;
+  max-width: 320px;
+  padding: 10px 12px;
+  border: 1px solid var(--ew-line);
+  border-radius: var(--ew-radius-md);
+  background: var(--ew-card);
+  color: var(--ew-ink);
+  font-family: inherit;
+  font-size: var(--ew-font-size);
+  line-height: 1.6;
+  text-align: left;
+  white-space: normal;
+  box-shadow: var(--ew-shadow-lg);
+}
+
+.ew-popover__title {
+  margin-bottom: 4px;
+  font-weight: var(--ew-font-weight-semibold);
+}
+
+.ew-popover__content {
+  color: var(--ew-ink-soft);
+}

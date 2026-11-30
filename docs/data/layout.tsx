@@ -1,0 +1,1871 @@
+import { For, createSignal } from 'solid-js'
+import {
+  Affix,
+  Anchor,
+  Breadcrumb,
+  Button,
+  Card,
+  Col,
+  Divider,
+  Flex,
+  Layout,
+  LayoutContent,
+  LayoutFooter,
+  LayoutHeader,
+  LayoutSider,
+  Masonry,
+  Row,
+  Space,
+  Splitter,
+  StatusBadge,
+  Text,
+  Title,
+} from 'ew-solid-ui'
+import { useDocLang, useDocT } from '../demo-i18n'
+import type { DocEntry } from '../types'
+
+const box = {
+  display: 'flex',
+  'align-items': 'center',
+  'justify-content': 'center',
+  'min-height': '52px',
+  'border-radius': '8px',
+  background: 'var(--ew-fill)',
+  color: 'var(--ew-muted)',
+  'font-size': '13px',
+}
+
+function SpaceDemo() {
+  const t = useDocT()
+  return (
+    <div class="doc-col">
+      <Space>
+        <Button size="sm">{t('Button', '按钮')}</Button>
+        <Button size="sm" variant="ghost">
+          {t('Button', '按钮')}
+        </Button>
+        <Button size="sm" variant="link">
+          {t('Link', '链接')}
+        </Button>
+      </Space>
+      <Space size="lg" split={<Divider direction="vertical" />}>
+        <Text>{t('Docs', '文档')}</Text>
+        <Text>{t('Tutorials', '教程')}</Text>
+        <Text>{t('Community', '社区')}</Text>
+      </Space>
+      <Space direction="vertical" size="sm" align="start">
+        <StatusBadge label={t('Vertical stack', '垂直排列')} tone="primary" />
+        <StatusBadge label="gap = sm" tone="success" />
+      </Space>
+    </div>
+  )
+}
+
+/* ---------------- Space 额外示例 ---------------- */
+
+function SpaceAlignDemo() {
+  const t = useDocT()
+  return (
+    <div class="doc-col">
+      <Space size="lg" align="end">
+        <div style={{ ...box, 'min-height': '0', height: '44px', width: '88px' }}>44px</div>
+        <div style={{ ...box, 'min-height': '0', height: '68px', width: '88px' }}>68px</div>
+        <div style={{ ...box, 'min-height': '0', height: '52px', width: '88px' }}>52px</div>
+      </Space>
+      <Space size={20} align="baseline">
+        <Text>{t('Baseline aligned', '基线对齐')}</Text>
+        <Text strong>{t('Bold text', '加粗文字')}</Text>
+        <StatusBadge label={t('Badge', '徽章')} tone="primary" />
+      </Space>
+      <div class="doc-note">
+        {t(
+          'A numeric size is treated as px; align controls cross-axis alignment (start / center / end / baseline / stretch).',
+          'size 传数字时按 px 计算间距；align 控制交叉轴对齐（start / center / end / baseline / stretch）。',
+        )}
+      </div>
+    </div>
+  )
+}
+
+function SpaceWrapDemo() {
+  const t = useDocT()
+  const tags = () => [
+    t('Design', '设计'),
+    t('Engineering', '研发'),
+    t('QA', '测试'),
+    t('Operations', '运营'),
+    t('Marketing', '市场'),
+    t('Support', '客服'),
+    t('Data', '数据'),
+    t('Security', '安全'),
+  ]
+
+  return (
+    <div class="doc-col">
+      <div style={{ 'max-width': '300px' }}>
+        <Space wrap size="sm">
+          {tags().map(tag => (
+            <StatusBadge label={tag} tone="muted" />
+          ))}
+        </Space>
+      </div>
+      <Space direction="vertical" size="sm" split={<Divider />}>
+        <Text>{t('First row', '第一行内容')}</Text>
+        <Text>{t('Second row', '第二行内容')}</Text>
+        <Text>{t('Third row', '第三行内容')}</Text>
+      </Space>
+      <div class="doc-note">
+        {t(
+          'wrap folds items onto new lines when width runs out; in vertical direction split inserts a horizontal divider.',
+          'wrap 让子项在宽度不足时换行；纵向排列时 split 会插入横向分割线。',
+        )}
+      </div>
+    </div>
+  )
+}
+
+function DividerDemo() {
+  const t = useDocT()
+  return (
+    <div class="doc-col">
+      <Text>{t('Content above', '上方内容')}</Text>
+      <Divider />
+      <Divider label={t('Centered title', '居中标题')} />
+      <Divider label={t('Left aligned', '左对齐')} labelPosition="left" dashed />
+      <Divider label={t('Right aligned', '右对齐')} labelPosition="right" />
+      <Space>
+        <Text>{t('Option one', '选项一')}</Text>
+        <Divider direction="vertical" />
+        <Text>{t('Option two', '选项二')}</Text>
+        <Divider direction="vertical" dashed />
+        <Text>{t('Option three', '选项三')}</Text>
+      </Space>
+    </div>
+  )
+}
+
+/* ---------------- Divider 额外示例 ---------------- */
+
+function DividerLabelDemo() {
+  const t = useDocT()
+  return (
+    <div class="doc-col">
+      <Divider
+        label={
+          <Space size="sm">
+            <Text strong>{t('Section title', '章节标题')}</Text>
+            <StatusBadge label={t('New', '新增')} tone="success" />
+          </Space>
+        }
+      />
+      <Divider label={<Text code>labelPosition="left"</Text>} labelPosition="left" />
+      <Divider
+        label={<Text type="secondary">{t('Dashed + right aligned', '虚线 + 右对齐')}</Text>}
+        labelPosition="right"
+        dashed
+      />
+      <div class="doc-note">
+        {t(
+          'label accepts JSX elements, so badges, inline code or emphasised text all work.',
+          'label 接受 JSX 元素，可以放徽章、行内代码或强调文字。',
+        )}
+      </div>
+    </div>
+  )
+}
+
+function DividerToolbarDemo() {
+  const t = useDocT()
+  return (
+    <div class="doc-col">
+      <Space size="sm">
+        <Button size="sm" variant="ghost">
+          {t('Copy', '复制')}
+        </Button>
+        <Divider direction="vertical" />
+        <Button size="sm" variant="ghost">
+          {t('Paste', '粘贴')}
+        </Button>
+        <Divider direction="vertical" />
+        <Button size="sm" variant="ghost">
+          {t('Cut', '剪切')}
+        </Button>
+      </Space>
+      <Space size="sm">
+        <Button size="sm" variant="ghost">
+          {t('Undo', '撤销')}
+        </Button>
+        <Divider direction="vertical" dashed />
+        <Button size="sm" variant="ghost">
+          {t('Redo', '重做')}
+        </Button>
+        <Divider direction="vertical" dashed />
+        <Button size="sm" variant="ghost">
+          {t('Save', '保存')}
+        </Button>
+      </Space>
+      <div class="doc-note">
+        {t(
+          'A vertical divider is 1em tall and centered with the text, handy for grouping toolbar buttons.',
+          '纵向分割线高 1em 并随行内文字居中，适合把工具栏里的按钮分组。',
+        )}
+      </div>
+    </div>
+  )
+}
+
+function FlexDemo() {
+  const t = useDocT()
+  return (
+    <div class="doc-col">
+      <Flex justify="between" gap={12}>
+        <div style={{ ...box, width: '120px' }}>A</div>
+        <div style={{ ...box, width: '120px' }}>B</div>
+        <div style={{ ...box, width: '120px' }}>C</div>
+      </Flex>
+      <Flex vertical gap={8}>
+        <div style={box}>{t('Vertical 1', '垂直 1')}</div>
+        <div style={box}>{t('Vertical 2', '垂直 2')}</div>
+      </Flex>
+    </div>
+  )
+}
+
+/* ---------------- Flex 额外示例 ---------------- */
+
+function FlexAlignDemo() {
+  const t = useDocT()
+  return (
+    <div class="doc-col">
+      <Flex justify="between" align="center" gap={12}>
+        <div style={{ ...box, 'min-height': '0', height: '44px', width: '88px' }}>center</div>
+        <div style={{ ...box, 'min-height': '0', height: '68px', width: '88px' }}>center</div>
+        <div style={{ ...box, 'min-height': '0', height: '52px', width: '88px' }}>center</div>
+      </Flex>
+      <Flex justify="around" align="end" gap={12}>
+        <div style={{ ...box, 'min-height': '0', height: '44px', width: '88px' }}>end</div>
+        <div style={{ ...box, 'min-height': '0', height: '68px', width: '88px' }}>end</div>
+        <div style={{ ...box, 'min-height': '0', height: '52px', width: '88px' }}>end</div>
+      </Flex>
+      <div class="doc-note">
+        {t(
+          'justify distributes along the main axis (start / center / end / between / around / evenly), align controls cross-axis alignment.',
+          'justify 控制主轴分布（start / center / end / between / around / evenly），align 控制交叉轴对齐。',
+        )}
+      </div>
+    </div>
+  )
+}
+
+function FlexWrapDemo() {
+  const t = useDocT()
+  return (
+    <div class="doc-col">
+      <Flex gap={8}>
+        <div style={{ ...box, width: '96px' }}>{t('Fixed 96px', '固定 96px')}</div>
+        <Flex flex={1} gap={8}>
+          <div style={{ ...box, flex: '1' }}>{t('Auto 1', '自适应 1')}</div>
+          <div style={{ ...box, flex: '1' }}>{t('Auto 2', '自适应 2')}</div>
+        </Flex>
+      </Flex>
+      <Flex wrap gap={8}>
+        <For
+          each={[
+            t('Row 1', '换行 1'),
+            t('Row 2', '换行 2'),
+            t('Row 3', '换行 3'),
+            t('Row 4', '换行 4'),
+            t('Row 5', '换行 5'),
+            t('Row 6', '换行 6'),
+          ]}
+        >
+          {label => (
+            <div style={{ ...box, 'min-height': '0', height: '40px', width: '120px' }}>{label}</div>
+          )}
+        </For>
+      </Flex>
+      <div class="doc-note">
+        {t(
+          'flex on Flex itself fills the remaining parent space; wrap folds items when width runs out.',
+          'flex 写在 Flex 自身用来占满父级剩余空间；wrap 让子项在宽度不足时折行。',
+        )}
+      </div>
+    </div>
+  )
+}
+
+function GridDemo() {
+  return (
+    <div class="doc-col">
+      <Row gutter={[12, 12]}>
+        <Col span={6}>
+          <div style={box}>span 6</div>
+        </Col>
+        <Col span={6}>
+          <div style={box}>span 6</div>
+        </Col>
+        <Col span={12}>
+          <div style={box}>span 12</div>
+        </Col>
+        <Col xs={24} sm={12} md={8}>
+          <div style={box}>xs 24 / sm 12 / md 8</div>
+        </Col>
+        <Col xs={24} sm={12} md={8}>
+          <div style={box}>xs 24 / sm 12 / md 8</div>
+        </Col>
+        <Col xs={24} sm={24} md={8}>
+          <div style={box}>xs 24 / sm 24 / md 8</div>
+        </Col>
+      </Row>
+    </div>
+  )
+}
+
+/* ---------------- Grid 额外示例 ---------------- */
+
+function GridOffsetDemo() {
+  const t = useDocT()
+  return (
+    <div class="doc-col">
+      <Row gutter={[12, 12]}>
+        <Col span={8}>
+          <div style={box}>span 8</div>
+        </Col>
+        <Col span={8} offset={8}>
+          <div style={box}>span 8 / offset 8</div>
+        </Col>
+        <Col span={6}>
+          <div style={box}>span 6</div>
+        </Col>
+        <Col span={6} offset={6}>
+          <div style={box}>span 6 / offset 6</div>
+        </Col>
+      </Row>
+      <Row gutter={[12, 12]} justify="center">
+        <Col span={6}>
+          <div style={box}>{t('Centered 1', '居中 1')}</div>
+        </Col>
+        <Col span={6}>
+          <div style={box}>{t('Centered 2', '居中 2')}</div>
+        </Col>
+      </Row>
+      <div class="doc-note">
+        {t(
+          'offset shifts a column right in 1/12 steps; justify distributes the leftover row space.',
+          'offset 以 1/12 为单位把列右移；justify 控制行内剩余空间的分布。',
+        )}
+      </div>
+    </div>
+  )
+}
+
+function GridBreakpointDemo() {
+  const t = useDocT()
+  return (
+    <div class="doc-col">
+      <Row gutter={[12, 12]}>
+        <Col xs={24} md={{ span: 12 }} xl={8}>
+          <div style={box}>xs 24 / md 12 / xl 8</div>
+        </Col>
+        <Col xs={24} md={{ span: 12 }} xl={8}>
+          <div style={box}>xs 24 / md 12 / xl 8</div>
+        </Col>
+        <Col xs={24} md={24} xl={8}>
+          <div style={box}>xs 24 / md 24 / xl 8</div>
+        </Col>
+      </Row>
+      <Row gutter={[12, 12]} align="middle">
+        <Col span={12}>
+          <div style={box}>align middle</div>
+        </Col>
+        <Col span={12}>
+          <div style={{ ...box, 'min-height': '88px' }}>{t('Taller column', '更高的列')}</div>
+        </Col>
+      </Row>
+      <div class="doc-note">
+        {t(
+          'Breakpoints accept numbers or a { span, offset } object; Row align vertically aligns columns of different heights.',
+          '断点既可以直接写数字，也可以写 { span, offset } 对象；Row 的 align 让不同高度的列垂直对齐。',
+        )}
+      </div>
+    </div>
+  )
+}
+
+function LayoutDemo() {
+  const t = useDocT()
+  const [collapsed, setCollapsed] = createSignal(false)
+  return (
+    <div style={{ border: '1px solid var(--ew-line)', 'border-radius': '10px', overflow: 'hidden' }}>
+      <Layout hasSider style={{ height: '260px' }}>
+        <LayoutSider
+          width={180}
+          collapsible
+          collapsed={collapsed()}
+          onCollapse={setCollapsed}
+        >
+          <Text type="secondary">{t('Sider navigation', '侧栏导航')}</Text>
+        </LayoutSider>
+        <Layout>
+          <LayoutHeader>
+            <Title level={5}>{t('Page title', '页面标题')}</Title>
+          </LayoutHeader>
+          <LayoutContent>
+            <Card size="sm">{t('Content area; the sider can collapse.', '内容区，Sider 可折叠。')}</Card>
+          </LayoutContent>
+          <LayoutFooter>{t('Footer', '页脚')}</LayoutFooter>
+        </Layout>
+      </Layout>
+    </div>
+  )
+}
+
+/* ---------------- Layout 额外示例 ---------------- */
+
+function LayoutDarkDemo() {
+  const t = useDocT()
+  const [collapsed, setCollapsed] = createSignal(false)
+
+  return (
+    <div class="doc-col">
+      <div
+        style={{
+          border: '1px solid var(--ew-line)',
+          'border-radius': '10px',
+          overflow: 'hidden',
+        }}
+      >
+        <Layout hasSider style={{ height: '240px' }}>
+          <LayoutSider
+            theme="dark"
+            width={160}
+            collapsedWidth={56}
+            collapsible
+            collapsed={collapsed()}
+            onCollapse={setCollapsed}
+          >
+            {t('Sider navigation', '侧栏导航')}
+          </LayoutSider>
+          <Layout>
+            <LayoutHeader>
+              <Title level={5}>{t('Console', '控制台')}</Title>
+            </LayoutHeader>
+            <LayoutContent>
+              <Card size="sm">
+                {t(
+                  'The sider uses a dark theme; collapsed width is 56px and only the trigger stays.',
+                  '侧栏使用深色主题，折叠后宽度为 56px，只保留触发器。',
+                )}
+              </Card>
+            </LayoutContent>
+          </Layout>
+        </Layout>
+      </div>
+      <div class="doc-row">
+        <Button size="sm" onClick={() => setCollapsed(!collapsed())}>
+          {collapsed() ? t('Expand sider', '展开侧栏') : t('Collapse sider', '折叠侧栏')}
+        </Button>
+        <StatusBadge
+          label={collapsed() ? t('Collapsed', '已折叠') : t('Expanded', '已展开')}
+          tone={collapsed() ? 'muted' : 'success'}
+        />
+      </div>
+    </div>
+  )
+}
+
+function LayoutTopSiderDemo() {
+  const t = useDocT()
+  return (
+    <div
+      style={{
+        border: '1px solid var(--ew-line)',
+        'border-radius': '10px',
+        overflow: 'hidden',
+      }}
+    >
+      <Layout style={{ height: '240px' }}>
+        <LayoutHeader height="44px">
+          <Title level={5}>{t('Top navigation', '顶部导航')}</Title>
+        </LayoutHeader>
+        <Layout hasSider style={{ flex: '1', 'min-height': '0' }}>
+          <LayoutSider width={140}>{t('Nested sider', '内嵌侧栏')}</LayoutSider>
+          <LayoutContent>
+            <Text type="secondary">
+              {t(
+                'Header stays on top while the sider only occupies the left of the content area.',
+                'Header 固定在上方，Sider 只占据内容区左侧。',
+              )}
+            </Text>
+          </LayoutContent>
+        </Layout>
+        <LayoutFooter>{t('Footer', '页脚')}</LayoutFooter>
+      </Layout>
+    </div>
+  )
+}
+
+function SplitterDemo() {
+  const t = useDocT()
+  return (
+    <div class="doc-col">
+      <div style={{ height: '180px', display: 'grid' }}>
+        <Splitter
+          panels={[
+            {
+              size: 40,
+              content: (
+                <div style={{ height: '100%', padding: '12px', background: 'var(--ew-fill)' }}>
+                  <Text>{t('Left pane (40%)', '左侧面板（40%）')}</Text>
+                </div>
+              ),
+            },
+            {
+              size: 60,
+              content: (
+                <div style={{ height: '100%', padding: '12px' }}>
+                  <Text>
+                    {t(
+                      'Right pane: drag the separator or fine-tune with the arrow keys.',
+                      '右侧面板：拖动分隔条，或用方向键微调。',
+                    )}
+                  </Text>
+                </div>
+              ),
+            },
+          ]}
+        />
+      </div>
+      <div style={{ height: '180px', display: 'grid' }}>
+        <Splitter
+          orientation="vertical"
+          panels={[
+            {
+              content: (
+                <div style={{ height: '100%', padding: '12px', background: 'var(--ew-fill)' }}>
+                  <Text>{t('Top pane', '上方面板')}</Text>
+                </div>
+              ),
+            },
+            {
+              content: (
+                <div style={{ height: '100%', padding: '12px' }}>
+                  <Text>{t('Bottom pane', '下方面板')}</Text>
+                </div>
+              ),
+            },
+          ]}
+        />
+      </div>
+    </div>
+  )
+}
+
+/* ---------------- Splitter 额外示例 ---------------- */
+
+function SplitterLimitDemo() {
+  const t = useDocT()
+  const [sizes, setSizes] = createSignal<[number, number]>([30, 70])
+
+  return (
+    <div class="doc-col">
+      <div style={{ height: '180px', display: 'grid' }}>
+        <Splitter
+          onResize={next => setSizes(next)}
+          panels={[
+            {
+              size: 30,
+              min: 20,
+              max: 70,
+              content: (
+                <div style={{ height: '100%', padding: '12px', background: 'var(--ew-fill)' }}>
+                  <Text>{t('Left pane: min 20%, max 70%', '左栏：最小 20%、最大 70%')}</Text>
+                </div>
+              ),
+            },
+            {
+              content: (
+                <div style={{ height: '100%', padding: '12px' }}>
+                  <Text type="secondary">
+                    {t(
+                      'Drag the separator; the left pane stays between 20% and 70%.',
+                      '拖动分隔条，左栏占比被限制在 20% ~ 70%。',
+                    )}
+                  </Text>
+                </div>
+              ),
+            },
+          ]}
+        />
+      </div>
+      <div class="doc-row">
+        <StatusBadge
+          label={t(`Left ${Math.round(sizes()[0])}%`, `左 ${Math.round(sizes()[0])}%`)}
+          tone="primary"
+        />
+        <StatusBadge
+          label={t(`Right ${Math.round(sizes()[1])}%`, `右 ${Math.round(sizes()[1])}%`)}
+          tone="muted"
+        />
+      </div>
+      <div class="doc-note">
+        {t(
+          'min / max only apply to the first pane; onResize fires on both drag and keyboard adjustments.',
+          'min / max 只作用于第一栏；onResize 在拖动和键盘调整时都会触发。',
+        )}
+      </div>
+    </div>
+  )
+}
+
+function SplitterListDemo() {
+  const t = useDocT()
+  const [active, setActive] = createSignal('inbox')
+  const folders = () => [
+    { key: 'inbox', label: t('Inbox', '收件箱') },
+    { key: 'sent', label: t('Sent', '已发送') },
+    { key: 'drafts', label: t('Drafts', '草稿箱') },
+    { key: 'trash', label: t('Trash', '垃圾箱') },
+  ]
+  const activeLabel = () => folders().find(folder => folder.key === active())?.label
+
+  return (
+    <div class="doc-col">
+      <div style={{ height: '220px', display: 'grid' }}>
+        <Splitter
+          orientation="vertical"
+          panels={[
+            {
+              size: 45,
+              min: 30,
+              content: (
+                <div
+                  style={{
+                    height: '100%',
+                    overflow: 'auto',
+                    padding: '8px',
+                    background: 'var(--ew-fill)',
+                  }}
+                >
+                  <Flex vertical gap={6}>
+                    <For each={folders()}>
+                      {folder => (
+                        <Button
+                          size="sm"
+                          block
+                          variant={folder.key === active() ? 'primary' : 'ghost'}
+                          onClick={() => setActive(folder.key)}
+                        >
+                          {folder.label}
+                        </Button>
+                      )}
+                    </For>
+                  </Flex>
+                </div>
+              ),
+            },
+            {
+              content: (
+                <div style={{ height: '100%', padding: '12px' }}>
+                  <Text strong>{activeLabel()}</Text>
+                  <Divider />
+                  <Text type="secondary">
+                    {t(
+                      'List above, details below; drag the middle separator to resize.',
+                      '上方是列表、下方是详情，拖动中间的分隔条调整高度。',
+                    )}
+                  </Text>
+                </div>
+              ),
+            },
+          ]}
+        />
+      </div>
+    </div>
+  )
+}
+
+function AffixDemo() {
+  const t = useDocT()
+  let scrollBox: HTMLDivElement | undefined
+
+  return (
+    <div
+      ref={el => {
+        scrollBox = el
+      }}
+      style={{
+        height: '220px',
+        overflow: 'auto',
+        border: '1px solid var(--ew-line)',
+        'border-radius': '8px',
+      }}
+    >
+      <Affix offsetTop={8} target={() => scrollBox}>
+        <div style={{ padding: '8px 12px', background: 'var(--ew-card)' }}>
+          <Text>{t('Pinned here while scrolling', '滚动时吸顶在这一行')}</Text>
+        </div>
+      </Affix>
+      <div style={{ height: '640px', padding: '12px' }}>
+        <Text type="secondary">
+          {t(
+            'Scroll down inside the container and the row above sticks to its top (offsetTop=8).',
+            '在容器内向下滚动，上面的内容会钉在容器顶部（offsetTop=8）。',
+          )}
+        </Text>
+      </div>
+    </div>
+  )
+}
+
+/* ---------------- Affix 额外示例 ---------------- */
+
+function AffixStateDemo() {
+  const t = useDocT()
+  const [affixed, setAffixed] = createSignal(false)
+  let scrollBox: HTMLDivElement | undefined
+
+  return (
+    <div class="doc-col">
+      <div class="doc-row">
+        <StatusBadge
+          label={affixed() ? t('Affixed', '已吸顶') : t('Not affixed', '未吸顶')}
+          tone={affixed() ? 'success' : 'muted'}
+        />
+        <Text type="secondary">offsetTop = 32</Text>
+      </div>
+      <div
+        ref={el => {
+          scrollBox = el
+        }}
+        style={{
+          height: '200px',
+          overflow: 'auto',
+          border: '1px solid var(--ew-line)',
+          'border-radius': '8px',
+        }}
+      >
+        <div style={{ height: '60px', padding: '12px' }}>
+          <Text type="secondary">
+            {t(
+              'Scroll down to 32px and the toolbar below becomes affixed.',
+              '向下滚动到 32px 处，下面的工具栏会吸顶。',
+            )}
+          </Text>
+        </div>
+        <Affix offsetTop={32} target={() => scrollBox} onChange={setAffixed}>
+          <div
+            style={{
+              padding: '8px 12px',
+              background: 'var(--ew-card)',
+              'border-bottom': '1px solid var(--ew-line)',
+            }}
+          >
+            <Text strong>{t('Sticky toolbar', '粘性工具栏')}</Text>
+          </div>
+        </Affix>
+        <div style={{ height: '520px', padding: '12px' }}>
+          <Text type="secondary">
+            {t(
+              'Keep scrolling: the badge above switches from "Not affixed" to "Affixed".',
+              '继续滚动，上方徽章会从「未吸顶」变成「已吸顶」。',
+            )}
+          </Text>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function AffixStackDemo() {
+  const t = useDocT()
+  const [tab, setTab] = createSignal('all')
+  const tabs = () => [
+    { key: 'all', label: t('All', '全部') },
+    { key: 'active', label: t('In progress', '进行中') },
+    { key: 'done', label: t('Completed', '已完成') },
+  ]
+  let scrollBox: HTMLDivElement | undefined
+
+  return (
+    <div class="doc-col">
+      <div
+        ref={el => {
+          scrollBox = el
+        }}
+        style={{
+          height: '240px',
+          overflow: 'auto',
+          border: '1px solid var(--ew-line)',
+          'border-radius': '8px',
+        }}
+      >
+        <Affix offsetTop={0} target={() => scrollBox}>
+          <div
+            style={{
+              display: 'flex',
+              'align-items': 'center',
+              height: '44px',
+              padding: '0 12px',
+              background: 'var(--ew-card)',
+              'border-bottom': '1px solid var(--ew-line)',
+            }}
+          >
+            <Flex gap={6}>
+              <For each={tabs()}>
+                {item => (
+                  <Button
+                    size="sm"
+                    variant={item.key === tab() ? 'primary' : 'ghost'}
+                    onClick={() => setTab(item.key)}
+                  >
+                    {item.label}
+                  </Button>
+                )}
+              </For>
+            </Flex>
+          </div>
+        </Affix>
+        <div style={{ height: '320px', padding: '12px' }}>
+          <Text type="secondary">
+            {t('Layer one: offsetTop = 0, it stops at the top once out of the container.', '第一层：offsetTop = 0，滚出容器后停在顶部。')}
+          </Text>
+        </div>
+        <Affix offsetTop={44} target={() => scrollBox}>
+          <div
+            style={{
+              display: 'flex',
+              'align-items': 'center',
+              height: '36px',
+              padding: '0 12px',
+              background: 'var(--ew-fill)',
+              'border-bottom': '1px solid var(--ew-line)',
+            }}
+          >
+            <Text type="secondary">
+              {t(
+                'Layer two: offsetTop = 44, it stops right below the row above.',
+                '第二层：offsetTop = 44，停在上方那一行下面',
+              )}
+            </Text>
+          </div>
+        </Affix>
+        <div style={{ height: '320px', padding: '12px' }}>
+          <Text type="secondary">
+            {t('Current filter: ', '当前筛选：')}
+            {tabs().find(item => item.key === tab())?.label}
+          </Text>
+        </div>
+      </div>
+      <div class="doc-note">
+        {t(
+          'offsetTop also decides the sticky position, so two different offsetTop values stack two pinned rows.',
+          'offsetTop 同时决定吸顶位置，用两个不同的 offsetTop 就能做叠层固钉。',
+        )}
+      </div>
+    </div>
+  )
+}
+
+function AnchorDemo() {
+  const t = useDocT()
+  let box: HTMLDivElement | undefined
+  const items = () => [
+    { key: 'intro', href: '#doc-anchor-intro', title: t('Introduction', '介绍') },
+    {
+      key: 'usage',
+      href: '#doc-anchor-usage',
+      title: t('Usage', '用法'),
+      children: [{ key: 'api', href: '#doc-anchor-api', title: 'API' }],
+    },
+    { key: 'faq', href: '#doc-anchor-faq', title: t('FAQ', '常见问题') },
+  ]
+
+  const sectionStyle = { 'min-height': '240px', padding: '12px 0' }
+
+  return (
+    <div style={{ display: 'flex', gap: '24px', height: '240px' }}>
+      <div
+        ref={el => {
+          box = el
+        }}
+        style={{
+          flex: '1',
+          overflow: 'auto',
+          border: '1px solid var(--ew-line)',
+          'border-radius': '8px',
+        }}
+      >
+        <div id="doc-anchor-intro" style={sectionStyle}>
+          <Text>{t('Introduction: the anchor highlights itself based on scroll position.', '介绍：锚点会根据滚动位置自动高亮。')}</Text>
+        </div>
+        <div id="doc-anchor-usage" style={sectionStyle}>
+          <Text>{t('Usage: click an anchor on the left to scroll smoothly to that section.', '用法：点击左侧锚点平滑滚动到对应区块。')}</Text>
+        </div>
+        <div id="doc-anchor-api" style={sectionStyle}>
+          <Text>{t('API: nested children and a custom scroll container are supported.', 'API：支持嵌套子项与自定义滚动容器。')}</Text>
+        </div>
+        <div id="doc-anchor-faq" style={sectionStyle}>
+          <Text>{t('FAQ: the scroll container has to be scrollable itself.', '常见问题：滚动容器需要自身可滚动。')}</Text>
+        </div>
+      </div>
+      <div style={{ width: '120px' }}>
+        <Anchor items={items()} target={() => box} offsetTop={8} />
+      </div>
+    </div>
+  )
+}
+
+/* ---------------- Anchor 额外示例 ---------------- */
+
+function AnchorStateDemo() {
+  const t = useDocT()
+  const [active, setActive] = createSignal('overview')
+  let scrollBox: HTMLDivElement | undefined
+  const items = () => [
+    { key: 'overview', href: '#doc-anchor-state-overview', title: t('Overview', '概览') },
+    { key: 'install', href: '#doc-anchor-state-install', title: t('Installation', '安装') },
+    { key: 'usage', href: '#doc-anchor-state-usage', title: t('Usage', '用法') },
+  ]
+  const sectionStyle = { 'min-height': '220px', padding: '12px 0' }
+
+  return (
+    <div class="doc-col">
+      <div class="doc-row">
+        <StatusBadge
+          label={t(`Current: ${active()}`, `当前：${active()}`)}
+          tone="primary"
+        />
+        <Text type="secondary">{t('Scroll or click a section on the left', '滚动或点击左侧区块')}</Text>
+      </div>
+      <div style={{ display: 'flex', gap: '24px', height: '220px' }}>
+        <div
+          ref={el => {
+            scrollBox = el
+          }}
+          style={{
+            flex: '1',
+            overflow: 'auto',
+            border: '1px solid var(--ew-line)',
+            'border-radius': '8px',
+          }}
+        >
+          <div id="doc-anchor-state-overview" style={sectionStyle}>
+            <Text>{t('Overview: onChange hands the current key back to the caller.', '概览：onChange 把当前 key 抛给使用方。')}</Text>
+          </div>
+          <div id="doc-anchor-state-install" style={sectionStyle}>
+            <Text>{t('Installation: use it to sync breadcrumbs or the page title.', '安装：据此可以同步面包屑或页面标题。')}</Text>
+          </div>
+          <div id="doc-anchor-state-usage" style={sectionStyle}>
+            <Text>{t('Usage: pair it with a signal for custom highlight copy.', '用法：配合信号实现自定义的高亮文案。')}</Text>
+          </div>
+        </div>
+        <div style={{ width: '120px' }}>
+          <Anchor items={items()} target={() => scrollBox} onChange={setActive} />
+        </div>
+      </div>
+      <div class="doc-note">
+        {t(
+          'onChange only fires when the active item changes; use it to drive external state.',
+          'onChange 只在高亮项变化时触发，可用它驱动外部状态。',
+        )}
+      </div>
+    </div>
+  )
+}
+
+function AnchorNestedDemo() {
+  const t = useDocT()
+  let scrollBox: HTMLDivElement | undefined
+  const items = () => [
+    {
+      key: 'basic',
+      href: '#doc-anchor-nested-basic',
+      title: t('Basics', '基础'),
+      children: [
+        { key: 'quick', href: '#doc-anchor-nested-quick', title: t('Quick start', '快速开始') },
+        { key: 'config', href: '#doc-anchor-nested-config', title: t('Configuration', '配置') },
+      ],
+    },
+    {
+      key: 'advance',
+      href: '#doc-anchor-nested-advance',
+      title: t('Advanced', '进阶'),
+      children: [
+        {
+          key: 'theme',
+          href: '#doc-anchor-nested-theme',
+          title: t('Theme', '主题'),
+          children: [{ key: 'dark', href: '#doc-anchor-nested-dark', title: t('Dark mode', '深色模式') }],
+        },
+      ],
+    },
+    { key: 'faq', href: '#doc-anchor-nested-faq', title: t('FAQ', '常见问题') },
+  ]
+  const sectionStyle = { 'min-height': '180px', padding: '12px 0' }
+
+  return (
+    <div style={{ display: 'flex', gap: '24px', height: '240px' }}>
+      <div
+        ref={el => {
+          scrollBox = el
+        }}
+        style={{
+          flex: '1',
+          overflow: 'auto',
+          border: '1px solid var(--ew-line)',
+          'border-radius': '8px',
+        }}
+      >
+        <div id="doc-anchor-nested-basic" style={sectionStyle}>
+          <Text>{t('Basics: children can nest to any depth.', '基础：children 可以无限层级嵌套。')}</Text>
+        </div>
+        <div id="doc-anchor-nested-quick" style={sectionStyle}>
+          <Text>{t('Quick start: import the component right after installing.', '快速开始：安装后直接引入组件。')}</Text>
+        </div>
+        <div id="doc-anchor-nested-config" style={sectionStyle}>
+          <Text>{t('Configuration: design tokens and themes live in this section.', '配置：样式令牌与主题都在这一节。')}</Text>
+        </div>
+        <div id="doc-anchor-nested-advance" style={sectionStyle}>
+          <Text>{t('Advanced: dark theme and custom variables.', '进阶：深色主题与自定义变量。')}</Text>
+        </div>
+        <div id="doc-anchor-nested-theme" style={sectionStyle}>
+          <Text>{t('Theme: ThemeProvider provides light and dark switching.', '主题：ThemeProvider 提供明暗切换。')}</Text>
+        </div>
+        <div id="doc-anchor-nested-dark" style={sectionStyle}>
+          <Text>{t('Dark mode: third-level children take part in highlighting too.', '深色模式：第三级子项同样参与高亮计算。')}</Text>
+        </div>
+        <div id="doc-anchor-nested-faq" style={sectionStyle}>
+          <Text>{t('FAQ: offsetTop compensates for the height of a sticky header.', '常见问题：offsetTop 用于修正吸顶头部的高度。')}</Text>
+        </div>
+      </div>
+      <div style={{ width: '140px' }}>
+        <Anchor items={items()} target={() => scrollBox} offsetTop={12} />
+      </div>
+    </div>
+  )
+}
+
+function MasonryDemo() {
+  const t = useDocT()
+  const heights = [120, 180, 90, 150, 110, 200, 130, 160, 100]
+
+  return (
+    <Masonry
+      columns={3}
+      gap={12}
+      items={heights.map((height, index) => (
+        <Card size="sm">
+          <div
+            style={{
+              height: `${height}px`,
+              display: 'grid',
+              'place-items': 'center',
+              background: 'var(--ew-fill)',
+              'border-radius': '6px',
+            }}
+          >
+            <Text type="secondary">{t('Card', '卡片')} {index + 1}</Text>
+          </div>
+        </Card>
+      ))}
+    />
+  )
+}
+
+/* ---------------- Masonry 额外示例 ---------------- */
+
+function MasonryColumnsDemo() {
+  const t = useDocT()
+  const heights = [80, 120, 96, 140, 72, 108]
+  const cards = (prefix: string) =>
+    heights.map((height, index) => (
+      <Card size="sm">
+        <div
+          style={{
+            height: `${height}px`,
+            display: 'grid',
+            'place-items': 'center',
+            background: 'var(--ew-fill)',
+            'border-radius': '6px',
+          }}
+        >
+          <Text type="secondary">{`${prefix} ${index + 1}`}</Text>
+        </div>
+      </Card>
+    ))
+
+  return (
+    <div class="doc-col">
+      <Text type="secondary">columns = 4 / gap = 10</Text>
+      <Masonry columns={4} gap={10} items={cards(t('Four columns', '四列'))} />
+      <Divider label="columns = 2 / gap = 16" />
+      <Masonry columns={2} gap={16} items={cards(t('Two columns', '双列'))} />
+    </div>
+  )
+}
+
+function MasonryDynamicDemo() {
+  const t = useDocT()
+  const [count, setCount] = createSignal(4)
+  const heights = [90, 130, 110, 150, 100, 120, 80, 140]
+
+  return (
+    <div class="doc-col">
+      <div class="doc-row">
+        <Button
+          size="sm"
+          variant="primary"
+          disabled={count() >= heights.length}
+          onClick={() => setCount(count() + 1)}
+        >
+          {t('Add card', '添加卡片')}
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          disabled={count() <= 1}
+          onClick={() => setCount(count() - 1)}
+        >
+          {t('Remove card', '移除卡片')}
+        </Button>
+        <StatusBadge label={t(`${count()} cards`, `共 ${count()} 张`)} tone="primary" />
+      </div>
+      <Masonry
+        columns={3}
+        gap={12}
+        items={Array.from({ length: count() }, (_, index) => (
+          <Card size="sm">
+            <div
+              style={{
+                height: `${heights[index % heights.length] ?? 100}px`,
+                display: 'grid',
+                'place-items': 'center',
+                background: 'var(--ew-fill)',
+                'border-radius': '6px',
+              }}
+            >
+              <Text type="secondary">{t('Card', '卡片')} {index + 1}</Text>
+            </div>
+          </Card>
+        ))}
+      />
+      <div class="doc-note">
+        {t(
+          'The layout reflows whenever items change, so adding or removing cards needs no extra API.',
+          'items 变化时瀑布流会重新排版，动态增删卡片不需要额外接口。',
+        )}
+      </div>
+    </div>
+  )
+}
+
+function BreadcrumbDemo() {
+  const t = useDocT()
+  const lang = useDocLang()
+  const home = () => `#/${lang}/home`
+
+  return (
+    <div class="doc-col">
+      <Breadcrumb
+        items={[
+          { title: t('Home', '首页'), href: home() },
+          { title: t('Components', '组件'), href: `#/${lang}/components` },
+          { title: t('Layout', '布局'), onClick: () => undefined },
+          { title: t('Breadcrumb', '面包屑') },
+        ]}
+      />
+      <Breadcrumb
+        separator="›"
+        items={[
+          { title: t('Workspace', '工作台'), href: home() },
+          { title: t('Settings', '设置'), href: `#/${lang}/components` },
+          { title: t('Members', '成员') },
+        ]}
+      />
+      <div class="doc-note">
+        {t(
+          'The last item is rendered as the current page (aria-current="page"); items with href or onClick become links.',
+          '最后一项渲染为当前页（aria-current="page"），带 href 或 onClick 的项自动变成链接。',
+        )}
+      </div>
+    </div>
+  )
+}
+
+export const layoutEntries: DocEntry[] = [
+  {
+    id: 'space',
+    group: 'layout',
+    name: { zh: 'Space 间距', en: 'Space' },
+    desc: {
+      zh: 'flex + gap 的间距排列，支持方向、换行、对齐与 split 分隔符。',
+      en: 'Flex + gap spacing with direction, wrap, alignment and split separators.',
+    },
+    demo: () => <SpaceDemo />,
+    code: `import { Divider, Space, Text } from 'ew-solid-ui'
+
+<Space size="lg" split={<Divider direction="vertical" />}>
+  <Text>Docs</Text>
+  <Text>Tutorials</Text>
+  <Text>Community</Text>
+</Space>
+
+<Space direction="vertical" size="sm" align="start">…</Space>`,
+    demos: [
+      {
+        title: { zh: '对齐与数字间距', en: 'Alignment & numeric gap' },
+        desc: {
+          zh: 'align 控制交叉轴对齐；size 传数字时按 px 计算，便于精确控制间距。',
+          en: 'align sets cross-axis alignment; a numeric size is treated as px for precise spacing.',
+        },
+        demo: () => <SpaceAlignDemo />,
+        code: `import { Space, StatusBadge, Text } from 'ew-solid-ui'
+
+<Space size="lg" align="end">
+  <div style={{ height: '44px', width: '88px' }}>44px</div>
+  <div style={{ height: '68px', width: '88px' }}>68px</div>
+</Space>
+
+<Space size={20} align="baseline">
+  <Text>Baseline aligned</Text>
+  <Text strong>Bold text</Text>
+  <StatusBadge label="Badge" tone="primary" />
+</Space>`,
+      },
+      {
+        title: { zh: '换行与纵向分隔', en: 'Wrap & vertical split' },
+        desc: {
+          zh: 'wrap 让子项在宽度不足时换行；direction="vertical" 时 split 会插入横向分割线。',
+          en: 'wrap folds items onto new lines; with direction="vertical" the split renders a horizontal divider.',
+        },
+        demo: () => <SpaceWrapDemo />,
+        code: `import { Divider, Space, StatusBadge, Text } from 'ew-solid-ui'
+
+<Space wrap size="sm">
+  {tags.map(tag => <StatusBadge label={tag} tone="muted" />)}
+</Space>
+
+<Space direction="vertical" size="sm" split={<Divider />}>
+  <Text>First row</Text>
+  <Text>Second row</Text>
+</Space>`,
+      },
+    ],
+    props: [
+      { name: 'direction', type: "'horizontal' | 'vertical'", default: "'horizontal'", desc: { zh: '排列方向', en: 'Direction' } },
+      { name: 'size', type: "'sm' | 'md' | 'lg' | number", default: "'md'", desc: { zh: '间距，数字按 px', en: 'Gap; numbers are px' } },
+      { name: 'align', type: 'start | center | end | baseline | stretch', desc: { zh: '交叉轴对齐', en: 'Cross-axis alignment' } },
+      { name: 'wrap', type: 'boolean', default: 'false', desc: { zh: '是否换行', en: 'Wrap items' } },
+      { name: 'split', type: 'JSX.Element', desc: { zh: '子项之间的分隔内容', en: 'Separator between items' } },
+    ],
+  },
+  {
+    id: 'divider',
+    group: 'layout',
+    name: { zh: 'Divider 分割线', en: 'Divider' },
+    desc: {
+      zh: '横向 / 纵向分割线，支持虚线与带文案（左、中、右）。',
+      en: 'Horizontal / vertical divider with dashed and labeled variants.',
+    },
+    demo: () => <DividerDemo />,
+    code: `import { Divider } from 'ew-solid-ui'
+
+<Divider />
+<Divider label="Left aligned" labelPosition="left" dashed />
+<Divider direction="vertical" />`,
+    demos: [
+      {
+        title: { zh: '文案支持 JSX', en: 'JSX labels' },
+        desc: {
+          zh: 'label 可以是 JSX 元素，常用于放置徽章、行内代码或强调文字。',
+          en: 'label accepts JSX, so badges, inline code or emphasised text all work.',
+        },
+        demo: () => <DividerLabelDemo />,
+        code: `import { Divider, Space, StatusBadge, Text } from 'ew-solid-ui'
+
+<Divider
+  label={
+    <Space size="sm">
+      <Text strong>Section title</Text>
+      <StatusBadge label="New" tone="success" />
+    </Space>
+  }
+/>
+
+<Divider label={<Text type="secondary">Dashed + right aligned</Text>} labelPosition="right" dashed />`,
+      },
+      {
+        title: { zh: '工具栏分组', en: 'Toolbar grouping' },
+        desc: {
+          zh: 'direction="vertical" 的分割线高 1em 并随行内文字居中，适合把工具栏按钮分组。',
+          en: 'A vertical divider is 1em tall and centered with the text, ideal for grouping toolbar buttons.',
+        },
+        demo: () => <DividerToolbarDemo />,
+        code: `import { Button, Divider, Space } from 'ew-solid-ui'
+
+<Space size="sm">
+  <Button size="sm" variant="ghost">Copy</Button>
+  <Divider direction="vertical" />
+  <Button size="sm" variant="ghost">Paste</Button>
+  <Divider direction="vertical" dashed />
+  <Button size="sm" variant="ghost">Cut</Button>
+</Space>`,
+      },
+    ],
+    props: [
+      { name: 'direction', type: "'horizontal' | 'vertical'", default: "'horizontal'", desc: { zh: '方向', en: 'Direction' } },
+      { name: 'dashed', type: 'boolean', default: 'false', desc: { zh: '虚线', en: 'Dashed' } },
+      { name: 'label', type: 'JSX.Element | string', desc: { zh: '横向文案', en: 'Horizontal label' } },
+      { name: 'labelPosition', type: "'left' | 'center' | 'right'", default: "'center'", desc: { zh: '文案位置', en: 'Label position' } },
+    ],
+  },
+  {
+    id: 'flex',
+    group: 'layout',
+    name: { zh: 'Flex 弹性布局', en: 'Flex' },
+    desc: {
+      zh: 'display:flex 的薄封装：方向、换行、gap、对齐与自身 flex。',
+      en: 'Thin display:flex wrapper: direction, wrap, gap, alignment and flex.',
+    },
+    demo: () => <FlexDemo />,
+    code: `import { Flex } from 'ew-solid-ui'
+
+<Flex justify="between" gap={12}>…</Flex>
+<Flex vertical gap={8}>…</Flex>`,
+    demos: [
+      {
+        title: { zh: '主轴与交叉轴对齐', en: 'Main & cross axis alignment' },
+        desc: {
+          zh: 'justify 控制主轴分布，align 控制交叉轴对齐；同一份内容换对齐方式差异很明显。',
+          en: 'justify distributes along the main axis, align along the cross axis.',
+        },
+        demo: () => <FlexAlignDemo />,
+        code: `import { Flex } from 'ew-solid-ui'
+
+<Flex justify="between" align="center" gap={12}>
+  <div style={{ height: '44px', width: '88px' }}>center</div>
+  <div style={{ height: '68px', width: '88px' }}>center</div>
+</Flex>
+
+<Flex justify="around" align="end" gap={12}>…</Flex>`,
+      },
+      {
+        title: { zh: '换行与自适应剩余空间', en: 'Wrap & grow' },
+        desc: {
+          zh: '嵌套的 Flex 用 flex={1} 占满剩余宽度，wrap 负责在空间不足时折行。',
+          en: 'A nested Flex with flex={1} fills the remaining width; wrap folds items when space runs out.',
+        },
+        demo: () => <FlexWrapDemo />,
+        code: `import { Flex } from 'ew-solid-ui'
+
+<Flex gap={8}>
+  <div style={{ width: '96px' }}>Fixed 96px</div>
+  <Flex flex={1} gap={8}>
+    <div style={{ flex: '1' }}>Auto 1</div>
+    <div style={{ flex: '1' }}>Auto 2</div>
+  </Flex>
+</Flex>
+
+<Flex wrap gap={8}>
+  {labels.map(label => <div style={{ width: '120px' }}>{label}</div>)}
+</Flex>`,
+      },
+    ],
+    props: [
+      { name: 'vertical', type: 'boolean', default: 'false', desc: { zh: '纵向排列', en: 'Column direction' } },
+      { name: 'wrap', type: 'boolean', default: 'false', desc: { zh: '换行', en: 'Wrap' } },
+      { name: 'gap', type: 'number | string', desc: { zh: '间距，数字按 px', en: 'Gap; number = px' } },
+      { name: 'align / justify', type: 'string', desc: { zh: '交叉轴 / 主轴对齐', en: 'Cross / main axis alignment' } },
+      { name: 'flex', type: 'number | string', desc: { zh: '自身 flex 简写', en: 'Self flex shorthand' } },
+      { name: 'inline', type: 'boolean', default: 'false', desc: { zh: 'inline-flex', en: 'inline-flex' } },
+    ],
+  },
+  {
+    id: 'grid',
+    group: 'layout',
+    name: { zh: 'Grid 栅格', en: 'Grid' },
+    desc: {
+      zh: 'Row / Col 12 栅格，gutter 负边距，xs / sm / md / lg / xl 断点用 CSS 变量切换。',
+      en: 'Row / Col 12-column grid with gutter and CSS-driven xs–xl breakpoints.',
+    },
+    demo: () => <GridDemo />,
+    code: `import { Col, Row } from 'ew-solid-ui'
+
+<Row gutter={[12, 12]}>
+  <Col span={6}>…</Col>
+  <Col span={6}>…</Col>
+  <Col span={12}>…</Col>
+  <Col xs={24} sm={12} md={8}>…</Col>
+</Row>`,
+    demos: [
+      {
+        title: { zh: '偏移与水平居中', en: 'Offset & centering' },
+        desc: {
+          zh: 'offset 以 1/12 为单位把列右移，justify 让行内剩余空间居中或两端分布。',
+          en: 'offset shifts a column by 1/12 steps; justify distributes the leftover space.',
+        },
+        demo: () => <GridOffsetDemo />,
+        code: `import { Col, Row } from 'ew-solid-ui'
+
+<Row gutter={[12, 12]}>
+  <Col span={8}>…</Col>
+  <Col span={8} offset={8}>…</Col>
+</Row>
+
+<Row gutter={[12, 12]} justify="center">
+  <Col span={6}>…</Col>
+  <Col span={6}>…</Col>
+</Row>`,
+      },
+      {
+        title: { zh: '响应式断点与行对齐', en: 'Breakpoints & row alignment' },
+        desc: {
+          zh: '断点可以写数字或 { span, offset } 对象；Row 的 align 控制不同高度列的垂直对齐。',
+          en: 'Breakpoints accept numbers or a { span, offset } object; Row align handles vertical alignment.',
+        },
+        demo: () => <GridBreakpointDemo />,
+        code: `import { Col, Row } from 'ew-solid-ui'
+
+<Row gutter={[12, 12]}>
+  <Col xs={24} md={{ span: 12 }} xl={8}>…</Col>
+  <Col xs={24} md={24} xl={8}>…</Col>
+</Row>
+
+<Row gutter={[12, 12]} align="middle">
+  <Col span={12}>…</Col>
+  <Col span={12}>…</Col>
+</Row>`,
+      },
+    ],
+    props: [
+      { name: 'gutter', type: 'number | [number, number]', desc: { zh: '水平 / 垂直栅格间距', en: 'Horizontal / vertical gutter' } },
+      { name: 'align', type: "'top' | 'middle' | 'bottom'", desc: { zh: '行内交叉轴对齐', en: 'Row align' } },
+      { name: 'justify', type: 'start | center | end | space-between | space-around', desc: { zh: '主轴排列', en: 'Row justify' } },
+      { name: 'span / offset', type: 'number', desc: { zh: 'Col 栅格占位 / 偏移', en: 'Col span / offset' } },
+      { name: 'xs / sm / md / lg / xl', type: 'number | { span?, offset? }', desc: { zh: '响应式栅格', en: 'Responsive spans' } },
+    ],
+  },
+  {
+    id: 'layout',
+    group: 'layout',
+    name: { zh: 'Layout 布局', en: 'Layout' },
+    desc: {
+      zh: 'Layout / Header / Sider / Content / Footer 页面骨架；Sider 支持受控折叠、动态断点与深色主题。',
+      en: 'Layout / Header / Sider / Content / Footer shell; Sider supports controlled collapse, breakpoints and dark theme.',
+    },
+    demo: () => <LayoutDemo />,
+    code: `import {
+  Layout, LayoutContent, LayoutFooter, LayoutHeader, LayoutSider,
+} from 'ew-solid-ui'
+
+<Layout hasSider style={{ height: '100vh' }}>
+  <LayoutSider width={200} collapsible collapsed={collapsed()} onCollapse={setCollapsed}>
+    Sider navigation
+  </LayoutSider>
+  <Layout>
+    <LayoutHeader>Page title</LayoutHeader>
+    <LayoutContent>Content</LayoutContent>
+    <LayoutFooter>Footer</LayoutFooter>
+  </Layout>
+</Layout>`,
+    demos: [
+      {
+        title: { zh: '深色侧栏与受控折叠', en: 'Dark sider & controlled collapse' },
+        desc: {
+          zh: 'theme 切换侧栏配色；collapsed 搭配 onCollapse 把折叠状态交给使用方，collapsedWidth 决定折叠后的宽度。',
+          en: 'theme switches the sider look; collapsed + onCollapse make the state controlled, collapsedWidth sets the collapsed size.',
+        },
+        demo: () => <LayoutDarkDemo />,
+        code: `import { Layout, LayoutContent, LayoutHeader, LayoutSider } from 'ew-solid-ui'
+
+const [collapsed, setCollapsed] = createSignal(false)
+
+<Layout hasSider style={{ height: '240px' }}>
+  <LayoutSider
+    theme="dark"
+    width={160}
+    collapsedWidth={56}
+    collapsible
+    collapsed={collapsed()}
+    onCollapse={setCollapsed}
+  >
+    Sider navigation
+  </LayoutSider>
+  <Layout>
+    <LayoutHeader>Console</LayoutHeader>
+    <LayoutContent>Content</LayoutContent>
+  </Layout>
+</Layout>`,
+      },
+      {
+        title: { zh: '顶部导航 + 内嵌侧栏', en: 'Header with nested sider' },
+        desc: {
+          zh: 'Layout 可以嵌套：外层纵向排 Header / Footer，内层用 hasSider 把侧栏限制在内容区。',
+          en: 'Layouts nest: the outer one stacks Header / Footer, the inner hasSider keeps the sider inside the content area.',
+        },
+        demo: () => <LayoutTopSiderDemo />,
+        code: `import {
+  Layout, LayoutContent, LayoutFooter, LayoutHeader, LayoutSider,
+} from 'ew-solid-ui'
+
+<Layout style={{ height: '240px' }}>
+  <LayoutHeader height="44px">Top navigation</LayoutHeader>
+  <Layout hasSider style={{ flex: '1', 'min-height': '0' }}>
+    <LayoutSider width={140}>Nested sider</LayoutSider>
+    <LayoutContent>Content</LayoutContent>
+  </Layout>
+  <LayoutFooter>Footer</LayoutFooter>
+</Layout>`,
+      },
+    ],
+    props: [
+      { name: 'hasSider', type: 'boolean', default: 'false', desc: { zh: 'Layout 是否横排侧栏', en: 'Row layout with sider' } },
+      { name: 'width', type: 'number | string', default: 'var(--ew-layout-sider-width)', desc: { zh: 'Sider 展开宽度', en: 'Sider width' } },
+      { name: 'collapsedWidth', type: 'number', default: '64', desc: { zh: 'Sider 折叠宽度', en: 'Collapsed width' } },
+      { name: 'collapsed / onCollapse', type: 'boolean / (v: boolean) => void', desc: { zh: '受控折叠', en: 'Controlled collapse' } },
+      { name: 'collapsible', type: 'boolean', default: 'false', desc: { zh: '显示折叠按钮', en: 'Show collapse trigger' } },
+      { name: 'theme', type: "'light' | 'dark'", default: "'light'", desc: { zh: 'Sider 主题', en: 'Sider theme' } },
+      { name: 'breakpoint', type: "'sm' | 'md' | 'lg'", desc: { zh: '低于断点自动折叠', en: 'Auto collapse under breakpoint' } },
+      { name: 'height', type: 'string', desc: { zh: 'Header 高度', en: 'Header height' } },
+    ],
+  },
+  {
+    id: 'splitter',
+    group: 'layout',
+    name: { zh: 'Splitter 分栏', en: 'Splitter' },
+    desc: {
+      zh: '两栏拖动分栏，Pointer Events 计算占比并写入 flex-basis；separator 支持方向键、Home / End 微调。',
+      en: 'Two-pane splitter using Pointer Events; the separator supports arrow keys and Home / End.',
+    },
+    demo: () => <SplitterDemo />,
+    code: `import { Splitter } from 'ew-solid-ui'
+
+<Splitter
+  panels={[
+    { size: 40, content: <div>Left</div> },
+    { size: 60, content: <div>Right</div> },
+  ]}
+  onResize={([left, right]) => console.log(left, right)}
+/>
+
+<Splitter orientation="vertical" panels={[...]} />`,
+    demos: [
+      {
+        title: { zh: '限制占比并回显尺寸', en: 'Limits & size readout' },
+        desc: {
+          zh: 'min / max 限定第一栏的拖动范围，onResize 给出两栏的实时百分比。',
+          en: 'min / max clamp the first pane; onResize reports live percentages.',
+        },
+        demo: () => <SplitterLimitDemo />,
+        code: `import { Splitter, StatusBadge } from 'ew-solid-ui'
+
+const [sizes, setSizes] = createSignal<[number, number]>([30, 70])
+
+<Splitter
+  onResize={next => setSizes(next)}
+  panels={[
+    { size: 30, min: 20, max: 70, content: <div>Left pane</div> },
+    { content: <div>Right pane</div> },
+  ]}
+/>
+
+<StatusBadge label={'Left ' + Math.round(sizes()[0]) + '%'} />`,
+      },
+      {
+        title: { zh: '上下分栏做列表与详情', en: 'Vertical list / detail panes' },
+        desc: {
+          zh: 'orientation="vertical" 上下分栏，面板各自滚动，适合做成列表 + 详情。',
+          en: 'orientation="vertical" splits top/bottom; each pane scrolls on its own — good for list + detail.',
+        },
+        demo: () => <SplitterListDemo />,
+        code: `import { Button, Divider, Flex, Splitter, Text } from 'ew-solid-ui'
+
+<Splitter
+  orientation="vertical"
+  panels={[
+    {
+      size: 45,
+      min: 30,
+      content: (
+        <Flex vertical gap={6}>
+          {folders.map(folder => <Button size="sm" block>{folder}</Button>)}
+        </Flex>
+      ),
+    },
+    { content: <Text>Details</Text> },
+  ]}
+/>`,
+      },
+    ],
+    props: [
+      { name: 'panels', type: '[SplitterPanel, SplitterPanel]', desc: { zh: '{ content, size?, min?, max? }', en: '{ content, size?, min?, max? }' } },
+      { name: 'orientation', type: "'horizontal' | 'vertical'", default: "'horizontal'", desc: { zh: '左右 / 上下分栏', en: 'Horizontal or vertical' } },
+      { name: 'onResize', type: '(sizes: [number, number]) => void', desc: { zh: '拖动 / 键盘调整后的占比', en: 'Sizes after drag or keyboard' } },
+    ],
+  },
+  {
+    id: 'affix',
+    group: 'layout',
+    name: { zh: 'Affix 固钉', en: 'Affix' },
+    desc: {
+      zh: '用 position: sticky 钉在滚动容器顶部，保留原占位；支持自定义滚动容器与吸顶状态回调。',
+      en: 'Pins with position: sticky inside the scroll container while keeping its layout slot; supports a custom container and affixed callback.',
+    },
+    demo: () => <AffixDemo />,
+    code: `import { Affix } from 'ew-solid-ui'
+
+<Affix offsetTop={64}>
+  <Header />
+</Affix>
+
+<Affix offsetTop={8} target={() => scrollBox} onChange={setAffixed}>
+  <Toolbar />
+</Affix>`,
+    demos: [
+      {
+        title: { zh: '监听吸顶状态', en: 'Track affixed state' },
+        desc: {
+          zh: 'onChange 在吸顶状态切换时回调，可用来联动外部徽章、阴影或埋点。',
+          en: 'onChange fires when the affixed state flips — handy for badges, shadows or analytics.',
+        },
+        demo: () => <AffixStateDemo />,
+        code: `import { Affix, StatusBadge, Text } from 'ew-solid-ui'
+
+const [affixed, setAffixed] = createSignal(false)
+let scrollBox: HTMLDivElement | undefined
+
+<div ref={el => { scrollBox = el }} style={{ height: '200px', overflow: 'auto' }}>
+  <Affix offsetTop={32} target={() => scrollBox} onChange={setAffixed}>
+    <Text strong>Sticky toolbar</Text>
+  </Affix>
+  <div style={{ height: '520px' }}>Scroll area</div>
+</div>
+
+<StatusBadge label={affixed() ? 'Affixed' : 'Not affixed'} />`,
+      },
+      {
+        title: { zh: '两层固钉叠加', en: 'Stacked affixes' },
+        desc: {
+          zh: 'offsetTop 同时决定吸顶位置，两行分别用 0 和 44 就能上下叠住。',
+          en: 'offsetTop doubles as the sticky position, so 0 and 44 stack two rows.',
+        },
+        demo: () => <AffixStackDemo />,
+        code: `import { Affix } from 'ew-solid-ui'
+
+<Affix offsetTop={0} target={() => scrollBox}>
+  <div style={{ height: '44px' }}>Filter tabs</div>
+</Affix>
+
+<div style={{ height: '320px' }}>List content</div>
+
+<Affix offsetTop={44} target={() => scrollBox}>
+  <div style={{ height: '36px' }}>Stats</div>
+</Affix>`,
+      },
+    ],
+    props: [
+      { name: 'offsetTop', type: 'number', default: '0', desc: { zh: '吸顶距离', en: 'Offset from the top' } },
+      { name: 'target', type: 'HTMLElement | (() => HTMLElement | undefined)', desc: { zh: '滚动容器，默认 window', en: 'Scroll container, defaults to window' } },
+      { name: 'onChange', type: '(affixed: boolean) => void', desc: { zh: '吸顶状态变化', en: 'Affixed state change' } },
+      { name: 'children', type: 'JSX.Element', desc: { zh: '需要固钉的内容', en: 'Content to pin' } },
+    ],
+  },
+  {
+    id: 'anchor',
+    group: 'layout',
+    name: { zh: 'Anchor 锚点导航', en: 'Anchor' },
+    desc: {
+      zh: '按滚动位置自动高亮当前区块，支持嵌套子项、自定义滚动容器与平滑跳转。',
+      en: 'Highlights the current section while scrolling; supports nested items, custom scroll containers and smooth jumps.',
+    },
+    demo: () => <AnchorDemo />,
+    code: `import { Anchor } from 'ew-solid-ui'
+
+<Anchor
+  items={[
+    { key: 'intro', href: '#intro', title: 'Introduction' },
+    { key: 'usage', href: '#usage', title: 'Usage', children: [{ key: 'api', href: '#api', title: 'API' }] },
+  ]}
+  offsetTop={64}
+  onChange={key => console.log(key)}
+/>
+
+<Anchor items={items} target={() => scrollBox} />`,
+    demos: [
+      {
+        title: { zh: '受控高亮当前项', en: 'Controlled active key' },
+        desc: {
+          zh: 'onChange 暴露当前高亮项的 key，可同步面包屑、页面标题等外部状态。',
+          en: 'onChange exposes the active key so external UI can stay in sync.',
+        },
+        demo: () => <AnchorStateDemo />,
+        code: `import { Anchor, StatusBadge } from 'ew-solid-ui'
+
+const [active, setActive] = createSignal('overview')
+
+<Anchor
+  items={[
+    { key: 'overview', href: '#overview', title: 'Overview' },
+    { key: 'install', href: '#install', title: 'Installation' },
+  ]}
+  target={() => scrollBox}
+  onChange={setActive}
+/>
+
+<StatusBadge label={'Current: ' + active()} />`,
+      },
+      {
+        title: { zh: '多级嵌套与偏移', en: 'Nested items & offset' },
+        desc: {
+          zh: 'items 支持多层 children；offsetTop 用于修正吸顶头部的高度。',
+          en: 'items nest arbitrarily deep; offsetTop compensates for a sticky header.',
+        },
+        demo: () => <AnchorNestedDemo />,
+        code: `import { Anchor } from 'ew-solid-ui'
+
+<Anchor
+  items={[
+    {
+      key: 'basic',
+      href: '#basic',
+      title: 'Basics',
+      children: [{ key: 'quick', href: '#quick', title: 'Quick start' }],
+    },
+    {
+      key: 'advance',
+      href: '#advance',
+      title: 'Advanced',
+      children: [
+        {
+          key: 'theme',
+          href: '#theme',
+          title: 'Theme',
+          children: [{ key: 'dark', href: '#dark', title: 'Dark mode' }],
+        },
+      ],
+    },
+  ]}
+  target={() => scrollBox}
+  offsetTop={12}
+/>`,
+      },
+    ],
+    props: [
+      { name: 'items', type: 'AnchorItem[]', desc: { zh: '{ key, title, href, children? }', en: '{ key, title, href, children? }' } },
+      { name: 'target', type: 'HTMLElement | (() => HTMLElement | undefined)', desc: { zh: '滚动容器，默认 window', en: 'Scroll container, defaults to window' } },
+      { name: 'offsetTop', type: 'number', default: '0', desc: { zh: '高亮判定偏移', en: 'Offset for active detection' } },
+      { name: 'onChange', type: '(activeKey: string) => void', desc: { zh: '高亮变化', en: 'Active key change' } },
+    ],
+  },
+  {
+    id: 'masonry',
+    group: 'layout',
+    name: { zh: 'Masonry 瀑布流', en: 'Masonry' },
+    desc: {
+      zh: 'CSS 多列瀑布流，卡片 break-inside 避免被拆开；窄屏自动降为单列。',
+      en: 'CSS multi-column masonry with break-inside protection; collapses to one column on narrow screens.',
+    },
+    demo: () => <MasonryDemo />,
+    code: `import { Masonry } from 'ew-solid-ui'
+
+<Masonry
+  columns={3}
+  gap={12}
+  items={cards.map(card => <Card>{card.content}</Card>)}
+/>`,
+    demos: [
+      {
+        title: { zh: '列数与间距', en: 'Columns & gap' },
+        desc: {
+          zh: 'columns 控制列数，gap 同时作用于列间距与卡片间距；卡片高度不同才有错落感。',
+          en: 'columns sets the column count; gap applies to both column and item spacing.',
+        },
+        demo: () => <MasonryColumnsDemo />,
+        code: `import { Card, Masonry } from 'ew-solid-ui'
+
+<Masonry columns={4} gap={10} items={cards.map(card => <Card>{card.content}</Card>)} />
+
+<Masonry columns={2} gap={16} items={cards.map(card => <Card>{card.content}</Card>)} />`,
+      },
+      {
+        title: { zh: '动态增删卡片', en: 'Add & remove cards' },
+        desc: {
+          zh: 'items 变化时瀑布流会重新排版，直接接信号即可做动态列表。',
+          en: 'The layout reflows whenever items change, so a signal-driven list just works.',
+        },
+        demo: () => <MasonryDynamicDemo />,
+        code: `import { Button, Card, Masonry } from 'ew-solid-ui'
+
+const [count, setCount] = createSignal(4)
+
+<Button size="sm" variant="primary" onClick={() => setCount(count() + 1)}>
+  Add card
+</Button>
+
+<Masonry
+  columns={3}
+  gap={12}
+  items={Array.from({ length: count() }, (_, index) => (
+    <Card size="sm">Card {index + 1}</Card>
+  ))}
+/>`,
+      },
+    ],
+    props: [
+      { name: 'items', type: 'JSX.Element[]', desc: { zh: '卡片内容', en: 'Card contents' } },
+      { name: 'columns', type: 'number', default: '3', desc: { zh: '列数', en: 'Column count' } },
+      { name: 'gap', type: 'number', default: '12', desc: { zh: '列间距与卡片间距（px）', en: 'Column and item gap in px' } },
+    ],
+  },
+  {
+    id: 'breadcrumb',
+    group: 'layout',
+    name: { zh: '面包屑 Breadcrumb', en: 'Breadcrumb' },
+    desc: {
+      zh: '展示当前页面在层级结构中的位置，支持链接、点击回调与自定义分隔符。',
+      en: 'Shows where the current page sits in the hierarchy, with links, click handlers and custom separators.',
+    },
+    demo: () => <BreadcrumbDemo />,
+    code: `import { Breadcrumb } from 'ew-solid-ui'
+
+<Breadcrumb
+  items={[
+    { title: 'Home', href: '#/' },
+    { title: 'Components', href: '#/components' },
+    { title: 'Layout' },
+    { title: 'Breadcrumb' },
+  ]}
+/>
+
+// Custom separator
+<Breadcrumb separator=">" items={items} />`,
+    props: [
+      {
+        name: 'items',
+        type: 'BreadcrumbItem[]',
+        desc: {
+          zh: '面包屑项，字段为 title / href / onClick / target / rel，最后一项为当前页',
+          en: 'Breadcrumb items with title / href / onClick / target / rel; the last item is the current page',
+        },
+      },
+      {
+        name: 'separator',
+        type: 'JSX.Element',
+        default: "'/'",
+        desc: { zh: '分隔符，可传任意 JSX', en: 'Separator, any JSX is accepted' },
+      },
+      {
+        name: 'ariaLabel',
+        type: 'string',
+        default: "'Breadcrumb'",
+        desc: { zh: 'nav 的无障碍名称', en: 'Accessible name of the nav element' },
+      },
+      {
+        name: 'class',
+        type: 'string',
+        desc: { zh: '附加类名', en: 'Extra class name' },
+      },
+    ],
+  },
+]

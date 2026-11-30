@@ -1,0 +1,60 @@
+/* ===== AutoComplete ===== */
+
+.ew-auto-complete {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  font-family: inherit;
+}
+
+.ew-auto-complete__panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  z-index: var(--ew-z-popover);
+  max-height: 240px;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1px solid var(--ew-line);
+  border-radius: var(--ew-radius-md);
+  background: var(--ew-card);
+  box-shadow: var(--ew-shadow-lg);
+}
+
+.ew-auto-complete__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ew-auto-complete__option {
+  display: block;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: var(--ew-radius-sm);
+  background: transparent;
+  color: var(--ew-ink);
+  font-family: inherit;
+  font-size: var(--ew-font-size);
+  text-align: left;
+  cursor: pointer;
+}
+
+.ew-auto-complete__option:hover:not(:disabled),
+.ew-auto-complete__option--active:not(:disabled) {
+  background: var(--ew-fill);
+}
+
+.ew-auto-complete__option:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ew-auto-complete__empty {
+  padding: var(--ew-space-3);
+  color: var(--ew-muted);
+  font-size: var(--ew-font-size-sm);
+  text-align: center;
+}

@@ -1,0 +1,138 @@
+/* ===== Calendar（日历） ===== */
+
+.ew-calendar {
+  box-sizing: border-box;
+  width: 320px;
+  padding: var(--ew-space-3);
+  border: 1px solid var(--ew-line);
+  border-radius: var(--ew-radius-lg);
+  background: var(--ew-card);
+  font-family: inherit;
+  font-size: var(--ew-font-size);
+  color: var(--ew-ink);
+}
+
+.ew-calendar--fullscreen {
+  width: 100%;
+  padding: var(--ew-space-5);
+  border: none;
+}
+
+.ew-calendar__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ew-space-2);
+  margin-bottom: var(--ew-space-2);
+}
+
+.ew-calendar__nav {
+  flex-shrink: 0;
+  border-color: transparent;
+}
+
+.ew-calendar__title {
+  border-color: transparent;
+  font-weight: var(--ew-font-weight-semibold);
+}
+
+.ew-calendar__weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  color: var(--ew-muted);
+  font-size: var(--ew-font-size-xs);
+  text-align: center;
+}
+
+.ew-calendar__weekdays span {
+  padding: 6px 0;
+}
+
+.ew-calendar__grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.ew-calendar__cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 40px;
+  padding: 4px 2px;
+  border: 1px solid transparent;
+  border-radius: var(--ew-radius-sm);
+  background: transparent;
+  color: var(--ew-ink);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+
+.ew-calendar__cell:hover {
+  background: var(--ew-fill);
+}
+
+.ew-calendar__cell--outside {
+  color: var(--ew-muted);
+  opacity: 0.6;
+}
+
+.ew-calendar__cell--today {
+  border-color: var(--ew-accent);
+}
+
+.ew-calendar__cell--selected {
+  background: var(--ew-accent);
+  color: var(--ew-on-accent);
+}
+
+.ew-calendar__cell--selected:hover {
+  background: var(--ew-accent-strong);
+}
+
+.ew-calendar__cell:focus-visible {
+  outline: 2px solid var(--ew-accent);
+  outline-offset: 1px;
+}
+
+.ew-calendar__day {
+  line-height: 1.6;
+}
+
+.ew-calendar__months {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--ew-space-2);
+  padding: var(--ew-space-2) 0;
+}
+
+.ew-calendar__month {
+  padding: 14px 0;
+  border: 1px solid transparent;
+  border-radius: var(--ew-radius-sm);
+  background: transparent;
+  color: var(--ew-ink);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+
+.ew-calendar__month:hover {
+  background: var(--ew-fill);
+}
+
+.ew-calendar__month--current {
+  border-color: var(--ew-accent);
+}
+
+.ew-calendar__month--selected {
+  background: var(--ew-accent);
+  color: var(--ew-on-accent);
+}

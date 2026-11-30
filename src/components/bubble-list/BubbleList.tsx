@@ -1,0 +1,98 @@
+import { Index, Show, createEffect, createSignal, onMount, splitProps } from 'solid-js'
+import { Bubble, type BubbleProps } from '../bubble'
+import { Button } from '../button'
+import { Icon } from '../icon'
+import { useLocale } from '../../locale'
+import { cn } from '../../utils/cn'
+
+export interface BubbleItem extends Omit<BubbleProps, 'class'> {
+  key: string
+}
+
+export interface BubbleListProps {
+  items: BubbleItem[]
+  /** 按角色统一配置气泡外观，单条消息上的配置优先 */
+  roles?: Record<string, Pick<BubbleProps, 'placement' | 'variant' | 'shape' | 'avatar'>>
+  /** 新消息到达时自动滚到底部，用户上滚后暂停，默认 true */
+  autoScroll?: boolean
+  class?: string
+}
+
+/** 对话列表：逐条渲染 Bubble，并提供自动滚动与「回到底部」 */
+export function BubbleList(props: BubbleListProps) {
+  const t = useLocale()
+  const [local] = splitProps(props, ['items', 'roles', 'autoScroll', 'class'])
+  const [stick, setStick] = createSignal(true)
+  let container: HTMLDivElement | undefined
+
+  const scrollToBottom = (smooth = true) => {
+    container?.scrollTo({ top: container.scrollHeight, behavior: smooth ? 'smooth' : 'auto' })
+  }
+
+  const onScroll = () => {
+    const el = container
+    if (!el) return
+    // 距底部 24px 内视为贴底，避免平滑滚动过程中的抖动误判
+    setStick(el.scrollHeight - el.scrollTop - el.clientHeight < 24)
+  }
+
+  onMount(() => {
+    if (local.autoScroll !== false) scrollToBottom(false)
+  })
+
+  createEffect(() => {
+    const items = local.items
+    // 同时追踪条数与最后一条内容：流式追加时也保持贴底
+    void items.length
+    void items[items.length - 1]?.content
+    if (local.autoScroll === false || !stick()) return
+    requestAnimationFrame(() => scrollToBottom(false))
+  })
+
+  return (
+    <div
+      class={cn('ew-bubble-list', local.class)}
+      ref={el => {
+        container = el
+      }}
+      onScroll={onScroll}
+    >
+      {/* Index 按位置复用节点：流式追加时只更新最后一条内容，不重建整个列表 */}
+      <Index each={local.items}>
+        {item => {
+          const preset = () => local.roles?.[item().role ?? 'assistant']
+          return (
+            <Bubble
+              content={item().content}
+              role={item().role}
+              placement={item().placement ?? preset()?.placement}
+              variant={item().variant ?? preset()?.variant}
+              shape={item().shape ?? preset()?.shape}
+              avatar={item().avatar ?? preset()?.avatar}
+              header={item().header}
+              footer={item().footer}
+              loading={item().loading}
+              typing={item().typing}
+              contentRender={item().contentRender}
+              copyable={item().copyable}
+              onCopy={item().onCopy}
+            />
+          )
+        }}
+      </Index>
+      <Show when={local.autoScroll !== false && !stick()}>
+        <Button
+          size="sm"
+          class="ew-bubble-list__to-bottom"
+          onClick={() => {
+            setStick(true)
+            scrollToBottom()
+          }}
+        >
+          <Icon name="arrow-down" size="xs" />
+          {t.bubble.backToBottom}
+        </Button>
+      </Show>
+    </div>
+  )
+}

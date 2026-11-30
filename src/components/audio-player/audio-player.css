@@ -1,0 +1,96 @@
+/* ===== AudioPlayer（包装 ew-audio-player） ===== */
+
+.ew-audio-player-host {
+  --ew-media-bg: var(--ew-card);
+  --ew-media-bar: var(--ew-fill);
+  --ew-media-bar-active: var(--ew-accent);
+  --ew-media-text: var(--ew-ink);
+  width: 100%;
+  font-family: inherit;
+  color: var(--ew-media-text);
+}
+
+/* 宽度交给容器，去掉厂商的 520px 居中限制 */
+.ew-audio-player-host .ew-audio-player {
+  max-width: none;
+  margin: 0;
+  background: var(--ew-media-bg);
+  color: var(--ew-media-text);
+  box-shadow: var(--ew-shadow-md);
+  font-family: inherit;
+}
+
+.ew-audio-player-host .ew-audio-player .ew-audio-player-time {
+  color: var(--ew-muted);
+}
+
+.ew-audio-player-host .ew-audio-player .ew-audio-player-progress {
+  background: var(--ew-media-bar);
+}
+
+.ew-audio-player-host .ew-audio-player .ew-audio-player-progress-bar {
+  background: var(--ew-media-bar-active);
+}
+
+.ew-audio-player-host .ew-audio-player .ew-audio-player-cover {
+  background: linear-gradient(135deg, var(--ew-accent), var(--ew-accent-strong));
+  color: var(--ew-on-accent);
+}
+
+.ew-audio-player-host .ew-audio-player .ew-audio-player-cover:after {
+  background: var(--ew-on-accent);
+}
+
+.ew-audio-player-host .ew-audio-player .ew-audio-player-btn {
+  background: transparent;
+  color: var(--ew-ink-soft);
+}
+
+.ew-audio-player-host .ew-audio-player .ew-audio-player-btn:hover,
+.ew-audio-player-host .ew-audio-player .ew-audio-player-btn:active {
+  color: var(--ew-accent);
+}
+
+.ew-audio-player-host .ew-audio-player .ew-audio-player-btn-big {
+  background: var(--ew-fill);
+  color: var(--ew-ink);
+}
+
+.ew-audio-player-host .ew-audio-player .ew-audio-player-volume-box {
+  background: var(--ew-media-bar);
+}
+
+.ew-audio-player-host .ew-audio-player .ew-audio-player-volume-con {
+  background: var(--ew-media-bar-active);
+}
+
+.ew-audio-player-host .ew-audio-player .ew-audio-player-volume-slider {
+  background: var(--ew-card);
+  border-color: var(--ew-media-bar-active);
+}
+
+.ew-audio-player-host .ew-audio-player .ew-audio-player-lyric-line {
+  color: var(--ew-muted);
+}
+
+.ew-audio-player-host .ew-audio-player .ew-audio-player-lyric-line:hover {
+  background: var(--ew-fill);
+  color: var(--ew-ink-soft);
+}
+
+.ew-audio-player-host .ew-audio-player .ew-audio-player-lyric-line.active {
+  color: var(--ew-accent);
+}
+
+.ew-audio-player-host .ew-audio-player .ew-audio-player-list {
+  border-color: var(--ew-line);
+  background: var(--ew-card);
+}
+
+.ew-audio-player-host .ew-audio-player .ew-audio-player-list-item:hover {
+  background: var(--ew-fill);
+}
+
+.ew-audio-player-host .ew-audio-player .ew-audio-player-list-item.active {
+  color: var(--ew-accent);
+}

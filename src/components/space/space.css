@@ -1,0 +1,32 @@
+/* ===== Space ===== */
+
+.ew-space {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  max-width: 100%;
+}
+
+.ew-space--vertical {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.ew-space--wrap {
+  flex-wrap: wrap;
+}
+
+.ew-space__item {
+  display: inline-flex;
+  align-items: inherit;
+  min-width: 0;
+}
+
+.ew-space--vertical .ew-space__item {
+  width: 100%;
+}
+
+.ew-space__split {
+  display: inline-flex;
+  align-items: center;
+  color: var(--ew-line-strong);
+}

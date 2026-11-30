@@ -1,0 +1,63 @@
+import { Show, createSignal, splitProps } from 'solid-js'
+import { cn } from '../../utils/cn'
+
+export interface SliderProps {
+  value?: number
+  min?: number
+  max?: number
+  step?: number
+  disabled?: boolean
+  /** 右侧显示当前值 */
+  showValue?: boolean
+  onChange?: (value: number) => void
+  /** 拖动结束（pointerup / keyup）时触发 */
+  onAfterChange?: (value: number) => void
+  class?: string
+}
+
+/** 滑块：原生 range 承载交互，主题色通过渐变填充轨道 */
+export function Slider(props: SliderProps) {
+  const [local] = splitProps(props, [
+    'value',
+    'min',
+    'max',
+    'step',
+    'disabled',
+    'showValue',
+    'onChange',
+    'onAfterChange',
+    'class',
+  ])
+  const [inner, setInner] = createSignal(props.value ?? props.min ?? 0)
+
+  const min = () => local.min ?? 0
+  const max = () => local.max ?? 100
+  const current = () => local.value ?? inner()
+  const percent = () => ((current() - min()) / (max() - min() || 1)) * 100
+
+  const update = (value: number) => {
+    setInner(value)
+    local.onChange?.(value)
+  }
+
+  return (
+    <div class={cn('ew-slider', local.disabled && 'ew-slider--disabled', local.class)}>
+      <input
+        type="range"
+        class="ew-slider__input"
+        min={min()}
+        max={max()}
+        step={local.step ?? 1}
+        value={current()}
+        disabled={local.disabled}
+        style={{ '--ew-slider-percent': `${percent()}%` }}
+        onInput={event => update(Number(event.currentTarget.value))}
+        onPointerUp={() => local.onAfterChange?.(current())}
+        onKeyUp={() => local.onAfterChange?.(current())}
+      />
+      <Show when={local.showValue}>
+        <output class="ew-slider__value">{current()}</output>
+      </Show>
+    </div>
+  )
+}

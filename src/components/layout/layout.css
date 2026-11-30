@@ -1,0 +1,108 @@
+/* ===== Layout ===== */
+
+.ew-layout {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  background: var(--ew-paper);
+  color: var(--ew-ink);
+  font-family: inherit;
+  font-size: var(--ew-font-size);
+}
+
+.ew-layout--has-sider {
+  flex-direction: row;
+}
+
+.ew-layout__header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--ew-space-3);
+  height: var(--ew-layout-header-height);
+  padding: 0 var(--ew-space-4);
+  border-bottom: 1px solid var(--ew-line);
+  background: var(--ew-card);
+}
+
+.ew-layout__content {
+  flex: 1;
+  min-width: 0;
+  padding: var(--ew-space-4);
+}
+
+.ew-layout__footer {
+  flex-shrink: 0;
+  padding: var(--ew-space-3) var(--ew-space-4);
+  color: var(--ew-muted);
+  font-size: var(--ew-font-size-sm);
+  text-align: center;
+}
+
+/* ---------- 侧栏 ---------- */
+
+.ew-layout__sider {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: var(--ew-layout-sider-width);
+  overflow: hidden;
+  border-right: 1px solid var(--ew-line);
+  background: var(--ew-card);
+  transition: width 0.2s ease;
+}
+
+.ew-layout__sider--dark {
+  border-right-color: transparent;
+  background: var(--ew-ink);
+  color: var(--ew-on-accent);
+}
+
+.ew-layout__sider-body {
+  flex: 1;
+  min-height: 0;
+  padding: var(--ew-space-3);
+  overflow-y: auto;
+}
+
+.ew-layout__sider-trigger {
+  flex-shrink: 0;
+  padding: var(--ew-space-2);
+  border-top: 1px solid var(--ew-line);
+}
+
+.ew-layout__sider--dark .ew-layout__sider-trigger {
+  border-top-color: rgb(255 255 255 / 12%);
+}
+
+.ew-layout__sider--collapsed .ew-layout__sider-body {
+  padding: var(--ew-space-2);
+}
+
+.ew-layout__sider .ew-btn-host {
+  display: block;
+}
+
+.ew-layout__sider .ew-layout__sider-trigger .ewcp-button {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ew-muted);
+}
+
+.ew-layout__sider .ew-layout__sider-trigger .ewcp-button:hover {
+  border-color: transparent;
+  background: var(--ew-fill);
+  color: var(--ew-ink);
+}
+
+.ew-layout__sider--dark .ew-layout__sider-trigger .ewcp-button {
+  color: var(--ew-on-accent);
+}
+
+.ew-layout__sider--dark .ew-layout__sider-trigger .ewcp-button:hover {
+  background: rgb(255 255 255 / 10%);
+  color: var(--ew-on-accent);
+}

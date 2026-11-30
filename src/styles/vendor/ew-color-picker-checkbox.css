@@ -1,0 +1,147 @@
+/* ==========================================================================
+ * ew-color-picker 样式（自动生成，请勿手改）
+ * 来源：@ew-color-picker/style/dist/{checkbox.css}
+ * 变换：.ew- → .ewcp-；:root → .ewcp-scope
+ * 重新生成：pnpm vendor:css
+ * ========================================================================== */
+
+/* ---------- @ew-color-picker/style/dist/checkbox.css ---------- */
+
+.ewcp-checkbox {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--checkbox-gap, 6px);
+  color: var(--ewcp-color-text-secondary, #666);
+  font-family: inherit;
+  font-size: var(--checkbox-font-size, 12px);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  box-sizing: border-box;
+}
+
+/* 标签支持插入图标等节点，与文字水平居中对齐 */
+.ewcp-checkbox__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--checkbox-gap, 6px);
+}
+
+.ewcp-checkbox__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+  opacity: 0;
+}
+
+.ewcp-checkbox__box {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 var(--checkbox-box-size, 16px);
+  width: var(--checkbox-box-size, 16px);
+  height: var(--checkbox-box-size, 16px);
+  border: var(--checkbox-border-width, 1.5px) solid var(--ewcp-color-checkbox-border, #d9d9d9);
+  border-radius: var(--checkbox-box-radius, 4px);
+  background: var(--ewcp-color-bg, #fff);
+  box-sizing: border-box;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+
+.ewcp-checkbox__check-icon {
+  display: block;
+  width: var(--checkbox-icon-size, 10px);
+  height: var(--checkbox-icon-size, 10px);
+  color: var(--ewcp-color-bg, #fff);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+
+.ewcp-checkbox__input:checked + .ewcp-checkbox__box {
+  border-color: var(--ewcp-color-primary, #4096ef);
+  background: var(--ewcp-color-primary, #4096ef);
+}
+
+.ewcp-checkbox__input:checked + .ewcp-checkbox__box .ewcp-checkbox__check-icon {
+  opacity: 1;
+}
+
+.ewcp-checkbox__input:focus-visible + .ewcp-checkbox__box {
+  box-shadow: 0 0 0 2px rgba(64, 150, 239, 0.18);
+}
+
+.ewcp-checkbox--indeterminate .ewcp-checkbox__box {
+  border-color: var(--ewcp-color-primary, #4096ef);
+  background: var(--ewcp-color-primary, #4096ef);
+}
+
+.ewcp-checkbox__indeterminate-icon {
+  display: block;
+  width: var(--checkbox-icon-size, 10px);
+  height: var(--checkbox-icon-size, 10px);
+  color: var(--ewcp-color-bg, #fff);
+  pointer-events: none;
+}
+
+.ewcp-checkbox--disabled {
+  color: var(--ewcp-color-text-disabled, #ccc);
+  cursor: not-allowed;
+}
+
+.ewcp-checkbox--disabled .ewcp-checkbox__box {
+  border-color: var(--ewcp-color-border-light, #e5e6eb);
+  background: var(--ewcp-color-checkbox-disabled-bg, #f7f8fa);
+}
+
+.ewcp-checkbox--disabled .ewcp-checkbox__input:checked + .ewcp-checkbox__box {
+  border-color: var(--ewcp-color-checkbox-disabled-checked, #c8c9cc);
+  background: var(--ewcp-color-checkbox-disabled-checked, #c8c9cc);
+}
+
+.ewcp-checkbox--disabled.ewcp-checkbox--indeterminate .ewcp-checkbox__box {
+  border-color: var(--ewcp-color-checkbox-disabled-checked, #c8c9cc);
+  background: var(--ewcp-color-checkbox-disabled-checked, #c8c9cc);
+}
+
+.ewcp-checkbox--small {
+  gap: 4px;
+  font-size: 12px;
+}
+
+.ewcp-checkbox--small .ewcp-checkbox__box {
+  flex: 0 0 14px;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+
+.ewcp-checkbox--small .ewcp-checkbox__check-icon {
+  width: 9px;
+  height: 9px;
+}
+
+.ewcp-checkbox--large {
+  gap: 8px;
+  font-size: 14px;
+}
+
+.ewcp-checkbox--large .ewcp-checkbox__box {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.ewcp-checkbox--large .ewcp-checkbox__check-icon {
+  width: 12px;
+  height: 12px;
+}

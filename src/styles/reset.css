@@ -1,0 +1,30 @@
+/* ==========================================================================
+ * ew-solid-ui · 可选的轻量 reset
+ * 只做最小必要的重置，避免影响宿主工程的整体排版。
+ * 使用方式：import 'ew-solid-ui/styles/reset.css'
+ * ========================================================================== */
+
+.ew-scope,
+.ew-modal,
+.ew-select,
+.ew-date-picker,
+.ew-table,
+.ew-pagination,
+.ew-toast {
+  box-sizing: border-box;
+}
+
+.ew-scope *,
+.ew-scope *::before,
+.ew-scope *::after {
+  box-sizing: border-box;
+}
+
+.ew-scope button,
+.ew-scope input,
+.ew-scope select,
+.ew-scope textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}

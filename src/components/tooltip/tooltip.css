@@ -1,0 +1,46 @@
+/* ===== Tooltip（包装 @ew-color-picker/tooltip） ===== */
+
+.ew-tooltip {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* 浮层挂到 body，用 popper 类名做主题收口 */
+.ew-tooltip-popper.ewcp-tooltip {
+  z-index: var(--ew-z-toast);
+  max-width: 320px;
+  padding: 6px 10px;
+  border-radius: var(--ew-radius-sm);
+  font-family: var(--ew-font-sans);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.ew-tooltip-popper.ewcp-tooltip--light {
+  --ew-tooltip-bg: var(--ew-card);
+  --ew-tooltip-color: var(--ew-ink);
+  --ew-tooltip-border-color: var(--ew-line);
+  --ew-tooltip-shadow: var(--ew-shadow-md);
+}
+
+.ew-tooltip-popper.ewcp-tooltip--dark {
+  --ew-tooltip-bg: var(--ew-ink);
+  --ew-tooltip-color: var(--ew-card);
+  --ew-tooltip-border-color: transparent;
+  --ew-tooltip-shadow: var(--ew-shadow-md);
+}
+
+/* 墨夜主题下 --ew-ink 是浅色，深色浮层改用实色填充 */
+[data-theme='ink'] .ew-tooltip-popper.ewcp-tooltip--dark {
+  --ew-tooltip-bg: var(--ew-fill-strong);
+  --ew-tooltip-color: var(--ew-ink);
+  --ew-tooltip-border-color: var(--ew-line-strong);
+}
+
+.ew-tooltip-popper .ewcp-tooltip__content {
+  color: inherit;
+  /* JSX / DOM 内容允许换行与块级布局 */
+  white-space: normal;
+  word-break: break-word;
+}

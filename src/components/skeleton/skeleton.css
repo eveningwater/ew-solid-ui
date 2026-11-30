@@ -1,0 +1,62 @@
+/* ===== Skeleton ===== */
+
+.ew-skeleton {
+  display: flex;
+  gap: var(--ew-space-3);
+  width: 100%;
+  font-family: inherit;
+}
+
+.ew-skeleton__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.ew-skeleton__block {
+  display: block;
+  border-radius: var(--ew-radius-sm);
+  background: linear-gradient(90deg, var(--ew-fill) 25%, var(--ew-fill-strong) 37%, var(--ew-fill) 63%);
+  background-size: 400% 100%;
+}
+
+.ew-skeleton--animated .ew-skeleton__block {
+  animation: ew-skeleton-shimmer 1.4s ease infinite;
+}
+
+.ew-skeleton__avatar {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.ew-skeleton__title {
+  width: 38%;
+  height: 16px;
+  margin-bottom: var(--ew-space-3);
+}
+
+.ew-skeleton__line {
+  height: 12px;
+  margin-bottom: var(--ew-space-2);
+}
+
+.ew-skeleton__line--last {
+  width: 62%;
+  margin-bottom: 0;
+}
+
+@keyframes ew-skeleton-shimmer {
+  from {
+    background-position: 100% 50%;
+  }
+  to {
+    background-position: 0 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ew-skeleton--animated .ew-skeleton__block {
+    animation: none;
+  }
+}

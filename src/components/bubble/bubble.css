@@ -1,0 +1,165 @@
+/* ===== Bubble（对话气泡） ===== */
+
+.ew-bubble {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ew-space-2);
+  font-family: inherit;
+  font-size: var(--ew-font-size);
+  line-height: var(--ew-line-height);
+  color: var(--ew-ink);
+}
+
+.ew-bubble--end {
+  flex-direction: row-reverse;
+}
+
+.ew-bubble__avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.ew-bubble__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ew-space-1);
+  min-width: 0;
+  max-width: min(100%, 720px);
+}
+
+.ew-bubble--end .ew-bubble__body {
+  align-items: flex-end;
+}
+
+.ew-bubble__header {
+  color: var(--ew-muted);
+  font-size: var(--ew-font-size-xs);
+}
+
+.ew-bubble__content {
+  padding: 10px 14px;
+  border-radius: var(--ew-radius-lg) var(--ew-radius-lg) var(--ew-radius-lg) var(--ew-radius-sm);
+  background: var(--ew-chat-bubble-bg, var(--ew-card));
+  color: var(--ew-chat-bubble-text, var(--ew-ink));
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* JSX 内容按普通文档流排版，不保留源码缩进 */
+.ew-bubble__content--rich {
+  white-space: normal;
+}
+
+.ew-bubble--user .ew-bubble__content {
+  background: var(--ew-chat-bubble-user-bg, var(--ew-accent));
+  color: var(--ew-chat-bubble-user-text, var(--ew-on-accent));
+}
+
+.ew-bubble--outlined .ew-bubble__content {
+  border: 1px solid var(--ew-line);
+  background: transparent;
+  color: var(--ew-ink);
+}
+
+.ew-bubble--shadow .ew-bubble__content {
+  box-shadow: var(--ew-shadow-sm);
+}
+
+.ew-bubble--borderless .ew-bubble__content {
+  padding: 0;
+  background: transparent;
+  color: var(--ew-ink);
+}
+
+.ew-bubble--round .ew-bubble__content {
+  border-radius: var(--ew-radius-full);
+}
+
+.ew-bubble--corner .ew-bubble__content {
+  border-radius: var(--ew-radius-lg);
+}
+
+/* ---------- 生成中 ---------- */
+
+.ew-bubble__loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 22px;
+}
+
+.ew-bubble__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--ew-radius-full);
+  background: currentColor;
+  opacity: 0.35;
+  animation: ew-bubble-bounce 1s infinite ease-in-out;
+}
+
+.ew-bubble__dot:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.ew-bubble__dot:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes ew-bubble-bounce {
+  0%,
+  80%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ew-bubble__dot {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+
+/* ---------- 底部操作 ---------- */
+
+.ew-bubble__footer {
+  display: flex;
+  align-items: center;
+  gap: var(--ew-space-2);
+  color: var(--ew-muted);
+  font-size: var(--ew-font-size-xs);
+}
+
+.ew-bubble--end .ew-bubble__footer {
+  flex-direction: row-reverse;
+}
+
+.ew-bubble__footer-content {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ew-space-2);
+}
+
+.ew-bubble__copy {
+  border-color: transparent;
+  color: var(--ew-muted);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.ew-bubble:hover .ew-bubble__copy,
+.ew-bubble__copy:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .ew-bubble__copy {
+    opacity: 1;
+  }
+}

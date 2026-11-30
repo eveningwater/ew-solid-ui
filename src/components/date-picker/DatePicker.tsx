@@ -1,0 +1,451 @@
+import { For, Show, createEffect, createSignal, splitProps } from 'solid-js'
+import { Button } from '../button'
+import { Icon } from '../icon'
+import { useDatePicker } from '../../headless/useDatePicker'
+import { useDismiss } from '../../headless/useDismiss'
+import { useLocale } from '../../locale'
+import { formatDate, formatTime, parseDateTime, parseTime } from '../../utils/date'
+import { cn } from '../../utils/cn'
+
+export interface DatePickerProps {
+  /** 值格式 YYYY-MM-DD */
+  value: string
+  onSelect: (value: string) => void
+  disabled?: boolean
+  placeholder?: string
+  /** 最小可选日期 YYYY-MM-DD */
+  minDate?: string
+  /** 最大可选日期 YYYY-MM-DD */
+  maxDate?: string
+  /** 是否可清空，默认 false */
+  clearable?: boolean
+  /** 面板对齐方式 */
+  placement?: 'bottom-left' | 'bottom-right'
+  class?: string
+}
+
+/** 日期选择：日历面板平铺在触发按钮下方，点击外部 / Esc 关闭 */
+export function DatePicker(props: DatePickerProps) {
+  const t = useLocale()
+  const [local] = splitProps(props, [
+    'value',
+    'onSelect',
+    'disabled',
+    'placeholder',
+    'minDate',
+    'maxDate',
+    'clearable',
+    'placement',
+    'class',
+  ])
+
+  const picker = useDatePicker({
+    value: () => local.value,
+    onSelect: value => local.onSelect(value),
+    minDate: () => local.minDate,
+    maxDate: () => local.maxDate,
+    disabled: () => local.disabled,
+  })
+
+  return (
+    <div ref={picker.setRootRef} class={cn('ew-date-picker', local.class)}>
+      <div class="ew-date-picker__field">
+        {/* 复合触发器包含图标、值与清空位，不属于基础按钮，保留原生 button */}
+        <button
+          type="button"
+          class="ew-date-picker__trigger"
+          classList={{
+            'ew-date-picker__trigger--open': picker.open(),
+            'ew-date-picker__trigger--placeholder': !local.value,
+            'ew-date-picker__trigger--clearable': local.clearable && !!local.value,
+          }}
+          disabled={local.disabled}
+          aria-haspopup="dialog"
+          aria-expanded={picker.open()}
+          onClick={() => (picker.open() ? picker.closePanel() : picker.openPanel())}
+        >
+          <svg
+            class="ew-date-picker__icon"
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <rect x="3" y="5" width="18" height="16" rx="2" />
+            <path d="M16 3v4M8 3v4M3 10h18" />
+          </svg>
+          <span class="ew-date-picker__value">
+            {local.value || local.placeholder || t.datePicker.placeholder}
+          </span>
+        </button>
+        <Show when={local.clearable && local.value}>
+          <Button
+            variant="ghost"
+            size="sm"
+            class="ew-date-picker__clear"
+            aria-label={t.datePicker.clearLabel}
+            onClick={() => picker.clear()}
+          >
+            <Icon name="close" size="sm" />
+          </Button>
+        </Show>
+      </div>
+
+      <Show when={picker.open()}>
+        <div
+          class="ew-date-picker__panel"
+          classList={{ 'ew-date-picker__panel--right': local.placement === 'bottom-right' }}
+          data-ew-popover
+        >
+          <div class="ew-date-picker__header">
+            <Button
+              variant="ghost"
+              size="sm"
+              class="ew-date-picker__nav"
+              aria-label={picker.viewMode() === 'year' ? t.datePicker.prevYearPage : t.datePicker.prevMonth}
+              onClick={() =>
+                picker.viewMode() === 'year' ? picker.prevYearPage() : picker.prevMonth()
+              }
+            >
+              <Icon name="chevron-left" size="sm" />
+            </Button>
+
+            <div class="ew-date-picker__title">
+              <Show
+                when={picker.viewMode() === 'day'}
+                fallback={
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    class="ew-date-picker__title-btn"
+                    onClick={() => picker.setViewMode('day')}
+                  >
+                    <span class="ew-date-picker__back-arrow">‹</span>
+                    {t.datePicker.yearRange(picker.yearStart(), picker.yearStart() + 11)}
+                  </Button>
+                }
+              >
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  class="ew-date-picker__title-btn"
+                  title={t.datePicker.selectYearTitle}
+                  onClick={() => picker.setViewMode('year')}
+                >
+                  {picker.viewYear()}{t.datePicker.yearUnit}
+                  <span class="ew-date-picker__title-month">
+                    {String(picker.viewMonth() + 1).padStart(2, '0')}{t.datePicker.monthUnit}
+                  </span>
+                </Button>
+              </Show>
+            </div>
+
+            <Button
+              variant="ghost"
+              size="sm"
+              class="ew-date-picker__nav"
+              aria-label={picker.viewMode() === 'year' ? t.datePicker.nextYearPage : t.datePicker.nextMonth}
+              onClick={() =>
+                picker.viewMode() === 'year' ? picker.nextYearPage() : picker.nextMonth()
+              }
+            >
+              <Icon name="chevron-right" size="sm" />
+            </Button>
+          </div>
+
+          <Show
+            when={picker.viewMode() === 'day'}
+            fallback={
+              <div class="ew-date-picker__years">
+                <For each={picker.yearOptions()}>
+                  {year => (
+                    // 年份网格单元格数量多，保持原生 button 以维持网格语义与渲染性能
+                    <button
+                      type="button"
+                      class="ew-date-picker__year"
+                      classList={{
+                        'ew-date-picker__year--selected': year === picker.viewYear(),
+                        'ew-date-picker__year--current': year === new Date().getFullYear(),
+                      }}
+                      onClick={() => picker.pickYear(year)}
+                    >
+                      {year}
+                    </button>
+                  )}
+                </For>
+              </div>
+            }
+          >
+            <div class="ew-date-picker__weekdays">
+              <For each={t.datePicker.weekdays}>{day => <span>{day}</span>}</For>
+            </div>
+            <div class="ew-date-picker__grid">
+              <For each={picker.weeks()}>
+                {week => (
+                  <For each={week}>
+                    {cell => {
+                      const disabled = () => picker.isDisabledDate(cell.date)
+                      return (
+                        // 日期网格单元数量多且需要 grid 语义，保持原生 button
+                        <button
+                          type="button"
+                          class="ew-date-picker__cell"
+                          classList={{
+                            'ew-date-picker__cell--outside': !cell.inCurrentMonth,
+                            'ew-date-picker__cell--today': picker.isToday(cell.date),
+                            'ew-date-picker__cell--selected': picker.isSelected(cell.date),
+                          }}
+                          disabled={disabled()}
+                          onClick={() => picker.pick(cell.date)}
+                        >
+                          {cell.date.getDate()}
+                        </button>
+                      )
+                    }}
+                  </For>
+                )}
+              </For>
+            </div>
+          </Show>
+
+          <div class="ew-date-picker__footer">
+            <Show
+              when={picker.viewMode() === 'day'}
+              fallback={
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  class="ew-date-picker__action"
+                  onClick={() => picker.setViewMode('day')}
+                >
+                  ‹ {t.datePicker.backToDate}
+                </Button>
+              }
+            >
+              <Button
+                variant="ghost"
+                size="sm"
+                class="ew-date-picker__action"
+                onClick={picker.goToday}
+              >
+                {t.datePicker.today}
+              </Button>
+              <Show when={local.clearable}>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  class="ew-date-picker__action"
+                  onClick={picker.clear}
+                >
+                  {t.datePicker.clear}
+                </Button>
+              </Show>
+            </Show>
+          </div>
+        </div>
+      </Show>
+    </div>
+  )
+}
+
+export interface TimePickerProps {
+  /** 值格式 HH:mm */
+  value: string
+  onSelect: (value: string) => void
+  disabled?: boolean
+  placeholder?: string
+  class?: string
+}
+
+const HOURS = Array.from({ length: 24 }, (_, index) => index)
+const MINUTES = Array.from({ length: 60 }, (_, index) => index)
+
+/** 时间选择：时分两列面板 */
+export function TimePicker(props: TimePickerProps) {
+  const t = useLocale()
+  const [local] = splitProps(props, ['value', 'onSelect', 'disabled', 'placeholder', 'class'])
+  const [open, setOpen] = createSignal(false)
+  const [hour, setHour] = createSignal(parseTime(props.value)?.hour ?? new Date().getHours())
+  const [minute, setMinute] = createSignal(parseTime(props.value)?.minute ?? new Date().getMinutes())
+
+  const { setRootRef } = useDismiss({
+    enabled: open,
+    onDismiss: () => setOpen(false),
+    ignoreSelector: '[data-ew-popover]',
+  })
+
+  // 外部禁用时自动收起，避免停在不可用状态
+  createEffect(() => {
+    if (local.disabled) setOpen(false)
+  })
+
+  const openPanel = () => {
+    if (local.disabled) return
+    const parsed = parseTime(local.value)
+    const now = new Date()
+    setHour(parsed?.hour ?? now.getHours())
+    setMinute(parsed?.minute ?? now.getMinutes())
+    setOpen(true)
+  }
+
+  const commit = () => {
+    local.onSelect(formatTime(hour(), minute()))
+    setOpen(false)
+  }
+
+  return (
+    <div ref={setRootRef} class={cn('ew-time-picker', local.class)}>
+      {/* 复合触发器包含图标与值，不属于基础按钮，保留原生 button */}
+      <button
+        type="button"
+        class="ew-time-picker__trigger"
+        classList={{
+          'ew-time-picker__trigger--open': open(),
+          'ew-time-picker__trigger--placeholder': !local.value,
+        }}
+        disabled={local.disabled}
+        aria-haspopup="dialog"
+        aria-expanded={open()}
+        onClick={() => (open() ? setOpen(false) : openPanel())}
+      >
+        <svg
+          class="ew-date-picker__icon"
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3 2" />
+        </svg>
+        <span class="ew-date-picker__value">
+          {local.value || local.placeholder || t.timePicker.placeholder}
+        </span>
+      </button>
+
+      <Show when={open()}>
+        <div class="ew-time-picker__panel" data-ew-popover>
+          <div class="ew-time-picker__col">
+            <div class="ew-time-picker__col-title">{t.timePicker.hour}</div>
+            <div class="ew-time-picker__scroller">
+              <For each={HOURS}>
+                {value => (
+                  // 时间滚动列单元格数量多，保持原生 button 以维持列表语义与渲染性能
+                  <button
+                    type="button"
+                    class="ew-time-picker__cell"
+                    classList={{ 'ew-time-picker__cell--active': value === hour() }}
+                    onClick={() => setHour(value)}
+                  >
+                    {String(value).padStart(2, '0')}
+                  </button>
+                )}
+              </For>
+            </div>
+          </div>
+          <div class="ew-time-picker__col">
+            <div class="ew-time-picker__col-title">{t.timePicker.minute}</div>
+            <div class="ew-time-picker__scroller">
+              <For each={MINUTES}>
+                {value => (
+                  // 时间滚动列单元格数量多，保持原生 button 以维持列表语义与渲染性能
+                  <button
+                    type="button"
+                    class="ew-time-picker__cell"
+                    classList={{ 'ew-time-picker__cell--active': value === minute() }}
+                    onClick={() => setMinute(value)}
+                  >
+                    {String(value).padStart(2, '0')}
+                  </button>
+                )}
+              </For>
+            </div>
+          </div>
+          <div class="ew-time-picker__actions">
+            <Button
+              variant="ghost"
+              size="sm"
+              class="ew-date-picker__action"
+              onClick={() => setOpen(false)}
+            >
+              {t.timePicker.cancel}
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              class="ew-date-picker__action ew-date-picker__action--primary"
+              onClick={commit}
+            >
+              {t.timePicker.confirm}
+            </Button>
+          </div>
+        </div>
+      </Show>
+    </div>
+  )
+}
+
+export interface DateTimePickerProps {
+  /** 值格式 YYYY-MM-DDTHH:mm */
+  value: string
+  onSelect: (value: string) => void
+  disabled?: boolean
+  /** 是否强制带时间，默认 true */
+  requireTime?: boolean
+  minDate?: string
+  maxDate?: string
+  class?: string
+}
+
+/** 日期 + 时间组合选择 */
+export function DateTimePicker(props: DateTimePickerProps) {
+  const t = useLocale()
+  const parsed = () => parseDateTime(props.value)
+  const dateValue = () => formatDate(parsed())
+  const timeValue = () => {
+    const date = parsed()
+    return date ? formatTime(date.getHours(), date.getMinutes()) : ''
+  }
+
+  const onDate = (date: string) => {
+    if (!date) {
+      props.onSelect('')
+      return
+    }
+    const time = timeValue() || (props.requireTime === false ? '' : '00:00')
+    props.onSelect(time ? `${date}T${time}` : date)
+  }
+
+  const onTime = (time: string) => {
+    if (!time) return
+    // 未选日期时以今天为基准，避免选完时间无法回填
+    const date = dateValue() || formatDate(new Date())
+    props.onSelect(`${date}T${time}`)
+  }
+
+  return (
+    <div class={cn('ew-datetime-picker', props.class)}>
+      <DatePicker
+        value={dateValue()}
+        onSelect={onDate}
+        disabled={props.disabled}
+        placeholder={t.datePicker.placeholder}
+        minDate={props.minDate}
+        maxDate={props.maxDate}
+      />
+      <span class="ew-datetime-picker__sep">·</span>
+      <TimePicker
+        value={timeValue()}
+        onSelect={onTime}
+        disabled={props.disabled || !dateValue()}
+        placeholder="HH:mm"
+      />
+    </div>
+  )
+}

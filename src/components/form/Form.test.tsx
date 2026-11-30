@@ -1,0 +1,115 @@
+import { describe, expect, it, vi } from 'vitest'
+import { fireEvent, render, waitFor } from '@solidjs/testing-library'
+import { Form } from './Form'
+import { FormItem } from './FormItem'
+import { createForm } from './useForm'
+import { InputField } from '../field'
+
+const renderForm = (form: ReturnType<typeof createForm>) =>
+  render(() => (
+    <Form form={form} labelWidth="80px">
+      <FormItem label="标题" name="title" required help="展示在个人主页">
+        <InputField
+          value={form.field('title').value}
+          onInput={form.field('title').onInput}
+          onBlur={form.field('title').onBlur}
+        />
+      </FormItem>
+    </Form>
+  ))
+
+describe('Form', () => {
+  it('渲染 label、必填星号与冒号、帮助文案', () => {
+    const form = createForm({ initialValues: { title: '' } })
+    const { getByText, container } = renderForm(form)
+    expect(getByText('标题')).toBeTruthy()
+    expect(getByText('*')).toBeTruthy()
+    expect(getByText('展示在个人主页')).toBeTruthy()
+    expect(container.querySelector('form')?.className).toContain('ew-form--horizontal')
+  })
+
+  it('输入写回 values 并在 blur 后展示必填错误', async () => {
+    const form = createForm({
+      initialValues: { title: '' },
+      rules: {
+        title: [{ required: true, message: '标题不能为空', trigger: 'blur' }],
+      },
+    })
+    const { getByRole, getByText } = renderForm(form)
+    fireEvent.input(getByRole('textbox'), { target: { value: '你好' } })
+    expect(form.values().title).toBe('你好')
+
+    fireEvent.input(getByRole('textbox'), { target: { value: '' } })
+    fireEvent.blur(getByRole('textbox'))
+    await waitFor(() => expect(getByText('标题不能为空')).toBeTruthy())
+    expect(form.errors().title).toBe('标题不能为空')
+  })
+
+  it('提交时先校验，通过后调用 onSubmit', async () => {
+    const onSubmit = vi.fn()
+    const form = createForm({
+      initialValues: { title: '可提交' },
+      rules: { title: [{ required: true }] },
+      onSubmit,
+    })
+    const { container } = renderForm(form)
+    fireEvent.submit(container.querySelector('form') as HTMLFormElement)
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith({ title: '可提交' }))
+  })
+
+  it('reset 恢复初始值并清空错误', async () => {
+    const form = createForm({
+      initialValues: { title: '' },
+      rules: { title: [{ required: true, message: '标题不能为空' }] },
+    })
+    const { getByRole, queryByText } = renderForm(form)
+    fireEvent.input(getByRole('textbox'), { target: { value: '临时值' } })
+    expect(form.values().title).toBe('临时值')
+
+    fireEvent.input(getByRole('textbox'), { target: { value: '' } })
+    await form.validate()
+    expect(queryByText('标题不能为空')).toBeTruthy()
+
+    form.reset()
+    expect(form.values().title).toBe('')
+    expect(form.errors().title).toBeUndefined()
+    await waitFor(() => expect(queryByText('标题不能为空')).toBeNull())
+  })
+})
+
+describe('createForm', () => {
+  it('字段校验支持 pattern 与 validator 异步结果', async () => {
+    const form = createForm({
+      initialValues: { email: 'bad', code: '12' },
+      rules: {
+        email: [{ type: 'email' }],
+        code: [{ validator: value => (String(value).length > 3 ? undefined : '长度不足') }],
+      },
+    })
+    expect(await form.validateField('email')).toBe(false)
+    expect(form.errors().email).toBe('邮箱格式不正确')
+    expect(await form.validateField('code')).toBe(false)
+    expect(form.errors().code).toBe('长度不足')
+    expect(await form.validate()).toBe(false)
+
+    form.setValues({ email: 'a@b.com', code: '1234' })
+    expect(await form.validate()).toBe(true)
+  })
+
+  it('submitting 在提交期间为 true', async () => {
+    let finish: (() => void) | undefined
+    const form = createForm({
+      initialValues: { title: 'x' },
+      onSubmit: () =>
+        new Promise<void>(done => {
+          finish = done
+        }),
+    })
+    expect(form.submitting()).toBe(false)
+    form.submit()
+    await waitFor(() => expect(finish).toBeDefined())
+    expect(form.submitting()).toBe(true)
+    finish?.()
+    await waitFor(() => expect(form.submitting()).toBe(false))
+  })
+})

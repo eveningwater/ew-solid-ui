@@ -1,0 +1,80 @@
+/* ===== Card ===== */
+
+.ew-card {
+  overflow: hidden;
+  border: 1px solid var(--ew-line);
+  border-radius: var(--ew-radius-lg);
+  background: var(--ew-card);
+}
+
+.ew-card--borderless {
+  border-color: transparent;
+}
+
+.ew-card--hoverable {
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.ew-card--hoverable:hover {
+  border-color: var(--ew-line-strong);
+  box-shadow: var(--ew-shadow-md);
+}
+
+.ew-card__cover {
+  display: block;
+  overflow: hidden;
+  background: var(--ew-fill);
+}
+
+.ew-card__cover > img {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+}
+
+.ew-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--ew-line);
+}
+
+.ew-card__title {
+  min-width: 0;
+  font-size: var(--ew-font-size);
+  font-weight: 600;
+  color: var(--ew-ink);
+}
+
+.ew-card__extra {
+  flex-shrink: 0;
+  color: var(--ew-muted);
+  font-size: var(--ew-font-size);
+}
+
+.ew-card__body {
+  padding: 16px;
+  font-size: var(--ew-font-size);
+  line-height: 1.7;
+  color: var(--ew-ink);
+}
+
+.ew-card--sm .ew-card__body {
+  padding: 12px;
+}
+
+.ew-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--ew-line);
+}
+
+.ew-card--sm .ew-card__actions {
+  padding: 8px 12px;
+}

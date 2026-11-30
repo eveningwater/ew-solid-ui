@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ew-solid-ui · 示例</title>
+    <script>
+      // 防闪烁：首帧渲染前先根据 localStorage 写上 data-theme
+      ;(function () {
+        try {
+          var theme = localStorage.getItem('ew-ui-theme') || 'classic'
+          document.documentElement.setAttribute('data-theme', theme)
+        } catch (e) {
+          /* ignore */
+        }
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>

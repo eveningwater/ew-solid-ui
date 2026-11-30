@@ -1,0 +1,23 @@
+/* ===== BubbleList（对话列表） ===== */
+
+.ew-bubble-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ew-space-4);
+  min-height: 0;
+  padding: var(--ew-space-2);
+  overflow-y: auto;
+  font-family: inherit;
+}
+
+/* 按钮宿主 display: contents，浮动定位直接落在按钮元素上 */
+.ew-bubble-list__to-bottom {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  border-color: var(--ew-line);
+  background: var(--ew-card);
+  box-shadow: var(--ew-shadow-md);
+  transform: translateX(-50%);
+}

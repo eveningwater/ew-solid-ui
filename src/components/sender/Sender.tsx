@@ -1,0 +1,190 @@
+import { Show, createSignal, onCleanup, splitProps, type JSX } from 'solid-js'
+import { Button } from '../button'
+import { Icon } from '../icon'
+import { TextareaField } from '../field'
+import { useLocale } from '../../locale'
+import { cn } from '../../utils/cn'
+
+export interface SenderProps {
+  value: string
+  onChange: (value: string) => void
+  /** Enter 或点击发送时触发，值为去除首尾空白后的内容 */
+  onSubmit?: (value: string) => void
+  /** loading 时点击停止按钮触发 */
+  onCancel?: () => void
+  loading?: boolean
+  disabled?: boolean
+  placeholder?: string
+  /** 浏览器支持 Web Speech API 时才渲染麦克风按钮 */
+  allowSpeech?: boolean
+  autoSize?: boolean | { minRows?: number; maxRows?: number }
+  header?: JSX.Element
+  /** 工具条左侧内容，例如附件、模型选择 */
+  prefix?: JSX.Element
+  attachments?: JSX.Element
+  /** 发送按钮左侧的额外操作 */
+  actions?: JSX.Element | ((info: { loading: boolean }) => JSX.Element)
+  class?: string
+}
+
+interface SpeechResultEvent {
+  results: ArrayLike<ArrayLike<{ transcript: string }>>
+}
+
+interface SpeechRecognitionLike {
+  lang: string
+  interimResults: boolean
+  continuous: boolean
+  onresult: ((event: SpeechResultEvent) => void) | null
+  onerror: (() => void) | null
+  onend: (() => void) | null
+  start: () => void
+  stop: () => void
+}
+
+type SpeechRecognitionCtor = new () => SpeechRecognitionLike
+
+const getSpeechCtor = (): SpeechRecognitionCtor | undefined => {
+  if (typeof window === 'undefined') return undefined
+  const host = window as unknown as {
+    SpeechRecognition?: SpeechRecognitionCtor
+    webkitSpeechRecognition?: SpeechRecognitionCtor
+  }
+  return host.SpeechRecognition ?? host.webkitSpeechRecognition
+}
+
+/** 消息输入框：自动增高、Enter 发送、loading 时切换为停止 */
+export function Sender(props: SenderProps) {
+  const t = useLocale()
+  const [local] = splitProps(props, [
+    'value',
+    'onChange',
+    'onSubmit',
+    'onCancel',
+    'loading',
+    'disabled',
+    'placeholder',
+    'allowSpeech',
+    'autoSize',
+    'header',
+    'prefix',
+    'attachments',
+    'actions',
+    'class',
+  ])
+  const [listening, setListening] = createSignal(false)
+  let recognition: SpeechRecognitionLike | undefined
+
+  const autoSize = () => (typeof local.autoSize === 'object' ? local.autoSize : undefined)
+  const minRows = () => autoSize()?.minRows ?? 1
+  const maxRows = () => autoSize()?.maxRows ?? 6
+
+  const submit = () => {
+    const value = local.value.trim()
+    if (!value || local.disabled || local.loading) return
+    local.onSubmit?.(value)
+  }
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== 'Enter' || event.shiftKey) return
+    // 输入法组合输入中的 Enter 用于选词，不触发发送
+    if (event.isComposing || event.keyCode === 229) return
+    event.preventDefault()
+    submit()
+  }
+
+  const toggleSpeech = () => {
+    if (listening()) {
+      recognition?.stop()
+      return
+    }
+    const Ctor = getSpeechCtor()
+    if (!Ctor) return
+    const instance = new Ctor()
+    instance.lang = document.documentElement.lang || 'zh-CN'
+    instance.interimResults = false
+    instance.continuous = false
+    instance.onresult = event => {
+      const transcript = event.results[0]?.[0]?.transcript ?? ''
+      if (transcript) local.onChange?.(`${local.value}${transcript}`)
+    }
+    instance.onerror = () => setListening(false)
+    instance.onend = () => setListening(false)
+    recognition = instance
+    setListening(true)
+    instance.start()
+  }
+
+  onCleanup(() => {
+    recognition?.stop()
+    recognition = undefined
+  })
+
+  return (
+    <div class={cn('ew-sender', local.disabled && 'ew-sender--disabled', local.class)}>
+      <Show when={local.header}>
+        <div class="ew-sender__header">{local.header}</div>
+      </Show>
+      <div class="ew-sender__body">
+        <TextareaField
+          class="ew-sender__field"
+          variant="ghost"
+          full
+          value={local.value}
+          placeholder={local.placeholder ?? t.sender.placeholder}
+          disabled={local.disabled}
+          autoResize={local.autoSize !== false}
+          minRows={minRows()}
+          maxRows={maxRows()}
+          onInput={value => local.onChange?.(value)}
+          onKeyDown={onKeyDown}
+        />
+      </div>
+      <div class="ew-sender__footer">
+        <div class="ew-sender__tools">
+          {local.prefix}
+          {local.attachments}
+        </div>
+        <div class="ew-sender__actions">
+          <Show when={local.allowSpeech && getSpeechCtor()}>
+            <Button
+              size="sm"
+              variant="ghost"
+              class={cn('ew-sender__speech', listening() && 'ew-sender__speech--active')}
+              aria-label={t.sender.speech}
+              onClick={toggleSpeech}
+            >
+              <Icon name="mic" size="sm" />
+            </Button>
+          </Show>
+          {typeof local.actions === 'function'
+            ? local.actions({ loading: !!local.loading })
+            : local.actions}
+          <Show
+            when={local.loading}
+            fallback={
+              <Button
+                size="sm"
+                variant="primary"
+                disabled={local.disabled || !local.value.trim()}
+                aria-label={t.sender.send}
+                onClick={submit}
+              >
+                <Icon name="send" size="sm" />
+              </Button>
+            }
+          >
+            <Button
+              size="sm"
+              variant="primary"
+              aria-label={t.sender.cancel}
+              onClick={() => local.onCancel?.()}
+            >
+              <Icon name="stop" size="sm" />
+            </Button>
+          </Show>
+        </div>
+      </div>
+    </div>
+  )
+}

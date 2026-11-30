@@ -1,0 +1,443 @@
+import {
+  For,
+  Show,
+  createEffect,
+  createSignal,
+  createUniqueId,
+  onCleanup,
+  onMount,
+  splitProps,
+  type JSX,
+} from 'solid-js'
+import { Input as RawInput, type InputComponentOptions } from '@ew-color-picker/input'
+import { Button } from '../button'
+import { Icon } from '../icon'
+import { useLocale } from '../../locale'
+import { cn } from '../../utils/cn'
+
+export type FieldSize = 'sm' | 'md' | 'lg'
+export type FieldVariant = 'default' | 'ghost'
+
+export interface FieldCommonProps {
+  /** 标签，显示在输入框上方 */
+  label?: string
+  placeholder?: string
+  disabled?: boolean
+  readonly?: boolean
+  /** 校验错误信息，传入后显示红色边框 + 错误文案 */
+  error?: string
+  /** 帮助说明，错误时自动隐藏 */
+  hint?: string
+  /** 左侧前缀 */
+  prefix?: JSX.Element
+  /** 右侧后缀 */
+  suffix?: JSX.Element
+  size?: FieldSize
+  variant?: FieldVariant
+  /** 外层 class */
+  class?: string
+  /** 原生控件 class */
+  inputClass?: string
+  /** 受控值 */
+  value?: string | number
+  /** 是否占满父容器宽度 */
+  full?: boolean
+  /** 同时作为 label 的 for 与控件 id（不传时自动生成） */
+  name?: string
+  autocomplete?: string
+  maxLength?: number
+  [key: `data-${string}`]: string | undefined
+  [key: `aria-${string}`]: string | undefined
+}
+
+export interface InputFieldProps extends FieldCommonProps {
+  type?: 'text' | 'password' | 'search' | 'url' | 'tel' | 'email' | 'number' | 'date' | 'time'
+  onInput?: (value: string, event: Event) => void
+  onChange?: (value: string, event: Event) => void
+  onFocus?: (event: FocusEvent) => void
+  onBlur?: (event: FocusEvent) => void
+  onKeyDown?: (event: KeyboardEvent) => void
+  inputMode?: 'text' | 'search' | 'url' | 'tel' | 'email' | 'numeric' | 'decimal'
+  step?: number | string
+  min?: number | string
+  max?: number | string
+  pattern?: string
+}
+
+const fieldClassName = (local: {
+  full?: boolean
+  size?: FieldSize
+  variant?: FieldVariant
+  error?: string
+  disabled?: boolean
+  class?: string
+  textarea?: boolean
+}) =>
+  cn(
+    'ew-field',
+    local.textarea && 'ew-field--textarea',
+    `ew-field--${local.size ?? 'md'}`,
+    local.variant === 'ghost' && 'ew-field--ghost',
+    local.full && 'ew-field--full',
+    local.error && 'ew-field--error',
+    local.disabled && 'ew-field--disabled',
+    local.class,
+  )
+
+/** 通用单行输入框 */
+export function InputField(props: InputFieldProps) {
+  const [local, rest] = splitProps(props, [
+    'label',
+    'placeholder',
+    'disabled',
+    'readonly',
+    'error',
+    'hint',
+    'prefix',
+    'suffix',
+    'size',
+    'variant',
+    'class',
+    'inputClass',
+    'value',
+    'full',
+    'name',
+    'autocomplete',
+    'maxLength',
+    'type',
+    'onInput',
+    'onChange',
+    'onFocus',
+    'onBlur',
+    'onKeyDown',
+    'inputMode',
+    'step',
+    'min',
+    'max',
+    'pattern',
+  ])
+
+  const autoId = createUniqueId()
+  const controlId = () => local.name || `ew-field-${autoId}`
+
+  let hostEl: HTMLSpanElement | undefined
+  let instance: RawInput | undefined
+  let inputEl: HTMLInputElement | undefined
+  let lastDisabled: boolean | undefined
+
+  const rawSize = () =>
+    local.size === 'sm' ? 'small' : local.size === 'lg' ? 'large' : 'default'
+
+  /** vendor 只内建 4 种 type，其余类型在挂载后直接写回 DOM */
+  const vendorType = () =>
+    local.type === 'password' || local.type === 'number' || local.type === 'search'
+      ? local.type
+      : 'text'
+
+  const buildAttrs = () => ({
+    id: controlId(),
+    ...(local.inputMode ? { inputmode: local.inputMode } : {}),
+    ...(local.step !== undefined ? { step: local.step } : {}),
+    ...(local.min !== undefined ? { min: local.min } : {}),
+    ...(local.max !== undefined ? { max: local.max } : {}),
+    ...(local.maxLength !== undefined ? { maxlength: local.maxLength } : {}),
+    ...(local.pattern ? { pattern: local.pattern } : {}),
+    ...(local.autocomplete ? { autocomplete: local.autocomplete } : {}),
+    ...rest,
+  })
+
+  const handleKeydown = (event: KeyboardEvent) => props.onKeyDown?.(event)
+
+  onMount(() => {
+    if (!hostEl) return
+    instance = new RawInput({
+      value: String(local.value ?? ''),
+      placeholder: local.placeholder,
+      disabled: local.disabled ?? false,
+      readonly: local.readonly ?? false,
+      size: rawSize(),
+      type: vendorType(),
+      name: local.name,
+      autocomplete: local.autocomplete,
+      maxLength: local.maxLength,
+      pattern: local.pattern,
+      className: cn('ew-field__input', local.inputClass),
+      attrs: buildAttrs(),
+      onInput: (value, event) => local.onInput?.(value, event as Event),
+      onChange: (value, event) => local.onChange?.(value, event as Event),
+      onFocus: (_value, event) => local.onFocus?.(event as FocusEvent),
+      onBlur: (_value, event) => local.onBlur?.(event as FocusEvent),
+    } satisfies InputComponentOptions)
+    instance.mount(hostEl)
+    inputEl = hostEl.querySelector('input') ?? undefined
+    inputEl?.addEventListener('keydown', handleKeydown)
+    lastDisabled = local.disabled ?? false
+  })
+
+  createEffect(() => {
+    if (!instance) return
+    if (inputEl) inputEl.type = local.type ?? 'text'
+    if (instance.getValue() !== String(local.value ?? '')) {
+      instance.setValue(String(local.value ?? ''), false)
+    }
+    instance.setPlaceholder(local.placeholder ?? '')
+    instance.setReadonly(local.readonly ?? false)
+    const disabled = local.disabled ?? false
+    if (lastDisabled !== disabled) {
+      lastDisabled = disabled
+      instance.setDisabled(disabled)
+      // vendor 会把 false 写成 disabled="false"，仍被浏览器视为禁用
+      if (!disabled) inputEl?.removeAttribute('disabled')
+    }
+    instance.setAttrs(buildAttrs())
+  })
+
+  onCleanup(() => {
+    inputEl?.removeEventListener('keydown', handleKeydown)
+    instance?.destroy()
+    instance = undefined
+    inputEl = undefined
+  })
+
+  return (
+    <div
+      class={fieldClassName({
+        full: local.full,
+        size: local.size,
+        variant: local.variant,
+        error: local.error,
+        disabled: local.disabled,
+        class: local.class,
+      })}
+    >
+      <Show when={local.label}>
+        <label class="ew-field__label" for={controlId()}>
+          {local.label}
+        </label>
+      </Show>
+      <div class="ew-field__control">
+        <Show when={local.prefix}>
+          <span class="ew-field__prefix">{local.prefix}</span>
+        </Show>
+        <span
+          class="ew-field__vendor-input"
+          ref={el => {
+            hostEl = el
+          }}
+        />
+        <Show when={local.suffix}>
+          <span class="ew-field__suffix">{local.suffix}</span>
+        </Show>
+      </div>
+      <Show when={local.error}>
+        <div class="ew-field__feedback ew-field__feedback--error">{local.error}</div>
+      </Show>
+      <Show when={!local.error && local.hint}>
+        <div class="ew-field__feedback ew-field__feedback--hint">{local.hint}</div>
+      </Show>
+    </div>
+  )
+}
+
+/** 密码强度：0-4 级 */
+export function getPasswordStrength(value: string | undefined): number {
+  if (!value) return 0
+  let score = 0
+  if (value.length >= 8) score++
+  if (/[a-z]/.test(value) && /[A-Z]/.test(value)) score++
+  if (/\d/.test(value)) score++
+  if (/[^a-zA-Z0-9]/.test(value)) score++
+  return Math.min(4, score)
+}
+
+export interface PasswordFieldProps extends Omit<InputFieldProps, 'type'> {
+  /** 是否显示明/暗切换按钮，默认 true */
+  showToggle?: boolean
+  /** 是否显示强度提示，默认 false */
+  showStrength?: boolean
+}
+
+/** 密码输入框：明/暗切换 + 可选强度提示 */
+export function PasswordField(props: PasswordFieldProps) {
+  const t = useLocale()
+  const [local, rest] = splitProps(props, ['showToggle', 'showStrength', 'value'])
+  const [visible, setVisible] = createSignal(false)
+
+  const strength = () => getPasswordStrength(local.value as string | undefined)
+
+  return (
+    <div class="ew-password">
+      <InputField
+        {...(rest as Omit<InputFieldProps, 'type'>)}
+        type={visible() ? 'text' : 'password'}
+        value={local.value}
+        suffix={
+          local.showToggle !== false ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              class="ew-field__password-toggle"
+              title={visible() ? t.password.hide : t.password.show}
+              aria-label={visible() ? t.password.hide : t.password.show}
+              onClick={() => setVisible(value => !value)}
+            >
+              <Icon name={visible() ? 'eye-off' : 'eye'} size="sm" />
+            </Button>
+          ) : (
+            props.suffix
+          )
+        }
+      />
+      <Show when={local.showStrength}>
+        <div class="ew-field__password-strength">
+          <For each={[0, 1, 2, 3]}>
+            {index => (
+              <span
+                class="ew-field__strength-bar"
+                classList={{ 'ew-field__strength-bar--filled': index < strength() }}
+                data-level={index + 1}
+              />
+            )}
+          </For>
+          <span class="ew-field__strength-text">{t.password.strength[strength()]}</span>
+        </div>
+      </Show>
+    </div>
+  )
+}
+
+export interface TextareaFieldProps extends FieldCommonProps {
+  rows?: number
+  minRows?: number
+  maxRows?: number
+  /** 内容变化时自动增高，默认 true */
+  autoResize?: boolean
+  onInput?: (value: string, event: Event) => void
+  onChange?: (value: string, event: Event) => void
+  onFocus?: (event: FocusEvent) => void
+  onBlur?: (event: FocusEvent) => void
+  onKeyDown?: (event: KeyboardEvent) => void
+}
+
+/** 多行输入框：默认自动增高，受 maxRows 约束 */
+export function TextareaField(props: TextareaFieldProps) {
+  const [local, rest] = splitProps(props, [
+    'label',
+    'placeholder',
+    'disabled',
+    'readonly',
+    'error',
+    'hint',
+    'prefix',
+    'suffix',
+    'size',
+    'variant',
+    'class',
+    'inputClass',
+    'value',
+    'full',
+    'name',
+    'autocomplete',
+    'maxLength',
+    'rows',
+    'minRows',
+    'maxRows',
+    'autoResize',
+    'onInput',
+    'onChange',
+    'onFocus',
+    'onBlur',
+    'onKeyDown',
+  ])
+
+  const autoId = createUniqueId()
+  const controlId = () => local.name || `ew-field-${autoId}`
+  const autoResize = () => local.autoResize !== false
+  const minRows = () => local.minRows ?? local.rows ?? 3
+  const maxRows = () => local.maxRows ?? 12
+
+  let textareaEl: HTMLTextAreaElement | undefined
+
+  const resize = () => {
+    const el = textareaEl
+    if (!el) return
+    if (!autoResize()) {
+      el.style.height = ''
+      return
+    }
+    const computed = getComputedStyle(el)
+    const lineHeight = Number.parseFloat(computed.lineHeight) || 22
+    const padding = Number.parseFloat(computed.paddingTop) + Number.parseFloat(computed.paddingBottom)
+    const minHeight = minRows() * lineHeight + padding
+    const maxHeight = maxRows() * lineHeight + padding
+    el.style.height = 'auto'
+    el.style.height = `${Math.min(Math.max(el.scrollHeight, minHeight), maxHeight)}px`
+    el.style.overflowY = el.scrollHeight > maxHeight ? 'auto' : 'hidden'
+  }
+
+  createEffect(() => {
+    // 受控值变化后重新计算高度
+    void local.value
+    resize()
+  })
+
+  return (
+    <div
+      class={fieldClassName({
+        full: local.full,
+        size: local.size,
+        variant: local.variant,
+        error: local.error,
+        disabled: local.disabled,
+        class: local.class,
+        textarea: true,
+      })}
+    >
+      <Show when={local.label}>
+        <label class="ew-field__label" for={controlId()}>
+          {local.label}
+        </label>
+      </Show>
+      <div class="ew-field__control">
+        {/* vendor 没有 textarea 组件，多行输入保留原生 textarea */}
+        <textarea
+          {...(rest as Record<string, unknown>)}
+          ref={el => {
+            textareaEl = el
+            queueMicrotask(resize)
+          }}
+          id={controlId()}
+          class={cn('ew-field__input', 'ew-field__textarea', local.inputClass)}
+          rows={local.rows ?? minRows()}
+          value={local.value ?? ''}
+          placeholder={local.placeholder}
+          disabled={local.disabled}
+          readOnly={local.readonly}
+          name={local.name}
+          maxlength={local.maxLength}
+          onInput={event => {
+            local.onInput?.(event.currentTarget.value, event)
+            resize()
+          }}
+          onChange={event => local.onChange?.(event.currentTarget.value, event)}
+          onFocus={local.onFocus}
+          onBlur={local.onBlur}
+          onKeyDown={local.onKeyDown}
+        />
+      </div>
+      <Show when={local.error}>
+        <div class="ew-field__feedback ew-field__feedback--error">{local.error}</div>
+      </Show>
+      <Show when={!local.error && (local.hint || local.maxLength)}>
+        <div class="ew-field__feedback ew-field__feedback--hint">
+          {local.hint}
+          <Show when={local.maxLength}>
+            <span class="ew-field__maxlen">
+              {(local.value as string | undefined)?.length ?? 0} / {local.maxLength}
+            </span>
+          </Show>
+        </div>
+      </Show>
+    </div>
+  )
+}

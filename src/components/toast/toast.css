@@ -1,0 +1,66 @@
+/* ===== Toasts（包装 ew-message） ===== */
+
+.ew-toaster {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ew-z-toast);
+  pointer-events: none;
+}
+
+.ew-toaster .ew-message {
+  --ew-message-min-width: 0;
+  --ew-message-padding: 9px 16px;
+  --ew-message-radius: var(--ew-radius-full);
+  --ew-message-font-size: 13px;
+  --ew-message-z-index: var(--ew-z-toast);
+  --ew-message-offset: 16px;
+  --ew-message-horizontal-offset: 16px;
+  --ew-message-icon-size: 14px;
+  max-width: min(92vw, 520px);
+  border: none;
+  font-family: inherit;
+  box-shadow: var(--ew-shadow-md);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.ew-toaster .ew-message:focus-visible {
+  outline: 2px solid var(--ew-accent);
+  outline-offset: 2px;
+}
+
+.ew-toaster .ew-message p {
+  padding: 0;
+  line-height: 1.5;
+}
+
+.ew-toaster .ew-message-icon {
+  margin-right: 6px;
+}
+
+/* ---------- 类型色 ---------- */
+
+.ew-toaster .ew-message-info,
+.ew-toaster .ew-message-loading {
+  --ew-message-bg: var(--ew-ink);
+  --ew-message-border-color: transparent;
+  --ew-message-color: var(--ew-card);
+}
+
+.ew-toaster .ew-message-success {
+  --ew-message-bg: var(--ew-ok);
+  --ew-message-border-color: transparent;
+  --ew-message-color: var(--ew-on-accent);
+}
+
+.ew-toaster .ew-message-warning {
+  --ew-message-bg: var(--ew-warn);
+  --ew-message-border-color: transparent;
+  --ew-message-color: var(--ew-on-accent);
+}
+
+.ew-toaster .ew-message-error {
+  --ew-message-bg: var(--ew-danger);
+  --ew-message-border-color: transparent;
+  --ew-message-color: var(--ew-on-accent);
+}

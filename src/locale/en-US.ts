@@ -1,0 +1,226 @@
+import type { LocaleMessages } from './types'
+
+/** English (US) */
+export const enUS: LocaleMessages = {
+  pagination: {
+    label: 'Pagination',
+    prev: 'Previous',
+    next: 'Next',
+    info: (total, current, totalPages) =>
+      `${total} items · Page ${current} of ${totalPages}`,
+    pageSize: size => `${size} / page`,
+    jumpTo: 'Go to',
+    page: 'page',
+    jump: 'Go',
+  },
+  table: {
+    empty: 'No data',
+    loading: 'Loading…',
+    selectAll: 'Select all',
+    selectRow: 'Select row',
+  },
+  select: {
+    placeholder: 'Please select',
+  },
+  modal: {
+    close: 'Close',
+  },
+  confirm: {
+    title: 'Please confirm',
+    cancel: 'Cancel',
+    confirm: 'Confirm',
+    ok: 'OK',
+    infoTitle: 'Notice',
+    successTitle: 'Success',
+    warningTitle: 'Warning',
+    errorTitle: 'Something went wrong',
+  },
+  toast: {
+    close: 'Click to dismiss',
+  },
+  codeBlock: {
+    copy: 'Copy',
+    copied: 'Copied',
+    expand: 'Expand code',
+    collapse: 'Collapse code',
+  },
+  typography: {
+    copy: 'Copy text',
+    copied: 'Copied',
+  },
+  layout: {
+    collapse: 'Collapse sidebar',
+    expand: 'Expand sidebar',
+  },
+  alert: {
+    close: 'Close alert',
+  },
+  tag: {
+    close: 'Remove tag',
+  },
+  empty: {
+    description: 'No data',
+  },
+  upload: {
+    text: 'Upload file',
+    dragText: 'Click or drag files here',
+    hint: 'Single or batch upload',
+    remove: 'Remove file',
+  },
+  cascader: {
+    placeholder: 'Please select',
+    empty: 'No options',
+  },
+  tree: {
+    empty: 'No data',
+  },
+  treeSelect: {
+    placeholder: 'Please select',
+    selectedPrefix: 'Selected',
+    clear: 'Clear',
+  },
+  transfer: {
+    sourceTitle: 'Source',
+    targetTitle: 'Target',
+    searchPlaceholder: 'Search',
+    empty: 'No data',
+  },
+  autoComplete: {
+    empty: 'No matches',
+  },
+  bubble: {
+    loading: 'Generating a reply',
+    copy: 'Copy content',
+    copied: 'Copied',
+    backToBottom: 'Back to bottom',
+  },
+  sender: {
+    placeholder: 'Type a message, Enter to send, Shift + Enter for a new line',
+    send: 'Send',
+    cancel: 'Stop generating',
+    speech: 'Voice input',
+  },
+  conversations: {
+    more: 'More actions',
+  },
+  welcome: {
+    title: 'Hi, I am your AI assistant',
+    description: 'I can help you write, summarize, translate and answer questions. Try a prompt below.',
+  },
+  suggestion: {
+    more: 'More',
+  },
+  carousel: {
+    prev: 'Previous slide',
+    next: 'Next slide',
+  },
+  notification: {
+    close: 'Close notification',
+  },
+  backTop: {
+    label: 'Back to top',
+  },
+  calendar: {
+    prevYear: 'Previous year',
+    nextYear: 'Next year',
+    backToMonth: 'Back to months',
+  },
+  otp: {
+    label: (index, total) => `Digit ${index} of ${total}`,
+  },
+  mentions: {
+    empty: 'No matching member',
+  },
+  qrcode: {
+    failed: 'Failed to generate QR code',
+  },
+  tour: {
+    prev: 'Previous',
+    next: 'Next',
+    finish: 'Finish',
+    step: (current, total) => `Step ${current} of ${total}`,
+  },
+  datePicker: {
+    placeholder: 'Select date',
+    clear: 'Clear',
+    clearLabel: 'Clear date',
+    today: 'Today',
+    backToDate: 'Back to dates',
+    prevMonth: 'Previous month',
+    nextMonth: 'Next month',
+    prevYearPage: 'Previous 12 years',
+    nextYearPage: 'Next 12 years',
+    selectYearTitle: 'Click to pick a year',
+    yearUnit: '',
+    monthUnit: '',
+    yearRange: (start, end) => `${start} – ${end}`,
+    weekdays: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'],
+    startDate: 'Start date',
+    endDate: 'End date',
+    selectStart: 'Select the start date',
+    selectEnd: 'Select the end date',
+  },
+  timePicker: {
+    placeholder: 'Select time',
+    hour: 'Hr',
+    minute: 'Min',
+    cancel: 'Cancel',
+    confirm: 'Confirm',
+    start: 'Start time',
+    end: 'End time',
+  },
+  colorPicker: {
+    clear: 'Clear',
+    confirm: 'Confirm',
+  },
+  image: {
+    placeholder: 'Image',
+    preview: 'Preview image',
+    close: 'Close preview',
+  },
+  password: {
+    show: 'Show password',
+    hide: 'Hide password',
+    strength: ['', 'Weak', 'Fair', 'Good', 'Strong'],
+  },
+  pro: {
+    search: 'Search',
+    reset: 'Reset',
+    submit: 'Submit',
+    expand: 'Expand',
+    collapse: 'Collapse',
+    density: 'Density',
+    densityDefault: 'Default',
+    densityMiddle: 'Middle',
+    densitySmall: 'Small',
+    jsonRequired: label => `${label} is required`,
+    jsonType: (label, type) => `${label} must be a ${type}`,
+    jsonRange: (label, min, max) =>
+      min !== undefined && max !== undefined
+        ? `${label} must be between ${min} and ${max}`
+        : min !== undefined
+          ? `${label} must be at least ${min}`
+          : `${label} must be at most ${max}`,
+    jsonLength: (label, min, max) =>
+      min !== undefined && max !== undefined
+        ? `${label} must be ${min} to ${max} characters`
+        : min !== undefined
+          ? `${label} must be at least ${min} characters`
+          : `${label} must be at most ${max} characters`,
+    jsonPattern: label => `${label} has an invalid format`,
+    jsonEmail: label => `${label} must be a valid email address`,
+    jsonEnum: label => `${label} is not an allowed value`,
+    jsonItems: (label, min, max) =>
+      min !== undefined && max !== undefined
+        ? `${label} needs ${min} to ${max} items`
+        : min !== undefined
+          ? `${label} needs at least ${min} items`
+          : `${label} allows at most ${max} items`,
+    jsonErrors: count => `${count} ${count === 1 ? 'problem' : 'problems'} found`,
+    jsonAdd: 'Add item',
+    jsonRemove: 'Remove',
+    jsonMoveUp: 'Move up',
+    jsonMoveDown: 'Move down',
+    jsonEmpty: 'No items yet',
+  },
+}

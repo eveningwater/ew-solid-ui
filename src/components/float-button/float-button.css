@@ -1,0 +1,24 @@
+/* ===== FloatButton（悬浮按钮） ===== */
+
+.ew-float-button {
+  position: fixed;
+  z-index: var(--ew-z-popover);
+  display: inline-flex;
+  font-family: inherit;
+}
+
+.ew-float-button__btn--circle,
+.ew-float-button__btn--square {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  box-shadow: var(--ew-shadow-lg);
+}
+
+.ew-float-button__btn--circle {
+  border-radius: var(--ew-radius-full);
+}
+
+.ew-float-button__btn--square {
+  border-radius: var(--ew-radius-md);
+}

@@ -1,0 +1,111 @@
+import { For, Show, createMemo, createSignal, splitProps, type JSX } from 'solid-js'
+import { cn } from '../../utils/cn'
+
+export interface SegmentedOption {
+  label: JSX.Element | string
+  value: string
+  icon?: JSX.Element
+  disabled?: boolean
+}
+
+export interface SegmentedProps {
+  options: SegmentedOption[]
+  value?: string
+  defaultValue?: string
+  onChange?: (value: string) => void
+  /** 撑满父容器宽度 */
+  block?: boolean
+  size?: 'sm' | 'md' | 'lg'
+  disabled?: boolean
+  class?: string
+}
+
+/**
+ * 分段控制器：radiogroup 语义 + 滑块指示器。
+ * 选项是固定数量的单选项，用原生 button 才能保持 role=radio 的语义与滑块定位。
+ */
+export function Segmented(props: SegmentedProps) {
+  const [local] = splitProps(props, [
+    'options',
+    'value',
+    'defaultValue',
+    'onChange',
+    'block',
+    'size',
+    'disabled',
+    'class',
+  ])
+  const [inner, setInner] = createSignal(local.defaultValue ?? local.options[0]?.value ?? '')
+
+  const active = () => local.value ?? inner()
+  const activeIndex = createMemo(() => local.options.findIndex(item => item.value === active()))
+
+  const select = (option: SegmentedOption) => {
+    if (local.disabled || option.disabled) return
+    setInner(option.value)
+    local.onChange?.(option.value)
+  }
+
+  const onKeyDown = (event: KeyboardEvent, index: number) => {
+    const keys = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End']
+    if (!keys.includes(event.key)) return
+    event.preventDefault()
+    const enabled = local.options
+      .map((option, i) => ({ option, i }))
+      .filter(entry => !entry.option.disabled && !local.disabled)
+    if (!enabled.length) return
+
+    const current = enabled.findIndex(entry => entry.i === index)
+    let next = current
+    if (event.key === 'Home') next = 0
+    else if (event.key === 'End') next = enabled.length - 1
+    else if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (current + 1) % enabled.length
+    else next = (current - 1 + enabled.length) % enabled.length
+
+    const target = enabled[next]
+    select(target.option)
+    const trigger = event.currentTarget as HTMLElement
+    const radio = trigger.parentElement?.querySelectorAll<HTMLElement>('[role="radio"]')[target.i]
+    radio?.focus()
+  }
+
+  return (
+    <div
+      class={cn(
+        'ew-segmented',
+        `ew-segmented--${local.size ?? 'md'}`,
+        local.block && 'ew-segmented--block',
+        local.disabled && 'ew-segmented--disabled',
+        local.class,
+      )}
+      role="radiogroup"
+      style={{ '--ew-segmented-count': String(local.options.length) }}
+    >
+      <span
+        class="ew-segmented__thumb"
+        aria-hidden="true"
+        style={{ transform: `translateX(${Math.max(activeIndex(), 0) * 100}%)` }}
+      />
+      <For each={local.options}>
+        {(option, index) => (
+          <button
+            type="button"
+            role="radio"
+            aria-checked={option.value === active()}
+            class="ew-segmented__item"
+            classList={{ 'ew-segmented__item--active': option.value === active() }}
+            tabindex={option.value === active() ? 0 : -1}
+            disabled={local.disabled || option.disabled}
+            onClick={() => select(option)}
+            onKeyDown={event => onKeyDown(event, index())}
+          >
+            <Show when={option.icon}>
+              <span class="ew-segmented__icon">{option.icon}</span>
+            </Show>
+            <span class="ew-segmented__label">{option.label}</span>
+          </button>
+        )}
+      </For>
+    </div>
+  )
+}

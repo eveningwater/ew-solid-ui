@@ -1,0 +1,37 @@
+import { describe, expect, it, vi } from 'vitest'
+import { fireEvent, render } from '@solidjs/testing-library'
+import { Slider } from './Slider'
+
+describe('Slider', () => {
+  it('按 min/max/value 渲染 range 控件', () => {
+    const { getByRole } = render(() => <Slider value={30} min={10} max={50} />)
+    const input = getByRole('slider') as HTMLInputElement
+    expect(input.min).toBe('10')
+    expect(input.max).toBe('50')
+    expect(input.value).toBe('30')
+  })
+
+  it('输入时触发 onChange 并回显当前值', () => {
+    const onChange = vi.fn()
+    const { getByRole, getByText } = render(() => (
+      <Slider min={0} max={100} showValue onChange={onChange} />
+    ))
+    fireEvent.input(getByRole('slider'), { target: { value: '42' } })
+    expect(onChange).toHaveBeenCalledWith(42)
+    expect(getByText('42')).toBeTruthy()
+  })
+
+  it('pointerup 时触发 onAfterChange', () => {
+    const onAfterChange = vi.fn()
+    const { getByRole } = render(() => (
+      <Slider value={20} onAfterChange={onAfterChange} />
+    ))
+    fireEvent.pointerUp(getByRole('slider'))
+    expect(onAfterChange).toHaveBeenCalledWith(20)
+  })
+
+  it('disabled 时控件被禁用', () => {
+    const { getByRole } = render(() => <Slider value={10} disabled />)
+    expect((getByRole('slider') as HTMLInputElement).disabled).toBe(true)
+  })
+})

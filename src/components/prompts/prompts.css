@@ -1,0 +1,88 @@
+/* ===== Prompts（提示词卡片组） ===== */
+
+.ew-prompts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ew-space-2);
+  box-sizing: border-box;
+  min-width: 0;
+  font-family: inherit;
+  color: var(--ew-ink);
+}
+
+.ew-prompts__title {
+  color: var(--ew-ink-soft);
+  font-size: var(--ew-font-size-sm);
+  font-weight: var(--ew-font-weight-medium);
+}
+
+.ew-prompts__list {
+  display: flex;
+  gap: var(--ew-space-2);
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.ew-prompts--wrap .ew-prompts__list {
+  flex-wrap: wrap;
+  overflow-x: visible;
+}
+
+.ew-prompts--vertical .ew-prompts__list {
+  flex-direction: column;
+  overflow-x: visible;
+}
+
+.ew-prompts__item {
+  flex-shrink: 0;
+  height: auto;
+  padding: 10px 12px;
+  border-color: var(--ew-line);
+  border-radius: var(--ew-radius-md);
+  color: var(--ew-ink);
+  text-align: left;
+}
+
+.ew-prompts__item:hover {
+  border-color: var(--ew-accent);
+  background: var(--ew-accent-soft);
+  color: var(--ew-ink);
+}
+
+.ew-prompts__item .ew-btn__content {
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: var(--ew-space-2);
+}
+
+.ew-prompts--vertical .ew-prompts__item {
+  width: 100%;
+}
+
+.ew-prompts__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  color: var(--ew-accent-strong);
+}
+
+.ew-prompts__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ew-prompts__label {
+  font-size: var(--ew-font-size);
+  font-weight: var(--ew-font-weight-medium);
+  line-height: 1.4;
+}
+
+.ew-prompts__description {
+  max-width: 220px;
+  color: var(--ew-muted);
+  font-size: var(--ew-font-size-xs);
+  line-height: 1.5;
+  white-space: normal;
+}

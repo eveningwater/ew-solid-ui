@@ -1,0 +1,40 @@
+/* ===== Suggestion（快捷回复建议） ===== */
+
+.ew-suggestion {
+  display: flex;
+  gap: var(--ew-space-1);
+  overflow-x: auto;
+  padding-bottom: 2px;
+  font-family: inherit;
+}
+
+.ew-suggestion--wrap {
+  flex-wrap: wrap;
+  overflow-x: visible;
+}
+
+.ew-suggestion__item {
+  flex-shrink: 0;
+  border-color: var(--ew-line);
+  border-radius: var(--ew-radius-full);
+  color: var(--ew-accent-strong);
+  font-size: var(--ew-font-size-xs);
+}
+
+.ew-suggestion__item:hover {
+  border-color: var(--ew-accent);
+  background: var(--ew-accent-soft);
+  color: var(--ew-accent-strong);
+}
+
+.ew-suggestion__overflow {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--ew-space-1);
+  min-width: 140px;
+}
+
+.ew-suggestion__overflow .ew-suggestion__item {
+  justify-content: flex-start;
+}

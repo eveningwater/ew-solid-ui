@@ -1,0 +1,43 @@
+/* ===== Confirm（基于 Modal） ===== */
+
+.ew-confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 4px 0 20px;
+}
+
+.ew-confirm__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding-top: 2px;
+  color: var(--ew-accent);
+}
+
+.ew-confirm--success .ew-confirm__icon {
+  color: var(--ew-ok);
+}
+
+.ew-confirm--warning .ew-confirm__icon {
+  color: var(--ew-warn);
+}
+
+.ew-confirm--error .ew-confirm__icon {
+  color: var(--ew-danger);
+}
+
+.ew-confirm__message {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--ew-font-size);
+  line-height: 1.8;
+  color: var(--ew-ink);
+  white-space: pre-wrap;
+}
+
+.ew-confirm__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}

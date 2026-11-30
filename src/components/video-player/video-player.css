@@ -1,0 +1,47 @@
+/* ===== VideoPlayer（包装 ew-video-player-pro） ===== */
+
+.ew-video-player-host {
+  --ew-media-bg: #111;
+  --ew-media-bar: rgba(255, 255, 255, 0.28);
+  --ew-media-bar-active: var(--ew-accent);
+  --ew-media-text: var(--ew-on-accent);
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--ew-radius-md);
+  background: var(--ew-media-bg);
+}
+
+/* 厂商根节点绝对定位铺满容器，去掉默认灰色描边 */
+.ew-video-player-host > .ew-video-player {
+  border: 0;
+  background-color: var(--ew-media-bg);
+}
+
+.ew-video-player-host .ew-video-player .ew-video-player-prompt {
+  color: var(--ew-media-text);
+}
+
+/* 进度 / 音量轨道 */
+.ew-video-player-host .ew-video-player .ew-video-player-controls .ew-video-player-seek,
+.ew-video-player-host .ew-video-player .ew-video-player-controls .ew-video-player-audio-box {
+  background-color: var(--ew-media-bar);
+}
+
+/* 已播放 / 已加载音量（带 [class] 提高优先级，压过厂商的 .blue 主题色） */
+.ew-video-player-host .ew-video-player .ew-video-player-controls .ew-video-player-seek .ew-video-player-seek-con[class],
+.ew-video-player-host .ew-video-player .ew-video-player-controls .ew-video-player-seek .ew-video-player-seek-slider[class],
+.ew-video-player-host .ew-video-player .ew-video-player-controls .ew-video-player-audio .ew-video-player-audio-box .ew-video-player-audio-con[class] {
+  background-color: var(--ew-media-bar-active);
+}
+
+.ew-video-player-host .ew-video-player .ew-video-player-controls .ew-video-player-audio .ew-video-player-audio-box .ew-video-player-audio-slider[class] {
+  border-color: var(--ew-media-bar-active);
+  background-color: var(--ew-media-bar-active);
+}
+
+.ew-video-player-host .ew-video-player .ew-video-player-controls .ew-video-player-timer {
+  color: var(--ew-media-text);
+  opacity: 0.8;
+}

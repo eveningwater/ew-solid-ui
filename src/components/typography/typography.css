@@ -1,0 +1,185 @@
+/* ===== Typography ===== */
+
+.ew-typography {
+  color: var(--ew-ink);
+  font-family: inherit;
+  font-size: var(--ew-font-size);
+  line-height: var(--ew-line-height);
+}
+
+.ew-typography--secondary {
+  color: var(--ew-muted);
+}
+
+.ew-typography--success {
+  color: var(--ew-ok);
+}
+
+.ew-typography--warning {
+  color: var(--ew-warn);
+}
+
+.ew-typography--danger {
+  color: var(--ew-danger);
+}
+
+.ew-typography--strong {
+  font-weight: var(--ew-font-weight-semibold);
+}
+
+.ew-typography--italic {
+  font-style: italic;
+}
+
+.ew-typography--underline {
+  text-decoration: underline;
+}
+
+.ew-typography--delete {
+  text-decoration: line-through;
+}
+
+.ew-typography--underline.ew-typography--delete {
+  text-decoration: underline line-through;
+}
+
+/* ---------- 标题 ---------- */
+
+.ew-typography--title-1 {
+  margin: 0;
+  font-size: var(--ew-font-size-2xl);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.ew-typography--title-2 {
+  margin: 0;
+  font-size: var(--ew-font-size-xl);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.ew-typography--title-3 {
+  margin: 0;
+  font-size: var(--ew-font-size-lg);
+  font-weight: var(--ew-font-weight-semibold);
+  line-height: 1.45;
+}
+
+.ew-typography--title-4 {
+  margin: 0;
+  font-size: var(--ew-font-size);
+  font-weight: var(--ew-font-weight-semibold);
+  line-height: 1.5;
+}
+
+.ew-typography--title-5 {
+  margin: 0;
+  font-size: var(--ew-font-size-sm);
+  font-weight: var(--ew-font-weight-semibold);
+  line-height: 1.5;
+}
+
+/* ---------- 段落 ---------- */
+
+.ew-typography--paragraph {
+  margin: 0 0 12px;
+  line-height: 1.8;
+}
+
+.ew-typography--paragraph:last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- 省略 ---------- */
+
+.ew-typography--ellipsis {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+.ew-typography--paragraph.ew-typography--ellipsis {
+  display: block;
+}
+
+.ew-typography--ellipsis-multi {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--ew-typography-rows, 2);
+}
+
+/* ---------- 行内代码与高亮 ---------- */
+
+.ew-typography__code {
+  padding: 1px 5px;
+  border-radius: var(--ew-radius-sm);
+  background: var(--ew-fill);
+  color: var(--ew-ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.92em;
+}
+
+.ew-typography__mark {
+  padding: 0 2px;
+  border-radius: 2px;
+  background: var(--ew-warn-soft);
+  color: inherit;
+}
+
+/* ---------- 链接（Button link 变体） ---------- */
+
+.ew-typography--link.ewcp-button {
+  display: inline;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ew-link);
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  vertical-align: baseline;
+}
+
+.ew-typography--link.ewcp-button:hover {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ew-link-hover);
+  text-decoration: underline;
+}
+
+.ew-typography--no-underline.ewcp-button:hover {
+  text-decoration: none;
+}
+
+.ew-typography--link .ew-btn__content {
+  display: inline;
+  gap: 0;
+}
+
+/* ---------- 复制按钮 ---------- */
+
+.ew-typography__copy.ewcp-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-left: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ew-muted);
+  vertical-align: baseline;
+}
+
+.ew-typography__copy.ewcp-button:hover {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ew-accent);
+}

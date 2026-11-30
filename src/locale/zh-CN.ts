@@ -1,0 +1,226 @@
+import type { LocaleMessages } from './types'
+
+/** 简体中文（默认） */
+export const zhCN: LocaleMessages = {
+  pagination: {
+    label: '分页',
+    prev: '上一页',
+    next: '下一页',
+    info: (total, current, totalPages) =>
+      `共 ${total} 条 · 第 ${current} / ${totalPages} 页`,
+    pageSize: size => `${size} 条/页`,
+    jumpTo: '跳至',
+    page: '页',
+    jump: '确定',
+  },
+  table: {
+    empty: '暂无数据',
+    loading: '加载中…',
+    selectAll: '全选',
+    selectRow: '选择该行',
+  },
+  select: {
+    placeholder: '请选择',
+  },
+  modal: {
+    close: '关闭',
+  },
+  confirm: {
+    title: '请确认',
+    cancel: '取消',
+    confirm: '确定',
+    ok: '知道了',
+    infoTitle: '提示',
+    successTitle: '操作成功',
+    warningTitle: '请注意',
+    errorTitle: '出错了',
+  },
+  toast: {
+    close: '点击关闭',
+  },
+  codeBlock: {
+    copy: '复制',
+    copied: '已复制',
+    expand: '展开代码',
+    collapse: '收起代码',
+  },
+  typography: {
+    copy: '复制文本',
+    copied: '已复制',
+  },
+  layout: {
+    collapse: '收起侧栏',
+    expand: '展开侧栏',
+  },
+  alert: {
+    close: '关闭提示',
+  },
+  tag: {
+    close: '移除标签',
+  },
+  empty: {
+    description: '暂无数据',
+  },
+  upload: {
+    text: '上传文件',
+    dragText: '点击或拖拽文件到此处',
+    hint: '支持单个或批量上传',
+    remove: '移除文件',
+  },
+  cascader: {
+    placeholder: '请选择',
+    empty: '暂无选项',
+  },
+  tree: {
+    empty: '暂无数据',
+  },
+  treeSelect: {
+    placeholder: '请选择',
+    selectedPrefix: '已选',
+    clear: '清空',
+  },
+  transfer: {
+    sourceTitle: '待选列表',
+    targetTitle: '已选列表',
+    searchPlaceholder: '搜索',
+    empty: '暂无数据',
+  },
+  autoComplete: {
+    empty: '无匹配项',
+  },
+  bubble: {
+    loading: '正在生成回复',
+    copy: '复制内容',
+    copied: '已复制',
+    backToBottom: '回到底部',
+  },
+  sender: {
+    placeholder: '输入消息，Enter 发送，Shift + Enter 换行',
+    send: '发送',
+    cancel: '停止生成',
+    speech: '语音输入',
+  },
+  conversations: {
+    more: '更多操作',
+  },
+  welcome: {
+    title: '你好，我是 AI 助手',
+    description: '可以帮你写作、总结、翻译和解答问题，试试下面的提示词。',
+  },
+  suggestion: {
+    more: '更多',
+  },
+  carousel: {
+    prev: '上一张',
+    next: '下一张',
+  },
+  notification: {
+    close: '关闭通知',
+  },
+  backTop: {
+    label: '回到顶部',
+  },
+  calendar: {
+    prevYear: '上一年',
+    nextYear: '下一年',
+    backToMonth: '返回月份',
+  },
+  otp: {
+    label: (index, total) => `第 ${index} 位，共 ${total} 位`,
+  },
+  mentions: {
+    empty: '没有匹配的成员',
+  },
+  qrcode: {
+    failed: '二维码生成失败',
+  },
+  tour: {
+    prev: '上一步',
+    next: '下一步',
+    finish: '完成',
+    step: (current, total) => `第 ${current} 步，共 ${total} 步`,
+  },
+  datePicker: {
+    placeholder: '选择日期',
+    clear: '清空',
+    clearLabel: '清空日期',
+    today: '今天',
+    backToDate: '返回日期',
+    prevMonth: '上月',
+    nextMonth: '下月',
+    prevYearPage: '上 12 年',
+    nextYearPage: '下 12 年',
+    selectYearTitle: '点击快速选择年份',
+    yearUnit: '年',
+    monthUnit: '月',
+    yearRange: (start, end) => `${start} – ${end} 年`,
+    weekdays: ['日', '一', '二', '三', '四', '五', '六'],
+    startDate: '开始日期',
+    endDate: '结束日期',
+    selectStart: '请选择开始日期',
+    selectEnd: '请选择结束日期',
+  },
+  timePicker: {
+    placeholder: '选择时间',
+    hour: '时',
+    minute: '分',
+    cancel: '取消',
+    confirm: '确定',
+    start: '开始时间',
+    end: '结束时间',
+  },
+  colorPicker: {
+    clear: '清空',
+    confirm: '确定',
+  },
+  image: {
+    placeholder: '图',
+    preview: '预览图片',
+    close: '关闭预览',
+  },
+  password: {
+    show: '显示密码',
+    hide: '隐藏密码',
+    strength: ['', '弱', '一般', '较强', '很强'],
+  },
+  pro: {
+    search: '搜索',
+    reset: '重置',
+    submit: '提交',
+    expand: '展开',
+    collapse: '收起',
+    density: '密度',
+    densityDefault: '默认',
+    densityMiddle: '中等',
+    densitySmall: '紧凑',
+    jsonRequired: label => `${label}为必填项`,
+    jsonType: (label, type) => `${label}必须是${type}类型`,
+    jsonRange: (label, min, max) =>
+      min !== undefined && max !== undefined
+        ? `${label}必须在 ${min} 到 ${max} 之间`
+        : min !== undefined
+          ? `${label}不能小于 ${min}`
+          : `${label}不能大于 ${max}`,
+    jsonLength: (label, min, max) =>
+      min !== undefined && max !== undefined
+        ? `${label}长度必须在 ${min} 到 ${max} 之间`
+        : min !== undefined
+          ? `${label}长度不能少于 ${min}`
+          : `${label}长度不能超过 ${max}`,
+    jsonPattern: label => `${label}格式不正确`,
+    jsonEmail: label => `${label}必须是合法邮箱地址`,
+    jsonEnum: label => `${label}不在可选范围内`,
+    jsonItems: (label, min, max) =>
+      min !== undefined && max !== undefined
+        ? `${label}需要 ${min} 到 ${max} 项`
+        : min !== undefined
+          ? `${label}至少需要 ${min} 项`
+          : `${label}最多允许 ${max} 项`,
+    jsonErrors: count => `发现 ${count} 个问题`,
+    jsonAdd: '新增一项',
+    jsonRemove: '删除',
+    jsonMoveUp: '上移',
+    jsonMoveDown: '下移',
+    jsonEmpty: '暂无数据',
+  },
+}

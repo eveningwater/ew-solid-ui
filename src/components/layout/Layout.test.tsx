@@ -1,0 +1,69 @@
+import { fireEvent, render } from '@solidjs/testing-library'
+import { Layout, LayoutContent, LayoutFooter, LayoutHeader, LayoutSider } from './Layout'
+
+describe('Layout', () => {
+  it('Layout / Header / Content / Footer 渲染为对应语义标签', () => {
+    const { getByText, container } = render(() => (
+      <Layout>
+        <LayoutHeader>页头</LayoutHeader>
+        <LayoutContent>内容区</LayoutContent>
+        <LayoutFooter>页脚</LayoutFooter>
+      </Layout>
+    ))
+    expect(getByText('页头').tagName).toBe('HEADER')
+    expect(getByText('内容区').tagName).toBe('MAIN')
+    expect(getByText('页脚').tagName).toBe('FOOTER')
+    expect(container.querySelector('header')).toBeTruthy()
+  })
+
+  it('hasSider 时布局容器标记为含侧栏', () => {
+    const { container } = render(() => (
+      <Layout hasSider>
+        <LayoutSider>侧栏</LayoutSider>
+        <LayoutContent>内容区</LayoutContent>
+      </Layout>
+    ))
+    const root = container.firstElementChild as HTMLElement
+    expect(root.className).toContain('has-sider')
+    expect(container.querySelector('aside')).toBeTruthy()
+  })
+
+  it('可折叠侧栏默认展开，点击后收起并回调 onCollapse', () => {
+    const onCollapse = vi.fn()
+    const { getByRole, container } = render(() => (
+      <LayoutSider collapsible collapsedWidth={64} onCollapse={onCollapse}>
+        侧栏内容
+      </LayoutSider>
+    ))
+    const aside = container.querySelector('aside') as HTMLElement
+    expect(aside.style.width).toBe('var(--ew-layout-sider-width)')
+
+    fireEvent.click(getByRole('button', { name: '收起侧栏' }))
+    expect(onCollapse).toHaveBeenCalledWith(true)
+    expect(aside.style.width).toBe('64px')
+    expect(getByRole('button', { name: '展开侧栏' })).toBeTruthy()
+  })
+
+  it('受控 collapsed 时使用外部状态', () => {
+    const { getByRole, container } = render(() => (
+      <LayoutSider collapsible collapsed width={200}>
+        侧栏内容
+      </LayoutSider>
+    ))
+    const aside = container.querySelector('aside') as HTMLElement
+    expect(aside.style.width).toBe('64px')
+    expect(getByRole('button', { name: '展开侧栏' })).toBeTruthy()
+  })
+
+  it('Sider 支持自定义宽度与深色主题', () => {
+    const { container, getByText } = render(() => (
+      <LayoutSider width={240} theme="dark">
+        侧栏内容
+      </LayoutSider>
+    ))
+    expect(getByText('侧栏内容')).toBeTruthy()
+    const aside = container.querySelector('aside') as HTMLElement
+    expect(aside.style.width).toBe('240px')
+    expect(aside.className).toContain('dark')
+  })
+})

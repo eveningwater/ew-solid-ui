@@ -1,0 +1,99 @@
+import { For, Show, createSignal, splitProps, type JSX } from 'solid-js'
+import { Icon } from '../icon'
+import { cn } from '../../utils/cn'
+
+export interface MenuItem {
+  key: string
+  label: JSX.Element | string
+  icon?: JSX.Element
+  disabled?: boolean
+  children?: MenuItem[]
+}
+
+export interface MenuProps {
+  items: MenuItem[]
+  selectedKey?: string
+  defaultSelectedKey?: string
+  onSelect?: (key: string) => void
+  /** vertical / inline 支持子菜单展开；horizontal 仅渲染顶层 */
+  mode?: 'vertical' | 'horizontal' | 'inline'
+  class?: string
+}
+
+/**
+ * 菜单：role=menu / menuitem，vertical / inline 支持子菜单。
+ * 菜单项不是按钮变体，使用原生 button 承载 role=menuitem。
+ */
+export function Menu(props: MenuProps) {
+  const [local] = splitProps(props, [
+    'items',
+    'selectedKey',
+    'defaultSelectedKey',
+    'onSelect',
+    'mode',
+    'class',
+  ])
+  const [inner, setInner] = createSignal(local.defaultSelectedKey ?? '')
+  const [expanded, setExpanded] = createSignal<string[]>([])
+
+  const selected = () => local.selectedKey ?? inner()
+  const mode = () => local.mode ?? 'vertical'
+  const nested = () => mode() !== 'horizontal'
+
+  const select = (key: string) => {
+    setInner(key)
+    local.onSelect?.(key)
+  }
+
+  const toggle = (key: string) => {
+    setExpanded(prev => (prev.includes(key) ? prev.filter(item => item !== key) : [...prev, key]))
+  }
+
+  const renderItems = (items: MenuItem[], depth: number) => (
+    <ul class="ew-menu__list" classList={{ 'ew-menu__list--nested': depth > 0 }} role="menu">
+      <For each={items}>
+        {item => {
+          const hasChildren = () => nested() && !!item.children?.length
+          const open = () => expanded().includes(item.key)
+          return (
+            <li class="ew-menu__entry" role="none">
+              <button
+                type="button"
+                role="menuitem"
+                class="ew-menu__item"
+                classList={{
+                  'ew-menu__item--active': item.key === selected(),
+                  'ew-menu__item--open': hasChildren() && open(),
+                }}
+                style={{ 'padding-left': `${12 + depth * 16}px` }}
+                disabled={item.disabled}
+                aria-expanded={hasChildren() ? open() : undefined}
+                onClick={() => {
+                  if (hasChildren()) toggle(item.key)
+                  else if (!item.children?.length) select(item.key)
+                }}
+              >
+                <Show when={item.icon}>
+                  <span class="ew-menu__icon">{item.icon}</span>
+                </Show>
+                <span class="ew-menu__label">{item.label}</span>
+                <Show when={hasChildren()}>
+                  <span class="ew-menu__arrow" aria-hidden="true">
+                    <Icon name="chevron-right" size="xs" />
+                  </span>
+                </Show>
+              </button>
+              <Show when={hasChildren() && open()}>{renderItems(item.children ?? [], depth + 1)}</Show>
+            </li>
+          )
+        }}
+      </For>
+    </ul>
+  )
+
+  return (
+    <nav class={cn('ew-menu', `ew-menu--${mode()}`, local.class)} aria-label="menu">
+      {renderItems(local.items, 0)}
+    </nav>
+  )
+}

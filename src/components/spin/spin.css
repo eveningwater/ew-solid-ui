@@ -1,0 +1,73 @@
+/* ===== Spin ===== */
+
+.ew-spin {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ew-space-2);
+  color: var(--ew-accent);
+  font-family: inherit;
+  font-size: var(--ew-font-size-sm);
+}
+
+.ew-spin__indicator {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--ew-line-strong);
+  border-top-color: var(--ew-accent);
+  border-radius: 50%;
+  animation: ew-spin-rotate 0.7s linear infinite;
+}
+
+.ew-spin--sm .ew-spin__indicator {
+  width: 16px;
+  height: 16px;
+  border-width: 2px;
+}
+
+.ew-spin--lg .ew-spin__indicator {
+  width: 34px;
+  height: 34px;
+  border-width: 3px;
+}
+
+.ew-spin__tip {
+  color: var(--ew-muted);
+}
+
+.ew-spin__wrapper {
+  position: relative;
+  min-width: 0;
+}
+
+.ew-spin__mask {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: inherit;
+  background: rgb(255 255 255 / 60%);
+  backdrop-filter: blur(1px);
+}
+
+.ew-spin__mask .ew-spin {
+  padding: var(--ew-space-2) var(--ew-space-3);
+  border-radius: var(--ew-radius-md);
+  background: var(--ew-card);
+  box-shadow: var(--ew-shadow-sm);
+}
+
+@keyframes ew-spin-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ew-spin__indicator {
+    animation-duration: 2s;
+  }
+}

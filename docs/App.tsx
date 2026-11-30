@@ -1,0 +1,380 @@
+import { For, Show, createEffect, createMemo, createSignal, onCleanup, onMount } from 'solid-js'
+import {
+  Button,
+  CodeBlock,
+  ConfirmHost,
+  Icon,
+  LocaleProvider,
+  Notifications,
+  StatusBadge,
+  ThemeProvider,
+  Toasts,
+  enUS,
+  useLocale,
+  useTheme,
+  zhCN,
+} from 'ew-solid-ui'
+import { findEntry, entries, navGroups } from './registry'
+import { DocSearch } from './components/DocSearch'
+import { I18nGuide, Overview, ThemeGuide } from './pages/Guide'
+import { JsonSchemaFormGuide } from './pages/JsonSchemaFormGuide'
+import { ComponentsGallery, Home } from './pages/Home'
+import { Playground } from './pages/Playground'
+import { pick, type DocDemo, type DocEntry, type Lang } from './types'
+import { DocLangContext } from './demo-i18n'
+import './styles.css'
+
+/* ------------------------------------------------------------------ *
+ * 极简 hash 路由：#/en/button、#/zh/playground
+ * 默认英文（Solid 用户以海外为主），中文作为第二语言
+ * ------------------------------------------------------------------ */
+
+const parseRoute = (): { lang: Lang; page: string } => {
+  const raw = (typeof location === 'undefined' ? '' : location.hash).replace(/^#\/?/, '')
+  const [langRaw, pageRaw] = raw.split('/')
+  return { lang: langRaw === 'zh' ? 'zh' : 'en', page: pageRaw || 'home' }
+}
+
+const toHash = (lang: Lang, page: string) => `#/${lang}/${page}`
+
+/* ------------------------------------------------------------------ *
+ * 组件章节页
+ * ------------------------------------------------------------------ */
+
+function ComponentPage(props: { entry: DocEntry; lang: Lang }) {
+  const t = (zh: string, en: string) => (props.lang === 'zh' ? zh : en)
+
+  const sections = createMemo<DocDemo[]>(() => {
+    const list: DocDemo[] = []
+    if (props.entry.demo) {
+      list.push({
+        title: { zh: '基础用法', en: 'Basic usage' },
+        demo: props.entry.demo,
+        code: props.entry.code,
+      })
+    }
+    list.push(...(props.entry.demos ?? []))
+    return list
+  })
+
+  return (
+    <div class="doc-page">
+      <h1>{pick(props.entry.name, props.lang)}</h1>
+      <p class="doc-lead">{pick(props.entry.desc, props.lang)}</p>
+
+      <For each={sections()}>
+        {(section, index) => (
+          <section class="doc-demo">
+            <h2 class="doc-demo__title">
+              <span class="doc-demo__index">{String(index() + 1).padStart(2, '0')}</span>
+              {pick(section.title, props.lang)}
+            </h2>
+            <Show when={section.desc}>
+              <p class="doc-demo__desc">{pick(section.desc!, props.lang)}</p>
+            </Show>
+            <div class="doc-preview">
+              <div class="doc-preview__label">{t('示例', 'Preview')}</div>
+              <div>{section.demo()}</div>
+            </div>
+            <CodeBlock
+              code={section.code}
+              language="tsx"
+              title="TSX"
+              collapsible
+              defaultExpanded={false}
+            />
+          </section>
+        )}
+      </For>
+
+      <Show when={!sections().length}>
+        <CodeBlock code={props.entry.code} language="tsx" title="TSX" collapsible />
+      </Show>
+
+      <Show when={props.entry.props?.length}>
+        <h2>{t('API', 'API')}</h2>
+        <div class="doc-table-wrap">
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th>Prop</th>
+                <th>Type</th>
+                <th>Default</th>
+                <th>{t('说明', 'Description')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <For each={props.entry.props}>
+                {row => (
+                  <tr>
+                    <td>
+                      <code>{row.name}</code>
+                    </td>
+                    <td>
+                      <code class="doc-type">{row.type}</code>
+                    </td>
+                    <td>{row.default ?? '—'}</td>
+                    <td>{pick(row.desc, props.lang)}</td>
+                  </tr>
+                )}
+              </For>
+            </tbody>
+          </table>
+        </div>
+      </Show>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ *
+ * 布局
+ * ------------------------------------------------------------------ */
+
+const GUIDE_NAV = [
+  { id: 'components', zh: '组件总览', en: 'All components', icon: 'menu' as const },
+  { id: 'overview', zh: '介绍', en: 'Introduction', icon: 'info' as const },
+  { id: 'theme', zh: '主题', en: 'Themes', icon: 'sun' as const },
+  { id: 'json-schema-form', zh: 'JSON Schema 表单', en: 'JSON Schema Form', icon: 'database' as const },
+  { id: 'i18n', zh: '国际化', en: 'i18n', icon: 'link' as const },
+  { id: 'playground', zh: 'Playground', en: 'Playground', icon: 'edit' as const },
+]
+
+function Shell(props: {
+  lang: Lang
+  page: string
+  navigate: (lang: Lang, page: string) => void
+}) {
+  const { themeId, themes, setTheme } = useTheme()
+  const [menuOpen, setMenuOpen] = createSignal(false)
+  const t = (zh: string, en: string) => (props.lang === 'zh' ? zh : en)
+
+  const entry = createMemo(() => findEntry(props.page))
+  const go = (page: string) => {
+    setMenuOpen(false)
+    props.navigate(props.lang, page)
+  }
+
+  let sidebarEl: HTMLElement | undefined
+  // 切换页面（含搜索跳转）后把选中项滚入可视区
+  createEffect(() => {
+    props.page
+    queueMicrotask(() => {
+      sidebarEl
+        ?.querySelector<HTMLElement>('.doc-sidebar__link.is-active')
+        ?.scrollIntoView({ block: 'nearest' })
+    })
+  })
+
+  return (
+    <div class="doc-shell">
+      <header class="doc-header">
+        <Button
+          variant="ghost"
+          size="sm"
+          class="doc-header__menu"
+          aria-label={t('菜单', 'Menu')}
+          aria-expanded={menuOpen()}
+          onClick={() => setMenuOpen(value => !value)}
+        >
+          <Icon name={menuOpen() ? 'close' : 'menu'} />
+        </Button>
+        <a class="doc-brand" href={toHash(props.lang, 'home')}>
+          <span class="doc-brand__mark">ew</span>
+          ew-solid-ui
+          <StatusBadge label="0.0.1" tone="muted" />
+        </a>
+
+        <div class="doc-header__search">
+          <DocSearch lang={props.lang} onSelect={go} />
+        </div>
+
+        <div class="doc-header__actions">
+          <div class="doc-lang" role="group" aria-label={t('语言', 'Language')}>
+            <Button
+              variant="ghost"
+              size="sm"
+              class={`doc-lang__item${props.lang === 'en' ? ' is-active' : ''}`}
+              onClick={() => props.navigate('en', props.page)}
+            >
+              EN
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              class={`doc-lang__item${props.lang === 'zh' ? ' is-active' : ''}`}
+              onClick={() => props.navigate('zh', props.page)}
+            >
+              中文
+            </Button>
+          </div>
+
+          <div class="doc-themes" role="group" aria-label={t('主题', 'Theme')}>
+            <For each={themes}>
+              {theme => (
+                <span
+                  class="doc-theme-dot-wrap"
+                  style={{ '--ew-doc-theme': theme.vars['--ew-accent'] }}
+                >
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    class={`doc-theme-dot${themeId() === theme.id ? ' is-active' : ''}`}
+                    title={theme.name}
+                    aria-label={theme.name}
+                    onClick={() => setTheme(theme.id)}
+                  />
+                </span>
+              )}
+            </For>
+          </div>
+        </div>
+      </header>
+
+      <aside
+        class="doc-sidebar"
+        classList={{ 'is-open': menuOpen() }}
+        ref={el => {
+          sidebarEl = el
+        }}
+      >
+        <div class="doc-sidebar__search">
+          <DocSearch lang={props.lang} onSelect={go} />
+        </div>
+        <nav>
+          <p class="doc-sidebar__title">{t('指南', 'Guide')}</p>
+          <For each={GUIDE_NAV}>
+            {item => (
+              <Button
+                variant="ghost"
+                size="sm"
+                class={`doc-sidebar__link${props.page === item.id ? ' is-active' : ''}`}
+                onClick={() => go(item.id)}
+              >
+                <Icon name={item.icon} size="sm" />
+                {props.lang === 'zh' ? item.zh : item.en}
+              </Button>
+            )}
+          </For>
+
+          <For each={navGroups}>
+            {group => (
+              <>
+                <p class="doc-sidebar__title">{props.lang === 'zh' ? group.zh : group.en}</p>
+                <For each={entries.filter(item => item.group === group.id)}>
+                  {item => (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      class={`doc-sidebar__link${props.page === item.id ? ' is-active' : ''}`}
+                      onClick={() => go(item.id)}
+                    >
+                      {pick(item.name, props.lang)}
+                    </Button>
+                  )}
+                </For>
+              </>
+            )}
+          </For>
+        </nav>
+        <p class="doc-sidebar__foot">
+          {t('设计令牌驱动 · 零 CSS-in-JS', 'Token-driven · No CSS-in-JS')}
+        </p>
+      </aside>
+
+      <main class="doc-content" onClick={() => setMenuOpen(false)}>
+        <Show when={props.page === 'home'}>
+          <Home lang={props.lang} />
+        </Show>
+        <Show when={props.page === 'components'}>
+          <ComponentsGallery lang={props.lang} />
+        </Show>
+        <Show when={props.page === 'overview'}>
+          <Overview lang={props.lang} />
+        </Show>
+        <Show when={props.page === 'theme'}>
+          <ThemeGuide lang={props.lang} />
+        </Show>
+        <Show when={props.page === 'json-schema-form'}>
+          <JsonSchemaFormGuide lang={props.lang} />
+        </Show>
+        <Show when={props.page === 'i18n'}>
+          <I18nGuide
+            lang={props.lang}
+            onLocale={lang => props.navigate(lang, 'i18n')}
+          />
+        </Show>
+        <Show when={props.page === 'playground'}>
+          <Playground lang={props.lang} />
+        </Show>
+        <Show when={entry()}>
+          {current => <ComponentPage entry={current()} lang={props.lang} />}
+        </Show>
+        <Show
+          when={
+            !entry() &&
+            !['home', 'components', 'overview', 'theme', 'json-schema-form', 'i18n', 'playground'].includes(props.page)
+          }
+        >
+          <div class="doc-page">
+            <h1>404</h1>
+            <p class="doc-lead">
+              {t('页面不存在。', 'Page not found.')}{' '}
+              <a href={toHash(props.lang, 'home')}>{t('回到首页', 'Back home')}</a>
+            </p>
+          </div>
+        </Show>
+        <footer class="doc-footer">
+          <span>MIT License · ew-solid-ui</span>
+          <a href="https://www.eveningwater.com" target="_blank" rel="noreferrer">
+            eveningwater.com
+          </a>
+        </footer>
+      </main>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ *
+ * 入口
+ * ------------------------------------------------------------------ */
+
+export function App() {
+  const [route, setRoute] = createSignal(parseRoute())
+
+  onMount(() => {
+    if (!location.hash) history.replaceState(null, '', toHash('en', 'home'))
+    const onHashChange = () => setRoute(parseRoute())
+    window.addEventListener('hashchange', onHashChange)
+    onCleanup(() => window.removeEventListener('hashchange', onHashChange))
+  })
+
+  createEffect(() => {
+    document.documentElement.lang = route().lang === 'en' ? 'en' : 'zh-CN'
+  })
+
+  const navigate = (lang: Lang, page: string) => {
+    location.hash = toHash(lang, page)
+    setRoute({ lang, page })
+  }
+
+  const locale = () => (route().lang === 'en' ? enUS : zhCN)
+
+  return (
+    <ThemeProvider defaultTheme="classic" storageKey="ew-solid-ui-docs">
+      <LocaleProvider locale={locale()}>
+        <DocLangContext.Provider value={() => route().lang}>
+          <Show
+            when={route().page === 'home'}
+            fallback={<Shell lang={route().lang} page={route().page} navigate={navigate} />}
+          >
+            <Home lang={route().lang} />
+          </Show>
+        </DocLangContext.Provider>
+        {/* 命令式浮层宿主：confirmDialog / toast 依赖它们渲染 */}
+        <Toasts />
+        <ConfirmHost />
+        <Notifications />
+      </LocaleProvider>
+    </ThemeProvider>
+  )
+}

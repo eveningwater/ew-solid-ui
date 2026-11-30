@@ -1,0 +1,165 @@
+/* ===== CodeBlock（highlight.js） ===== */
+
+.ew-code-block {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--ew-line);
+  border-radius: var(--ew-radius-md);
+  background: var(--ew-fill);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+}
+
+.ew-code-block__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px 4px 12px;
+  border-bottom: 1px solid var(--ew-line);
+  background: var(--ew-card);
+}
+
+.ew-code-block__title {
+  color: var(--ew-muted);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ew-code-block__copy.ewcp-button {
+  height: 24px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+
+.ew-code-block__body {
+  margin: 0;
+  padding: 12px 14px;
+  overflow-x: auto;
+  background: transparent;
+  color: var(--ew-ink);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.65;
+  tab-size: 2;
+}
+
+.ew-code-block__body:focus-visible {
+  outline: 2px solid var(--ew-accent);
+  outline-offset: -2px;
+}
+
+.ew-code-block__body--wrap {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 折叠 ---------- */
+
+.ew-code-block__fold-area {
+  position: relative;
+  min-width: 0;
+}
+
+.ew-code-block__scroll {
+  overflow: hidden;
+}
+
+.ew-code-block__fade {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 56px;
+  background: linear-gradient(to bottom, transparent, var(--ew-fill) 82%);
+  pointer-events: none;
+}
+
+.ew-code-block__fold {
+  display: flex;
+  justify-content: center;
+  padding: 2px 0 4px;
+  border-top: 1px solid var(--ew-line);
+  background: var(--ew-card);
+}
+
+.ew-code-block__fold .ewcp-button {
+  height: 24px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.ew-code-block__code {
+  font-family: inherit;
+}
+
+/* ---------- highlight.js 令牌映射 ---------- */
+
+.ew-code-block .hljs-comment,
+.ew-code-block .hljs-quote {
+  color: var(--ew-muted);
+  font-style: italic;
+}
+
+.ew-code-block .hljs-keyword,
+.ew-code-block .hljs-selector-tag,
+.ew-code-block .hljs-literal,
+.ew-code-block .hljs-doctag,
+.ew-code-block .hljs-meta .hljs-keyword {
+  color: var(--ew-accent-strong);
+  font-weight: 500;
+}
+
+.ew-code-block .hljs-string,
+.ew-code-block .hljs-regexp,
+.ew-code-block .hljs-addition {
+  color: var(--ew-ok);
+}
+
+.ew-code-block .hljs-number,
+.ew-code-block .hljs-symbol,
+.ew-code-block .hljs-bullet,
+.ew-code-block .hljs-link {
+  color: var(--ew-warn);
+}
+
+.ew-code-block .hljs-title,
+.ew-code-block .hljs-title.function_,
+.ew-code-block .hljs-section,
+.ew-code-block .hljs-name {
+  color: var(--ew-accent-strong);
+}
+
+.ew-code-block .hljs-attr,
+.ew-code-block .hljs-attribute,
+.ew-code-block .hljs-variable,
+.ew-code-block .hljs-template-variable,
+.ew-code-block .hljs-tag {
+  color: var(--ew-ink-soft);
+}
+
+.ew-code-block .hljs-type,
+.ew-code-block .hljs-built_in,
+.ew-code-block .hljs-class .hljs-title {
+  color: var(--ew-danger);
+}
+
+.ew-code-block .hljs-meta {
+  color: var(--ew-muted);
+}
+
+.ew-code-block .hljs-deletion {
+  color: var(--ew-danger);
+}
+
+.ew-code-block .hljs-emphasis {
+  font-style: italic;
+}
+
+.ew-code-block .hljs-strong {
+  font-weight: 600;
+}

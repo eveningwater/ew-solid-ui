@@ -1,0 +1,165 @@
+import type { DesignToken, CssVar } from './tokens'
+
+export type { DesignToken, CssVar }
+
+export interface Theme {
+  id: string
+  name: string
+  /** 深色主题标记，会同步写到 data-ew-dark 属性上 */
+  dark: boolean
+  vars: Partial<Record<CssVar, string>>
+}
+
+export const DEFAULT_THEME_ID = 'classic'
+
+/** 与 styles/tokens.css 的 :root 默认值保持一致 */
+export const PRESET_THEMES: Theme[] = [
+  {
+    id: 'classic',
+    name: '纸韵',
+    dark: false,
+    vars: {
+      '--ew-ink': '#26221e',
+      '--ew-ink-soft': '#4a443e',
+      '--ew-muted': '#837a70',
+      '--ew-on-accent': '#fffdf8',
+      '--ew-paper': '#f6f2ea',
+      '--ew-card': '#fffdf8',
+      '--ew-fill': '#f2ece0',
+      '--ew-fill-strong': '#e7e1d6',
+      '--ew-line': '#e7e1d6',
+      '--ew-line-strong': '#d8cfc0',
+      '--ew-accent': '#9a5b33',
+      '--ew-accent-strong': '#7d4523',
+      '--ew-accent-soft': '#f3e6da',
+      '--ew-ok': '#2f7d5c',
+      '--ew-ok-soft': '#e4f1ea',
+      '--ew-warn': '#a9761d',
+      '--ew-warn-soft': '#fbf0d9',
+      '--ew-danger': '#b3382c',
+      '--ew-danger-strong': '#93291f',
+      '--ew-danger-soft': '#fbe7e4',
+    },
+  },
+  {
+    id: 'ink',
+    name: '墨夜',
+    dark: true,
+    vars: {
+      '--ew-ink': '#e8e4dd',
+      '--ew-ink-soft': '#c8c1b6',
+      '--ew-muted': '#7a7267',
+      '--ew-on-accent': '#12211c',
+      '--ew-paper': '#18191d',
+      '--ew-card': '#212329',
+      '--ew-fill': '#282b33',
+      '--ew-fill-strong': '#33363f',
+      '--ew-line': '#2f2d30',
+      '--ew-line-strong': '#3d3a3f',
+      '--ew-accent': '#6bb9a1',
+      '--ew-accent-strong': '#4d947d',
+      '--ew-accent-soft': '#1d3a33',
+      '--ew-ok': '#6bb98f',
+      '--ew-ok-soft': '#1c3329',
+      '--ew-warn': '#d7a44a',
+      '--ew-warn-soft': '#3a2f1a',
+      '--ew-danger': '#e0715f',
+      '--ew-danger-strong': '#c25a4a',
+      '--ew-danger-soft': '#3b201d',
+    },
+  },
+  {
+    id: 'mint',
+    name: '薄荷',
+    dark: false,
+    vars: {
+      '--ew-ink': '#1d3027',
+      '--ew-ink-soft': '#3b5a4d',
+      '--ew-muted': '#6c8076',
+      '--ew-on-accent': '#ffffff',
+      '--ew-paper': '#f2faf5',
+      '--ew-card': '#ffffff',
+      '--ew-fill': '#e9f5ef',
+      '--ew-fill-strong': '#d8ebe1',
+      '--ew-line': '#d8e8e0',
+      '--ew-line-strong': '#c2d9cd',
+      '--ew-accent': '#2d8f73',
+      '--ew-accent-strong': '#1f6d56',
+      '--ew-accent-soft': '#d8f0e6',
+      '--ew-ok': '#2f7d5c',
+      '--ew-ok-soft': '#e0f2e8',
+      '--ew-warn': '#a9761d',
+      '--ew-warn-soft': '#fbf0d9',
+      '--ew-danger': '#b3382c',
+      '--ew-danger-strong': '#93291f',
+      '--ew-danger-soft': '#fbe7e4',
+    },
+  },
+  {
+    id: 'sakura',
+    name: '樱粉',
+    dark: false,
+    vars: {
+      '--ew-ink': '#3a2b33',
+      '--ew-ink-soft': '#5d4853',
+      '--ew-muted': '#8c7680',
+      '--ew-on-accent': '#ffffff',
+      '--ew-paper': '#fff5f7',
+      '--ew-card': '#ffffff',
+      '--ew-fill': '#fbeef2',
+      '--ew-fill-strong': '#f7dfe7',
+      '--ew-line': '#f0dde4',
+      '--ew-line-strong': '#e3cbd4',
+      '--ew-accent': '#c96286',
+      '--ew-accent-strong': '#a24669',
+      '--ew-accent-soft': '#f7dfe7',
+      '--ew-ok': '#2f7d5c',
+      '--ew-ok-soft': '#e4f1ea',
+      '--ew-warn': '#a9761d',
+      '--ew-warn-soft': '#fbf0d9',
+      '--ew-danger': '#b3382c',
+      '--ew-danger-strong': '#93291f',
+      '--ew-danger-soft': '#fbe7e4',
+    },
+  },
+  {
+    id: 'sky',
+    name: '晴空',
+    dark: false,
+    vars: {
+      '--ew-ink': '#1e2b3a',
+      '--ew-ink-soft': '#3a4a5c',
+      '--ew-muted': '#6d7c8d',
+      '--ew-on-accent': '#ffffff',
+      '--ew-paper': '#f5f9fd',
+      '--ew-card': '#ffffff',
+      '--ew-fill': '#edf4fb',
+      '--ew-fill-strong': '#dde9f6',
+      '--ew-line': '#d9e2ec',
+      '--ew-line-strong': '#c5d2e0',
+      '--ew-accent': '#2e6fb4',
+      '--ew-accent-strong': '#1f558f',
+      '--ew-accent-soft': '#d6e6f6',
+      '--ew-ok': '#2f7d5c',
+      '--ew-ok-soft': '#e4f1ea',
+      '--ew-warn': '#a9761d',
+      '--ew-warn-soft': '#fbf0d9',
+      '--ew-danger': '#b3382c',
+      '--ew-danger-strong': '#93291f',
+      '--ew-danger-soft': '#fbe7e4',
+    },
+  },
+]
+
+export const THEME_IDS = PRESET_THEMES.map(theme => theme.id)
+
+const PRESET_MAP = new Map(PRESET_THEMES.map(theme => [theme.id, theme]))
+
+/** 按 id 取预设主题，找不到时回退到默认主题 */
+export function getPresetTheme(id: string): Theme {
+  return PRESET_MAP.get(id) ?? PRESET_MAP.get(DEFAULT_THEME_ID)!
+}
+
+export function isPresetTheme(id: string): boolean {
+  return PRESET_MAP.has(id)
+}

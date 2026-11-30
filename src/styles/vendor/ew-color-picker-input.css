@@ -1,0 +1,102 @@
+/* ==========================================================================
+ * ew-color-picker 样式（自动生成，请勿手改）
+ * 来源：@ew-color-picker/style/dist/{input.css}
+ * 变换：.ew- → .ewcp-；:root → .ewcp-scope
+ * 重新生成：pnpm vendor:css
+ * ========================================================================== */
+
+/* ---------- @ew-color-picker/style/dist/input.css ---------- */
+.ewcp-input {
+  width: 100%;
+  height: 32px;
+  padding: 0 11px;
+  box-sizing: border-box;
+  border: 1px solid var(--ewcp-color-border, #dcdfe6);
+  border-radius: var(--input-radius, 4px);
+  background: var(--ewcp-color-bg, #fff);
+  color: var(--ewcp-color-text, #303133);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.ewcp-input:hover {
+  border-color: var(--ewcp-color-border-hover, #c0c4cc);
+}
+
+.ewcp-input:focus {
+  border-color: var(--ewcp-color-primary, #4096ef);
+  box-shadow: 0 0 0 2px rgba(64, 150, 239, 0.12);
+}
+
+.ewcp-input::placeholder {
+  color: var(--ewcp-color-text-tertiary, #a8abb2);
+}
+
+.ewcp-input--small {
+  height: 28px;
+  padding: 0 9px;
+  font-size: 12px;
+}
+
+.ewcp-input--large {
+  height: 36px;
+  padding: 0 13px;
+  font-size: 14px;
+}
+
+.ewcp-input:disabled,
+.ewcp-input--disabled {
+  border-color: var(--ewcp-color-border-light, #e4e7ed);
+  background: var(--ewcp-color-bg-disabled, #f5f7fa);
+  color: var(--ewcp-color-border-hover, #c0c4cc);
+  cursor: not-allowed;
+}
+
+.ewcp-input--readonly {
+  background: var(--ewcp-color-bg-secondary, #fafafa);
+  cursor: default;
+}
+
+.ewcp-input-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 100%;
+}
+
+.ewcp-input-wrapper > .ewcp-input {
+  padding-right: 30px;
+}
+
+.ewcp-input__clear {
+  position: absolute;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ewcp-color-border-hover, #c0c4cc);
+  color: var(--ewcp-color-bg, #fff);
+  cursor: pointer;
+}
+
+.ewcp-input__clear:hover {
+  background: var(--ewcp-color-info, #909399);
+}
+
+.ewcp-input__clear--hidden {
+  display: none;
+}
+
+.ewcp-input__clear-icon {
+  display: block;
+  width: 10px;
+  height: 10px;
+}

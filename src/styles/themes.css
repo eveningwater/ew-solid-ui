@@ -1,0 +1,150 @@
+/* ==========================================================================
+ * ew-solid-ui · 预设主题
+ * 主题 = 一组 CSS 变量值；只覆写变量，不覆写任何组件选择器。
+ * 切换方式：document.documentElement.setAttribute('data-theme', '<id>')
+ * ========================================================================== */
+
+/* 纸韵（默认，等价于 :root，显式声明便于切换回默认主题） */
+[data-theme='classic'] {
+  color-scheme: light;
+  --ew-ink: #26221e;
+  --ew-ink-soft: #4a443e;
+  --ew-muted: #837a70;
+  --ew-on-accent: #fffdf8;
+  --ew-paper: #f6f2ea;
+  --ew-card: #fffdf8;
+  --ew-fill: #f2ece0;
+  --ew-fill-strong: #e7e1d6;
+  --ew-line: #e7e1d6;
+  --ew-line-strong: #d8cfc0;
+  --ew-accent: #9a5b33;
+  --ew-accent-strong: #7d4523;
+  --ew-accent-soft: #f3e6da;
+  --ew-ok: #2f7d5c;
+  --ew-ok-soft: #e4f1ea;
+  --ew-warn: #a9761d;
+  --ew-warn-soft: #fbf0d9;
+  --ew-danger: #b3382c;
+  --ew-danger-strong: #93291f;
+  --ew-danger-soft: #fbe7e4;
+  --ew-mask: rgba(38, 34, 30, 0.42);
+  --ew-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --ew-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --ew-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+/* 墨夜（深色） */
+[data-theme='ink'] {
+  color-scheme: dark;
+  --ew-ink: #e8e4dd;
+  --ew-ink-soft: #c8c1b6;
+  --ew-muted: #7a7267;
+  --ew-on-accent: #12211c;
+  --ew-paper: #18191d;
+  --ew-card: #212329;
+  --ew-fill: #282b33;
+  --ew-fill-strong: #33363f;
+  --ew-line: #2f2d30;
+  --ew-line-strong: #3d3a3f;
+  --ew-accent: #6bb9a1;
+  --ew-accent-strong: #4d947d;
+  --ew-accent-soft: #1d3a33;
+  --ew-ok: #6bb98f;
+  --ew-ok-soft: #1c3329;
+  --ew-warn: #d7a44a;
+  --ew-warn-soft: #3a2f1a;
+  --ew-danger: #e0715f;
+  --ew-danger-strong: #c25a4a;
+  --ew-danger-soft: #3b201d;
+  --ew-mask: rgba(0, 0, 0, 0.62);
+  --ew-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --ew-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45);
+  --ew-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.55);
+}
+
+/* 薄荷 */
+[data-theme='mint'] {
+  color-scheme: light;
+  --ew-ink: #1d3027;
+  --ew-ink-soft: #3b5a4d;
+  --ew-muted: #6c8076;
+  --ew-on-accent: #ffffff;
+  --ew-paper: #f2faf5;
+  --ew-card: #ffffff;
+  --ew-fill: #e9f5ef;
+  --ew-fill-strong: #d8ebe1;
+  --ew-line: #d8e8e0;
+  --ew-line-strong: #c2d9cd;
+  --ew-accent: #2d8f73;
+  --ew-accent-strong: #1f6d56;
+  --ew-accent-soft: #d8f0e6;
+  --ew-ok: #2f7d5c;
+  --ew-ok-soft: #e0f2e8;
+  --ew-warn: #a9761d;
+  --ew-warn-soft: #fbf0d9;
+  --ew-danger: #b3382c;
+  --ew-danger-strong: #93291f;
+  --ew-danger-soft: #fbe7e4;
+  --ew-mask: rgba(16, 44, 34, 0.4);
+  --ew-shadow-sm: 0 1px 2px rgba(16, 44, 34, 0.06);
+  --ew-shadow-md: 0 4px 12px rgba(16, 44, 34, 0.09);
+  --ew-shadow-lg: 0 8px 24px rgba(16, 44, 34, 0.13);
+}
+
+/* 樱粉 */
+[data-theme='sakura'] {
+  color-scheme: light;
+  --ew-ink: #3a2b33;
+  --ew-ink-soft: #5d4853;
+  --ew-muted: #8c7680;
+  --ew-on-accent: #ffffff;
+  --ew-paper: #fff5f7;
+  --ew-card: #ffffff;
+  --ew-fill: #fbeef2;
+  --ew-fill-strong: #f7dfe7;
+  --ew-line: #f0dde4;
+  --ew-line-strong: #e3cbd4;
+  --ew-accent: #c96286;
+  --ew-accent-strong: #a24669;
+  --ew-accent-soft: #f7dfe7;
+  --ew-ok: #2f7d5c;
+  --ew-ok-soft: #e4f1ea;
+  --ew-warn: #a9761d;
+  --ew-warn-soft: #fbf0d9;
+  --ew-danger: #b3382c;
+  --ew-danger-strong: #93291f;
+  --ew-danger-soft: #fbe7e4;
+  --ew-mask: rgba(58, 43, 51, 0.4);
+  --ew-shadow-sm: 0 1px 2px rgba(58, 43, 51, 0.06);
+  --ew-shadow-md: 0 4px 12px rgba(58, 43, 51, 0.09);
+  --ew-shadow-lg: 0 8px 24px rgba(58, 43, 51, 0.13);
+}
+
+/* 晴空 */
+[data-theme='sky'] {
+  color-scheme: light;
+  --ew-ink: #1e2b3a;
+  --ew-ink-soft: #3a4a5c;
+  --ew-muted: #6d7c8d;
+  --ew-on-accent: #ffffff;
+  --ew-paper: #f5f9fd;
+  --ew-card: #ffffff;
+  --ew-fill: #edf4fb;
+  --ew-fill-strong: #dde9f6;
+  --ew-line: #d9e2ec;
+  --ew-line-strong: #c5d2e0;
+  --ew-accent: #2e6fb4;
+  --ew-accent-strong: #1f558f;
+  --ew-accent-soft: #d6e6f6;
+  --ew-ok: #2f7d5c;
+  --ew-ok-soft: #e4f1ea;
+  --ew-warn: #a9761d;
+  --ew-warn-soft: #fbf0d9;
+  --ew-danger: #b3382c;
+  --ew-danger-strong: #93291f;
+  --ew-danger-soft: #fbe7e4;
+  --ew-mask: rgba(30, 43, 58, 0.42);
+  --ew-shadow-sm: 0 1px 2px rgba(30, 43, 58, 0.06);
+  --ew-shadow-md: 0 4px 12px rgba(30, 43, 58, 0.09);
+  --ew-shadow-lg: 0 8px 24px rgba(30, 43, 58, 0.13);
+}

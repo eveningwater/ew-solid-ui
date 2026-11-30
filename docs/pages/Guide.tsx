@@ -1,0 +1,238 @@
+import { For, Show } from 'solid-js'
+import { Button, CodeBlock, Icon, enUS, useLocale, useTheme, zhCN, type LocaleMessages } from 'ew-solid-ui'
+import type { Lang } from '../types'
+
+const HERO = {
+  zh: {
+    title: '一套完整的 Solid.js 组件库',
+    sub: '80+ 组件，外加 ProComponents（ProTable / ProForm / ProLayout / JsonSchemaForm）、bits 动效与 charts 图表；5 套主题、内置中英文文案、零 CSS-in-JS 运行时。',
+    install: '安装',
+    quick: '快速开始',
+    features: '特性',
+  },
+  en: {
+    title: 'A complete component library for Solid.js',
+    sub: '80+ components plus ProComponents (ProTable / ProForm / ProLayout / JsonSchemaForm), bits effects and ECharts charts — 5 themes, built-in zh/en copy, no CSS-in-JS runtime.',
+    install: 'Install',
+    quick: 'Quick start',
+    features: 'Features',
+  },
+}
+
+const FEATURES = [
+  {
+    icon: 'sun' as const,
+    zh: { title: '5 套主题', desc: '纸韵 / 墨夜 / 薄荷 / 樱粉 / 晴空，只切换 CSS 变量。' },
+    en: { title: '5 themes', desc: 'Classic / Ink / Mint / Sakura / Sky, switched purely by CSS variables.' },
+  },
+  {
+    icon: 'menu' as const,
+    zh: { title: 'Headless Hooks', desc: 'useSelect / useModal / useDatePicker 只给行为与 a11y。' },
+    en: { title: 'Headless hooks', desc: 'useSelect / useModal / useDatePicker expose behavior and a11y only.' },
+  },
+  {
+    icon: 'info' as const,
+    zh: { title: '组件内建 i18n', desc: 'zhCN / enUS 内置，LocaleProvider 一行切换。' },
+    en: { title: 'Built-in i18n', desc: 'zhCN / enUS bundled, switch with a single LocaleProvider.' },
+  },
+  {
+    icon: 'image' as const,
+    zh: { title: '零运行时样式', desc: '纯 CSS + 设计令牌，可按需引入单组件样式。' },
+    en: { title: 'No style runtime', desc: 'Plain CSS plus tokens; import per-component styles on demand.' },
+  },
+]
+
+const QUICK_CODE = `// main.tsx
+import { render } from 'solid-js/web'
+import {
+  ConfirmHost,
+  LocaleProvider,
+  ThemeProvider,
+  Toasts,
+  enUS,
+} from 'ew-solid-ui'
+import 'ew-solid-ui/styles.css'
+
+render(
+  () => (
+    <ThemeProvider defaultTheme="classic">
+      <LocaleProvider locale={enUS}>
+        <App />
+        <Toasts />
+        <ConfirmHost />
+      </LocaleProvider>
+    </ThemeProvider>
+  ),
+  document.getElementById('root')!,
+)`
+
+export function Overview(props: { lang: Lang }) {
+  const t = () => HERO[props.lang]
+
+  return (
+    <div class="doc-page">
+      <section class="doc-hero">
+        <p class="doc-hero__eyebrow">Solid.js · TypeScript · CSS Variables</p>
+        <h1>ew-solid-ui</h1>
+        <p class="doc-hero__sub">{t().title}</p>
+        <p class="doc-hero__desc">{t().sub}</p>
+        <div class="doc-row">
+          <Button variant="primary" href={`#/${props.lang}/components`}>
+            {props.lang === 'zh' ? '浏览组件' : 'Browse components'}
+          </Button>
+          <Button href={`#/${props.lang}/playground`} variant="ghost">
+            Playground
+          </Button>
+        </div>
+      </section>
+
+      <section class="doc-section">
+        <h2>{t().install}</h2>
+        <CodeBlock language="bash" title="Terminal" code="pnpm add ew-solid-ui solid-js" />
+        <p class="doc-note">
+          {props.lang === 'zh'
+            ? 'peerDependency 只有 solid-js ^1.9；样式入口为 ew-solid-ui/styles.css，也支持 ew-solid-ui/components/*.css 按需引入。'
+            : 'The only peer dependency is solid-js ^1.9. Import ew-solid-ui/styles.css globally, or per-component styles via ew-solid-ui/components/*.css.'}
+        </p>
+      </section>
+
+      <section class="doc-section">
+        <h2>{t().quick}</h2>
+        <CodeBlock language="tsx" code={QUICK_CODE} />
+      </section>
+
+      <section class="doc-section">
+        <h2>{t().features}</h2>
+        <div class="doc-cards">
+          <For each={FEATURES}>
+            {feature => (
+              <div class="doc-card">
+                <Icon name={feature.icon} size="lg" color="var(--ew-accent)" />
+                <h3>{feature[props.lang].title}</h3>
+                <p>{feature[props.lang].desc}</p>
+              </div>
+            )}
+          </For>
+        </div>
+      </section>
+    </div>
+  )
+}
+
+export function ThemeGuide(props: { lang: Lang }) {
+  const { themeId, themes, setTheme } = useTheme()
+  const labels = () =>
+    props.lang === 'zh'
+      ? Object.fromEntries(themes.map(theme => [theme.id, theme.name]))
+      : { classic: 'Classic', ink: 'Ink', mint: 'Mint', sakura: 'Sakura', sky: 'Sky' }
+
+  return (
+    <div class="doc-page">
+      <h1>{props.lang === 'zh' ? '主题' : 'Themes'}</h1>
+      <p class="doc-lead">
+        {props.lang === 'zh'
+          ? '主题就是一组 CSS 变量。ThemeProvider 只负责在 documentElement 上写 data-theme（深色主题额外写 data-ew-dark），组件选择器零改动。'
+          : 'A theme is just a set of CSS variables. ThemeProvider only writes data-theme (plus data-ew-dark for dark themes) on documentElement; component selectors never change.'}
+      </p>
+
+      <div class="doc-theme-grid">
+        <For each={themes}>
+          {theme => (
+            <Button
+              variant="ghost"
+              class={`doc-theme-card${themeId() === theme.id ? ' doc-theme-card--active' : ''}`}
+              onClick={() => setTheme(theme.id)}
+            >
+              <span
+                class="doc-theme-card__swatch"
+                style={{ background: theme.vars['--ew-accent'] }}
+              />
+              <span class="doc-theme-card__name">{labels()[theme.id]}</span>
+              <code>{theme.id}</code>
+              <Show when={theme.dark}>
+                <span class="doc-tag">dark</span>
+              </Show>
+            </Button>
+          )}
+        </For>
+      </div>
+
+      <CodeBlock
+        language="tsx"
+        code={`import { ThemeProvider, useTheme } from 'ew-solid-ui'
+
+<ThemeProvider defaultTheme="classic" storageKey="my-app-theme">
+  <App />
+</ThemeProvider>
+
+const { themeId, themes, setTheme, resetTheme } = useTheme()
+setTheme('ink')`}
+      />
+
+      <p class="doc-note">
+        {props.lang === 'zh'
+          ? '运行时覆写单个变量用 setCssVar：setCssVar("--ew-accent", "#2d8f73")。所有组件只引用 var(--ew-*)，因此不需要重编译样式。'
+          : 'Override a single variable at runtime with setCssVar("--ew-accent", "#2d8f73"). Components only reference var(--ew-*), so no style rebuild is needed.'}
+      </p>
+
+      <p class="doc-note">
+        {props.lang === 'zh'
+          ? '需要按 JSON Schema 生成表单时，使用 ew-solid-pro 的 JsonSchemaForm（真实复用库内控件），见侧栏「JSON Schema 表单」。'
+          : 'To render forms from a JSON Schema, use JsonSchemaForm from ew-solid-pro (it reuses the real library controls); see "JSON Schema Form" in the sidebar.'}
+      </p>
+    </div>
+  )
+}
+
+const CUSTOM_LOCALE_CODE = `import { LocaleProvider, zhCN, type LocaleMessages } from 'ew-solid-ui'
+
+const ja: LocaleMessages = {
+  ...zhCN,
+  pagination: { ...zhCN.pagination, prev: '前へ', next: '次へ' },
+  datePicker: { ...zhCN.datePicker, today: '今日', weekdays: ['日', '月', '火', '水', '木', '金', '土'] },
+}
+
+<LocaleProvider locale={ja}>
+  <App />
+</LocaleProvider>`
+
+export function I18nGuide(props: { lang: Lang; onLocale: (lang: Lang) => void }) {
+  const t = useLocale()
+
+  return (
+    <div class="doc-page">
+      <h1>{props.lang === 'zh' ? '国际化' : 'Internationalization'}</h1>
+      <p class="doc-lead">
+        {props.lang === 'zh'
+          ? '组件内置中文与英文文案（表格空态、分页、日期面板、确认框、取色器按钮等）。用 LocaleProvider 切换，或传入自定义语言包。显式传入的 props 永远优先于语言包。'
+          : 'Components ship with Chinese and English copy (empty states, pagination, date panels, confirm dialogs, color picker buttons…). Switch via LocaleProvider or pass a custom dictionary. Explicit props always win over the dictionary.'}
+      </p>
+
+      <div class="doc-row">
+        <Button variant="primary" onClick={() => props.onLocale('en')}>
+          English
+        </Button>
+        <Button onClick={() => props.onLocale('zh')}>中文</Button>
+        <span class="doc-note">
+          {props.lang === 'zh' ? '当前语言：' : 'Current locale: '}
+          {props.lang === 'zh' ? '简体中文' : 'English'}
+        </span>
+      </div>
+
+      <div class="doc-preview">
+        <div class="doc-row">
+          <span class="doc-note">{t.pagination.info(186, 2, 19)}</span>
+        </div>
+      </div>
+
+      <h2>{props.lang === 'zh' ? '自定义语言包' : 'Custom dictionary'}</h2>
+      <CodeBlock language="ts" code={CUSTOM_LOCALE_CODE} />
+
+      <p class="doc-note">
+        {props.lang === 'zh'
+          ? `内置语言包：zhCN（${Object.keys(zhCN).length} 个分组）、enUS（${Object.keys(enUS).length} 个分组），类型为 LocaleMessages。`
+          : `Bundled dictionaries: zhCN (${Object.keys(zhCN).length} groups) and enUS (${Object.keys(enUS).length} groups), typed as LocaleMessages.`}
+      </p>
+    </div>
+  )
+}

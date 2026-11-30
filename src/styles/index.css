@@ -1,0 +1,106 @@
+/* ==========================================================================
+ * ew-solid-ui · 样式总入口（源码侧，examples 页直接引用）
+ * 发布产物为 dist/styles.css，由 scripts/build-css.mjs 合并生成。
+ * ========================================================================== */
+
+@import './tokens.css';
+@import './themes.css';
+
+/* ew-color-picker 的 vendor 样式（.ewcp- 前缀），见 scripts/vendor-color-picker-css.mjs */
+@import './vendor/ew-color-picker.css';
+@import './vendor/ew-color-picker-input.css';
+@import './vendor/ew-color-picker-tooltip.css';
+@import './vendor/ew-color-picker-input-number.css';
+@import './vendor/ew-color-picker-button.css';
+@import './vendor/ew-color-picker-checkbox.css';
+@import './vendor/ew-color-picker-select.css';
+@import './vendor/ew-message.css';
+@import './vendor/ew-video-player.css';
+@import './vendor/ew-audio-player.css';
+@import './vendor/ew-viewer.css';
+@import './vendor/ew-auto-image.css';
+
+/* vendor 主题变量 → 本库 --ew-* 令牌，必须在 vendor 之后 */
+@import './vendor/ew-color-picker-tokens.css';
+
+@import '../components/button/button.css';
+@import '../components/typography/typography.css';
+@import '../components/space/space.css';
+@import '../components/divider/divider.css';
+@import '../components/flex/flex.css';
+@import '../components/grid/grid.css';
+@import '../components/layout/layout.css';
+@import '../components/field/field.css';
+@import '../components/checkbox/checkbox.css';
+@import '../components/chip/chip.css';
+@import '../components/badge/badge.css';
+@import '../components/icon/icon.css';
+@import '../components/code-block/code-block.css';
+@import '../components/select/select.css';
+@import '../components/tooltip/tooltip.css';
+@import '../components/modal/modal.css';
+@import '../components/confirm/confirm.css';
+@import '../components/toast/toast.css';
+@import '../components/card/card.css';
+@import '../components/alert/alert.css';
+@import '../components/tag/tag.css';
+@import '../components/avatar/avatar.css';
+@import '../components/empty/empty.css';
+@import '../components/spin/spin.css';
+@import '../components/skeleton/skeleton.css';
+@import '../components/form/form.css';
+@import '../components/radio/radio.css';
+@import '../components/switch/switch.css';
+@import '../components/slider/slider.css';
+@import '../components/rate/rate.css';
+@import '../components/tabs/tabs.css';
+@import '../components/menu/menu.css';
+@import '../components/dropdown/dropdown.css';
+@import '../components/drawer/drawer.css';
+@import '../components/popover/popover.css';
+@import '../components/descriptions/descriptions.css';
+@import '../components/list/list.css';
+@import '../components/statistic/statistic.css';
+@import '../components/progress/progress.css';
+@import '../components/timeline/timeline.css';
+@import '../components/collapse/collapse.css';
+@import '../components/upload/upload.css';
+@import '../components/tree/tree.css';
+@import '../components/cascader/cascader.css';
+@import '../components/tree-select/tree-select.css';
+@import '../components/transfer/transfer.css';
+@import '../components/auto-complete/auto-complete.css';
+@import '../components/table/table.css';
+@import '../components/pc-mob-data/pc-mob-data.css';
+@import '../components/pagination/pagination.css';
+@import '../components/date-picker/date-picker.css';
+@import '../components/color-picker/color-picker.css';
+@import '../components/number-input/number-input.css';
+@import '../components/image/image.css';
+@import '../components/auto-image/auto-image.css';
+@import '../components/bubble/bubble.css';
+@import '../components/bubble-list/bubble-list.css';
+@import '../components/sender/sender.css';
+@import '../components/conversations/conversations.css';
+@import '../components/welcome/welcome.css';
+@import '../components/prompts/prompts.css';
+@import '../components/suggestion/suggestion.css';
+@import '../components/video-player/video-player.css';
+@import '../components/audio-player/audio-player.css';
+@import '../components/segmented/segmented.css';
+@import '../components/result/result.css';
+@import '../components/float-button/float-button.css';
+@import '../components/carousel/carousel.css';
+@import '../components/notification/notification.css';
+@import '../components/splitter/splitter.css';
+@import '../components/back-top/back-top.css';
+@import '../components/affix/affix.css';
+@import '../components/calendar/calendar.css';
+@import '../components/input-otp/input-otp.css';
+@import '../components/anchor/anchor.css';
+@import '../components/breadcrumb/breadcrumb.css';
+@import '../components/mentions/mentions.css';
+@import '../components/watermark/watermark.css';
+@import '../components/masonry/masonry.css';
+@import '../components/qrcode/qrcode.css';
+@import '../components/tour/tour.css';

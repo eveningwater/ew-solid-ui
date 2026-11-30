@@ -1,0 +1,86 @@
+/* ===== Select（包装 @ew-color-picker/select） ===== */
+
+.ew-select-host {
+  display: contents;
+}
+
+.ew-select__label-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ewcp-select {
+  --select-height: var(--ew-control-md);
+  --select-radius: var(--ew-radius-sm);
+  --select-font-size: var(--ew-font-size);
+  --select-padding: 0 12px;
+  --select-border-width: 1px;
+  min-width: 0;
+}
+
+.ewcp-select--small {
+  --select-height: var(--ew-control-sm);
+  --select-font-size: 13px;
+}
+
+.ewcp-select--large {
+  --select-height: var(--ew-control-lg);
+}
+
+.ewcp-select__trigger:hover {
+  border-color: var(--ew-accent);
+}
+
+.ewcp-select__trigger:focus,
+.ewcp-select--open .ewcp-select__trigger {
+  outline: none;
+  border-color: var(--ew-accent);
+  box-shadow: 0 0 0 2px var(--ew-accent-soft);
+}
+
+.ewcp-select--disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ewcp-select__dropdown {
+  z-index: var(--ew-z-popover);
+  padding: 4px;
+  border: 1px solid var(--ew-line);
+  border-radius: var(--ew-radius-md);
+  background: var(--ew-card);
+  box-shadow: var(--ew-shadow-lg);
+}
+
+.ewcp-select__option {
+  border-radius: var(--ew-radius-sm);
+  color: var(--ew-ink-soft);
+}
+
+.ewcp-select__option--active,
+.ewcp-select__option:hover {
+  background: var(--ew-fill);
+  color: var(--ew-ink);
+}
+
+.ewcp-select__option--selected {
+  background: var(--ew-accent-soft);
+  color: var(--ew-accent-strong);
+  font-weight: 500;
+}
+
+.ewcp-select__option--disabled {
+  color: var(--ew-muted);
+  cursor: not-allowed;
+}
+
+.ewcp-select__empty,
+.ewcp-select__loading {
+  color: var(--ew-muted);
+  font-size: 13px;
+}
+
+.ewcp-select__clear:hover {
+  color: var(--ew-ink-soft);
+}

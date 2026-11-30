@@ -1,0 +1,145 @@
+{
+  "name": "ew-solid-ui",
+  "version": "0.0.1",
+  "description": "A complete Solid.js UI library: 80+ token-driven components plus ProComponents, bits effects, ECharts charts, 5 themes and zh/en copy",
+  "keywords": [
+    "solid-js",
+    "ui",
+    "components",
+    "pro-components",
+    "charts",
+    "design-tokens",
+    "css-variables"
+  ],
+  "type": "module",
+  "license": "MIT",
+  "author": "eveningwater",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "README.zh-CN.md"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    },
+    "./headless": {
+      "types": "./dist/headless.d.ts",
+      "import": "./dist/headless.mjs",
+      "require": "./dist/headless.cjs"
+    },
+    "./locale": {
+      "types": "./dist/locale.d.ts",
+      "import": "./dist/locale.mjs",
+      "require": "./dist/locale.cjs"
+    },
+    "./charts": {
+      "types": "./dist/charts.d.ts",
+      "import": "./dist/charts.mjs",
+      "require": "./dist/charts.cjs"
+    },
+    "./components/*": {
+      "types": "./dist/components/*.d.ts",
+      "import": "./dist/components/*.mjs",
+      "require": "./dist/components/*.cjs"
+    },
+    "./components/*.css": "./dist/components/*.css",
+    "./styles.css": "./dist/styles.css",
+    "./styles/*": "./dist/styles/*",
+    "./package.json": "./package.json",
+    "./bits": {
+      "types": "./dist/bits.d.ts",
+      "import": "./dist/bits.mjs",
+      "require": "./dist/bits.cjs"
+    },
+    "./pro": {
+      "types": "./dist/pro.d.ts",
+      "import": "./dist/pro.mjs",
+      "require": "./dist/pro.cjs"
+    }
+  },
+  "scripts": {
+    "dev": "vite",
+    "docs:dev": "vite --config docs/vite.config.ts",
+    "vendor:css": "node scripts/vendor-color-picker-css.mjs && node scripts/vendor-ew-message-css.mjs && node scripts/vendor-player-css.mjs",
+    "build:charts": "pnpm --filter ew-solid-charts build",
+    "build:bits": "pnpm --filter ew-solid-bits build",
+    "build:pro": "pnpm --filter ew-solid-pro build",
+    "build": "export NODE_OPTIONS=--max-old-space-size=8192; node scripts/vendor-color-picker-css.mjs && node scripts/vendor-ew-message-css.mjs && node scripts/vendor-player-css.mjs && pnpm build:charts && pnpm build:bits && pnpm build:pro && tsup && node scripts/build-css.mjs",
+    "build:examples": "vite build",
+    "docs:build": "vite build --config docs/vite.config.ts && node scripts/prepare-docs-lib.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "release:beta": "node scripts/release.mjs --beta",
+    "release:stable": "node scripts/release.mjs --stable"
+  },
+  "peerDependencies": {
+    "echarts": "^5.5.0 || ^6.0.0",
+    "ew-solid-bits": "^0.0.1",
+    "ew-solid-charts": "^0.0.1",
+    "ew-solid-pro": "^0.0.1",
+    "solid-js": "^1.9.0"
+  },
+  "peerDependenciesMeta": {
+    "echarts": {
+      "optional": true
+    },
+    "ew-solid-charts": {
+      "optional": true
+    },
+    "ew-solid-bits": {
+      "optional": true
+    },
+    "ew-solid-pro": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@solidjs/testing-library": "^0.8.10",
+    "@types/node": "^22.10.5",
+    "@types/qrcode": "^1.5.6",
+    "echarts": "^6.0.0",
+    "esbuild-plugin-solid": "^0.6.0",
+    "ew-solid-bits": "workspace:*",
+    "ew-solid-charts": "workspace:*",
+    "ew-solid-pro": "workspace:*",
+    "happy-dom": "^21.0.4",
+    "jsdom": "^31.0.1",
+    "lottie-web": "^5.13.0",
+    "solid-js": "^1.9.5",
+    "tsup": "^8.3.5",
+    "typescript": "~5.7.2",
+    "vite": "^6.3.1",
+    "vite-plugin-solid": "^2.11.6",
+    "vitest": "^3.0.5"
+  },
+  "dependencies": {
+    "@ew-color-picker/button": "^2.0.18",
+    "@ew-color-picker/checkbox": "^2.0.18",
+    "@ew-color-picker/core": "^2.0.16",
+    "@ew-color-picker/input": "^2.0.18",
+    "@ew-color-picker/input-number": "^2.0.18",
+    "@ew-color-picker/select": "^2.0.18",
+    "@ew-color-picker/style": "^2.0.16",
+    "@ew-color-picker/tooltip": "^2.0.18",
+    "@ew-color-picker/utils": "^2.0.18",
+    "ew-audio-player": "^0.0.1",
+    "ew-auto-image": "^0.0.1",
+    "ew-color-picker": "^2.0.18",
+    "ew-message": "^0.1.10",
+    "ew-responsive-store": "^0.0.5",
+    "ew-video-player-pro": "^0.0.5",
+    "ew-viewer": "^0.0.1",
+    "highlight.js": "^11.12.0",
+    "qrcode": "^1.5.4"
+  }
+}

@@ -1,0 +1,6 @@
+export { Chart } from './Chart'
+export { buildChartOption, isSeriesEmpty } from './option'
+export { mixColor, readChartTheme } from './theme'
+export { loadECharts } from './echarts'
+export type { ChartProps, ChartSeries, ChartType, ChartTheme } from './types'
+export type { EChartsCoreOption, EChartsInstance } from './echarts'

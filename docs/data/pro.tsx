@@ -1,0 +1,581 @@
+import { createMemo, createSignal } from 'solid-js'
+import { Avatar, Button, Icon, Tag, toast, type TableColumn } from 'ew-solid-ui'
+import {
+  ProCard,
+  ProDescriptions,
+  ProForm,
+  ProLayout,
+  ProList,
+  ProTable,
+} from 'ew-solid-pro'
+import { useDocT } from '../demo-i18n'
+import type { DocEntry } from '../types'
+
+/* ------------------------------------------------------------------ *
+ * ProCard
+ * ------------------------------------------------------------------ */
+
+function ProCardDemo() {
+  const t = useDocT()
+  const [tab, setTab] = createSignal('overview')
+
+  return (
+    <ProCard
+      title={t('Project Aurora', '极光计划')}
+      subtitle={t('Design tokens · 12 components', '设计令牌 · 12 个组件')}
+      avatar={<Avatar text="EW" />}
+      tabs={[
+        { key: 'overview', label: t('Overview', '概览') },
+        { key: 'members', label: t('Members', '成员') },
+        { key: 'settings', label: t('Settings', '设置') },
+      ]}
+      activeTabKey={tab()}
+      onTabChange={setTab}
+      actions={[
+        {
+          key: 'view',
+          label: t('View details', '查看详情'),
+          icon: <Icon name="external-link" size="sm" />,
+          onClick: () => toast.info(t('Opening details', '正在打开详情')),
+        },
+        {
+          key: 'share',
+          label: t('Share', '分享'),
+          icon: <Icon name="send" size="sm" />,
+          onClick: () => toast.success(t('Link copied', '链接已复制')),
+        },
+      ]}
+      collapsible
+    >
+      <p class="doc-note">
+        {tab() === 'overview'
+          ? t(
+              'A token-driven card that composes header, tabs and actions.',
+              '令牌驱动的卡片，组合了头部、标签页与操作区。',
+            )
+          : tab() === 'members'
+            ? t('Members panel content.', '成员面板内容。')
+            : t('Settings panel content.', '设置面板内容。')}
+      </p>
+    </ProCard>
+  )
+}
+
+/* ------------------------------------------------------------------ *
+ * ProDescriptions
+ * ------------------------------------------------------------------ */
+
+const PROFILE = {
+  name: 'Ada Lovelace',
+  email: 'ada@ew.dev',
+  role: 'Engineer',
+  status: 'active',
+  joined: '2024-03-18',
+}
+
+function ProDescriptionsDemo() {
+  const t = useDocT()
+  const [loading, setLoading] = createSignal(false)
+
+  return (
+    <div class="doc-col">
+      <div class="doc-row">
+        <Button onClick={() => setLoading(value => !value)}>
+          {loading() ? t('Show data', '显示数据') : t('Toggle loading', '切换加载态')}
+        </Button>
+      </div>
+      <ProDescriptions
+        data={PROFILE}
+        loading={loading()}
+        bordered
+        column={2}
+        title={t('Profile', '资料')}
+        items={[
+          { key: 'name', label: t('Name', '姓名') },
+          { key: 'email', label: t('Email', '邮箱') },
+          { key: 'role', label: t('Role', '角色') },
+          {
+            key: 'status',
+            label: t('Status', '状态'),
+            render: data => (
+              <Tag tone={data.status === 'active' ? 'success' : 'default'} size="sm">
+                {data.status}
+              </Tag>
+            ),
+          },
+          { key: 'joined', label: t('Joined', '加入时间'), span: 2 },
+        ]}
+      />
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ *
+ * ProForm
+ * ------------------------------------------------------------------ */
+
+function ProFormDemo() {
+  const t = useDocT()
+
+  return (
+    <ProForm
+      columns={2}
+      initialValues={{ role: 'developer', subscribe: true }}
+      fields={[
+        {
+          name: 'name',
+          label: t('Name', '姓名'),
+          placeholder: t('Your name', '请输入姓名'),
+          rules: [{ required: true, message: t('Name is required', '姓名必填') }],
+        },
+        {
+          name: 'email',
+          label: t('Email', '邮箱'),
+          control: 'email',
+          placeholder: 'ada@ew.dev',
+          rules: [
+            { required: true, message: t('Email is required', '邮箱必填') },
+            { type: 'email', message: t('Invalid email', '邮箱格式不正确') },
+          ],
+        },
+        {
+          name: 'role',
+          label: t('Role', '角色'),
+          control: 'select',
+          options: [
+            { label: t('Developer', '开发者'), value: 'developer' },
+            { label: t('Designer', '设计师'), value: 'designer' },
+            { label: t('Product manager', '产品经理'), value: 'pm' },
+          ],
+        },
+        {
+          name: 'subscribe',
+          label: t('Newsletter', '订阅通知'),
+          control: 'switch',
+        },
+        {
+          name: 'bio',
+          label: t('Bio', '简介'),
+          control: 'textarea',
+          span: 2,
+          placeholder: t('A short introduction', '一句话介绍自己'),
+        },
+      ]}
+      onSubmit={values => {
+        toast.success(JSON.stringify(values))
+      }}
+    />
+  )
+}
+
+/* ------------------------------------------------------------------ *
+ * ProTable
+ * ------------------------------------------------------------------ */
+
+interface DemoUser {
+  id: string
+  name: string
+  role: string
+  status: 'active' | 'paused'
+  joined: string
+}
+
+const USERS: DemoUser[] = [
+  { id: '1', name: 'Ada Lovelace', role: 'developer', status: 'active', joined: '2024-03-18' },
+  { id: '2', name: 'Grace Hopper', role: 'developer', status: 'active', joined: '2024-05-02' },
+  { id: '3', name: 'Alan Turing', role: 'designer', status: 'paused', joined: '2023-11-09' },
+  { id: '4', name: 'Katherine Johnson', role: 'pm', status: 'active', joined: '2024-01-26' },
+  { id: '5', name: 'Linus Torvalds', role: 'developer', status: 'active', joined: '2023-08-14' },
+  { id: '6', name: 'Margaret Hamilton', role: 'pm', status: 'active', joined: '2024-07-30' },
+  { id: '7', name: 'Barbara Liskov', role: 'designer', status: 'paused', joined: '2024-02-11' },
+]
+
+function ProTableDemo() {
+  const t = useDocT()
+  const [query, setQuery] = createSignal<Record<string, string>>({})
+  const [page, setPage] = createSignal(1)
+  const pageSize = 4
+
+  const filtered = createMemo(() =>
+    USERS.filter(user => {
+      const name = query().name?.trim().toLowerCase()
+      const role = query().role
+      return (!name || user.name.toLowerCase().includes(name)) && (!role || user.role === role)
+    }),
+  )
+
+  const paged = createMemo(() =>
+    filtered().slice((page() - 1) * pageSize, page() * pageSize),
+  )
+
+  const columns = (): TableColumn<DemoUser>[] => [
+    { key: 'name', title: t('Name', '姓名'), field: 'name' },
+    {
+      key: 'role',
+      title: t('Role', '角色'),
+      render: row => (
+        <Tag size="sm" tone="primary">
+          {row.role}
+        </Tag>
+      ),
+    },
+    {
+      key: 'status',
+      title: t('Status', '状态'),
+      render: row => (
+        <Tag size="sm" tone={row.status === 'active' ? 'success' : 'warning'}>
+          {row.status}
+        </Tag>
+      ),
+    },
+    { key: 'joined', title: t('Joined', '加入时间'), field: 'joined' },
+  ]
+
+  return (
+    <ProTable
+      title={t('Members', '成员列表')}
+      columns={columns()}
+      data={paged()}
+      rowKey={row => row.id}
+      query={[
+        { name: 'name', label: t('Name', '姓名'), placeholder: t('Search by name', '按姓名搜索') },
+        {
+          name: 'role',
+          label: t('Role', '角色'),
+          control: 'select',
+          options: [
+            { label: t('Developer', '开发者'), value: 'developer' },
+            { label: t('Designer', '设计师'), value: 'designer' },
+            { label: t('Product manager', '产品经理'), value: 'pm' },
+          ],
+        },
+      ]}
+      onSearch={values => {
+        setPage(1)
+        setQuery(values)
+      }}
+      onReset={() => {
+        setPage(1)
+        setQuery({})
+      }}
+      pagination={{
+        page: page(),
+        pageSize,
+        total: filtered().length,
+        onChange: setPage,
+      }}
+    />
+  )
+}
+
+/* ------------------------------------------------------------------ *
+ * ProList
+ * ------------------------------------------------------------------ */
+
+function ProListDemo() {
+  const t = useDocT()
+
+  return (
+    <ProList
+      headerTitle={t('Templates', '模板')}
+      searchable
+      searchPlaceholder={t('Search templates', '搜索模板')}
+      grid={{ column: 3, gutter: 12 }}
+      pagination={{ pageSize: 3 }}
+      toolbar={
+        <Button size="sm" variant="primary">
+          {t('New', '新建')}
+        </Button>
+      }
+      dataSource={[
+        {
+          key: 'analytics',
+          title: t('Analytics dashboard', '数据分析看板'),
+          description: t('Charts, KPI cards and filters.', '图表、指标卡与筛选区。'),
+          tags: ['chart', 'kpi'],
+          avatar: <Avatar text="AN" size="sm" />,
+        },
+        {
+          key: 'admin',
+          title: t('Admin console', '管理后台'),
+          description: t('Tables, forms and role management.', '表格、表单与角色管理。'),
+          tags: ['table', 'form'],
+          avatar: <Avatar text="AD" size="sm" />,
+        },
+        {
+          key: 'marketing',
+          title: t('Marketing site', '营销官网'),
+          description: t('Hero sections and animated backgrounds.', '首屏区块与动态背景。'),
+          tags: ['bits', 'landing'],
+          avatar: <Avatar text="MK" size="sm" />,
+        },
+        {
+          key: 'docs',
+          title: t('Documentation', '文档站'),
+          description: t('Sidebar navigation and code previews.', '侧栏导航与代码预览。'),
+          tags: ['docs'],
+          avatar: <Avatar text="DC" size="sm" />,
+        },
+      ]}
+    />
+  )
+}
+
+/* ------------------------------------------------------------------ *
+ * ProLayout
+ * ------------------------------------------------------------------ */
+
+function ProLayoutDemo() {
+  const t = useDocT()
+  const [active, setActive] = createSignal('dashboard')
+
+  return (
+    <div style={{ height: '360px', overflow: 'hidden', 'border-radius': '8px' }}>
+      <ProLayout
+        title="ew-solid"
+        logo={<Icon name="spark" size="sm" />}
+        navItems={[
+          { key: 'dashboard', label: t('Dashboard', '仪表盘'), icon: <Icon name="chart" size="sm" /> },
+          { key: 'components', label: t('Components', '组件'), icon: <Icon name="menu" size="sm" /> },
+          { key: 'settings', label: t('Settings', '设置'), icon: <Icon name="edit" size="sm" /> },
+        ]}
+        selectedKey={active()}
+        onNavigate={setActive}
+        breadcrumb={[
+          { title: t('Workspace', '工作区') },
+          { title: active() },
+        ]}
+        headerExtra={
+          <Button size="sm" variant="ghost">
+            <Icon name="user" size="sm" />
+            Ada
+          </Button>
+        }
+        footer={t('Token-driven layout', '令牌驱动布局')}
+      >
+        <ProCard title={t('Dashboard', '仪表盘')} bordered={false}>
+          <p class="doc-note">
+            {t(
+              'Content rendered inside LayoutContent, reusing sider, header and footer.',
+              '内容渲染在 LayoutContent 中，复用侧栏、顶栏与页脚。',
+            )}
+          </p>
+        </ProCard>
+      </ProLayout>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ *
+ * 文档条目
+ * ------------------------------------------------------------------ */
+
+export const proEntries: DocEntry[] = [
+  {
+    id: 'pro-card',
+    group: 'pro',
+    name: { zh: 'ProCard 高级卡片', en: 'ProCard' },
+    desc: {
+      zh: '在基础 Card 之上补齐头像、标签页、折叠与操作区，适合业务看板与详情页。',
+      en: 'Adds avatar, tabs, collapsing and an action bar on top of the base Card.',
+    },
+    demo: () => <ProCardDemo />,
+    code: `import { ProCard } from 'ew-solid-pro'
+import 'ew-solid-pro/styles.css'
+
+<ProCard
+  title="Project Aurora"
+  subtitle="Design tokens · 12 components"
+  avatar={<Avatar text="EW" />}
+  tabs={[
+    { key: 'overview', label: 'Overview' },
+    { key: 'members', label: 'Members' },
+  ]}
+  activeTabKey={tab()}
+  onTabChange={setTab}
+  actions={[{ key: 'view', label: 'View details', icon: <Icon name="external-link" /> }]}
+  collapsible
+>
+  <p>Anything you want.</p>
+</ProCard>`,
+    props: [
+      { name: 'title / subtitle', type: 'JSX.Element | string', desc: { zh: '标题与副标题', en: 'Title and subtitle' } },
+      { name: 'avatar', type: 'JSX.Element', desc: { zh: '标题左侧头像', en: 'Avatar before the title' } },
+      { name: 'cover', type: 'JSX.Element', desc: { zh: '顶部封面', en: 'Cover above the header' } },
+      { name: 'tabs', type: 'ProCardTab[]', desc: { zh: '头部标签页', en: 'Header tabs' } },
+      { name: 'activeTabKey / defaultActiveTabKey', type: 'string', desc: { zh: '标签页受控值 / 初始值', en: 'Controlled / initial tab key' } },
+      { name: 'actions', type: 'ProCardAction[]', desc: { zh: '底部操作区', en: 'Footer action bar' } },
+      { name: 'collapsible', type: 'boolean', default: 'false', desc: { zh: '头部可折叠', en: 'Collapse the body from the header' } },
+      { name: 'ghost / bordered', type: 'boolean', desc: { zh: '透明背景 / 是否显示边框', en: 'Transparent background / border toggle' } },
+      { name: 'loading', type: 'boolean', default: 'false', desc: { zh: '内容区骨架屏', en: 'Skeleton in the body' } },
+      { name: 'padding', type: "'none' | 'sm' | 'lg'", desc: { zh: '内容区内边距', en: 'Body padding preset' } },
+    ],
+  },
+  {
+    id: 'pro-descriptions',
+    group: 'pro',
+    name: { zh: 'ProDescriptions 高级描述列表', en: 'ProDescriptions' },
+    desc: {
+      zh: 'schema 驱动取值，支持自定义渲染、加载态与空态，底层复用 Descriptions。',
+      en: 'Schema-driven descriptions with custom rendering, loading and empty states.',
+    },
+    demo: () => <ProDescriptionsDemo />,
+    code: `import { ProDescriptions } from 'ew-solid-pro'
+
+<ProDescriptions
+  data={profile}
+  bordered
+  column={2}
+  title="Profile"
+  items={[
+    { key: 'name', label: 'Name' },
+    { key: 'email', label: 'Email' },
+    { key: 'status', label: 'Status', render: data => <Tag>{data.status}</Tag> },
+  ]}
+/>`,
+    props: [
+      { name: 'data', type: 'T', desc: { zh: '数据源，未传时展示空态', en: 'Data source; renders the empty state when omitted' } },
+      { name: 'items', type: 'ProDescriptionsItem<T>[]', desc: { zh: '字段定义', en: 'Field definitions' } },
+      { name: 'items[].render', type: '(data: T) => JSX.Element', desc: { zh: '自定义渲染', en: 'Custom renderer' } },
+      { name: 'column', type: 'number', default: '3', desc: { zh: '每行列数', en: 'Columns per row' } },
+      { name: 'bordered / size', type: 'boolean / sm | md', desc: { zh: '边框与尺寸', en: 'Border and size' } },
+      { name: 'loading', type: 'boolean', default: 'false', desc: { zh: '加载态', en: 'Loading state' } },
+      { name: 'emptyText', type: 'JSX.Element | string', desc: { zh: '空态文案', en: 'Empty state text' } },
+    ],
+  },
+  {
+    id: 'pro-form',
+    group: 'pro',
+    name: { zh: 'ProForm 高级表单', en: 'ProForm' },
+    desc: {
+      zh: '字段 schema + 栅格布局 + 可见性 + 内置操作区，控件全部复用主包 InputField / Select / Switch。',
+      en: 'Field schema, grid layout, visibility and built-in actions — controls reuse InputField, Select and Switch.',
+    },
+    demo: () => <ProFormDemo />,
+    code: `import { ProForm } from 'ew-solid-pro'
+
+<ProForm
+  columns={2}
+  initialValues={{ role: 'developer' }}
+  fields={[
+    { name: 'name', label: 'Name', rules: [{ required: true }] },
+    { name: 'email', label: 'Email', control: 'email', rules: [{ type: 'email' }] },
+    { name: 'role', label: 'Role', control: 'select', options },
+    { name: 'subscribe', label: 'Newsletter', control: 'switch' },
+    { name: 'bio', label: 'Bio', control: 'textarea', span: 2 },
+  ]}
+  onSubmit={values => toast.success(JSON.stringify(values))}
+/>`,
+    props: [
+      { name: 'fields', type: 'ProFormField[]', desc: { zh: '字段定义', en: 'Field schema' } },
+      { name: 'form', type: 'FormInstance', desc: { zh: '外部表单实例；不传时内部创建', en: 'External form instance; created internally when omitted' } },
+      { name: 'columns', type: 'number', default: '2', desc: { zh: '栅格列数', en: 'Grid columns' } },
+      { name: 'fields[].control', type: "'text' | 'password' | 'email' | 'number' | 'date' | 'textarea' | 'select' | 'switch'", default: 'text', desc: { zh: '控件类型', en: 'Control type' } },
+      { name: 'fields[].span', type: 'number', default: '1', desc: { zh: '占列数', en: 'Grid span' } },
+      { name: 'fields[].visible', type: '(values) => boolean', desc: { zh: '根据当前值控制显示', en: 'Conditional visibility' } },
+      { name: 'fields[].render', type: '(ctx) => JSX.Element', desc: { zh: '完全自定义控件', en: 'Fully custom control' } },
+      { name: 'showActions', type: 'boolean', default: 'true', desc: { zh: '是否显示提交/重置', en: 'Show submit / reset buttons' } },
+    ],
+  },
+  {
+    id: 'pro-table',
+    group: 'pro',
+    name: { zh: 'ProTable 高级表格', en: 'ProTable' },
+    desc: {
+      zh: '查询区 + 工具栏 + 密度切换 + 分页，表格主体复用 DataTable，分页复用 Pagination。',
+      en: 'Query bar, toolbar, density switcher and pagination — the grid reuses DataTable and Pagination.',
+    },
+    demo: () => <ProTableDemo />,
+    code: `import { ProTable } from 'ew-solid-pro'
+
+<ProTable
+  title="Members"
+  columns={columns}
+  data={rows}
+  rowKey={row => row.id}
+  query={[
+    { name: 'name', label: 'Name' },
+    { name: 'role', label: 'Role', control: 'select', options },
+  ]}
+  onSearch={values => setQuery(values)}
+  onReset={() => setQuery({})}
+  pagination={{ page, pageSize: 4, total, onChange: setPage }}
+/>`,
+    props: [
+      { name: 'columns / data / rowKey', type: 'TableColumn<T>[] / T[] / (row) => string', desc: { zh: '复用 DataTable 的列与行定义', en: 'Same column / row contract as DataTable' } },
+      { name: 'query', type: 'ProTableQueryField[]', desc: { zh: '查询区字段', en: 'Query fields' } },
+      { name: 'onSearch / onReset', type: '(values) => void / () => void', desc: { zh: '查询与重置回调', en: 'Search and reset callbacks' } },
+      { name: 'density', type: "'default' | 'middle' | 'small'", default: 'default', desc: { zh: '行密度（受控）', en: 'Row density (controlled)' } },
+      { name: 'defaultDensity', type: "'default' | 'middle' | 'small'", desc: { zh: '初始行密度', en: 'Initial density' } },
+      { name: 'pagination', type: '{ page, pageSize, total, onChange }', desc: { zh: '底部分页', en: 'Footer pagination' } },
+      { name: 'toolbar', type: 'JSX.Element', desc: { zh: '工具栏自定义操作', en: 'Custom toolbar actions' } },
+      { name: 'selectable / selectedKeys / onSelect', type: 'boolean / string[] / (key, checked) => void', desc: { zh: '行选择能力，透传给 DataTable', en: 'Row selection, forwarded to DataTable' } },
+    ],
+  },
+  {
+    id: 'pro-list',
+    group: 'pro',
+    name: { zh: 'ProList 高级列表', en: 'ProList' },
+    desc: {
+      zh: '宫格卡片列表，带标题工具栏、关键词过滤与分页，条目复用 List / ListItem。',
+      en: 'Card grid list with header toolbar, keyword filtering and pagination, reusing List / ListItem.',
+    },
+    demo: () => <ProListDemo />,
+    code: `import { ProList } from 'ew-solid-pro'
+
+<ProList
+  headerTitle="Templates"
+  searchable
+  grid={{ column: 3, gutter: 12 }}
+  pagination={{ pageSize: 3 }}
+  dataSource={[
+    { key: 'analytics', title: 'Analytics dashboard', tags: ['chart'], avatar: <Avatar text="AN" /> },
+  ]}
+/>`,
+    props: [
+      { name: 'dataSource', type: 'ProListItem[]', desc: { zh: '列表数据', en: 'List data' } },
+      { name: 'headerTitle / toolbar', type: 'JSX.Element | string / JSX.Element', desc: { zh: '头部标题与操作区', en: 'Header title and toolbar' } },
+      { name: 'searchable', type: 'boolean', default: 'false', desc: { zh: '关键词过滤输入框', en: 'Keyword filter input' } },
+      { name: 'grid', type: '{ column?, gutter? }', desc: { zh: '宫格列数与间距', en: 'Grid columns and gutter' } },
+      { name: 'pagination', type: 'false | { pageSize?, current?, onChange? }', desc: { zh: '分页，传 false 关闭', en: 'Pagination; pass false to disable' } },
+      { name: 'dataSource[].tags', type: 'string[]', desc: { zh: '标签，同时参与关键词过滤', en: 'Tags, also matched by the keyword filter' } },
+    ],
+  },
+  {
+    id: 'pro-layout',
+    group: 'pro',
+    name: { zh: 'ProLayout 高级布局', en: 'ProLayout' },
+    desc: {
+      zh: '侧栏导航 + 顶栏面包屑 + 内容区 + 页脚，复用 Layout / LayoutSider / Menu / Breadcrumb。',
+      en: 'Sider navigation, header breadcrumb, content and footer, reusing Layout, LayoutSider, Menu and Breadcrumb.',
+    },
+    demo: () => <ProLayoutDemo />,
+    code: `import { ProLayout } from 'ew-solid-pro'
+
+<ProLayout
+  title="ew-solid"
+  logo={<Icon name="spark" />}
+  navItems={[
+    { key: 'dashboard', label: 'Dashboard', icon: <Icon name="chart" /> },
+  ]}
+  selectedKey={active()}
+  onNavigate={setActive}
+  breadcrumb={[{ title: 'Workspace' }, { title: active() }]}
+  headerExtra={<Button size="sm">Ada</Button>}
+  footer="Token-driven layout"
+>
+  <ProCard title="Dashboard">...</ProCard>
+</ProLayout>`,
+    props: [
+      { name: 'navItems', type: 'MenuItem[]', desc: { zh: '侧栏菜单项', en: 'Sider menu items' } },
+      { name: 'title / logo', type: 'JSX.Element | string', desc: { zh: '品牌区标题与图标', en: 'Brand title and logo' } },
+      { name: 'selectedKey / defaultSelectedKey', type: 'string', desc: { zh: '菜单受控值 / 初始值', en: 'Controlled / initial selected key' } },
+      { name: 'onNavigate', type: '(key: string) => void', desc: { zh: '菜单点击回调', en: 'Menu select callback' } },
+      { name: 'breadcrumb', type: 'BreadcrumbItem[]', desc: { zh: '顶栏面包屑', en: 'Header breadcrumb' } },
+      { name: 'headerExtra', type: 'JSX.Element', desc: { zh: '顶栏右侧操作区', en: 'Header right-side actions' } },
+      { name: 'siderWidth', type: 'number', desc: { zh: '侧栏宽度', en: 'Sider width' } },
+      { name: 'collapsed / onCollapse', type: 'boolean / (collapsed) => void', desc: { zh: '侧栏折叠', en: 'Sider collapse control' } },
+      { name: 'footer', type: 'JSX.Element', desc: { zh: '页脚内容', en: 'Footer content' } },
+    ],
+  },
+]

@@ -1,0 +1,136 @@
+/* ===== Timeline ===== */
+
+.ew-timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: inherit;
+  font-size: var(--ew-font-size);
+  color: var(--ew-ink);
+}
+
+.ew-timeline__item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: var(--ew-space-2);
+  padding-bottom: var(--ew-space-4);
+}
+
+.ew-timeline__item:last-child {
+  padding-bottom: 0;
+}
+
+.ew-timeline__axis {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+/* 轴线 */
+.ew-timeline__item:not(:last-child) .ew-timeline__axis::after {
+  content: '';
+  position: absolute;
+  top: 14px;
+  bottom: -14px;
+  left: 50%;
+  width: 1px;
+  background: var(--ew-line);
+  transform: translateX(-50%);
+}
+
+.ew-timeline__dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 10px;
+  height: 10px;
+  margin-top: 5px;
+  border: 2px solid var(--ew-accent);
+  border-radius: 50%;
+  background: var(--ew-card);
+  color: var(--ew-accent);
+}
+
+.ew-timeline__dot:empty {
+  background: var(--ew-accent);
+}
+
+.ew-timeline__dot--success {
+  border-color: var(--ew-ok);
+  color: var(--ew-ok);
+}
+
+.ew-timeline__dot--success:empty {
+  background: var(--ew-ok);
+}
+
+.ew-timeline__dot--warning {
+  border-color: var(--ew-warn);
+  color: var(--ew-warn);
+}
+
+.ew-timeline__dot--warning:empty {
+  background: var(--ew-warn);
+}
+
+.ew-timeline__dot--danger {
+  border-color: var(--ew-danger);
+  color: var(--ew-danger);
+}
+
+.ew-timeline__dot--danger:empty {
+  background: var(--ew-danger);
+}
+
+.ew-timeline__dot--default {
+  border-color: var(--ew-line-strong);
+  color: var(--ew-muted);
+}
+
+.ew-timeline__dot--default:empty {
+  background: var(--ew-line-strong);
+}
+
+.ew-timeline__content {
+  min-width: 0;
+  padding-top: 1px;
+}
+
+.ew-timeline__time {
+  margin-bottom: 2px;
+  color: var(--ew-muted);
+  font-size: var(--ew-font-size-xs);
+}
+
+.ew-timeline__title {
+  font-weight: var(--ew-font-weight-medium);
+  line-height: 1.5;
+}
+
+.ew-timeline__body {
+  margin-top: 2px;
+  color: var(--ew-muted);
+  font-size: var(--ew-font-size-sm);
+  line-height: 1.6;
+}
+
+/* ---------- 交替布局 ---------- */
+
+.ew-timeline--alternate .ew-timeline__item {
+  grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr);
+}
+
+.ew-timeline--alternate .ew-timeline__axis {
+  grid-column: 2;
+}
+
+.ew-timeline--alternate .ew-timeline__content {
+  grid-column: 3;
+}
+
+.ew-timeline--alternate .ew-timeline__item:nth-child(even) .ew-timeline__content {
+  grid-column: 1;
+  grid-row: 1;
+  text-align: right;
+}

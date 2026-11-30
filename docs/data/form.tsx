@@ -1,0 +1,3428 @@
+import { For, createSignal } from 'solid-js'
+import {
+  AutoComplete,
+  Button,
+  Cascader,
+  Checkbox,
+  ColorPicker,
+  DatePicker,
+  DateRangePicker,
+  DateTimePicker,
+  DateTimeRangePicker,
+  Form,
+  FormItem,
+  Icon,
+  InputField,
+  InputOTP,
+  Mentions,
+  NumberInput,
+  PasswordField,
+  Radio,
+  RadioGroup,
+  Rate,
+  Select,
+  Slider,
+  Switch,
+  Text,
+  TextareaField,
+  TimePicker,
+  TimeRangePicker,
+  Transfer,
+  Tree,
+  TreeSelect,
+  Upload,
+  createForm,
+  toast,
+  type DateRangeValue,
+  type DateTimeRangeValue,
+  type SelectOption,
+  type TimeRangeValue,
+  type UploadFileItem,
+} from 'ew-solid-ui'
+import type { DocEntry } from '../types'
+import { useDocT } from '../demo-i18n'
+
+/* ---------------- Field ---------------- */
+
+function FieldDemo() {
+  const t = useDocT()
+  const [title, setTitle] = createSignal('')
+  const [password, setPassword] = createSignal('abc12345')
+  const [summary, setSummary] = createSignal('')
+
+  return (
+    <div class="doc-grid">
+      <InputField
+        label={t('Title', '标题')}
+        placeholder={t('Enter a title', '请输入标题')}
+        value={title()}
+        onInput={setTitle}
+        hint={t(`Entered ${title().length} characters`, `已输入 ${title().length} 个字`)}
+      />
+      <InputField
+        label={t('Required field', '必填项')}
+        placeholder={t('Cannot be empty', '不能为空')}
+        error={t('This field is required', '该字段不能为空')}
+        value=""
+      />
+      <PasswordField
+        label={t('Password', '密码')}
+        value={password()}
+        onInput={setPassword}
+        showStrength
+        placeholder={t('At least 8 characters', '至少 8 位')}
+      />
+      <TextareaField
+        label={t('Summary', '摘要')}
+        placeholder={t('Auto-growing multiline input', '自动增高的多行输入')}
+        value={summary()}
+        onInput={setSummary}
+        maxLength={120}
+        hint={t('Grows automatically', '支持自动增高')}
+      />
+    </div>
+  )
+}
+
+function FieldSizeDemo() {
+  const t = useDocT()
+  return (
+    <div class="doc-col" style={{ 'max-width': '320px' }}>
+      <InputField size="sm" label={t('Small', '小号')} placeholder="size=sm" />
+      <InputField label={t('Medium (default)', '中号（默认）')} placeholder="size=md" />
+      <InputField
+        size="lg"
+        label={t('Large', '大号')}
+        placeholder="https://example.com"
+        prefix={<Icon name="link" size="sm" />}
+      />
+    </div>
+  )
+}
+
+function FieldStateDemo() {
+  const t = useDocT()
+  const [summary, setSummary] = createSignal(
+    t('Editable summary content, keep typing.', '已输入的摘要内容，可继续编辑。'),
+  )
+  return (
+    <div class="doc-col" style={{ 'max-width': '320px' }}>
+      <InputField
+        label={t('Readonly', '只读')}
+        readonly
+        value={t('Readonly content cannot be edited', '只读内容不可编辑')}
+      />
+      <InputField label={t('Disabled', '禁用')} disabled value={t('Disabled state', '禁用状态')} />
+      <TextareaField
+        label={t('Summary', '摘要')}
+        rows={3}
+        maxRows={5}
+        maxLength={50}
+        value={summary()}
+        onInput={setSummary}
+        hint={t(
+          'Scrolls internally past maxRows, with the counter at the bottom right',
+          '超过 maxRows 后内部滚动，右下角显示字数',
+        )}
+      />
+    </div>
+  )
+}
+
+/* ---------------- Checkbox ---------------- */
+
+function CheckboxGroupDemo() {
+  const t = useDocT()
+  const items = () => [t('Email', '邮件通知'), t('SMS', '短信通知'), t('In-app message', '站内信')]
+  const [picked, setPicked] = createSignal<string[]>([t('Email', '邮件通知')])
+  const all = () => picked().length === items().length
+  const toggleAll = (next: boolean) => setPicked(next ? [...items()] : [])
+  const toggle = (item: string, next: boolean) =>
+    setPicked(next ? [...picked(), item] : picked().filter(value => value !== item))
+
+  return (
+    <div class="doc-col">
+      <Checkbox
+        checked={all()}
+        indeterminate={picked().length > 0 && !all()}
+        onChange={toggleAll}
+        label={t('All notifications', '全部通知')}
+      />
+      <For each={items()}>
+        {item => (
+          <Checkbox
+            checked={picked().includes(item)}
+            onChange={next => toggle(item, next)}
+            label={item}
+          />
+        )}
+      </For>
+      <div class="doc-note">
+        {t(
+          `Selected ${picked().length} / ${items().length} items`,
+          `已选 ${picked().length} / ${items().length} 项`,
+        )}
+      </div>
+    </div>
+  )
+}
+
+function CheckboxCustomLabelDemo() {
+  const t = useDocT()
+  const [checked, setChecked] = createSignal(true)
+  return (
+    <div class="doc-col">
+      <Checkbox
+        checked={checked()}
+        onChange={setChecked}
+        label={
+          <span>
+            {t('I have read and agree to ', '我已阅读并同意 ')}
+            <Text type="secondary">{t('the Terms of Service', '《服务条款》')}</Text>
+          </span>
+        }
+      />
+      <Checkbox
+        checked={false}
+        disabled
+        onChange={() => {}}
+        label={t('Unchangeable option', '不可更改的选项')}
+      />
+      <Text type="secondary">
+        {t(
+          'label accepts JSX nodes; this sample nests secondary-colored text.',
+          'label 支持 JSX 节点，示例中嵌套了次要色文本。',
+        )}
+      </Text>
+    </div>
+  )
+}
+
+function CheckboxDemo() {
+  const t = useDocT()
+  const [checked, setChecked] = createSignal(true)
+  return (
+    <div class="doc-col">
+      <div class="doc-row">
+        <Checkbox checked={checked()} onChange={setChecked} label={t('Checked', '已选中')} />
+        <Checkbox checked={false} onChange={() => {}} label={t('Unchecked', '未选中')} />
+        <Checkbox
+          checked={false}
+          indeterminate
+          onChange={() => {}}
+          label={t('Indeterminate', '半选态')}
+        />
+        <Checkbox checked={false} disabled onChange={() => {}} label={t('Disabled', '禁用')} />
+      </div>
+    </div>
+  )
+}
+
+/* ---------------- Select ---------------- */
+
+function SelectSizeDemo() {
+  const t = useDocT()
+  const [value, setValue] = createSignal('md')
+  const options = () => [
+    { label: t('Small', '小号'), value: 'sm' },
+    { label: t('Medium', '中号'), value: 'md' },
+    { label: t('Large', '大号'), value: 'lg' },
+  ]
+  return (
+    <div class="doc-col" style={{ 'max-width': '320px' }}>
+      <Select size="sm" value={value()} options={options()} onSelect={setValue} />
+      <Select size="lg" full value={value()} options={options()} onSelect={setValue} />
+      <div class="doc-note">
+        {t(
+          `Current: ${value()} (full stretches the trigger to the parent width)`,
+          `当前：${value()}（full 让触发器占满父容器）`,
+        )}
+      </div>
+    </div>
+  )
+}
+
+function SelectRenderDemo() {
+  const t = useDocT()
+  const [value, setValue] = createSignal('team')
+  return (
+    <div class="doc-col" style={{ 'max-width': '320px' }}>
+      <Select
+        value={value()}
+        onSelect={setValue}
+        options={[
+          { label: t('Team space', '团队空间'), value: 'team' },
+          { label: t('Personal space', '个人空间'), value: 'personal' },
+          { label: t('Archived space', '归档空间'), value: 'archived', disabled: true },
+        ]}
+        renderLabel={option => (
+          <span class="doc-row">
+            <Text strong>{option.label}</Text>
+            <Text type="secondary">{option.value}</Text>
+          </span>
+        )}
+      />
+      <div class="doc-note">
+        {t(
+          'renderLabel applies to both the dropdown items and the selected display.',
+          'renderLabel 同时作用于下拉选项与选中回显。',
+        )}
+      </div>
+    </div>
+  )
+}
+
+function SelectDemo() {
+  const t = useDocT()
+  const [value, setValue] = createSignal('public')
+  const options = (): SelectOption[] => [
+    { label: t('Public', '公开'), value: 'public' },
+    { label: t('Visible to signed-in users', '登录可见'), value: 'login' },
+    { label: t('Visible to selected users', '指定可见'), value: 'custom' },
+    { label: t('Archived (not selectable)', '归档（不可选）'), value: 'archived', disabled: true },
+  ]
+  return (
+    <div class="doc-grid">
+      <Select value={value()} options={options()} onSelect={setValue} />
+      <Select value="" options={options()} onSelect={() => {}} size="sm" />
+      <Select value="login" options={options()} onSelect={() => {}} disabled />
+    </div>
+  )
+}
+
+/* ---------------- Date / Time ---------------- */
+
+function DateRangePickerDemo() {
+  const t = useDocT()
+  const [range, setRange] = createSignal<DateRangeValue>(['', ''])
+  return (
+    <div class="doc-col">
+      <div class="doc-grid">
+        <DateRangePicker value={range()} onSelect={setRange} clearable />
+        <DateRangePicker
+          value={['2026-11-10', '2026-11-18']}
+          onSelect={() => {}}
+          minDate="2026-11-01"
+          maxDate="2026-11-30"
+        />
+      </div>
+      <div class="doc-note">
+        {t(
+          `Current range: ${range()[0] || '—'} ~ ${range()[1] || '—'}`,
+          `当前区间：${range()[0] || '—'} ~ ${range()[1] || '—'}`,
+        )}
+      </div>
+    </div>
+  )
+}
+
+function DateRangeExternalDemo() {
+  const t = useDocT()
+  const [range, setRange] = createSignal<DateRangeValue>(['2026-11-01', '2026-11-07'])
+  return (
+    <div class="doc-col">
+      <DateRangePicker value={range()} onSelect={setRange} clearable />
+      <div class="doc-row">
+        <Button size="sm" onClick={() => setRange(['2026-11-01', '2026-11-30'])}>
+          {t('Select whole month', '选中整月')}
+        </Button>
+        <Button size="sm" onClick={() => setRange(['', ''])}>
+          {t('Clear', '清空')}
+        </Button>
+      </div>
+      <div class="doc-note">
+        {t(
+          `Current range: ${range()[0] || '—'} ~ ${range()[1] || '—'}`,
+          `当前区间：${range()[0] || '—'} ~ ${range()[1] || '—'}`,
+        )}
+      </div>
+    </div>
+  )
+}
+
+function DateRangeLimitDemo() {
+  const t = useDocT()
+  return (
+    <div class="doc-col">
+      <DateRangePicker
+        value={['2026-11-15', '2026-11-25']}
+        onSelect={() => {}}
+        minDate="2026-11-10"
+        maxDate="2026-12-10"
+      />
+      <div class="doc-note">
+        {t(
+          'Selectable from 2026-11-10 to 2026-12-10; dates outside the range are disabled.',
+          '可选范围 2026-11-10 至 2026-12-10，范围外的日期禁用。',
+        )}
+      </div>
+    </div>
+  )
+}
+
+function TimeRangePickerDemo() {
+  const t = useDocT()
+  const [range, setRange] = createSignal<TimeRangeValue>(['09:00', '18:00'])
+  return (
+    <div class="doc-col">
+      <div class="doc-grid">
+        <TimeRangePicker value={range()} onSelect={setRange} clearable />
+        <TimeRangePicker value={['', '']} onSelect={() => {}} />
+      </div>
+      <div class="doc-note">
+        {t(
+          `Current range: ${range()[0] || '—'} ~ ${range()[1] || '—'}`,
+          `当前区间：${range()[0] || '—'} ~ ${range()[1] || '—'}`,
+        )}
+      </div>
+    </div>
+  )
+}
+
+function TimeRangeSwapDemo() {
+  const t = useDocT()
+  const [range, setRange] = createSignal<TimeRangeValue>(['20:00', '08:00'])
+  return (
+    <div class="doc-col">
+      <TimeRangePicker value={range()} onSelect={setRange} />
+      <div class="doc-note">
+        {t(
+          `When the start is later than the end, confirming swaps them automatically. Current: ${range()[0]} ~ ${range()[1]}`,
+          `开始时间晚于结束时间时，确认后会自动交换。当前：${range()[0]} ~ ${range()[1]}`,
+        )}
+      </div>
+    </div>
+  )
+}
+
+function TimeRangeDisabledDemo() {
+  const t = useDocT()
+  return (
+    <div class="doc-grid">
+      <TimeRangePicker value={['08:30', '12:00']} onSelect={() => {}} disabled />
+      <TimeRangePicker
+        value={['', '']}
+        onSelect={() => {}}
+        placeholder={[t('Work start', '上班时间'), t('Work end', '下班时间')]}
+      />
+    </div>
+  )
+}
+
+function DateTimeRangePickerDemo() {
+  const t = useDocT()
+  const [range, setRange] = createSignal<DateTimeRangeValue>([
+    '2026-11-01T09:00',
+    '2026-11-30T18:00',
+  ])
+  return (
+    <div class="doc-col">
+      <DateTimeRangePicker value={range()} onSelect={setRange} />
+      <div class="doc-note">
+        {t(
+          `Current range: ${range()[0] || '—'} ~ ${range()[1] || '—'}`,
+          `当前区间：${range()[0] || '—'} ~ ${range()[1] || '—'}`,
+        )}
+      </div>
+    </div>
+  )
+}
+
+function DateTimeRangeDateOnlyDemo() {
+  const t = useDocT()
+  const [range, setRange] = createSignal<DateTimeRangeValue>(['2026-11-05', '2026-11-12'])
+  return (
+    <div class="doc-col">
+      <DateTimeRangePicker value={range()} onSelect={setRange} requireTime={false} />
+      <div class="doc-note">
+        {t(
+          'With requireTime=false only dates are picked, and the time range can stay empty.',
+          'requireTime=false 时只选日期，时间范围可以留空。',
+        )}
+      </div>
+    </div>
+  )
+}
+
+function DateTimeRangeExternalDemo() {
+  const t = useDocT()
+  const [range, setRange] = createSignal<DateTimeRangeValue>(['', ''])
+  return (
+    <div class="doc-col">
+      <DateTimeRangePicker value={range()} onSelect={setRange} />
+      <div class="doc-row">
+        <Button size="sm" onClick={() => setRange(['2026-11-20T10:00', '2026-11-20T12:00'])}>
+          {t('Fill 11-20 morning', '填入 11-20 上午')}
+        </Button>
+        <Button size="sm" onClick={() => setRange(['', ''])}>
+          {t('Clear', '清空')}
+        </Button>
+      </div>
+      <div class="doc-note">
+        {t(
+          `Current range: ${range()[0] || '—'} ~ ${range()[1] || '—'}`,
+          `当前区间：${range()[0] || '—'} ~ ${range()[1] || '—'}`,
+        )}
+      </div>
+    </div>
+  )
+}
+
+function DateRangeDemo() {
+  const t = useDocT()
+  const [date, setDate] = createSignal('2026-12-01')
+  return (
+    <div class="doc-col">
+      <div class="doc-row">
+        <DatePicker
+          value={date()}
+          onSelect={setDate}
+          minDate="2026-12-01"
+          maxDate="2026-12-31"
+          clearable
+        />
+        <Button size="sm" onClick={() => setDate('2026-12-25')}>
+          {t('Select 12-25', '选中 12-25')}
+        </Button>
+        <Button size="sm" onClick={() => setDate('')}>
+          {t('Clear', '清空')}
+        </Button>
+      </div>
+      <div class="doc-note">
+        {t(`Current value: ${date() || 'empty'}`, `当前值：${date() || '空'}`)}
+      </div>
+    </div>
+  )
+}
+
+function DateTimeDemo() {
+  const t = useDocT()
+  const [time, setTime] = createSignal('09:30')
+  const [value, setValue] = createSignal('2026-12-01T09:30')
+  return (
+    <div class="doc-col">
+      <div class="doc-grid">
+        <TimePicker value={time()} onSelect={setTime} />
+        <DateTimePicker value={value()} onSelect={setValue} requireTime={false} />
+        <TimePicker value="" onSelect={() => {}} disabled />
+      </div>
+      <div class="doc-note">
+        {t(
+          `Time: ${time() || 'empty'}; date and time: ${value() || 'empty'}`,
+          `时间：${time() || '空'}；日期时间：${value() || '空'}`,
+        )}
+      </div>
+    </div>
+  )
+}
+
+function DateDemo() {
+  const t = useDocT()
+  const [date, setDate] = createSignal('')
+  const [time, setTime] = createSignal('')
+  const [dateTime, setDateTime] = createSignal('')
+  const [rangeDate, setRangeDate] = createSignal('2026-11-20')
+
+  return (
+    <div class="doc-col">
+      <div class="doc-grid">
+        <DatePicker value={date()} onSelect={setDate} clearable />
+        <DatePicker value={rangeDate()} onSelect={setRangeDate} minDate="2026-11-01" maxDate="2026-12-31" />
+        <TimePicker value={time()} onSelect={setTime} />
+        <DateTimePicker value={dateTime()} onSelect={setDateTime} />
+      </div>
+      <div class="doc-note">
+        {t(
+          `Current values: ${date() || '—'} / ${time() || '—'} / ${dateTime() || '—'}`,
+          `当前值：${date() || '—'} / ${time() || '—'} / ${dateTime() || '—'}`,
+        )}
+      </div>
+    </div>
+  )
+}
+
+/* ---------------- ColorPicker ---------------- */
+
+function ColorUnsetDemo() {
+  const t = useDocT()
+  const [color, setColor] = createSignal('')
+  return (
+    <div class="doc-col">
+      <div class="doc-row">
+        <ColorPicker
+          label={t('Accent color', '强调色')}
+          value={color()}
+          onChange={setColor}
+          presets={['#2e6fb4', '#2d8f73', '#c96286']}
+        />
+        <Button size="sm" onClick={() => setColor('')}>
+          {t('Clear color', '清空色值')}
+        </Button>
+      </div>
+      <div class="doc-note">
+        {t(
+          `Current color: ${color() || 'unset (empty string)'}`,
+          `当前色值：${color() || '未设置（空字符串）'}`,
+        )}
+      </div>
+    </div>
+  )
+}
+
+function ColorPairDemo() {
+  const t = useDocT()
+  const [textColor, setTextColor] = createSignal('#1e2b3a')
+  const [bgColor, setBgColor] = createSignal('#e8e4dd')
+  return (
+    <div class="doc-col">
+      <div class="doc-row">
+        <ColorPicker
+          label={t('Text color', '文字色')}
+          value={textColor()}
+          onChange={setTextColor}
+        />
+        <ColorPicker
+          label={t('Background color', '背景色')}
+          value={bgColor()}
+          onChange={setBgColor}
+        />
+      </div>
+      <div
+        class="doc-note"
+        style={{
+          color: textColor(),
+          background: bgColor(),
+          padding: '12px 16px',
+          'border-radius': '8px',
+        }}
+      >
+        {t('Live preview: text and background update together', '实时预览：文字色与背景色联动')}
+      </div>
+    </div>
+  )
+}
+
+function ColorDemo() {
+  const t = useDocT()
+  const [color, setColor] = createSignal('#9a5b33')
+  const presets = ['#9a5b33', '#2d8f73', '#c96286', '#2e6fb4', '#1e2b3a', '#e8e4dd']
+  return (
+    <div class="doc-grid">
+      <ColorPicker
+        label={t('Theme color', '主题色')}
+        value={color()}
+        onChange={setColor}
+        presets={presets}
+      />
+      <ColorPicker
+        label={t('Disabled', '禁用')}
+        value="#2d8f73"
+        onChange={() => {}}
+        presets={presets}
+        disabled
+      />
+      <div class="doc-note">
+        {t(`Current color: ${color() || 'unset'}`, `当前色值：${color() || '未设置'}`)}
+      </div>
+    </div>
+  )
+}
+
+
+/* ---------------- NumberInput ---------------- */
+
+function NumberInputDemo() {
+  const t = useDocT()
+  const [count, setCount] = createSignal(3)
+  const [price, setPrice] = createSignal(199)
+
+  return (
+    <div class="doc-col">
+      <div class="doc-grid">
+        <NumberInput value={count()} min={0} max={10} onChange={value => setCount(value ?? 0)} />
+        <NumberInput
+          value={price()}
+          min={0}
+          step={10}
+          precision={0}
+          controlsPosition="horizontal"
+          allowClear
+          onChange={value => setPrice(value ?? 0)}
+        />
+        <NumberInput value={1.5} step={0.1} precision={1} size="small" onChange={() => {}} />
+        <NumberInput
+          value={null}
+          placeholder={t('Disabled', '禁用')}
+          disabled
+          onChange={() => {}}
+        />
+        <NumberInput value={-5} status="error" onChange={() => {}} />
+      </div>
+      <div class="doc-note">
+        {t(`Current values: ${count()} / ${price()}`, `当前值：${count()} / ${price()}`)}
+      </div>
+    </div>
+  )
+}
+
+function NumberPrecisionDemo() {
+  const t = useDocT()
+  const [ratio, setRatio] = createSignal(12.5)
+  return (
+    <div class="doc-col">
+      <div class="doc-grid">
+        <NumberInput
+          value={ratio()}
+          step={0.01}
+          precision={2}
+          suffixContent="%"
+          onChange={value => setRatio(value ?? 0)}
+        />
+        <NumberInput
+          value={ratio()}
+          step={0.1}
+          precision={1}
+          variant="filled"
+          onChange={value => setRatio(value ?? 0)}
+        />
+      </div>
+      <div class="doc-note">
+        {t(
+          `Current ratio: ${ratio()}% (both inputs share one controlled value)`,
+          `当前比例：${ratio()}%（两个输入框共享同一受控值）`,
+        )}
+      </div>
+    </div>
+  )
+}
+
+function NumberBoundaryDemo() {
+  const t = useDocT()
+  const [count, setCount] = createSignal(5)
+  return (
+    <div class="doc-col">
+      <div class="doc-grid">
+        <NumberInput
+          value={count()}
+          min={1}
+          max={10}
+          controls={false}
+          addonBefore={t('Quantity', '数量')}
+          onChange={value => setCount(value ?? 1)}
+        />
+        <NumberInput value={count()} min={1} max={10} readOnly onChange={() => {}} />
+        <NumberInput
+          value={99}
+          min={1}
+          max={10}
+          status="warning"
+          controlsPosition="horizontal"
+          onChange={() => {}}
+        />
+      </div>
+      <Text type="secondary">
+        {t(
+          'Values outside min / max are clamped to the bounds.',
+          '超出 min / max 时输入值会收敛到边界。',
+        )}
+      </Text>
+    </div>
+  )
+}
+
+/* ---------------- 导出 ---------------- */
+
+function FormVerticalDemo() {
+  const t = useDocT()
+  const form = createForm({
+    initialValues: { name: '', role: 'developer', bio: '' },
+    rules: {
+      name: [{ required: true, message: t('Please enter your name', '请输入姓名') }],
+    },
+    onSubmit: () => {
+      toast.success(t('Saved', '已保存'))
+    },
+  })
+
+  return (
+    <Form form={form} layout="vertical">
+      <FormItem
+        label={t('Name', '姓名')}
+        name="name"
+        required
+        help={t('Shown on your profile', '用于展示在个人主页')}
+      >
+        <InputField
+          placeholder={t('Please enter your name', '请输入姓名')}
+          value={String(form.values().name ?? '')}
+          onInput={value => form.setField('name', value)}
+          onBlur={() => void form.validateField('name')}
+        />
+      </FormItem>
+      <FormItem label={t('Role', '角色')} name="role">
+        <RadioGroup
+          value={String(form.values().role ?? '')}
+          onChange={value => form.setField('role', value)}
+          options={[
+            { label: t('Developer', '开发'), value: 'developer' },
+            { label: t('Designer', '设计'), value: 'designer' },
+          ]}
+        />
+      </FormItem>
+      <FormItem
+        label={t('Bio', '简介')}
+        name="bio"
+        extra={t('Up to 80 characters, shown on the profile card', '最多 80 字，显示在名片上')}
+      >
+        <TextareaField
+          rows={3}
+          maxLength={80}
+          value={String(form.values().bio ?? '')}
+          onInput={value => form.setField('bio', value)}
+        />
+      </FormItem>
+      <FormItem>
+        <Button variant="primary" onClick={() => form.submit()}>
+          {t('Save', '保存')}
+        </Button>
+      </FormItem>
+    </Form>
+  )
+}
+
+function FormRulesDemo() {
+  const t = useDocT()
+  const form = createForm({
+    initialValues: { site: '', age: '' },
+    rules: {
+      site: [
+        { required: true, message: t('Please enter a URL', '请输入链接') },
+        { type: 'url', message: t('Must start with http(s)://', '需以 http(s):// 开头') },
+      ],
+      age: [
+        { required: true, message: t('Please enter your age', '请输入年龄') },
+        { type: 'number', message: t('Please enter a number', '请输入数字') },
+        {
+          validator: value =>
+            Number(value) < 18 ? t('Must be at least 18 years old', '需年满 18 岁') : undefined,
+        },
+      ],
+    },
+    onSubmit: () => {
+      toast.success(t('Validation passed, submitted', '校验通过，已提交'))
+    },
+  })
+
+  return (
+    <Form form={form} labelWidth="88px">
+      <FormItem label={t('Site', '站点')} name="site" required help="https://example.com">
+        <InputField
+          placeholder={t('Please enter the site URL', '请输入站点地址')}
+          value={String(form.values().site ?? '')}
+          onInput={value => form.setField('site', value)}
+          onBlur={() => void form.validateField('site')}
+        />
+      </FormItem>
+      <FormItem label={t('Age', '年龄')} name="age" required>
+        <InputField
+          type="number"
+          placeholder="18"
+          value={String(form.values().age ?? '')}
+          onInput={value => form.setField('age', value)}
+          onBlur={() => void form.validateField('age')}
+        />
+      </FormItem>
+      <FormItem label=" ">
+        <div class="doc-row">
+          <Button variant="primary" disabled={form.submitting()} onClick={() => form.submit()}>
+            {form.submitting() ? t('Validating', '校验中') : t('Submit', '提交')}
+          </Button>
+          <Button onClick={() => form.reset()}>{t('Reset', '重置')}</Button>
+        </div>
+      </FormItem>
+    </Form>
+  )
+}
+
+function FormDemo() {
+  const t = useDocT()
+  const form = createForm({
+    initialValues: { title: '', email: '' },
+    rules: {
+      title: [
+        { required: true, message: t('Please enter a title', '请输入标题') },
+        { min: 3, message: t('The title needs at least 3 characters', '标题至少 3 个字符') },
+      ],
+      email: [
+        { required: true, message: t('Please enter an email', '请输入邮箱') },
+        { type: 'email' },
+      ],
+    },
+    onSubmit: values => {
+      toast.success(t(`Submitted: ${String(values.title)}`, `提交成功：${String(values.title)}`))
+    },
+  })
+
+  return (
+    <Form form={form} labelWidth="72px">
+      <FormItem
+        label={t('Title', '标题')}
+        name="title"
+        required
+        help={t('At least 3 characters', '3 个字符以上')}
+      >
+        <InputField
+          placeholder={t('Please enter a title', '请输入标题')}
+          value={String(form.values().title ?? '')}
+          onInput={value => form.setField('title', value)}
+          onBlur={() => void form.validateField('title')}
+        />
+      </FormItem>
+      <FormItem label={t('Email', '邮箱')} name="email" required>
+        <InputField
+          type="email"
+          placeholder="name@example.com"
+          value={String(form.values().email ?? '')}
+          onInput={value => form.setField('email', value)}
+          onBlur={() => void form.validateField('email')}
+        />
+      </FormItem>
+      <FormItem label=" ">
+        <div class="doc-row">
+          <Button variant="primary" onClick={() => form.submit()}>
+            {t('Submit', '提交')}
+          </Button>
+          <Button onClick={() => form.reset()}>{t('Reset', '重置')}</Button>
+        </div>
+      </FormItem>
+    </Form>
+  )
+}
+
+function RadioNumberDemo() {
+  const t = useDocT()
+  const [value, setValue] = createSignal<string | number>(2)
+  return (
+    <div class="doc-col">
+      <RadioGroup
+        value={value()}
+        onChange={setValue}
+        options={[
+          { label: t('1 person', '1 人'), value: 1 },
+          { label: t('2 people', '2 人'), value: 2 },
+          { label: t('3 people', '3 人'), value: 3 },
+          { label: t('4+ (contact support)', '4 人以上（联系客服）'), value: 4, disabled: true },
+        ]}
+      />
+      <div class="doc-note">
+        {t(
+          `Current value: ${value()} (number type; the disabled option cannot be picked)`,
+          `当前值：${value()}（number 类型，禁用项不可选）`,
+        )}
+      </div>
+    </div>
+  )
+}
+
+function RadioGroupScopeDemo() {
+  const t = useDocT()
+  const [size, setSize] = createSignal<string | number>('md')
+  const [tone, setTone] = createSignal<string | number>('warm')
+  return (
+    <div class="doc-col">
+      <RadioGroup
+        name="doc-size"
+        value={size()}
+        onChange={setSize}
+        options={[
+          { label: t('Small', '小'), value: 'sm' },
+          { label: t('Medium', '中'), value: 'md' },
+          { label: t('Large', '大'), value: 'lg' },
+        ]}
+      />
+      <RadioGroup
+        name="doc-tone"
+        value={tone()}
+        onChange={setTone}
+        options={[
+          { label: t('Warm', '暖色'), value: 'warm' },
+          { label: t('Cool', '冷色'), value: 'cool' },
+        ]}
+      />
+      <div class="doc-note">
+        {t(
+          `Size: ${size()}; tone: ${tone()} (isolated by name, no interference)`,
+          `尺寸：${size()}；色调：${tone()}（name 隔离，互不影响）`,
+        )}
+      </div>
+    </div>
+  )
+}
+
+function RadioDemo() {
+  const t = useDocT()
+  const [value, setValue] = createSignal<string | number>('public')
+  return (
+    <div class="doc-col">
+      <RadioGroup
+        value={value()}
+        onChange={setValue}
+        options={[
+          { label: t('Public', '公开'), value: 'public' },
+          { label: t('Draft', '草稿'), value: 'draft' },
+          { label: t('Visible to selected users', '指定可见'), value: 'private' },
+        ]}
+      />
+      <RadioGroup direction="vertical" value={value()} onChange={setValue}>
+        <Radio value="public">{t('Public', '公开')}</Radio>
+        <Radio value="draft">{t('Draft', '草稿')}</Radio>
+        <Radio value="private">{t('Visible to selected users', '指定可见')}</Radio>
+      </RadioGroup>
+      <RadioGroup
+        disabled
+        value="public"
+        options={[{ label: t('Disabled state', '禁用态'), value: 'public' }]}
+      />
+    </div>
+  )
+}
+
+function SwitchSizeDemo() {
+  const t = useDocT()
+  const [checked, setChecked] = createSignal(false)
+  return (
+    <div class="doc-col">
+      <div class="doc-row">
+        <Switch
+          size="sm"
+          checked={checked()}
+          onChange={setChecked}
+          uncheckedText={t('Off', '关')}
+          checkedText={t('On', '开')}
+        />
+        <Switch
+          checked={checked()}
+          onChange={setChecked}
+          uncheckedText={t('Off', '关闭')}
+          checkedText={t('On', '开启')}
+        />
+      </div>
+      <Text type="secondary">
+        {t(
+          'Both sizes share one state, making labels and track proportions easy to compare.',
+          '两种尺寸共享同一状态，便于对比文案与轨道比例。',
+        )}
+      </Text>
+    </div>
+  )
+}
+
+function SwitchLoadingDemo() {
+  const t = useDocT()
+  const [checked, setChecked] = createSignal(false)
+  const [loading, setLoading] = createSignal(false)
+
+  const toggle = (next: boolean) => {
+    setLoading(true)
+    setTimeout(() => {
+      setChecked(next)
+      setLoading(false)
+    }, 800)
+  }
+
+  return (
+    <div class="doc-col">
+      <div class="doc-row">
+        <Switch
+          checked={checked()}
+          loading={loading()}
+          onChange={toggle}
+          uncheckedText={t('Not synced', '未同步')}
+          checkedText={t('Synced', '已同步')}
+        />
+        <Switch loading checked />
+      </div>
+      <Text type="secondary">
+        {loading()
+          ? t('Syncing…', '正在同步…')
+          : t('Toggling enters an 800ms loading state first', '点击开关会先进入 800ms 加载态')}
+      </Text>
+    </div>
+  )
+}
+
+function SwitchDemo() {
+  const t = useDocT()
+  const [checked, setChecked] = createSignal(true)
+  return (
+    <div class="doc-row">
+      <Switch
+        checked={checked()}
+        onChange={setChecked}
+        checkedText={t('On', '已开启')}
+        uncheckedText={t('Off', '已关闭')}
+      />
+      <Switch size="sm" checked={checked()} onChange={setChecked} />
+      <Switch loading checked />
+      <Switch disabled />
+    </div>
+  )
+}
+
+function SliderStepDemo() {
+  const t = useDocT()
+  const [value, setValue] = createSignal(30)
+  const [committed, setCommitted] = createSignal(30)
+  return (
+    <div class="doc-col" style={{ 'max-width': '320px' }}>
+      <Slider
+        value={value()}
+        step={10}
+        showValue
+        onChange={setValue}
+        onAfterChange={setCommitted}
+      />
+      <div class="doc-note">
+        {t(
+          `Dragging: ${value()}; after release: ${committed()} (step=10)`,
+          `拖动中：${value()}；松手后：${committed()}（step=10）`,
+        )}
+      </div>
+    </div>
+  )
+}
+
+function SliderRangeDemo() {
+  const t = useDocT()
+  const [temp, setTemp] = createSignal(24)
+  return (
+    <div class="doc-col" style={{ 'max-width': '320px' }}>
+      <Slider value={temp()} min={16} max={32} step={0.5} showValue onChange={setTemp} />
+      <Slider value={temp()} min={16} max={32} step={0.5} disabled />
+      <Text type="secondary">
+        {t(`Current temperature: ${temp()} ℃`, `当前温度：${temp()} ℃`)}
+      </Text>
+    </div>
+  )
+}
+
+function SliderDemo() {
+  const [value, setValue] = createSignal(40)
+  return (
+    <div class="doc-col" style={{ 'max-width': '320px' }}>
+      <Slider value={value()} onChange={setValue} showValue />
+      <Slider value={value()} onChange={setValue} showValue min={0} max={10} step={0.5} />
+      <Slider value={30} disabled />
+    </div>
+  )
+}
+
+function RateHalfDemo() {
+  const t = useDocT()
+  const [score, setScore] = createSignal(3.5)
+  return (
+    <div class="doc-col">
+      <Rate allowHalf allowClear value={score()} onChange={setScore} />
+      <Text type="secondary">
+        {t(
+          `Score: ${score() || 'unrated'} (clicking the same value again resets it)`,
+          `得分：${score() || '未评分'}（再次点击同一分值会清零）`,
+        )}
+      </Text>
+    </div>
+  )
+}
+
+function RateCountDemo() {
+  const t = useDocT()
+  const [score, setScore] = createSignal(7)
+  return (
+    <div class="doc-col">
+      <Rate count={10} value={score()} onChange={setScore} />
+      <Rate count={10} value={score()} disabled />
+      <div class="doc-note">
+        {t(
+          `10-star rating: ${score()} / 10 (the second row is read-only)`,
+          `10 星制评分：${score()} / 10（第二行只读）`,
+        )}
+      </div>
+    </div>
+  )
+}
+
+function RateDemo() {
+  const [score, setScore] = createSignal(3)
+  return (
+    <div class="doc-row">
+      <Rate value={score()} onChange={setScore} />
+      <Rate allowHalf value={4.5} />
+      <Rate disabled value={3} />
+    </div>
+  )
+}
+
+function UploadLimitDemo() {
+  const t = useDocT()
+  return (
+    <Upload
+      drag
+      multiple
+      accept="image/*"
+      maxCount={2}
+      hint={t('Up to 2 images, each under 2MB', '最多 2 张，单张不超过 2MB')}
+      beforeUpload={file => {
+        const ok = file.size <= 2 * 1024 * 1024
+        if (!ok) toast.warning(t(`${file.name} exceeds 2MB`, `${file.name} 超过 2MB`))
+        return ok
+      }}
+      customRequest={() =>
+        new Promise<void>(resolve => {
+          setTimeout(() => resolve(), 700)
+        })
+      }
+    />
+  )
+}
+
+function UploadControlledDemo() {
+  const t = useDocT()
+  const [files, setFiles] = createSignal<UploadFileItem[]>([
+    { uid: 'a', name: 'cover.png', status: 'done', percent: 100 },
+    {
+      uid: 'b',
+      name: 'draft.pdf',
+      status: 'error',
+      error: t('Unsupported format', '格式不支持'),
+    },
+  ])
+  return (
+    <div class="doc-col" style={{ 'max-width': '420px' }}>
+      <Upload
+        multiple
+        files={files()}
+        onChange={setFiles}
+        onRemove={file => toast.info(t(`Removed ${file.name}`, `已移除 ${file.name}`))}
+        customRequest={() =>
+          new Promise<void>(resolve => {
+            setTimeout(() => resolve(), 500)
+          })
+        }
+      />
+      <Text type="secondary">
+        {t(
+          'The list is owned by external state; removals write back to files.',
+          '列表由外部状态托管，移除后会回写 files。',
+        )}
+      </Text>
+    </div>
+  )
+}
+
+function UploadDemo() {
+  const t = useDocT()
+  return (
+    <div class="doc-col">
+      <Upload
+        drag
+        multiple
+        customRequest={file =>
+          new Promise<void>(resolve => {
+            setTimeout(() => {
+              toast.success(t(`${file.name} uploaded`, `${file.name} 上传完成`))
+              resolve()
+            }, 900)
+          })
+        }
+      />
+      <Upload accept="image/*" hint={t('Images only', '仅支持图片文件')}>
+        {t('Upload an image', '上传图片')}
+      </Upload>
+    </div>
+  )
+}
+
+const createTreeData = (t: (en: string, zh: string) => string) => [
+  {
+    key: 'root',
+    title: t('Product docs', '产品文档'),
+    children: [
+      { key: 'child-1', title: t('Quick start', '快速开始') },
+      {
+        key: 'child-2',
+        title: t('Component guide', '组件规范'),
+        children: [{ key: 'leaf-1', title: t('Button', '按钮') }],
+      },
+      { key: 'child-3', title: t('Archived chapter (not selectable)', '归档章节（不可选）'), disabled: true },
+    ],
+  },
+  { key: 'other', title: t('Design resources', '设计资源') },
+]
+
+function TreeDisabledDemo() {
+  const t = useDocT()
+  const [selected, setSelected] = createSignal<string[]>(['child-1'])
+  return (
+    <div class="doc-col" style={{ 'max-width': '360px' }}>
+      <Tree
+        defaultExpandedKeys={['root']}
+        selectedKeys={selected()}
+        onSelect={setSelected}
+        data={createTreeData(t)}
+      />
+      <Text type="secondary">
+        {t(
+          `Selected: ${selected()[0] ?? 'none'} (disabled nodes ignore clicks)`,
+          `已选：${selected()[0] ?? '无'}（禁用节点点击无响应）`,
+        )}
+      </Text>
+    </div>
+  )
+}
+
+function TreeCheckedDemo() {
+  const t = useDocT()
+  const [checked, setChecked] = createSignal<string[]>(['child-1'])
+  return (
+    <div class="doc-col" style={{ 'max-width': '360px' }}>
+      <Tree
+        checkable
+        checkedKeys={checked()}
+        onCheck={setChecked}
+        defaultExpandedKeys={['root', 'child-2']}
+        data={createTreeData(t)}
+      />
+      <div class="doc-row">
+        <Button size="sm" onClick={() => setChecked([])}>
+          {t('Clear', '清空')}
+        </Button>
+        <Text type="secondary">
+          {t(
+            `${checked().length} nodes selected (with parent-child linkage)`,
+            `已选 ${checked().length} 个节点（含父级联动）`,
+          )}
+        </Text>
+      </div>
+    </div>
+  )
+}
+
+function TreeDemo() {
+  const t = useDocT()
+  const [selected, setSelected] = createSignal<string[]>(['child-1'])
+  return (
+    <div class="doc-col">
+      <Tree
+        checkable
+        defaultExpandedKeys={['root']}
+        selectedKeys={selected()}
+        onSelect={setSelected}
+        data={[
+          {
+            key: 'root',
+            title: t('Product docs', '产品文档'),
+            children: [
+              { key: 'child-1', title: t('Quick start', '快速开始') },
+              {
+                key: 'child-2',
+                title: t('Component guide', '组件规范'),
+                children: [{ key: 'leaf-1', title: t('Button', '按钮') }],
+              },
+            ],
+          },
+          { key: 'other', title: t('Design resources', '设计资源') },
+        ]}
+      />
+      <Text type="secondary">
+        {t(
+          `Selected: ${selected().join(', ') || 'none'}`,
+          `已选：${selected().join(', ') || '无'}`,
+        )}
+      </Text>
+    </div>
+  )
+}
+
+const createCascaderOptions = (t: (en: string, zh: string) => string) => [
+  {
+    value: 'east',
+    label: t('East China', '华东'),
+    children: [
+      { value: 'shanghai', label: t('Shanghai', '上海') },
+      { value: 'hangzhou', label: t('Hangzhou', '杭州') },
+    ],
+  },
+  {
+    value: 'north',
+    label: t('North China (not available)', '华北（暂不可选）'),
+    disabled: true,
+    children: [{ value: 'beijing', label: t('Beijing', '北京') }],
+  },
+  {
+    value: 'south',
+    label: t('South China', '华南'),
+    children: [
+      {
+        value: 'guangdong',
+        label: t('Guangdong', '广东'),
+        children: [
+          { value: 'shenzhen', label: t('Shenzhen', '深圳') },
+          { value: 'guangzhou', label: t('Guangzhou', '广州') },
+        ],
+      },
+    ],
+  },
+]
+
+function CascaderDisabledDemo() {
+  const t = useDocT()
+  return (
+    <div class="doc-col" style={{ 'max-width': '320px' }}>
+      <Cascader options={createCascaderOptions(t)} placeholder={t('Select a city', '请选择城市')} />
+      <Cascader
+        options={createCascaderOptions(t)}
+        value={['east', 'hangzhou']}
+        disabled
+      />
+      <Text type="secondary">
+        {t(
+          'Disabled options cannot expand; a disabled picker keeps showing its value.',
+          '禁用项无法展开选择，禁用组件保留显示值。',
+        )}
+      </Text>
+    </div>
+  )
+}
+
+function CascaderPathDemo() {
+  const t = useDocT()
+  const [value, setValue] = createSignal<string[]>(['south', 'guangdong', 'shenzhen'])
+  return (
+    <div class="doc-col" style={{ 'max-width': '320px' }}>
+      <Cascader
+        clearable
+        value={value()}
+        onChange={setValue}
+        options={createCascaderOptions(t)}
+      />
+      <div class="doc-note">
+        {t(
+          `Path: ${value().join(' / ') || 'not selected'}`,
+          `路径：${value().join(' / ') || '未选择'}`,
+        )}
+      </div>
+    </div>
+  )
+}
+
+function CascaderDemo() {
+  const t = useDocT()
+  const [value, setValue] = createSignal<string[]>(['zhejiang', 'hangzhou'])
+  return (
+    <div class="doc-col" style={{ 'max-width': '320px' }}>
+      <Cascader
+        clearable
+        value={value()}
+        onChange={setValue}
+        options={[
+          {
+            value: 'zhejiang',
+            label: t('Zhejiang', '浙江'),
+            children: [
+              { value: 'hangzhou', label: t('Hangzhou', '杭州') },
+              { value: 'ningbo', label: t('Ningbo', '宁波') },
+            ],
+          },
+          {
+            value: 'jiangsu',
+            label: t('Jiangsu', '江苏'),
+            children: [
+              {
+                value: 'nanjing',
+                label: t('Nanjing', '南京'),
+                children: [{ value: 'xuanwu', label: t('Xuanwu District', '玄武区') }],
+              },
+              { value: 'suzhou', label: t('Suzhou', '苏州') },
+            ],
+          },
+        ]}
+      />
+      <Text type="secondary">
+        {t(`Current value: ${value().join(' / ') || 'empty'}`, `当前值：${value().join(' / ') || '空'}`)}
+      </Text>
+    </div>
+  )
+}
+
+function TreeSelectStateDemo() {
+  const t = useDocT()
+  return (
+    <div class="doc-col" style={{ 'max-width': '320px' }}>
+      <TreeSelect disabled value={['child-1']} data={createTreeData(t)} />
+      <TreeSelect
+        clearable
+        placeholder={t('Select a directory (clearable)', '请选择目录（可清空）')}
+        data={createTreeData(t)}
+      />
+      <Text type="secondary">
+        {t(
+          'The disabled state keeps its value; an empty one falls back to the placeholder.',
+          '禁用态保留已选值；空值显示占位文案。',
+        )}
+      </Text>
+    </div>
+  )
+}
+
+function TreeSelectCheckableDemo() {
+  const t = useDocT()
+  const [keys, setKeys] = createSignal<string[]>(['child-1', 'leaf-1'])
+  return (
+    <div class="doc-col" style={{ 'max-width': '320px' }}>
+      <TreeSelect
+        checkable
+        clearable
+        value={keys()}
+        onChange={setKeys}
+        defaultExpandedKeys={['root']}
+        data={createTreeData(t)}
+      />
+      <div class="doc-row">
+        <For each={keys()}>{key => <Text code>{key}</Text>}</For>
+      </div>
+      <Text type="secondary">
+        {t(
+          `${keys().length} items selected; multi-select writes back live inside the panel.`,
+          `已选 ${keys().length} 项，面板内多选实时回写。`,
+        )}
+      </Text>
+    </div>
+  )
+}
+
+function TreeSelectDemo() {
+  const t = useDocT()
+  const [value, setValue] = createSignal<string[]>(['child-1'])
+  const [checked, setChecked] = createSignal<string[]>(['leaf-1'])
+  const data = [
+    {
+      key: 'root',
+      title: t('Product docs', '产品文档'),
+      children: [
+        { key: 'child-1', title: t('Quick start', '快速开始') },
+        {
+          key: 'child-2',
+          title: t('Component guide', '组件规范'),
+          children: [{ key: 'leaf-1', title: t('Button', '按钮') }],
+        },
+      ],
+    },
+    { key: 'other', title: t('Design resources', '设计资源') },
+  ]
+  return (
+    <div class="doc-col" style={{ 'max-width': '320px' }}>
+      <TreeSelect
+        clearable
+        value={value()}
+        onChange={setValue}
+        defaultExpandedKeys={['root']}
+        data={data}
+      />
+      <TreeSelect
+        checkable
+        clearable
+        value={checked()}
+        onChange={setChecked}
+        defaultExpandedKeys={['root']}
+        data={data}
+      />
+      <Text type="secondary">
+        {t(
+          `Single: ${value().join(' / ') || 'empty'}; checked: ${checked().length} items`,
+          `单选：${value().join(' / ') || '空'}；复选：${checked().length} 项`,
+        )}
+      </Text>
+    </div>
+  )
+}
+
+const createTransferData = (t: (en: string, zh: string) => string) => [
+  { key: 'a', title: t('Alice', '张一'), description: t('Frontend engineer', '前端工程师') },
+  { key: 'b', title: t('Bob', '李二'), description: t('Visual designer', '视觉设计师') },
+  { key: 'c', title: t('Carol', '王三'), description: t('Product manager', '产品经理') },
+  {
+    key: 'd',
+    title: t('Dave', '赵四'),
+    description: t('Not available (disabled)', '暂不开放（禁用）'),
+    disabled: true,
+  },
+  { key: 'e', title: t('Eve', '钱五'), description: t('QA engineer', '测试工程师') },
+]
+
+function TransferTitlesDemo() {
+  const t = useDocT()
+  const [target, setTarget] = createSignal(['a'])
+  return (
+    <Transfer
+      titles={[t('Pending', '待分配'), t('Assigned', '已分配')]}
+      data={createTransferData(t)}
+      targetKeys={target()}
+      onChange={keys => setTarget(keys)}
+    />
+  )
+}
+
+function TransferDirectionDemo() {
+  const t = useDocT()
+  const [target, setTarget] = createSignal<string[]>([])
+  const [last, setLast] = createSignal('')
+  return (
+    <div class="doc-col">
+      <Transfer
+        searchable
+        titles={[t('Candidates', '候选人'), t('Onboarded', '已入职')]}
+        data={createTransferData(t)}
+        targetKeys={target()}
+        onChange={(keys, direction, moved) => {
+          setTarget(keys)
+          setLast(
+            t(
+              `${direction === 'right' ? 'Moved in' : 'Moved out'} ${moved.length} items`,
+              `${direction === 'right' ? '移入' : '移出'} ${moved.length} 项`,
+            ),
+          )
+        }}
+      />
+      <div class="doc-note">
+        {t(
+          `Last operation: ${last() || '—'}; ${target().length} items on the right`,
+          `最近一次操作：${last() || '—'}；右侧共 ${target().length} 项`,
+        )}
+      </div>
+    </div>
+  )
+}
+
+function TransferDemo() {
+  const t = useDocT()
+  const [target, setTarget] = createSignal(['b'])
+  return (
+    <Transfer
+      searchable
+      data={[
+        { key: 'a', title: t('Option A', '选项 A'), description: t('Description A', '描述 A') },
+        { key: 'b', title: t('Option B', '选项 B') },
+        { key: 'c', title: t('Option C (disabled)', '选项 C（禁用）'), disabled: true },
+        { key: 'd', title: t('Option D', '选项 D') },
+      ]}
+      targetKeys={target()}
+      onChange={keys => setTarget(keys)}
+    />
+  )
+}
+
+function AutoCompleteFilterDemo() {
+  const t = useDocT()
+  const [value, setValue] = createSignal('')
+  return (
+    <div class="doc-col" style={{ 'max-width': '320px' }}>
+      <AutoComplete
+        value={value()}
+        onInput={setValue}
+        placeholder={t('Type a Chinese or English name', '输入中文或英文名')}
+        options={[
+          { value: 'Button', label: t('Button', 'Button 按钮') },
+          { value: 'Checkbox', label: t('Checkbox', 'Checkbox 复选框') },
+          { value: 'Cascader', label: t('Cascader', 'Cascader 级联选择') },
+          { value: 'Card', label: t('Card (disabled)', 'Card 卡片（禁用）'), disabled: true },
+        ]}
+        filter={(input, option) =>
+          String(option.label ?? option.value)
+            .toLowerCase()
+            .includes(input.trim().toLowerCase())
+        }
+      />
+      <Text type="secondary">
+        {t(
+          'Filters by label; disabled options are listed but cannot be picked.',
+          '按 label 过滤；禁用项会展示但不可选择。',
+        )}
+      </Text>
+    </div>
+  )
+}
+
+function AutoCompleteDisabledDemo() {
+  const t = useDocT()
+  const [value, setValue] = createSignal('Button')
+  return (
+    <div class="doc-col" style={{ 'max-width': '320px' }}>
+      <AutoComplete
+        value={value()}
+        onInput={setValue}
+        options={[{ value: 'Button' }, { value: 'Checkbox' }]}
+      />
+      <div class="doc-row">
+        <Button size="sm" onClick={() => setValue('Checkbox')}>
+          {t('Fill Checkbox', '填入 Checkbox')}
+        </Button>
+        <Button size="sm" onClick={() => setValue('')}>
+          {t('Clear value', '清空值')}
+        </Button>
+      </div>
+      <AutoComplete
+        disabled
+        value=""
+        options={[{ value: 'Button' }]}
+        placeholder={t('Disabled state', '禁用状态')}
+      />
+      <div class="doc-note">
+        {t(`Current value: ${value() || 'empty'}`, `当前值：${value() || '空'}`)}
+      </div>
+    </div>
+  )
+}
+
+function AutoCompleteDemo() {
+  const t = useDocT()
+  const [value, setValue] = createSignal('')
+  return (
+    <div style={{ 'max-width': '320px' }}>
+      <AutoComplete
+        value={value()}
+        onInput={setValue}
+        placeholder={t('Search component names', '搜索组件名')}
+        options={['Button', 'Checkbox', 'Cascader', 'ColorPicker', 'Card'].map(item => ({
+          value: item,
+        }))}
+        onSelect={option => toast.success(t(`Selected ${option.value}`, `选择了 ${option.value}`))}
+      />
+    </div>
+  )
+}
+
+function OTPLengthDemo() {
+  const t = useDocT()
+  const [short, setShort] = createSignal('')
+  const [long, setLong] = createSignal('')
+  return (
+    <div class="doc-col">
+      <InputOTP length={4} size="sm" value={short()} onChange={setShort} />
+      <InputOTP length={4} size="lg" mask value={long()} onChange={setLong} />
+      <div class="doc-note">
+        {t(
+          `4 plain digits: ${short() || 'not filled'}; 4 masked digits: ${long() ? 'filled' : 'not filled'}`,
+          `4 位明码：${short() || '未填写'}；4 位密文：${long() ? '已填写' : '未填写'}`,
+        )}
+      </div>
+    </div>
+  )
+}
+
+function OTPAlphanumericDemo() {
+  const t = useDocT()
+  const [code, setCode] = createSignal('')
+  return (
+    <div class="doc-col">
+      <InputOTP length={5} numeric={false} value={code()} onChange={setCode} />
+      <InputOTP length={6} disabled value="1234" onChange={() => {}} />
+      <Text type="secondary">
+        {t(
+          `numeric=false allows letters; the disabled state keeps its content. Current input: ${code() || 'empty'}`,
+          `numeric=false 允许字母；禁用态保留已有内容，当前输入：${code() || '空'}`,
+        )}
+      </Text>
+    </div>
+  )
+}
+
+function InputOTPDemo() {
+  const t = useDocT()
+  const [code, setCode] = createSignal('')
+  const [pin, setPin] = createSignal('12')
+  const [done, setDone] = createSignal('')
+
+  return (
+    <div class="doc-col">
+      <InputOTP
+        value={code()}
+        onChange={setCode}
+        onComplete={value => setDone(value)}
+        autoFocus
+      />
+      <InputOTP
+        length={4}
+        mask
+        size="lg"
+        value={pin()}
+        onChange={setPin}
+        invalid={pin().length === 4 && pin() !== '1234'}
+      />
+      <Text type="secondary">
+        {done()
+          ? t(`6-digit code complete: ${done()}`, `6 位验证码已完成：${done()}`)
+          : t(
+              'Supports pasting a whole code, arrow-key movement and backspace retreat',
+              '支持粘贴整段验证码、方向键移动与退格回退',
+            )}
+      </Text>
+    </div>
+  )
+}
+
+function MentionsTriggerDemo() {
+  const t = useDocT()
+  const [text, setText] = createSignal('')
+  return (
+    <div class="doc-col">
+      <Mentions
+        value={text()}
+        onChange={setText}
+        trigger="#"
+        rows={3}
+        placeholder={t('Type # to pick a tag', '输入 # 选择标签')}
+        items={[
+          { key: 'bug', label: t('Bug', '缺陷') },
+          { key: 'feat', label: t('Feature', '新功能') },
+          { key: 'docs', label: t('Docs', '文档') },
+        ]}
+      />
+      <Text type="secondary">
+        {t(
+          'The trigger must follow a line start or whitespace, so emails never open the list.',
+          '触发符前必须是行首或空白，避免邮箱等误触发。',
+        )}
+      </Text>
+    </div>
+  )
+}
+
+function MentionsDisabledDemo() {
+  const t = useDocT()
+  const [text, setText] = createSignal(t('Notified @alice to handle it', '已通知 @alice 处理'))
+  return (
+    <div class="doc-col">
+      <Mentions
+        value={text()}
+        onChange={setText}
+        rows={6}
+        placeholder={t('Shift + Enter for a new line, Enter to pick a member', 'Shift + Enter 换行，Enter 选择成员')}
+        items={[
+          { key: 'alice', label: t('Alice', '爱丽丝') },
+          { key: 'bob', label: t('Bob', '鲍勃') },
+        ]}
+      />
+      <Mentions
+        value={t('Disabled content', '禁用状态的内容')}
+        rows={2}
+        disabled
+        items={[{ key: 'alice', label: t('Alice', '爱丽丝') }]}
+      />
+    </div>
+  )
+}
+
+function MentionsDemo() {
+  const t = useDocT()
+  const [text, setText] = createSignal('')
+  const [picked, setPicked] = createSignal('')
+
+  return (
+    <div class="doc-col">
+      <Mentions
+        value={text()}
+        onChange={setText}
+        rows={4}
+        placeholder={t('Type @ to mention a member', '输入 @ 提及成员')}
+        items={[
+          { key: 'alice', label: t('Alice', '爱丽丝'), value: 'alice' },
+          { key: 'bob', label: t('Bob', '鲍勃'), value: 'bob' },
+          { key: 'carol', label: t('Carol', '卡罗尔'), value: 'carol', disabled: true },
+        ]}
+        onSelect={item => setPicked(item.key)}
+      />
+      <Text type="secondary">
+        {picked()
+          ? t(`Picked: ${picked()}`, `已选择：${picked()}`)
+          : t(
+              'Keep typing after @ to filter, Enter to pick, Esc to close',
+              '输入 @ 后继续输入字母可过滤，Enter 选择、Esc 关闭',
+            )}
+      </Text>
+    </div>
+  )
+}
+
+export const formEntries: DocEntry[] = [
+  {
+    id: 'tree-select',
+    group: 'form',
+    name: { zh: 'TreeSelect 树选择', en: 'TreeSelect' },
+    desc: {
+      zh: '触发器 + 下拉树，单选选中即关闭，checkable 模式实时多选。',
+      en: 'Trigger with dropdown tree; single select closes, checkable mode writes back live.',
+    },
+    demo: () => <TreeSelectDemo />,
+    code: `import { TreeSelect } from 'ew-solid-ui'
+
+<TreeSelect
+  clearable
+  value={value()}
+  onChange={setValue}
+  defaultExpandedKeys={['root']}
+  data={treeData}
+/>
+
+<TreeSelect checkable value={checked()} onChange={setChecked} data={treeData} />`,
+    demos: [
+      {
+        title: { zh: '禁用与占位', en: 'Disabled and placeholder' },
+        desc: {
+          zh: '禁用态保留已选值；无值时显示 placeholder，点击不会展开面板。',
+          en: 'Disabled keeps the current value; an empty select falls back to the placeholder.',
+        },
+        demo: () => <TreeSelectStateDemo />,
+        code: `import { TreeSelect } from 'ew-solid-ui'
+
+<TreeSelect disabled value={['child-1']} data={treeData} />
+<TreeSelect clearable placeholder="Select a directory (clearable)" data={treeData} />`,
+      },
+      {
+        title: { zh: '复选与已选回显', en: 'Checkable with selected keys' },
+        desc: {
+          zh: 'checkable 模式勾选后立即通过 onChange 回写，可直接渲染已选 key 列表。',
+          en: 'Checkable mode writes back on every check, so selected keys can be rendered live.',
+        },
+        demo: () => <TreeSelectCheckableDemo />,
+        code: `import { For, createSignal } from 'solid-js'
+import { Text, TreeSelect } from 'ew-solid-ui'
+
+const [keys, setKeys] = createSignal(['child-1', 'leaf-1'])
+
+<TreeSelect
+  checkable
+  clearable
+  value={keys()}
+  onChange={setKeys}
+  defaultExpandedKeys={['root']}
+  data={treeData}
+/>
+
+<For each={keys()}>{key => <Text code>{key}</Text>}</For>`,
+      },
+    ],
+    props: [
+      { name: 'data', type: 'TreeNode[]', desc: { zh: '树数据', en: 'Tree data' } },
+      { name: 'value / onChange', type: 'string[] / (keys) => void', desc: { zh: '受控值', en: 'Controlled value' } },
+      { name: 'checkable', type: 'boolean', default: 'false', desc: { zh: '复选模式', en: 'Checkable' } },
+      { name: 'clearable / disabled', type: 'boolean', desc: { zh: '清空 / 禁用', en: 'Clearable / disabled' } },
+      { name: 'defaultExpandedKeys', type: 'string[]', desc: { zh: '默认展开', en: 'Default expanded' } },
+    ],
+  },
+  {
+    id: 'transfer',
+    group: 'form',
+    name: { zh: 'Transfer 穿梭框', en: 'Transfer' },
+    desc: {
+      zh: '左右列表勾选移动，支持搜索、全选、半选与禁用项。',
+      en: 'Two-panel moving list with search, select-all, indeterminate and disabled items.',
+    },
+    demo: () => <TransferDemo />,
+    code: `import { Transfer } from 'ew-solid-ui'
+
+<Transfer
+  searchable
+  data={items}
+  targetKeys={target()}
+  onChange={keys => setTarget(keys)}
+/>`,
+    demos: [
+      {
+        title: { zh: '自定义两侧标题', en: 'Custom panel titles' },
+        desc: {
+          zh: 'titles 替换默认的「源 / 目标」文案，适合业务语境的分配场景。',
+          en: 'titles replaces the default panel names for domain-specific assignment flows.',
+        },
+        demo: () => <TransferTitlesDemo />,
+        code: `import { Transfer } from 'ew-solid-ui'
+
+<Transfer
+  titles={['Pending', 'Assigned']}
+  data={items}
+  targetKeys={target()}
+  onChange={keys => setTarget(keys)}
+/>`,
+      },
+      {
+        title: { zh: '移动方向回调', en: 'Direction callback' },
+        desc: {
+          zh: 'onChange 第二个参数是移动方向，第三个参数是本次移动的 key，可用于埋点或提示。',
+          en: 'The second argument is the direction and the third the moved keys — handy for logging.',
+        },
+        demo: () => <TransferDirectionDemo />,
+        code: `import { Transfer } from 'ew-solid-ui'
+
+<Transfer
+  searchable
+  data={items}
+  targetKeys={target()}
+  onChange={(keys, direction, moved) => {
+    setTarget(keys)
+    setLast(\`\${direction === 'right' ? 'Moved in' : 'Moved out'} \${moved.length} items\`)
+  }}
+/>`,
+      },
+    ],
+    props: [
+      { name: 'data', type: 'TransferItem[]', desc: { zh: '全部数据', en: 'Data' } },
+      { name: 'targetKeys / defaultTargetKeys', type: 'string[]', desc: { zh: '右侧 key 集合', en: 'Target keys' } },
+      { name: 'titles', type: '[string, string]', desc: { zh: '两侧标题', en: 'Panel titles' } },
+      { name: 'searchable', type: 'boolean', default: 'false', desc: { zh: '搜索框', en: 'Searchable' } },
+      { name: 'onChange', type: '(keys, direction, moved) => void', desc: { zh: '移动回调', en: 'Change handler' } },
+    ],
+  },
+  {
+    id: 'auto-complete',
+    group: 'form',
+    name: { zh: 'AutoComplete 自动完成', en: 'AutoComplete' },
+    desc: {
+      zh: '输入过滤候选，支持上下键选择、Enter 确认与自定义过滤。',
+      en: 'Filtered suggestions with arrow keys, Enter confirm and custom filter.',
+    },
+    demo: () => <AutoCompleteDemo />,
+    code: `import { AutoComplete } from 'ew-solid-ui'
+
+<AutoComplete
+  value={value()}
+  onInput={setValue}
+  placeholder="Search component names"
+  options={[{ value: 'Button' }, { value: 'Checkbox' }]}
+  onSelect={option => console.log(option)}
+/>`,
+    demos: [
+      {
+        title: { zh: '自定义过滤', en: 'Custom filter' },
+        desc: {
+          zh: 'filter 接收当前输入与候选项，示例按 label 做中英文包含匹配。',
+          en: 'filter receives the input and option; the sample matches both Chinese and English labels.',
+        },
+        demo: () => <AutoCompleteFilterDemo />,
+        code: `import { AutoComplete } from 'ew-solid-ui'
+
+<AutoComplete
+  value={value()}
+  onInput={setValue}
+  options={[
+    { value: 'Button', label: 'Button' },
+    { value: 'Checkbox', label: 'Checkbox' },
+    { value: 'Card', label: 'Card (disabled)', disabled: true },
+  ]}
+  filter={(input, option) =>
+    String(option.label ?? option.value).toLowerCase().includes(input.trim().toLowerCase())
+  }
+/>`,
+      },
+      {
+        title: { zh: '受控写入与禁用', en: 'Controlled writes and disabled' },
+        desc: {
+          zh: 'value 完全受控，可由外部按钮写入或清空；disabled 时不再弹出候选。',
+          en: 'The value is fully controlled and can be set or cleared externally; disabled stops the panel.',
+        },
+        demo: () => <AutoCompleteDisabledDemo />,
+        code: `import { Button, AutoComplete } from 'ew-solid-ui'
+
+<AutoComplete value={value()} onInput={setValue} options={options} />
+<Button size="sm" onClick={() => setValue('Checkbox')}>Fill Checkbox</Button>
+<Button size="sm" onClick={() => setValue('')}>Clear value</Button>
+
+<AutoComplete disabled value="" options={options} placeholder="Disabled state" />`,
+      },
+    ],
+    props: [
+      { name: 'options', type: 'AutoCompleteOption[]', desc: { zh: '候选项', en: 'Options' } },
+      { name: 'value / onInput', type: 'string / (value) => void', desc: { zh: '受控输入', en: 'Controlled value' } },
+      { name: 'onSelect', type: '(option) => void', desc: { zh: '选中回调', en: 'Select handler' } },
+      { name: 'filter', type: '(input, option) => boolean', desc: { zh: '自定义过滤', en: 'Custom filter' } },
+      { name: 'placeholder / disabled', type: 'string / boolean', desc: { zh: '占位 / 禁用', en: 'Placeholder / disabled' } },
+    ],
+  },
+  {
+    id: 'upload',
+    group: 'form',
+    name: { zh: 'Upload 上传', en: 'Upload' },
+    desc: {
+      zh: '点击或拖拽上传，自定义请求、beforeUpload、数量限制与进度列表。',
+      en: 'Click or drag upload with custom request, beforeUpload, max count and progress list.',
+    },
+    demo: () => <UploadDemo />,
+    code: `import { Upload } from 'ew-solid-ui'
+
+<Upload
+  drag
+  multiple
+  customRequest={file => new Promise(resolve => {
+    setTimeout(() => resolve(), 900)
+  })}
+/>
+
+<Upload accept="image/*" hint="Images only">Upload an image</Upload>`,
+    demos: [
+      {
+        title: { zh: '数量限制与上传前校验', en: 'Max count and beforeUpload' },
+        desc: {
+          zh: 'beforeUpload 返回 false 时文件不会进入列表，maxCount 限制列表长度。',
+          en: 'beforeUpload returning false drops the file; maxCount caps the list length.',
+        },
+        demo: () => <UploadLimitDemo />,
+        code: `import { Upload, toast } from 'ew-solid-ui'
+
+<Upload
+  drag
+  multiple
+  accept="image/*"
+  maxCount={2}
+  hint="Up to 2 images, each under 2MB"
+  beforeUpload={file => {
+    const ok = file.size <= 2 * 1024 * 1024
+    if (!ok) toast.warning(\`\${file.name} exceeds 2MB\`)
+    return ok
+  }}
+  customRequest={() =>
+    new Promise<void>(resolve => {
+      setTimeout(() => resolve(), 700)
+    })
+  }
+/>`,
+      },
+      {
+        title: { zh: '受控文件列表', en: 'Controlled file list' },
+        desc: {
+          zh: '传入 files 后列表完全由外部状态托管，onChange / onRemove 负责回写。',
+          en: 'With files the list is fully controlled; onChange / onRemove write the new state back.',
+        },
+        demo: () => <UploadControlledDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { Upload, toast, type UploadFileItem } from 'ew-solid-ui'
+
+const [files, setFiles] = createSignal<UploadFileItem[]>([
+  { uid: 'a', name: 'cover.png', status: 'done', percent: 100 },
+  { uid: 'b', name: 'draft.pdf', status: 'error', error: 'Unsupported format' },
+])
+
+<Upload
+  multiple
+  files={files()}
+  onChange={setFiles}
+  onRemove={file => toast.info(\`Removed \${file.name}\`)}
+/>`,
+      },
+    ],
+    props: [
+      { name: 'files / defaultFiles', type: 'UploadFileItem[]', desc: { zh: '受控 / 默认文件列表', en: 'Controlled / default files' } },
+      { name: 'customRequest', type: '(file) => Promise<string | void> | void', desc: { zh: '自定义上传', en: 'Custom request' } },
+      { name: 'beforeUpload', type: '(file: File) => boolean | Promise<boolean>', desc: { zh: '上传前校验', en: 'Before upload' } },
+      { name: 'drag', type: 'boolean', default: 'false', desc: { zh: '拖拽区', en: 'Drag zone' } },
+      { name: 'accept / multiple / maxCount', type: 'string / boolean / number', desc: { zh: '文件约束', en: 'File constraints' } },
+      { name: 'onChange / onRemove', type: '(files) => void', desc: { zh: '列表变化 / 移除', en: 'Change / remove' } },
+    ],
+  },
+  {
+    id: 'tree',
+    group: 'form',
+    name: { zh: 'Tree 树形控件', en: 'Tree' },
+    desc: {
+      zh: '展开 / 选中 / 复选，父子联动与半选态，支持键盘与图标。',
+      en: 'Expand / select / check with parent-child linkage, indeterminate, keyboard and icons.',
+    },
+    demo: () => <TreeDemo />,
+    code: `import { Tree } from 'ew-solid-ui'
+
+<Tree
+  checkable
+  defaultExpandedKeys={['root']}
+  selectedKeys={selected()}
+  onSelect={setSelected}
+  data={[
+    { key: 'root', title: 'Product docs', children: [
+      { key: 'child-1', title: 'Quick start' },
+      { key: 'child-2', title: 'Component guide' },
+    ] },
+  ]}
+/>`,
+    demos: [
+      {
+        title: { zh: '禁用节点与选中回显', en: 'Disabled node and selection' },
+        desc: {
+          zh: 'TreeNode 的 disabled 让节点不可选中，选中结果通过 onSelect 回写。',
+          en: 'TreeNode.disabled makes a node unselectable; onSelect writes the selection back.',
+        },
+        demo: () => <TreeDisabledDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { Text, Tree } from 'ew-solid-ui'
+
+const [selected, setSelected] = createSignal(['child-1'])
+
+<Tree
+  defaultExpandedKeys={['root']}
+  selectedKeys={selected()}
+  onSelect={setSelected}
+  data={treeData}
+/>
+<Text type="secondary">Selected: {selected()[0] ?? 'none'}</Text>`,
+      },
+      {
+        title: { zh: '受控复选', en: 'Controlled checkable' },
+        desc: {
+          zh: 'checkedKeys 受控时，父子联动结果仍由组件计算后回调，可直接配合外部按钮清空。',
+          en: 'With controlled checkedKeys the linkage result is emitted; an external button can clear it.',
+        },
+        demo: () => <TreeCheckedDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { Button, Tree } from 'ew-solid-ui'
+
+const [checked, setChecked] = createSignal(['child-1'])
+
+<Tree
+  checkable
+  checkedKeys={checked()}
+  onCheck={setChecked}
+  defaultExpandedKeys={['root', 'child-2']}
+  data={treeData}
+/>
+<Button size="sm" onClick={() => setChecked([])}>Clear</Button>`,
+      },
+    ],
+    props: [
+      { name: 'data', type: 'TreeNode[]', desc: { zh: '树数据', en: 'Tree data' } },
+      { name: 'selectedKeys / defaultSelectedKeys', type: 'string[]', desc: { zh: '选中项', en: 'Selected keys' } },
+      { name: 'defaultExpandedKeys', type: 'string[]', desc: { zh: '默认展开', en: 'Default expanded' } },
+      { name: 'checkable', type: 'boolean', default: 'false', desc: { zh: '复选模式', en: 'Checkable' } },
+      { name: 'checkedKeys', type: 'string[]', desc: { zh: '受控复选', en: 'Controlled checked keys' } },
+      { name: 'onSelect / onCheck', type: '(keys: string[]) => void', desc: { zh: '选中 / 复选回调', en: 'Select / check handler' } },
+    ],
+  },
+  {
+    id: 'cascader',
+    group: 'form',
+    name: { zh: 'Cascader 级联选择', en: 'Cascader' },
+    desc: {
+      zh: '多列逐级选择，选中叶子提交，支持清空与禁用项。',
+      en: 'Multi-column cascading selection with clear and disabled options.',
+    },
+    demo: () => <CascaderDemo />,
+    code: `import { Cascader } from 'ew-solid-ui'
+
+<Cascader
+  clearable
+  value={value()}
+  onChange={setValue}
+  options={[
+    { value: 'zhejiang', label: 'Zhejiang', children: [
+      { value: 'hangzhou', label: 'Hangzhou' },
+    ] },
+  ]}
+/>`,
+    demos: [
+      {
+        title: { zh: '禁用项与占位', en: 'Disabled option and placeholder' },
+        desc: {
+          zh: 'disabled 选项无法展开；组件禁用时只读展示当前路径。',
+          en: 'A disabled option cannot expand; a disabled picker shows the current path read-only.',
+        },
+        demo: () => <CascaderDisabledDemo />,
+        code: `import { Cascader } from 'ew-solid-ui'
+
+<Cascader options={options} placeholder="Select a city" />
+<Cascader options={options} value={['east', 'hangzhou']} disabled />`,
+      },
+      {
+        title: { zh: '三级路径回显', en: 'Three-level path' },
+        desc: {
+          zh: 'value 是从根到叶的完整路径数组，清空后变为空数组。',
+          en: 'value is the full root-to-leaf path; clearing yields an empty array.',
+        },
+        demo: () => <CascaderPathDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { Cascader } from 'ew-solid-ui'
+
+const [value, setValue] = createSignal(['south', 'guangdong', 'shenzhen'])
+
+<Cascader clearable value={value()} onChange={setValue} options={options} />
+<div class="doc-note">Path: {value().join(' / ') || 'not selected'}</div>`,
+      },
+    ],
+    props: [
+      { name: 'options', type: 'CascaderOption[]', desc: { zh: '级联数据', en: 'Options' } },
+      { name: 'value', type: 'string[]', desc: { zh: '受控路径', en: 'Value path' } },
+      { name: 'onChange', type: '(value: string[]) => void', desc: { zh: '选择回调', en: 'Change handler' } },
+      { name: 'placeholder', type: 'string', desc: { zh: '占位文案', en: 'Placeholder' } },
+      { name: 'clearable / disabled', type: 'boolean', desc: { zh: '清空 / 禁用', en: 'Clearable / disabled' } },
+    ],
+  },
+  {
+    id: 'form',
+    group: 'form',
+    name: { zh: 'Form 表单', en: 'Form' },
+    desc: {
+      zh: 'createForm 管理值与校验，Form 提供布局上下文与提交拦截，FormItem 负责标签与错误展示。',
+      en: 'createForm manages values and validation; Form provides layout context and submit interception; FormItem renders label and errors.',
+    },
+    demo: () => <FormDemo />,
+    code: `import { Button, Form, FormItem, InputField, createForm } from 'ew-solid-ui'
+
+const form = createForm({
+  initialValues: { title: '' },
+  rules: {
+    title: [{ required: true, message: 'Please enter a title' }, { min: 3 }],
+  },
+  onSubmit: values => console.log(values),
+})
+
+<Form form={form} labelWidth="72px">
+  <FormItem label="Title" name="title" required>
+    <InputField
+      value={String(form.values().title ?? '')}
+      onInput={value => form.setField('title', value)}
+      onBlur={() => form.validateField('title')}
+    />
+  </FormItem>
+  <Button variant="primary" onClick={() => form.submit()}>Submit</Button>
+</Form>`,
+    demos: [
+      {
+        title: { zh: '纵向布局', en: 'Vertical layout' },
+        desc: {
+          zh: 'layout="vertical" 让标签位于控件上方，适合窄容器与移动端；extra 用于补充说明。',
+          en: 'layout="vertical" stacks labels above controls — good for narrow containers; extra adds notes.',
+        },
+        demo: () => <FormVerticalDemo />,
+        code: `import {
+  Button, Form, FormItem, InputField, RadioGroup, TextareaField, createForm, toast,
+} from 'ew-solid-ui'
+
+const form = createForm({
+  initialValues: { name: '', role: 'developer', bio: '' },
+  rules: { name: [{ required: true, message: 'Please enter your name' }] },
+  onSubmit: () => toast.success('Saved'),
+})
+
+<Form form={form} layout="vertical">
+  <FormItem label="Name" name="name" required help="Shown on your profile">
+    <InputField
+      value={String(form.values().name ?? '')}
+      onInput={value => form.setField('name', value)}
+      onBlur={() => void form.validateField('name')}
+    />
+  </FormItem>
+  <FormItem label="Role" name="role">
+    <RadioGroup
+      value={String(form.values().role ?? '')}
+      onChange={value => form.setField('role', value)}
+      options={[{ label: 'Developer', value: 'developer' }, { label: 'Designer', value: 'designer' }]}
+    />
+  </FormItem>
+  <FormItem label="Bio" name="bio" extra="Up to 80 characters, shown on the profile card">
+    <TextareaField
+      rows={3}
+      maxLength={80}
+      value={String(form.values().bio ?? '')}
+      onInput={value => form.setField('bio', value)}
+    />
+  </FormItem>
+  <FormItem>
+    <Button variant="primary" onClick={() => form.submit()}>Save</Button>
+  </FormItem>
+</Form>`,
+      },
+      {
+        title: { zh: '规则组合与提交状态', en: 'Rule composition and submitting' },
+        desc: {
+          zh: 'type: "url" 与自定义 validator 可叠加；提交期间用 submitting() 禁用按钮。',
+          en: 'type: "url" stacks with a custom validator; use submitting() to disable the button while running.',
+        },
+        demo: () => <FormRulesDemo />,
+        code: `const form = createForm({
+  initialValues: { site: '', age: '' },
+  rules: {
+    site: [{ required: true, message: 'Please enter a URL' }, { type: 'url', message: 'Must start with http(s)://' }],
+    age: [
+      { required: true, message: 'Please enter your age' },
+      { type: 'number', message: 'Please enter a number' },
+      { validator: value => (Number(value) < 18 ? 'Must be at least 18 years old' : undefined) },
+    ],
+  },
+  onSubmit: () => toast.success('Validation passed, submitted'),
+})
+
+<Button variant="primary" disabled={form.submitting()} onClick={() => form.submit()}>
+  {form.submitting() ? 'Validating' : 'Submit'}
+</Button>
+<Button onClick={() => form.reset()}>Reset</Button>`,
+      },
+    ],
+    props: [
+      { name: 'form', type: 'FormInstance', desc: { zh: 'createForm 返回值', en: 'Returned by createForm' } },
+      { name: 'layout', type: "'horizontal' | 'vertical' | 'inline'", default: "'horizontal'", desc: { zh: '布局', en: 'Layout' } },
+      { name: 'labelWidth', type: 'string', desc: { zh: '标签宽度', en: 'Label width' } },
+      { name: 'colon', type: 'boolean', default: 'true', desc: { zh: '标签冒号', en: 'Label colon' } },
+      { name: 'disabled', type: 'boolean', desc: { zh: '统一禁用', en: 'Disabled context' } },
+      { name: 'rules', type: 'Record<string, FormRule[]>', desc: { zh: 'createForm 配置：required / min / max / type / pattern / validator', en: 'createForm rules' } },
+    ],
+  },
+  {
+    id: 'radio',
+    group: 'form',
+    name: { zh: 'Radio 单选框', en: 'Radio' },
+    desc: {
+      zh: 'Radio + RadioGroup，支持选项数组或子元素、横向/纵向与禁用态。',
+      en: 'Radio and RadioGroup with options or children, horizontal / vertical and disabled.',
+    },
+    demo: () => <RadioDemo />,
+    code: `import { Radio, RadioGroup } from 'ew-solid-ui'
+
+<RadioGroup value={value()} onChange={setValue} options={[{ label: 'Public', value: 'public' }]} />
+
+<RadioGroup direction="vertical" value={value()} onChange={setValue}>
+  <Radio value="public">Public</Radio>
+  <Radio value="draft">Draft</Radio>
+</RadioGroup>`,
+    demos: [
+      {
+        title: { zh: '数字值与禁用项', en: 'Number values and disabled option' },
+        desc: {
+          zh: 'RadioValue 支持 string | number；选项对象上的 disabled 只禁用单项。',
+          en: 'RadioValue accepts string | number; a per-option disabled only disables that item.',
+        },
+        demo: () => <RadioNumberDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { RadioGroup } from 'ew-solid-ui'
+
+const [value, setValue] = createSignal<string | number>(2)
+
+<RadioGroup
+  value={value()}
+  onChange={setValue}
+  options={[
+    { label: '1 person', value: 1 },
+    { label: '2 people', value: 2 },
+    { label: '3 people', value: 3 },
+    { label: '4+ (contact support)', value: 4, disabled: true },
+  ]}
+/>`,
+      },
+      {
+        title: { zh: 'name 隔离的多组单选', en: 'Isolated radio groups' },
+        desc: {
+          zh: '多个 RadioGroup 各自维护 value；显式 name 可避免原生 radio 互相抢占。',
+          en: 'Each RadioGroup keeps its own value; an explicit name prevents native radios from clashing.',
+        },
+        demo: () => <RadioGroupScopeDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { RadioGroup } from 'ew-solid-ui'
+
+const [size, setSize] = createSignal<string | number>('md')
+const [tone, setTone] = createSignal<string | number>('warm')
+
+<RadioGroup
+  name="doc-size"
+  value={size()}
+  onChange={setSize}
+  options={[{ label: 'Small', value: 'sm' }, { label: 'Medium', value: 'md' }, { label: 'Large', value: 'lg' }]}
+/>
+<RadioGroup
+  name="doc-tone"
+  value={tone()}
+  onChange={setTone}
+  options={[{ label: 'Warm', value: 'warm' }, { label: 'Cool', value: 'cool' }]}
+/>`,
+      },
+    ],
+    props: [
+      { name: 'options', type: '(RadioOption | string | number)[]', desc: { zh: '选项列表', en: 'Options' } },
+      { name: 'value / onChange', type: 'string | number / (v) => void', desc: { zh: '受控值', en: 'Controlled value' } },
+      { name: 'direction', type: "'horizontal' | 'vertical'", default: "'horizontal'", desc: { zh: '排列方向', en: 'Direction' } },
+      { name: 'disabled', type: 'boolean', desc: { zh: '禁用整组', en: 'Disable group' } },
+    ],
+  },
+  {
+    id: 'switch',
+    group: 'form',
+    name: { zh: 'Switch 开关', en: 'Switch' },
+    desc: {
+      zh: 'role=switch 的开关，支持尺寸、加载态与开关文案。',
+      en: 'role=switch toggle with sizes, loading state and labels.',
+    },
+    demo: () => <SwitchDemo />,
+    code: `import { Switch } from 'ew-solid-ui'
+
+<Switch checked={checked()} onChange={setChecked} checkedText="On" uncheckedText="Off" />
+<Switch size="sm" checked={checked()} onChange={setChecked} />
+<Switch loading checked />`,
+    demos: [
+      {
+        title: { zh: '尺寸与开关文案', en: 'Sizes and labels' },
+        desc: {
+          zh: 'size 支持 sm / md，checkedText 与 uncheckedText 可分别展示开 / 关文案。',
+          en: 'size takes sm / md, and checkedText / uncheckedText render the on / off labels.',
+        },
+        demo: () => <SwitchSizeDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { Switch } from 'ew-solid-ui'
+
+const [checked, setChecked] = createSignal(false)
+
+<Switch size="sm" checked={checked()} onChange={setChecked} uncheckedText="Off" checkedText="On" />
+<Switch checked={checked()} onChange={setChecked} uncheckedText="Off" checkedText="On" />`,
+      },
+      {
+        title: { zh: '加载态', en: 'Loading state' },
+        desc: {
+          zh: 'loading 期间开关不可点击并展示 spinner，适合异步写入场景。',
+          en: 'While loading the switch is not clickable and shows a spinner — good for async writes.',
+        },
+        demo: () => <SwitchLoadingDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { Switch } from 'ew-solid-ui'
+
+const [checked, setChecked] = createSignal(false)
+const [loading, setLoading] = createSignal(false)
+
+const toggle = (next: boolean) => {
+  setLoading(true)
+  setTimeout(() => {
+    setChecked(next)
+    setLoading(false)
+  }, 800)
+}
+
+<Switch checked={checked()} loading={loading()} onChange={toggle} checkedText="Synced" />
+<Switch loading checked />`,
+      },
+    ],
+    props: [
+      { name: 'checked', type: 'boolean', desc: { zh: '受控状态', en: 'Controlled state' } },
+      { name: 'onChange', type: '(checked: boolean) => void', desc: { zh: '变化回调', en: 'Change handler' } },
+      { name: 'size', type: "'sm' | 'md'", default: "'md'", desc: { zh: '尺寸', en: 'Size' } },
+      { name: 'loading / disabled', type: 'boolean', desc: { zh: '加载 / 禁用', en: 'Loading / disabled' } },
+      { name: 'checkedText / uncheckedText', type: 'string', desc: { zh: '开关文案', en: 'Labels' } },
+    ],
+  },
+  {
+    id: 'slider',
+    group: 'form',
+    name: { zh: 'Slider 滑块', en: 'Slider' },
+    desc: {
+      zh: '原生 range 承载交互，轨道用渐变显示进度，支持步长与拖动结束回调。',
+      en: 'Native range input with gradient track, step and after-change callback.',
+    },
+    demo: () => <SliderDemo />,
+    code: `import { Slider } from 'ew-solid-ui'
+
+<Slider value={value()} onChange={setValue} showValue />
+<Slider value={value()} onChange={setValue} min={0} max={10} step={0.5} />`,
+    demos: [
+      {
+        title: { zh: '步长与拖动结束', en: 'Step and after-change' },
+        desc: {
+          zh: 'onChange 在拖动过程中持续触发，onAfterChange 在松手 / 按键结束时触发。',
+          en: 'onChange fires while dragging; onAfterChange fires on pointerup / keyup.',
+        },
+        demo: () => <SliderStepDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { Slider } from 'ew-solid-ui'
+
+const [value, setValue] = createSignal(30)
+const [committed, setCommitted] = createSignal(30)
+
+<Slider
+  value={value()}
+  step={10}
+  showValue
+  onChange={setValue}
+  onAfterChange={setCommitted}
+/>`,
+      },
+      {
+        title: { zh: '自定义范围与禁用', en: 'Custom range and disabled' },
+        desc: {
+          zh: '通过 min / max 定义区间（示例为 16–32 ℃），disabled 只读展示当前进度。',
+          en: 'min / max define the range (16–32 ℃ here); disabled renders the progress read-only.',
+        },
+        demo: () => <SliderRangeDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { Slider } from 'ew-solid-ui'
+
+const [temp, setTemp] = createSignal(24)
+
+<Slider value={temp()} min={16} max={32} step={0.5} showValue onChange={setTemp} />
+<Slider value={temp()} min={16} max={32} step={0.5} disabled />`,
+      },
+    ],
+    props: [
+      { name: 'value', type: 'number', desc: { zh: '受控值', en: 'Value' } },
+      { name: 'min / max / step', type: 'number', default: '0 / 100 / 1', desc: { zh: '范围与步长', en: 'Range and step' } },
+      { name: 'showValue', type: 'boolean', default: 'false', desc: { zh: '显示当前值', en: 'Show value' } },
+      { name: 'onChange / onAfterChange', type: '(v: number) => void', desc: { zh: '变化 / 拖动结束', en: 'Change / after change' } },
+    ],
+  },
+  {
+    id: 'rate',
+    group: 'form',
+    name: { zh: 'Rate 评分', en: 'Rate' },
+    desc: {
+      zh: '固定数量星星，支持半星、再次点击清零与键盘操作。',
+      en: 'Fixed star count with half stars, clear-on-click and keyboard support.',
+    },
+    demo: () => <RateDemo />,
+    code: `import { Rate } from 'ew-solid-ui'
+
+<Rate value={score()} onChange={setScore} />
+<Rate allowHalf value={4.5} />
+<Rate disabled value={3} />`,
+    demos: [
+      {
+        title: { zh: '半星与清零', en: 'Half star and clear' },
+        desc: {
+          zh: 'allowHalf 允许 0.5 步进；allowClear 下再次点击同一分值会清零。',
+          en: 'allowHalf enables 0.5 steps; with allowClear a repeated click resets to zero.',
+        },
+        demo: () => <RateHalfDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { Rate } from 'ew-solid-ui'
+
+const [score, setScore] = createSignal(3.5)
+
+<Rate allowHalf allowClear value={score()} onChange={setScore} />`,
+      },
+      {
+        title: { zh: '自定义星数与只读', en: 'Custom count and read-only' },
+        desc: {
+          zh: 'count 控制星星数量（示例为 10 星制），disabled 展示不可编辑的评分。',
+          en: 'count sets the star amount (10 here); disabled shows a read-only score.',
+        },
+        demo: () => <RateCountDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { Rate } from 'ew-solid-ui'
+
+const [score, setScore] = createSignal(7)
+
+<Rate count={10} value={score()} onChange={setScore} />
+<Rate count={10} value={score()} disabled />`,
+      },
+    ],
+    props: [
+      { name: 'value / onChange', type: 'number / (v: number) => void', desc: { zh: '分值', en: 'Score' } },
+      { name: 'count', type: 'number', default: '5', desc: { zh: '星星数量', en: 'Star count' } },
+      { name: 'allowHalf', type: 'boolean', default: 'false', desc: { zh: '允许半星', en: 'Allow half' } },
+      { name: 'allowClear', type: 'boolean', default: 'true', desc: { zh: '再次点击清零', en: 'Clear on repeat click' } },
+      { name: 'disabled', type: 'boolean', default: 'false', desc: { zh: '禁用', en: 'Disabled' } },
+    ],
+  },
+  {
+    id: 'field',
+    group: 'form',
+    name: { zh: 'Field 输入框', en: 'Field' },
+    desc: {
+      zh: 'InputField / PasswordField / TextareaField 三个输入组件，统一 label、hint、error 与尺寸。',
+      en: 'InputField / PasswordField / TextareaField, sharing label, hint, error and sizing.',
+    },
+    demo: () => <FieldDemo />,
+    code: `import { InputField, PasswordField, TextareaField } from 'ew-solid-ui'
+
+<InputField label="Title" placeholder="Enter a title" value={title()} onInput={setTitle} />
+<InputField label="Required field" error="This field is required" value="" />
+<PasswordField label="Password" value={password()} onInput={setPassword} showStrength />
+<TextareaField label="Summary" value={summary()} onInput={setSummary} maxLength={120} />`,
+    demos: [
+      {
+        title: { zh: '尺寸与前缀', en: 'Sizes and prefix' },
+        desc: {
+          zh: '三个尺寸可混排；prefix / suffix 用于放图标或单位，不改变输入值。',
+          en: 'The three sizes mix freely; prefix / suffix host icons or units without altering the value.',
+        },
+        demo: () => <FieldSizeDemo />,
+        code: `import { Icon, InputField } from 'ew-solid-ui'
+
+<InputField size="sm" label="Small" placeholder="size=sm" />
+<InputField label="Medium (default)" placeholder="size=md" />
+<InputField
+  size="lg"
+  label="Large"
+  placeholder="https://example.com"
+  prefix={<Icon name="link" size="sm" />}
+/>`,
+      },
+      {
+        title: { zh: '只读 / 禁用 / 字数统计', en: 'Readonly, disabled and counter' },
+        desc: {
+          zh: 'readonly 与 disabled 视觉与交互不同；TextareaField 的 maxLength 会附带字数统计。',
+          en: 'readonly and disabled differ in look and interaction; maxLength adds a live counter.',
+        },
+        demo: () => <FieldStateDemo />,
+        code: `import { InputField, TextareaField } from 'ew-solid-ui'
+
+<InputField label="Readonly" readonly value="Readonly content cannot be edited" />
+<InputField label="Disabled" disabled value="Disabled state" />
+<TextareaField label="Summary" rows={3} maxRows={5} maxLength={50} value={summary()} onInput={setSummary} />`,
+      },
+    ],
+    props: [
+      { name: 'label', type: 'string', desc: { zh: '字段标题', en: 'Field label' } },
+      { name: 'value', type: 'string', desc: { zh: '受控值', en: 'Controlled value' } },
+      {
+        name: 'onInput',
+        type: '(value: string) => void',
+        desc: { zh: '输入回调（已剥离事件对象）', en: 'Input handler with raw value' },
+      },
+      { name: 'hint', type: 'string', desc: { zh: '辅助说明', en: 'Helper text' } },
+      { name: 'error', type: 'string', desc: { zh: '错误文案，优先于 hint', en: 'Error text, takes precedence over hint' } },
+      {
+        name: 'size',
+        type: "'sm' | 'md' | 'lg'",
+        default: "'md'",
+        desc: { zh: '控件尺寸', en: 'Control size' },
+      },
+    ],
+  },
+  {
+    id: 'checkbox',
+    group: 'form',
+    name: { zh: 'Checkbox 复选框', en: 'Checkbox' },
+    desc: {
+      zh: '隐藏原生外观的自定义复选框，支持半选态与禁用。',
+      en: 'Custom checkbox with indeterminate and disabled states.',
+    },
+    demo: () => <CheckboxDemo />,
+    code: `import { Checkbox } from 'ew-solid-ui'
+
+<Checkbox checked={checked()} onChange={setChecked} label="Checked" />
+<Checkbox checked={false} indeterminate onChange={() => {}} label="Indeterminate" />
+<Checkbox checked={false} disabled onChange={() => {}} label="Disabled" />`,
+    demos: [
+      {
+        title: { zh: '全选与半选联动', en: 'Select-all with indeterminate' },
+        desc: {
+          zh: '用一个 Checkbox 承载全选：部分选中时置 indeterminate，点击后整体切换。',
+          en: 'One checkbox drives select-all: indeterminate when partial, toggling every item on click.',
+        },
+        demo: () => <CheckboxGroupDemo />,
+        code: `import { For, createSignal } from 'solid-js'
+import { Checkbox } from 'ew-solid-ui'
+
+const items = ['Email', 'SMS', 'In-app message']
+const [picked, setPicked] = createSignal(['Email'])
+const all = () => picked().length === items.length
+
+<Checkbox
+  checked={all()}
+  indeterminate={picked().length > 0 && !all()}
+  onChange={next => setPicked(next ? [...items] : [])}
+  label="All notifications"
+/>
+<For each={items}>
+  {item => (
+    <Checkbox
+      checked={picked().includes(item)}
+      onChange={next =>
+        setPicked(next ? [...picked(), item] : picked().filter(value => value !== item))
+      }
+      label={item}
+    />
+  )}
+</For>`,
+      },
+      {
+        title: { zh: 'JSX 文案与禁用', en: 'JSX label and disabled' },
+        desc: {
+          zh: 'label 接受 JSX 节点，可嵌入链接或说明文本；禁用项不触发 onChange。',
+          en: 'label accepts JSX so links or hints can be nested; disabled items never fire onChange.',
+        },
+        demo: () => <CheckboxCustomLabelDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { Checkbox, Text } from 'ew-solid-ui'
+
+const [checked, setChecked] = createSignal(true)
+
+<Checkbox
+  checked={checked()}
+  onChange={setChecked}
+  label={<span>I have read and agree to <Text type="secondary">the Terms of Service</Text></span>}
+/>
+<Checkbox checked={false} disabled onChange={() => {}} label="Unchangeable option" />`,
+      },
+    ],
+    props: [
+      { name: 'checked', type: 'boolean', desc: { zh: '是否选中', en: 'Checked state' } },
+      {
+        name: 'indeterminate',
+        type: 'boolean',
+        default: 'false',
+        desc: { zh: '半选态', en: 'Indeterminate state' },
+      },
+      {
+        name: 'onChange',
+        type: '(checked: boolean) => void',
+        desc: { zh: '变化回调', en: 'Change handler' },
+      },
+      { name: 'label', type: 'string', desc: { zh: '右侧文案', en: 'Label' } },
+    ],
+  },
+  {
+    id: 'select',
+    group: 'form',
+    name: { zh: 'Select 下拉选择', en: 'Select' },
+    desc: {
+      zh: '轻量自定义下拉：键盘导航、点击外部关闭、Esc 关闭，选项支持禁用。',
+      en: 'Lightweight custom select: keyboard navigation, outside click and Esc to close, disabled options.',
+    },
+    demo: () => <SelectDemo />,
+    code: `import { Select } from 'ew-solid-ui'
+
+const options = [
+  { label: 'Public', value: 'public' },
+  { label: 'Visible to signed-in users', value: 'login' },
+  { label: 'Archived (not selectable)', value: 'archived', disabled: true },
+]
+
+<Select value={value()} options={options} onSelect={setValue} />`,
+    demos: [
+      {
+        title: { zh: '尺寸与占满', en: 'Sizes and full width' },
+        desc: {
+          zh: 'size 支持 sm / md / lg，full 让触发器占满父容器宽度。',
+          en: 'size takes sm / md / lg, and full stretches the trigger to the parent width.',
+        },
+        demo: () => <SelectSizeDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { Select } from 'ew-solid-ui'
+
+const [value, setValue] = createSignal('md')
+
+<Select size="sm" value={value()} options={options} onSelect={setValue} />
+<Select size="lg" full value={value()} options={options} onSelect={setValue} />`,
+      },
+      {
+        title: { zh: '自定义选项内容', en: 'Custom option content' },
+        desc: {
+          zh: 'renderLabel 同时作用于下拉项与选中回显，可渲染富文本。',
+          en: 'renderLabel applies to both the dropdown items and the selected display, allowing rich content.',
+        },
+        demo: () => <SelectRenderDemo />,
+        code: `import { Select, Text } from 'ew-solid-ui'
+
+<Select
+  value={value()}
+  onSelect={setValue}
+  options={options}
+  renderLabel={option => (
+    <span class="doc-row">
+      <Text strong>{option.label}</Text>
+      <Text type="secondary">{option.value}</Text>
+    </span>
+  )}
+/>`,
+      },
+    ],
+    props: [
+      { name: 'value', type: 'string', desc: { zh: '当前值', en: 'Current value' } },
+      { name: 'options', type: 'SelectOption[]', desc: { zh: '选项列表', en: 'Options' } },
+      {
+        name: 'onSelect',
+        type: '(value: string) => void',
+        desc: { zh: '选中回调', en: 'Select handler' },
+      },
+      { name: 'placeholder', type: 'string', desc: { zh: '占位文案', en: 'Placeholder' } },
+      { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", desc: { zh: '尺寸', en: 'Size' } },
+    ],
+  },
+  {
+    id: 'date-picker',
+    group: 'form',
+    name: { zh: 'DatePicker 日期时间', en: 'Date & Time Pickers' },
+    desc: {
+      zh: 'DatePicker / TimePicker / DateTimePicker 三个受控组件，值均为字符串。',
+      en: 'DatePicker / TimePicker / DateTimePicker, all controlled with string values.',
+    },
+    demo: () => <DateDemo />,
+    code: `import { DatePicker, TimePicker, DateTimePicker } from 'ew-solid-ui'
+
+<DatePicker value={date()} onSelect={setDate} clearable />
+<DatePicker value={date()} onSelect={setDate} minDate="2026-11-01" maxDate="2026-12-31" />
+<TimePicker value={time()} onSelect={setTime} />
+<DateTimePicker value={dateTime()} onSelect={setDateTime} />`,
+    demos: [
+      {
+        title: { zh: '可选范围与外部写入', en: 'Date range and external writes' },
+        desc: {
+          zh: 'minDate / maxDate 限制可选区间，clearable 允许清空；值也可由按钮写入。',
+          en: 'minDate / maxDate bound the range and clearable allows resetting; buttons can also write the value.',
+        },
+        demo: () => <DateRangeDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { Button, DatePicker } from 'ew-solid-ui'
+
+const [date, setDate] = createSignal('2026-12-01')
+
+<DatePicker
+  value={date()}
+  onSelect={setDate}
+  minDate="2026-12-01"
+  maxDate="2026-12-31"
+  clearable
+/>
+<Button size="sm" onClick={() => setDate('2026-12-25')}>Select 12-25</Button>
+<Button size="sm" onClick={() => setDate('')}>Clear</Button>`,
+      },
+      {
+        title: { zh: '时间与日期时间', en: 'Time and datetime' },
+        desc: {
+          zh: 'TimePicker 输出 HH:mm；DateTimePicker 输出 YYYY-MM-DDTHH:mm，requireTime 控制是否强制带时间。',
+          en: 'TimePicker emits HH:mm; DateTimePicker emits YYYY-MM-DDTHH:mm, with requireTime toggling the time part.',
+        },
+        demo: () => <DateTimeDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { DateTimePicker, TimePicker } from 'ew-solid-ui'
+
+const [time, setTime] = createSignal('09:30')
+const [value, setValue] = createSignal('2026-12-01T09:30')
+
+<TimePicker value={time()} onSelect={setTime} />
+<DateTimePicker value={value()} onSelect={setValue} requireTime={false} />
+<TimePicker value="" onSelect={() => {}} disabled />`,
+      },
+    ],
+    props: [
+      { name: 'value', type: 'string', desc: { zh: '日期值（YYYY-MM-DD）', en: 'Value (YYYY-MM-DD)' } },
+      {
+        name: 'onSelect',
+        type: '(value: string) => void',
+        desc: { zh: '选中 / 清空回调', en: 'Select / clear handler' },
+      },
+      {
+        name: 'clearable',
+        type: 'boolean',
+        default: 'false',
+        desc: { zh: '是否可清空', en: 'Allow clearing' },
+      },
+      { name: 'minDate / maxDate', type: 'string', desc: { zh: '可选范围', en: 'Selectable range' } },
+    ],
+  },
+  {
+    id: 'date-range-picker',
+    group: 'form',
+    name: { zh: 'DateRangePicker 日期范围', en: 'DateRangePicker' },
+    desc: {
+      zh: '先选开始、再选结束，区间内高亮并支持悬停预览；值格式 [YYYY-MM-DD, YYYY-MM-DD]。',
+      en: 'Pick a start then an end date with in-range highlighting and hover preview; the value is [YYYY-MM-DD, YYYY-MM-DD].',
+    },
+    demo: () => <DateRangePickerDemo />,
+    code: `import { createSignal } from 'solid-js'
+import { DateRangePicker, type DateRangeValue } from 'ew-solid-ui'
+
+const [range, setRange] = createSignal<DateRangeValue>(['', ''])
+
+<DateRangePicker value={range()} onSelect={setRange} clearable />
+<DateRangePicker
+  value={['2026-11-10', '2026-11-18']}
+  onSelect={() => {}}
+  minDate="2026-11-01"
+  maxDate="2026-11-30"
+/>`,
+    demos: [
+      {
+        title: { zh: '受控值与外部写入', en: 'Controlled values' },
+        desc: {
+          zh: 'value 完全受控，按钮或接口返回的数据都可以直接写入区间。',
+          en: 'The value is fully controlled, so buttons or fetched data can write the range directly.',
+        },
+        demo: () => <DateRangeExternalDemo />,
+        code: `const [range, setRange] = createSignal<DateRangeValue>(['2026-11-01', '2026-11-07'])
+
+<DateRangePicker value={range()} onSelect={setRange} clearable />
+<Button onClick={() => setRange(['2026-11-01', '2026-11-30'])}>Select whole month</Button>
+<Button onClick={() => setRange(['', ''])}>Clear</Button>`,
+      },
+      {
+        title: { zh: '限制可选范围', en: 'Bounded range' },
+        desc: {
+          zh: 'minDate / maxDate 同时约束开始与结束日期，范围外不可点击。',
+          en: 'minDate / maxDate constrain both ends; out-of-range dates are disabled.',
+        },
+        demo: () => <DateRangeLimitDemo />,
+        code: `<DateRangePicker
+  value={['2026-11-15', '2026-11-25']}
+  onSelect={() => {}}
+  minDate="2026-11-10"
+  maxDate="2026-12-10"
+/>`,
+      },
+    ],
+    props: [
+      {
+        name: 'value',
+        type: 'DateRangeValue',
+        desc: { zh: '[开始, 结束]，格式 YYYY-MM-DD', en: '[start, end] as YYYY-MM-DD' },
+      },
+      {
+        name: 'onSelect',
+        type: '(value: DateRangeValue) => void',
+        desc: { zh: '区间变化回调', en: 'Range change handler' },
+      },
+      {
+        name: 'clearable',
+        type: 'boolean',
+        default: 'false',
+        desc: { zh: '是否可清空', en: 'Allow clearing' },
+      },
+      {
+        name: 'placeholder',
+        type: '[string, string]',
+        desc: { zh: '开始 / 结束占位文案', en: 'Start / end placeholders' },
+      },
+      { name: 'minDate / maxDate', type: 'string', desc: { zh: '可选范围', en: 'Selectable range' } },
+      {
+        name: 'placement',
+        type: "'bottom-left' | 'bottom-right'",
+        default: "'bottom-left'",
+        desc: { zh: '面板对齐方式', en: 'Panel alignment' },
+      },
+    ],
+  },
+  {
+    id: 'time-range-picker',
+    group: 'form',
+    name: { zh: 'TimeRangePicker 时间范围', en: 'TimeRangePicker' },
+    desc: {
+      zh: '单个触发器内同时选择开始与结束时分，确认时自动纠正倒序；值格式 [HH:mm, HH:mm]。',
+      en: 'Pick start and end hours/minutes in one panel; reversed values are swapped on confirm. The value is [HH:mm, HH:mm].',
+    },
+    demo: () => <TimeRangePickerDemo />,
+    code: `import { createSignal } from 'solid-js'
+import { TimeRangePicker, type TimeRangeValue } from 'ew-solid-ui'
+
+const [range, setRange] = createSignal<TimeRangeValue>(['09:00', '18:00'])
+
+<TimeRangePicker value={range()} onSelect={setRange} clearable />
+<TimeRangePicker value={['', '']} onSelect={() => {}} />`,
+    demos: [
+      {
+        title: { zh: '倒序自动交换', en: 'Automatic swap' },
+        desc: {
+          zh: '开始晚于结束时，点击确定会自动交换成合法区间。',
+          en: 'When start is later than end, confirming swaps them into a valid range.',
+        },
+        demo: () => <TimeRangeSwapDemo />,
+        code: `const [range, setRange] = createSignal<TimeRangeValue>(['20:00', '08:00'])
+
+<TimeRangePicker value={range()} onSelect={setRange} />`,
+      },
+      {
+        title: { zh: '占位、禁用与清空', en: 'Placeholder, disabled and clear' },
+        desc: {
+          zh: '可自定义开始 / 结束占位；disabled 整体禁用，clearable 允许一键清空。',
+          en: 'Customize start / end placeholders; disabled turns the control off and clearable resets it.',
+        },
+        demo: () => <TimeRangeDisabledDemo />,
+        code: `<TimeRangePicker value={['08:30', '12:00']} onSelect={() => {}} disabled />
+<TimeRangePicker
+  value={['', '']}
+  onSelect={() => {}}
+  placeholder={['Work start', 'Work end']}
+/>`,
+      },
+    ],
+    props: [
+      {
+        name: 'value',
+        type: 'TimeRangeValue',
+        desc: { zh: '[开始, 结束]，格式 HH:mm', en: '[start, end] as HH:mm' },
+      },
+      {
+        name: 'onSelect',
+        type: '(value: TimeRangeValue) => void',
+        desc: { zh: '区间变化回调', en: 'Range change handler' },
+      },
+      {
+        name: 'disabled',
+        type: 'boolean',
+        default: 'false',
+        desc: { zh: '禁用整个控件', en: 'Disable the control' },
+      },
+      {
+        name: 'placeholder',
+        type: '[string, string]',
+        desc: { zh: '开始 / 结束占位文案', en: 'Start / end placeholders' },
+      },
+      {
+        name: 'clearable',
+        type: 'boolean',
+        default: 'false',
+        desc: { zh: '是否可清空', en: 'Allow clearing' },
+      },
+    ],
+  },
+  {
+    id: 'datetime-range-picker',
+    group: 'form',
+    name: { zh: 'DateTimeRangePicker 日期时间范围', en: 'DateTimeRangePicker' },
+    desc: {
+      zh: '日期范围 + 时间范围组合：先选日期区间，再补时间区间；值格式 [YYYY-MM-DDTHH:mm, YYYY-MM-DDTHH:mm]。',
+      en: 'Date range plus time range: pick the dates first, then the times. Values are [YYYY-MM-DDTHH:mm, YYYY-MM-DDTHH:mm].',
+    },
+    demo: () => <DateTimeRangePickerDemo />,
+    code: `import { createSignal } from 'solid-js'
+import { DateTimeRangePicker, type DateTimeRangeValue } from 'ew-solid-ui'
+
+const [range, setRange] = createSignal<DateTimeRangeValue>([
+  '2026-11-01T09:00',
+  '2026-11-30T18:00',
+])
+
+<DateTimeRangePicker value={range()} onSelect={setRange} />`,
+    demos: [
+      {
+        title: { zh: '只选日期', en: 'Dates only' },
+        desc: {
+          zh: 'requireTime=false 时只保留日期，时间范围可留空。',
+          en: 'With requireTime=false the value keeps dates only and the time range is optional.',
+        },
+        demo: () => <DateTimeRangeDateOnlyDemo />,
+        code: `const [range, setRange] = createSignal<DateTimeRangeValue>(['2026-11-05', '2026-11-12'])
+
+<DateTimeRangePicker value={range()} onSelect={setRange} requireTime={false} />`,
+      },
+      {
+        title: { zh: '外部写入完整区间', en: 'Write the full range' },
+        desc: {
+          zh: '日期与时间合并为完整字符串，外部按钮可一次性写入或清空。',
+          en: 'Dates and times are merged into full strings, so external controls can set or clear both at once.',
+        },
+        demo: () => <DateTimeRangeExternalDemo />,
+        code: `const [range, setRange] = createSignal<DateTimeRangeValue>(['', ''])
+
+<DateTimeRangePicker value={range()} onSelect={setRange} />
+<Button onClick={() => setRange(['2026-11-20T10:00', '2026-11-20T12:00'])}>
+  Fill 11-20 morning
+</Button>`,
+      },
+    ],
+    props: [
+      {
+        name: 'value',
+        type: 'DateTimeRangeValue',
+        desc: {
+          zh: '[开始, 结束]，格式 YYYY-MM-DDTHH:mm',
+          en: '[start, end] as YYYY-MM-DDTHH:mm',
+        },
+      },
+      {
+        name: 'onSelect',
+        type: '(value: DateTimeRangeValue) => void',
+        desc: { zh: '区间变化回调', en: 'Range change handler' },
+      },
+      {
+        name: 'requireTime',
+        type: 'boolean',
+        default: 'true',
+        desc: { zh: '是否强制带时间', en: 'Whether the time part is required' },
+      },
+      {
+        name: 'disabled',
+        type: 'boolean',
+        default: 'false',
+        desc: { zh: '禁用整个控件', en: 'Disable the control' },
+      },
+      { name: 'minDate / maxDate', type: 'string', desc: { zh: '日期可选范围', en: 'Selectable date range' } },
+    ],
+  },
+  {
+    id: 'color-picker',
+    group: 'form',
+    name: { zh: 'ColorPicker 取色器', en: 'ColorPicker' },
+    desc: {
+      zh: '基于 ew-color-picker 封装，面板样式全部使用本库设计令牌，5 套主题与深色模式自动适配。',
+      en: 'Wraps ew-color-picker; the panel is fully themed with this library’s tokens across all 5 themes and dark mode.',
+    },
+    demo: () => <ColorDemo />,
+    code: `import { ColorPicker } from 'ew-solid-ui'
+
+const presets = ['#9a5b33', '#2d8f73', '#c96286', '#2e6fb4']
+
+<ColorPicker label="Theme color" value={color()} onChange={setColor} presets={presets} />`,
+    demos: [
+      {
+        title: { zh: '未设置与清空', en: 'Unset value and clearing' },
+        desc: {
+          zh: 'value 为空串表示未设置，清空后回传空串，可由外部按钮复位。',
+          en: 'An empty value means unset; clearing emits an empty string and can be triggered externally.',
+        },
+        demo: () => <ColorUnsetDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { Button, ColorPicker } from 'ew-solid-ui'
+
+const [color, setColor] = createSignal('')
+
+<ColorPicker label="Accent color" value={color()} onChange={setColor} presets={presets} />
+<Button size="sm" onClick={() => setColor('')}>Clear color</Button>`,
+      },
+      {
+        title: { zh: '双色联动预览', en: 'Linked color preview' },
+        desc: {
+          zh: '两个取色器共用一个预览区，用于验证文字色与背景色的搭配。',
+          en: 'Two pickers drive one preview block to check text and background pairings.',
+        },
+        demo: () => <ColorPairDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { ColorPicker } from 'ew-solid-ui'
+
+const [textColor, setTextColor] = createSignal('#1e2b3a')
+const [bgColor, setBgColor] = createSignal('#e8e4dd')
+
+<ColorPicker label="Text color" value={textColor()} onChange={setTextColor} />
+<ColorPicker label="Background color" value={bgColor()} onChange={setBgColor} />
+
+<div style={{ color: textColor(), background: bgColor() }}>Live preview</div>`,
+      },
+    ],
+    props: [
+      { name: 'value', type: 'string', desc: { zh: '色值（#rrggbb），空串表示未设置', en: 'Color (#rrggbb), empty means unset' } },
+      {
+        name: 'onChange',
+        type: '(value: string) => void',
+        desc: { zh: '选色 / 清空回调', en: 'Change / clear handler' },
+      },
+      { name: 'presets', type: 'string[]', desc: { zh: '预置色板', en: 'Preset swatches' } },
+      { name: 'label', type: 'string', desc: { zh: '字段标题', en: 'Field label' } },
+      { name: 'disabled', type: 'boolean', default: 'false', desc: { zh: '禁用', en: 'Disabled' } },
+    ],
+  },
+  {
+    id: 'number-input',
+    group: 'form',
+    name: { zh: 'NumberInput 数字输入', en: 'NumberInput' },
+    desc: {
+      zh: '基于 @ew-color-picker/input-number 的数字输入：步进、精度、边界校验、清除、横向步进、状态与多种变体，样式全部走组件库令牌。',
+      en: 'Powered by @ew-color-picker/input-number: stepping, precision, clamping, clear, horizontal controls, statuses and variants, fully token-themed.',
+    },
+    demo: () => <NumberInputDemo />,
+    code: `import { NumberInput } from 'ew-solid-ui'
+
+<NumberInput value={count()} min={0} max={10} onChange={value => setCount(value ?? 0)} />
+
+<NumberInput
+  value={price()}
+  min={0}
+  step={10}
+  precision={0}
+  controlsPosition="horizontal"
+  allowClear
+  onChange={value => setPrice(value ?? 0)}
+/>`,
+    demos: [
+      {
+        title: { zh: '精度与步长', en: 'Precision and step' },
+        desc: {
+          zh: 'precision 固定小数位，step 控制步进粒度；suffixContent 展示单位。',
+          en: 'precision fixes decimals, step controls increments, and suffixContent shows the unit.',
+        },
+        demo: () => <NumberPrecisionDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { NumberInput } from 'ew-solid-ui'
+
+const [ratio, setRatio] = createSignal(12.5)
+
+<NumberInput value={ratio()} step={0.01} precision={2} suffixContent="%" onChange={value => setRatio(value ?? 0)} />
+<NumberInput value={ratio()} step={0.1} precision={1} variant="filled" onChange={value => setRatio(value ?? 0)} />`,
+      },
+      {
+        title: { zh: '边界与只读', en: 'Bounds and read-only' },
+        desc: {
+          zh: 'min / max 会收敛越界值，controls={false} 隐藏步进器，readOnly 只读展示。',
+          en: 'min / max clamp out-of-range input; controls={false} hides steppers and readOnly makes it read-only.',
+        },
+        demo: () => <NumberBoundaryDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { NumberInput } from 'ew-solid-ui'
+
+const [count, setCount] = createSignal(5)
+
+<NumberInput value={count()} min={1} max={10} controls={false} addonBefore="Quantity" onChange={value => setCount(value ?? 1)} />
+<NumberInput value={count()} min={1} max={10} readOnly />
+<NumberInput value={99} min={1} max={10} status="warning" controlsPosition="horizontal" />`,
+      },
+    ],
+    props: [
+      {
+        name: 'value',
+        type: 'number | null',
+        desc: { zh: '受控值，null 表示空', en: 'Controlled value, null means empty' },
+      },
+      {
+        name: 'onChange',
+        type: '(value: number | null, info) => void',
+        desc: { zh: '值变化回调', en: 'Change handler' },
+      },
+      { name: 'min / max', type: 'number', desc: { zh: '取值范围', en: 'Value bounds' } },
+      { name: 'step', type: 'number', default: '1', desc: { zh: '步长', en: 'Step' } },
+      { name: 'precision', type: 'number', desc: { zh: '小数位数，自动推断', en: 'Decimal precision, inferred by default' } },
+      {
+        name: 'controlsPosition',
+        type: "'right' | 'horizontal'",
+        default: "'right'",
+        desc: { zh: '步进按钮布局', en: 'Stepper layout' },
+      },
+      {
+        name: 'size',
+        type: "'small' | 'default' | 'large'",
+        default: "'default'",
+        desc: { zh: '尺寸', en: 'Size' },
+      },
+      {
+        name: 'variant',
+        type: "'outlined' | 'filled' | 'borderless' | 'underlined'",
+        default: "'outlined'",
+        desc: { zh: '外观变体', en: 'Variant' },
+      },
+      {
+        name: 'status',
+        type: "'error' | 'warning'",
+        desc: { zh: '校验状态', en: 'Validation status' },
+      },
+      { name: 'allowClear', type: 'boolean', default: 'false', desc: { zh: '允许清空', en: 'Allow clearing' } },
+      { name: 'disabled / readOnly', type: 'boolean', default: 'false', desc: { zh: '禁用 / 只读', en: 'Disabled / read-only' } },
+    ],
+  },
+  {
+    id: 'input-otp',
+    group: 'form',
+    name: { zh: 'InputOTP 验证码输入', en: 'InputOTP' },
+    desc: {
+      zh: '分格验证码输入：自动前进、退格回退、方向键移动、整段粘贴分发；默认只允许数字，可切换密文。',
+      en: 'Segmented code input: auto advance, backspace retreat, arrow keys, paste distribution; numeric by default with mask.',
+    },
+    demo: () => <InputOTPDemo />,
+    code: `import { InputOTP } from 'ew-solid-ui'
+
+<InputOTP
+  value={code()}
+  onChange={setCode}
+  length={6}
+  onComplete={value => verify(value)}
+/>
+
+<InputOTP length={4} mask size="lg" numeric={false} value={pin()} onChange={setPin} />`,
+    demos: [
+      {
+        title: { zh: '位数与尺寸', en: 'Length and size' },
+        desc: {
+          zh: 'length 控制格数，size 控制格子尺寸，mask 切换密文显示。',
+          en: 'length sets the cell count, size scales the cells, and mask switches to masked display.',
+        },
+        demo: () => <OTPLengthDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { InputOTP } from 'ew-solid-ui'
+
+const [short, setShort] = createSignal('')
+const [long, setLong] = createSignal('')
+
+<InputOTP length={4} size="sm" value={short()} onChange={setShort} />
+<InputOTP length={4} size="lg" mask value={long()} onChange={setLong} />`,
+      },
+      {
+        title: { zh: '字母验证码与禁用', en: 'Alphanumeric and disabled' },
+        desc: {
+          zh: 'numeric={false} 允许字母输入；disabled 时保留内容但不可编辑。',
+          en: 'numeric={false} allows letters; disabled keeps content while blocking edits.',
+        },
+        demo: () => <OTPAlphanumericDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { InputOTP } from 'ew-solid-ui'
+
+const [code, setCode] = createSignal('')
+
+<InputOTP length={5} numeric={false} value={code()} onChange={setCode} />
+<InputOTP length={6} disabled value="1234" />`,
+      },
+    ],
+    props: [
+      { name: 'value / onChange', type: 'string / (value: string) => void', desc: { zh: '受控内容', en: 'Controlled value' } },
+      { name: 'length', type: 'number', default: '6', desc: { zh: '位数', en: 'Digit count' } },
+      { name: 'numeric', type: 'boolean', default: 'true', desc: { zh: '只允许数字', en: 'Digits only' } },
+      { name: 'mask', type: 'boolean', default: 'false', desc: { zh: '密文展示', en: 'Mask input' } },
+      { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", desc: { zh: '尺寸', en: 'Size' } },
+      { name: 'autoFocus', type: 'boolean', default: 'false', desc: { zh: '挂载后聚焦第一个空格', en: 'Focus first empty cell on mount' } },
+      { name: 'invalid', type: 'boolean', default: 'false', desc: { zh: '异常态边框', en: 'Invalid border state' } },
+      { name: 'onComplete', type: '(value: string) => void', desc: { zh: '填满时回调', en: 'Called when all cells are filled' } },
+    ],
+  },
+  {
+    id: 'mentions',
+    group: 'form',
+    name: { zh: 'Mentions 提及', en: 'Mentions' },
+    desc: {
+      zh: '文本域内输入触发字符（默认 @）弹出成员列表，支持过滤、方向键与 Enter 选择，Shift+Enter 换行。',
+      en: 'Typing a trigger (default @) opens a member list with filtering, arrow keys and Enter; Shift+Enter inserts a newline.',
+    },
+    demo: () => <MentionsDemo />,
+    code: `import { Mentions } from 'ew-solid-ui'
+
+<Mentions
+  value={text()}
+  onChange={setText}
+  items={[
+    { key: 'alice', label: 'Alice', value: 'alice' },
+    { key: 'bob', label: 'Bob', value: 'bob' },
+  ]}
+  onSelect={(item, value) => console.log(item.key, value)}
+/>`,
+    demos: [
+      {
+        title: { zh: '自定义触发符', en: 'Custom trigger' },
+        desc: {
+          zh: 'trigger 可改为 # 等字符，触发符前必须是行首或空白，因此邮箱不会误触发。',
+          en: 'trigger can be any character such as #; it must follow a line start or whitespace, so emails never trigger.',
+        },
+        demo: () => <MentionsTriggerDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { Mentions } from 'ew-solid-ui'
+
+const [text, setText] = createSignal('')
+
+<Mentions
+  value={text()}
+  onChange={setText}
+  trigger="#"
+  rows={3}
+  placeholder="Type # to pick a tag"
+  items={[
+    { key: 'bug', label: 'Bug' },
+    { key: 'feat', label: 'Feature' },
+    { key: 'docs', label: 'Docs' },
+  ]}
+/>`,
+      },
+      {
+        title: { zh: '多行高度与禁用', en: 'Rows and disabled' },
+        desc: {
+          zh: 'rows 控制输入区行数，Shift+Enter 换行、Enter 选中；disabled 关闭弹层与编辑。',
+          en: 'rows sets the textarea height; Shift+Enter breaks lines while Enter picks; disabled turns off editing.',
+        },
+        demo: () => <MentionsDisabledDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { Mentions } from 'ew-solid-ui'
+
+const [text, setText] = createSignal('Notified @alice to handle it')
+
+<Mentions value={text()} onChange={setText} rows={6} items={members} />
+<Mentions value="Disabled content" rows={2} disabled items={members} />`,
+      },
+    ],
+    props: [
+      { name: 'value / onChange', type: 'string / (value: string) => void', desc: { zh: '受控内容', en: 'Controlled value' } },
+      { name: 'items', type: 'MentionItem[]', desc: { zh: '{ key, label?, value?, disabled? }', en: '{ key, label?, value?, disabled? }' } },
+      { name: 'trigger', type: 'string', default: "'@'", desc: { zh: '触发字符', en: 'Trigger character' } },
+      { name: 'rows', type: 'number', default: '3', desc: { zh: '文本域行数', en: 'Textarea rows' } },
+      { name: 'onSelect', type: '(item: MentionItem, value: string) => void', desc: { zh: '选中成员后回调', en: 'Called after picking a member' } },
+      { name: 'placeholder / disabled', type: 'string / boolean', desc: { zh: '占位与禁用', en: 'Placeholder and disabled' } },
+    ],
+  },
+]

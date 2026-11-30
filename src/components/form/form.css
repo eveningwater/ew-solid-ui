@@ -1,0 +1,105 @@
+/* ===== Form / FormItem ===== */
+
+.ew-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ew-space-4);
+  font-family: inherit;
+  font-size: var(--ew-font-size);
+  color: var(--ew-ink);
+}
+
+.ew-form--inline {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--ew-space-3);
+}
+
+.ew-form-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ew-space-3);
+  min-width: 0;
+}
+
+.ew-form--vertical .ew-form-item {
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ew-form--inline .ew-form-item {
+  align-items: center;
+}
+
+.ew-form-item__label {
+  flex-shrink: 0;
+  padding-top: 6px;
+  color: var(--ew-ink-soft);
+  font-size: var(--ew-font-size);
+  line-height: 1.4;
+  text-align: right;
+}
+
+.ew-form-item__label--colon::after {
+  content: '：';
+}
+
+.ew-form--vertical .ew-form-item__label {
+  width: auto !important;
+  padding-top: 0;
+  text-align: left;
+}
+
+.ew-form-item__required {
+  margin-left: 2px;
+  color: var(--ew-danger);
+}
+
+.ew-form-item__control {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ew-form-item__error,
+.ew-form-item__help,
+.ew-form-item__extra {
+  font-size: var(--ew-font-size-xs);
+  line-height: 1.5;
+}
+
+.ew-form-item__error {
+  color: var(--ew-danger);
+}
+
+.ew-form-item__help {
+  color: var(--ew-muted);
+}
+
+.ew-form-item__extra {
+  color: var(--ew-muted);
+}
+
+.ew-form-item--warning .ew-form-item__control {
+  --ew-form-status: var(--ew-warn);
+}
+
+.ew-form-item--success .ew-form-item__control {
+  --ew-form-status: var(--ew-ok);
+}
+
+@media (max-width: 639px) {
+  .ew-form--horizontal .ew-form-item {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .ew-form--horizontal .ew-form-item__label {
+    width: auto !important;
+    padding-top: 0;
+    text-align: left;
+  }
+}

@@ -1,0 +1,34 @@
+/* ===== Statistic ===== */
+
+.ew-statistic {
+  font-family: inherit;
+  color: var(--ew-ink);
+}
+
+.ew-statistic__title {
+  margin-bottom: 4px;
+  color: var(--ew-muted);
+  font-size: var(--ew-font-size-sm);
+}
+
+.ew-statistic__value {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  color: var(--ew-ink);
+  font-size: var(--ew-font-size-2xl);
+  font-weight: var(--ew-font-weight-semibold);
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.ew-statistic__prefix,
+.ew-statistic__suffix {
+  color: var(--ew-ink-soft);
+  font-size: var(--ew-font-size);
+  font-weight: 400;
+}
+
+.ew-statistic__number {
+  word-break: break-word;
+}

@@ -1,0 +1,125 @@
+import { For, Show, createContext, createUniqueId, splitProps, useContext, type JSX } from 'solid-js'
+import { cn } from '../../utils/cn'
+
+type RadioValue = string | number
+
+interface RadioGroupContextValue {
+  value: () => RadioValue | undefined
+  name: string
+  disabled: () => boolean
+  select: (value: RadioValue) => void
+}
+
+const RadioGroupContext = createContext<RadioGroupContextValue>()
+
+export interface RadioProps {
+  /** 该选项的值（配合 RadioGroup 使用） */
+  value?: RadioValue
+  checked?: boolean
+  disabled?: boolean
+  onChange?: (checked: boolean) => void
+  class?: string
+  children?: JSX.Element
+}
+
+/** 单选框：原生 radio + 自定义圆点，配合 RadioGroup 时由上下文托管选中态 */
+export function Radio(props: RadioProps) {
+  const [local] = splitProps(props, ['value', 'checked', 'disabled', 'onChange', 'class', 'children'])
+  const group = useContext(RadioGroupContext)
+
+  const checked = () => (group ? group.value() === local.value : !!local.checked)
+  const disabled = () => !!local.disabled || (group?.disabled() ?? false)
+
+  return (
+    <label
+      class={cn(
+        'ew-radio',
+        checked() && 'ew-radio--checked',
+        disabled() && 'ew-radio--disabled',
+        local.class,
+      )}
+    >
+      <input
+        type="radio"
+        class="ew-radio__input"
+        name={group?.name}
+        value={String(local.value ?? '')}
+        checked={checked()}
+        disabled={disabled()}
+        onChange={event => {
+          if (!event.currentTarget.checked) return
+          if (group) group.select(local.value ?? '')
+          local.onChange?.(true)
+        }}
+      />
+      <span class="ew-radio__dot" aria-hidden="true" />
+      <Show when={local.children !== undefined}>
+        <span class="ew-radio__label">{local.children}</span>
+      </Show>
+    </label>
+  )
+}
+
+export interface RadioOption {
+  label: JSX.Element | string
+  value: RadioValue
+  disabled?: boolean
+}
+
+export interface RadioGroupProps {
+  /** 选项列表；也可直接写 Radio 子元素 */
+  options?: (RadioOption | RadioValue)[]
+  value?: RadioValue
+  onChange?: (value: RadioValue) => void
+  direction?: 'horizontal' | 'vertical'
+  disabled?: boolean
+  name?: string
+  class?: string
+  children?: JSX.Element
+}
+
+/** 单选组：统一 name、选中值与禁用态 */
+export function RadioGroup(props: RadioGroupProps) {
+  const [local] = splitProps(props, [
+    'options',
+    'value',
+    'onChange',
+    'direction',
+    'disabled',
+    'name',
+    'class',
+    'children',
+  ])
+  const name = local.name ?? `ew-radio-${createUniqueId()}`
+  const normalized = (option: RadioOption | RadioValue): RadioOption =>
+    typeof option === 'object' ? option : { label: String(option), value: option }
+
+  return (
+    <RadioGroupContext.Provider
+      value={{
+        value: () => local.value,
+        name,
+        disabled: () => !!local.disabled,
+        select: value => local.onChange?.(value),
+      }}
+    >
+      <div
+        class={cn('ew-radio-group', local.direction === 'vertical' && 'ew-radio-group--vertical', local.class)}
+        role="radiogroup"
+      >
+        <Show when={local.options} fallback={local.children}>
+          <For each={local.options}>
+            {option => {
+              const item = normalized(option)
+              return (
+                <Radio value={item.value} disabled={item.disabled}>
+                  {item.label}
+                </Radio>
+              )
+            }}
+          </For>
+        </Show>
+      </div>
+    </RadioGroupContext.Provider>
+  )
+}

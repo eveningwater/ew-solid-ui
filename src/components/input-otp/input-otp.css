@@ -1,0 +1,72 @@
+/* ===== InputOTP（验证码输入） ===== */
+
+.ew-otp {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ew-space-2);
+  font-family: inherit;
+}
+
+.ew-otp--disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ew-otp__cell {
+  box-sizing: border-box;
+  width: 42px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid var(--ew-line);
+  border-radius: var(--ew-radius-md);
+  background: var(--ew-card);
+  color: var(--ew-ink);
+  font-family: inherit;
+  font-size: var(--ew-font-size-lg);
+  font-weight: var(--ew-font-weight-medium);
+  text-align: center;
+  caret-color: var(--ew-accent);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.ew-otp--sm .ew-otp__cell {
+  width: 36px;
+  height: 40px;
+  font-size: var(--ew-font-size);
+}
+
+.ew-otp--lg .ew-otp__cell {
+  width: 50px;
+  height: 56px;
+  font-size: var(--ew-font-size-xl);
+}
+
+.ew-otp__cell:hover {
+  border-color: var(--ew-line-strong);
+}
+
+.ew-otp__cell:focus {
+  border-color: var(--ew-accent);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--ew-accent-soft);
+}
+
+.ew-otp__cell--filled {
+  border-color: var(--ew-line-strong);
+}
+
+.ew-otp--invalid .ew-otp__cell {
+  border-color: var(--ew-danger);
+}
+
+.ew-otp--invalid .ew-otp__cell:focus {
+  box-shadow: 0 0 0 3px var(--ew-danger-soft, var(--ew-accent-soft));
+}
+
+.ew-otp__cell:disabled {
+  background: var(--ew-fill);
+  color: var(--ew-muted);
+  cursor: not-allowed;
+}

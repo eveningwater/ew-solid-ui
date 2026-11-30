@@ -1,0 +1,17 @@
+/* ===== Masonry（瀑布流） ===== */
+
+.ew-masonry {
+  width: 100%;
+}
+
+@media (max-width: 767px) {
+  .ew-masonry {
+    column-count: 1 !important;
+  }
+}
+
+.ew-masonry__item {
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+  page-break-inside: avoid;
+}

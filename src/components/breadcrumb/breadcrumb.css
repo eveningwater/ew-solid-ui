@@ -1,0 +1,50 @@
+/* ===== Breadcrumb（面包屑） ===== */
+
+.ew-breadcrumb__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--ew-font-size-sm);
+  line-height: 1.4;
+}
+
+.ew-breadcrumb__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--ew-muted);
+}
+
+.ew-breadcrumb__separator {
+  color: var(--ew-line-strong);
+  user-select: none;
+}
+
+.ew-breadcrumb__text {
+  color: var(--ew-muted);
+}
+
+.ew-breadcrumb__link {
+  padding: 0;
+  height: auto;
+  color: var(--ew-muted);
+  font-size: inherit;
+  font-weight: 400;
+}
+
+.ew-breadcrumb__link:hover {
+  color: var(--ew-accent);
+}
+
+.ew-breadcrumb__current {
+  color: var(--ew-ink);
+  font-weight: var(--ew-font-weight-medium);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

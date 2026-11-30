@@ -1,0 +1,95 @@
+/* ==========================================================================
+ * ew-solid-ui · 设计令牌（默认主题 classic / 纸韵）
+ * 所有组件样式只允许引用这里的 CSS 变量，禁止硬编码颜色。
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* ---------- 字体 ---------- */
+  --ew-font-sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', sans-serif;
+  --ew-font-serif: 'Songti SC', 'Noto Serif SC', 'STSong', Georgia, serif;
+  --ew-font-size: 14px;
+  --ew-font-size-xs: 12px;
+  --ew-font-size-sm: 13px;
+  --ew-font-size-lg: 16px;
+  --ew-font-size-xl: 20px;
+  --ew-font-size-2xl: 24px;
+  --ew-font-weight-medium: 500;
+  --ew-font-weight-semibold: 600;
+  --ew-line-height: 1.6;
+
+  /* ---------- 链接 ---------- */
+  --ew-link: var(--ew-accent);
+  --ew-link-hover: var(--ew-accent-strong);
+
+  /* ---------- 间距 ---------- */
+  --ew-space-1: 4px;
+  --ew-space-2: 8px;
+  --ew-space-3: 12px;
+  --ew-space-4: 16px;
+  --ew-space-5: 24px;
+  --ew-space-6: 32px;
+  --ew-space-7: 48px;
+
+  /* ---------- 布局 ---------- */
+  --ew-layout-header-height: 64px;
+  --ew-layout-sider-width: 220px;
+  --ew-layout-sider-collapsed-width: 64px;
+
+  /* ---------- 文字 ---------- */
+  --ew-ink: #26221e;
+  --ew-ink-soft: #4a443e;
+  --ew-muted: #837a70;
+  --ew-on-accent: #fffdf8;
+
+  /* ---------- 背景 ---------- */
+  --ew-paper: #f6f2ea;
+  --ew-card: #fffdf8;
+  --ew-fill: #f2ece0;
+  --ew-fill-strong: #e7e1d6;
+
+  /* ---------- 描边 ---------- */
+  --ew-line: #e7e1d6;
+  --ew-line-strong: #d8cfc0;
+
+  /* ---------- 强调色 ---------- */
+  --ew-accent: #9a5b33;
+  --ew-accent-strong: #7d4523;
+  --ew-accent-soft: #f3e6da;
+
+  /* ---------- 语义色 ---------- */
+  --ew-ok: #2f7d5c;
+  --ew-ok-soft: #e4f1ea;
+  --ew-warn: #a9761d;
+  --ew-warn-soft: #fbf0d9;
+  --ew-danger: #b3382c;
+  --ew-danger-strong: #93291f;
+  --ew-danger-soft: #fbe7e4;
+
+  /* ---------- 遮罩 ---------- */
+  --ew-mask: rgba(38, 34, 30, 0.42);
+
+  /* ---------- 圆角 ---------- */
+  --ew-radius-sm: 4px;
+  --ew-radius-md: 8px;
+  --ew-radius-lg: 12px;
+  --ew-radius-full: 999px;
+
+  /* ---------- 阴影 ---------- */
+  --ew-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --ew-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --ew-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+
+  /* ---------- 控件高度 ---------- */
+  --ew-control-sm: 28px;
+  --ew-control-md: 36px;
+  --ew-control-lg: 44px;
+
+  /* ---------- 层级 ---------- */
+  --ew-z-sticky: 10;
+  --ew-z-popover: 900;
+  --ew-z-modal: 1000;
+  --ew-z-toast: 1100;
+}

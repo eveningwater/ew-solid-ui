@@ -1,0 +1,22 @@
+/* ===== BackTop（回到顶部） ===== */
+
+.ew-float-button.ew-back-top {
+  animation: ew-back-top-in 0.2s ease;
+}
+
+@keyframes ew-back-top-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ew-float-button.ew-back-top {
+    animation: none;
+  }
+}

@@ -1,0 +1,72 @@
+/* ===== Alert ===== */
+
+.ew-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ew-space-2);
+  padding: 10px 12px;
+  border: 1px solid var(--ew-line);
+  border-radius: var(--ew-radius-md);
+  background: var(--ew-card);
+  color: var(--ew-ink);
+  font-family: inherit;
+  font-size: var(--ew-font-size);
+  line-height: 1.6;
+}
+
+.ew-alert__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding-top: 2px;
+  color: var(--ew-accent);
+}
+
+.ew-alert--success .ew-alert__icon {
+  color: var(--ew-ok);
+}
+
+.ew-alert--warning .ew-alert__icon {
+  color: var(--ew-warn);
+}
+
+.ew-alert--error .ew-alert__icon {
+  color: var(--ew-danger);
+}
+
+.ew-alert__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.ew-alert__message {
+  font-weight: var(--ew-font-weight-medium);
+  word-break: break-word;
+}
+
+.ew-alert__description {
+  margin-top: 2px;
+  color: var(--ew-muted);
+  font-size: var(--ew-font-size-sm);
+}
+
+.ew-alert__action {
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.ew-alert__close.ewcp-button {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ew-muted);
+}
+
+.ew-alert__close.ewcp-button:hover {
+  border-color: transparent;
+  background: var(--ew-fill-strong);
+  color: var(--ew-ink);
+}

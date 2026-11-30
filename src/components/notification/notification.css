@@ -1,0 +1,101 @@
+/* ===== Notification（通知卡片） ===== */
+
+.ew-notifications {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: var(--ew-z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ew-space-3);
+  width: min(360px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.ew-notification {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ew-space-3);
+  box-sizing: border-box;
+  padding: var(--ew-space-3) var(--ew-space-4);
+  border: 1px solid var(--ew-line);
+  border-radius: var(--ew-radius-md);
+  background: var(--ew-card);
+  box-shadow: var(--ew-shadow-lg);
+  color: var(--ew-ink);
+  font-family: inherit;
+  font-size: var(--ew-font-size);
+  line-height: var(--ew-line-height);
+  pointer-events: auto;
+  animation: ew-notification-in 0.22s ease;
+}
+
+@keyframes ew-notification-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ew-notification {
+    animation: none;
+  }
+}
+
+.ew-notification__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  margin-top: 2px;
+}
+
+.ew-notification--success .ew-notification__icon {
+  color: var(--ew-ok);
+}
+
+.ew-notification--warning .ew-notification__icon {
+  color: var(--ew-warn);
+}
+
+.ew-notification--error .ew-notification__icon {
+  color: var(--ew-danger);
+}
+
+.ew-notification--info .ew-notification__icon {
+  color: var(--ew-accent);
+}
+
+.ew-notification__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--ew-space-1);
+  min-width: 0;
+}
+
+.ew-notification__title {
+  font-weight: var(--ew-font-weight-semibold);
+  line-height: 1.4;
+}
+
+.ew-notification__description {
+  color: var(--ew-muted);
+  font-size: var(--ew-font-size-sm);
+}
+
+.ew-notification__actions {
+  display: flex;
+  gap: var(--ew-space-2);
+  margin-top: var(--ew-space-1);
+}
+
+.ew-notification__close {
+  flex-shrink: 0;
+  border-color: transparent;
+  color: var(--ew-muted);
+}

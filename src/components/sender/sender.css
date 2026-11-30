@@ -1,0 +1,79 @@
+/* ===== Sender（消息输入框） ===== */
+
+.ew-sender {
+  --ew-chat-sender-bg: var(--ew-card);
+  --ew-chat-sender-border: var(--ew-line);
+  --ew-chat-sender-focus: var(--ew-accent);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ew-space-2);
+  box-sizing: border-box;
+  padding: var(--ew-space-2) var(--ew-space-3);
+  border: 1px solid var(--ew-chat-sender-border);
+  border-radius: var(--ew-radius-lg);
+  background: var(--ew-chat-sender-bg);
+  font-family: inherit;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.ew-sender:focus-within {
+  border-color: var(--ew-chat-sender-focus);
+  box-shadow: 0 0 0 3px var(--ew-accent-soft);
+}
+
+.ew-sender--disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ew-sender__header {
+  color: var(--ew-muted);
+  font-size: var(--ew-font-size-xs);
+}
+
+/* 输入区去掉 Field 自带的边框、内边距与焦点环，由外层统一承载 */
+.ew-sender .ew-field__control,
+.ew-sender .ew-field__control:focus-within {
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.ew-sender .ew-field__input {
+  padding: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: var(--ew-font-size);
+  line-height: var(--ew-line-height);
+}
+
+.ew-sender__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ew-space-2);
+}
+
+.ew-sender__tools,
+.ew-sender__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--ew-space-1);
+  min-width: 0;
+}
+
+.ew-sender__speech {
+  border-color: transparent;
+}
+
+.ew-sender__speech--active {
+  border-color: var(--ew-danger);
+  color: var(--ew-danger);
+}

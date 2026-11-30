@@ -1,0 +1,52 @@
+{
+  "name": "ew-solid-charts",
+  "version": "0.0.1",
+  "description": "Theme-aware Solid.js chart components built on ECharts",
+  "keywords": [
+    "solid-js",
+    "charts",
+    "echarts",
+    "visualization"
+  ],
+  "type": "module",
+  "license": "MIT",
+  "author": "eveningwater",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    },
+    "./styles.css": "./dist/charts.css",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsup && node scripts/copy-css.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "solid-js": "^1.9.0",
+    "echarts": "^5.5.0 || ^6.0.0"
+  },
+  "peerDependenciesMeta": {
+    "echarts": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "echarts": "^6.0.0",
+    "esbuild-plugin-solid": "^0.6.0",
+    "solid-js": "^1.9.5",
+    "tsup": "^8.3.5",
+    "typescript": "~5.7.2"
+  }
+}

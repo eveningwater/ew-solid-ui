@@ -1,0 +1,36 @@
+import { render } from '@solidjs/testing-library'
+import { Spin } from './Spin'
+
+describe('Spin', () => {
+  it('默认渲染加载指示器，并展示 tip 文案', () => {
+    const { getByRole, getByText } = render(() => <Spin tip="加载中…" />)
+    expect(getByRole('status')).toBeTruthy()
+    expect(getByText('加载中…')).toBeTruthy()
+  })
+
+  it('spinning 为 false 且无 children 时不渲染内容', () => {
+    const { container } = render(() => <Spin spinning={false} />)
+    expect(container.textContent).toBe('')
+    expect(container.querySelector('[role="status"]')).toBeNull()
+  })
+
+  it('包裹内容时渲染子节点并叠加遮罩', () => {
+    const { getByText, getByRole } = render(() => (
+      <Spin>
+        <span>列表内容</span>
+      </Spin>
+    ))
+    expect(getByText('列表内容')).toBeTruthy()
+    expect(getByRole('status')).toBeTruthy()
+  })
+
+  it('spinning 为 false 时包裹内容不出现加载状态', () => {
+    const { getByText, queryByRole } = render(() => (
+      <Spin spinning={false}>
+        <span>列表内容</span>
+      </Spin>
+    ))
+    expect(getByText('列表内容')).toBeTruthy()
+    expect(queryByRole('status')).toBeNull()
+  })
+})

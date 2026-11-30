@@ -1,0 +1,49 @@
+import { describe, expect, it, vi } from 'vitest'
+import { fireEvent, render } from '@solidjs/testing-library'
+import { Tabs, type TabItem } from './Tabs'
+
+const items: TabItem[] = [
+  { key: 'overview', label: '概览', children: '概览面板内容' },
+  { key: 'api', label: 'API', children: 'API 面板内容' },
+]
+
+describe('Tabs', () => {
+  it('默认选中第一个标签并渲染对应面板', () => {
+    const { getAllByRole, getByRole } = render(() => <Tabs items={items} />)
+
+    const tabs = getAllByRole('tab')
+    expect(tabs).toHaveLength(2)
+    expect(tabs[0].getAttribute('aria-selected')).toBe('true')
+    expect(getByRole('tabpanel').textContent).toBe('概览面板内容')
+    expect(getByRole('tabpanel').getAttribute('aria-labelledby')).toBe(tabs[0].id)
+  })
+
+  it('点击其它标签切换面板并触发 onChange', () => {
+    const onChange = vi.fn()
+    const { getAllByRole, getByRole } = render(() => <Tabs items={items} onChange={onChange} />)
+
+    fireEvent.click(getAllByRole('tab')[1])
+
+    expect(onChange).toHaveBeenCalledWith('api')
+    expect(getAllByRole('tab')[1].getAttribute('aria-selected')).toBe('true')
+    expect(getByRole('tabpanel').textContent).toBe('API 面板内容')
+  })
+
+  it('disabled 的标签不可用', () => {
+    const { getByRole } = render(() => (
+      <Tabs items={[...items, { key: 'disabled', label: '禁用', disabled: true }]} />
+    ))
+
+    const disabledTab = getByRole('tab', { name: '禁用' })
+    expect(disabledTab).toHaveProperty('disabled', true)
+  })
+
+  it('受控 activeKey 决定选中项', () => {
+    const { getAllByRole, getByRole } = render(() => (
+      <Tabs items={items} activeKey="api" />
+    ))
+
+    expect(getAllByRole('tab')[1].getAttribute('aria-selected')).toBe('true')
+    expect(getByRole('tabpanel').textContent).toBe('API 面板内容')
+  })
+})

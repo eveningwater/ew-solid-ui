@@ -1,0 +1,227 @@
+/* ===== Carousel（轮播） ===== */
+
+.ew-carousel {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--ew-radius-md);
+  background: var(--ew-fill);
+  font-family: inherit;
+}
+
+.ew-carousel__viewport {
+  position: relative;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.ew-carousel__track {
+  display: grid;
+  grid-template-areas: 'stack';
+}
+
+.ew-carousel__slide {
+  grid-area: stack;
+  min-width: 0;
+}
+
+/* ---------- 滑动效果 ---------- */
+
+.ew-carousel--slide .ew-carousel__slide {
+  will-change: transform;
+  touch-action: pan-y;
+  transition:
+    transform var(--ew-carousel-duration, 450ms) ease,
+    opacity var(--ew-carousel-duration, 450ms) ease;
+}
+
+.ew-carousel--slide .ew-carousel__viewport {
+  cursor: grab;
+}
+
+.ew-carousel--dragging .ew-carousel__viewport {
+  cursor: grabbing;
+}
+
+.ew-carousel--dragging .ew-carousel__slide {
+  transition: none;
+  user-select: none;
+}
+
+/* ---------- 渐隐效果 ---------- */
+
+.ew-carousel--fade .ew-carousel__slide {
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--ew-carousel-duration, 450ms) ease;
+}
+
+.ew-carousel--fade .ew-carousel__slide--prev {
+  z-index: 1;
+}
+
+.ew-carousel--fade .ew-carousel__slide--active {
+  z-index: 2;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ---------- 3D 效果 ---------- */
+
+.ew-carousel--3d .ew-carousel__viewport {
+  perspective: 1200px;
+}
+
+.ew-carousel--3d .ew-carousel__track {
+  transform-style: preserve-3d;
+}
+
+.ew-carousel--3d .ew-carousel__slide {
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(0) scale(0.6);
+  transform-origin: center;
+  transition:
+    transform var(--ew-carousel-duration, 450ms) ease,
+    opacity var(--ew-carousel-duration, 450ms) ease;
+  backface-visibility: hidden;
+}
+
+.ew-carousel--3d .ew-carousel__slide--prev {
+  z-index: 2;
+  opacity: 0.5;
+  transform: translateX(-52%) rotateY(32deg) scale(0.86);
+}
+
+.ew-carousel--3d .ew-carousel__slide--next {
+  z-index: 2;
+  opacity: 0.5;
+  transform: translateX(52%) rotateY(-32deg) scale(0.86);
+}
+
+.ew-carousel--3d .ew-carousel__slide--active {
+  z-index: 3;
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(0) rotateY(0deg) scale(1);
+}
+
+/* ---------- 百叶窗效果 ---------- */
+
+.ew-carousel--blinds .ew-carousel__slide {
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ew-carousel--blinds .ew-carousel__slide--prev {
+  z-index: 1;
+  opacity: 1;
+}
+
+.ew-carousel--blinds .ew-carousel__slide--active {
+  z-index: 2;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ---------- 箭头与指示点 ---------- */
+
+.ew-carousel__arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 4;
+  border-color: var(--ew-line);
+  background: var(--ew-card);
+  box-shadow: var(--ew-shadow-sm);
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity 0.2s;
+}
+
+.ew-carousel:hover .ew-carousel__arrow,
+.ew-carousel__arrow:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .ew-carousel__arrow {
+    opacity: 1;
+  }
+}
+
+.ew-carousel__arrow--prev {
+  left: 12px;
+}
+
+.ew-carousel__arrow--next {
+  right: 12px;
+}
+
+.ew-carousel__dots {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  gap: 6px;
+}
+
+.ew-carousel--bottom .ew-carousel__dots {
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.ew-carousel--top .ew-carousel__dots {
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.ew-carousel--left .ew-carousel__dots,
+.ew-carousel--right .ew-carousel__dots {
+  top: 50%;
+  flex-direction: column;
+  transform: translateY(-50%);
+}
+
+.ew-carousel--left .ew-carousel__dots {
+  left: 10px;
+}
+
+.ew-carousel--right .ew-carousel__dots {
+  right: 10px;
+}
+
+.ew-carousel__dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: none;
+  border-radius: var(--ew-radius-full);
+  background: var(--ew-card);
+  opacity: 0.55;
+  cursor: pointer;
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+}
+
+.ew-carousel__dot--active {
+  background: var(--ew-accent);
+  opacity: 1;
+  transform: scale(1.25);
+}
+
+.ew-carousel__dot:focus-visible {
+  outline: 2px solid var(--ew-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ew-carousel__slide {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -1,0 +1,282 @@
+/* ===== Field（InputField / PasswordField / TextareaField） ===== */
+
+.ew-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  font-family: inherit;
+  font-size: var(--ew-font-size);
+  color: var(--ew-ink);
+}
+
+.ew-field--full {
+  width: 100%;
+}
+
+.ew-field__label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ew-ink-soft);
+}
+
+.ew-field--error .ew-field__label {
+  color: var(--ew-danger);
+}
+
+.ew-field--disabled .ew-field__label {
+  color: var(--ew-muted);
+}
+
+.ew-field__control {
+  display: flex;
+  align-items: stretch;
+  height: var(--ew-control-md);
+  border: 1px solid var(--ew-line);
+  border-radius: var(--ew-radius-sm);
+  background: var(--ew-card);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+  overflow: hidden;
+}
+
+.ew-field__control:focus-within {
+  border-color: var(--ew-accent);
+  box-shadow: 0 0 0 2px var(--ew-accent-soft);
+}
+
+.ew-field--error .ew-field__control {
+  border-color: var(--ew-danger);
+}
+
+.ew-field--error .ew-field__control:focus-within {
+  box-shadow: 0 0 0 2px var(--ew-danger-soft);
+}
+
+.ew-field--disabled .ew-field__control {
+  background: var(--ew-fill);
+  opacity: 0.75;
+  cursor: not-allowed;
+}
+
+.ew-field__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 12px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--ew-ink);
+  font-family: inherit;
+  font-size: inherit;
+  line-height: 1.4;
+}
+
+.ew-field__input::placeholder {
+  color: var(--ew-muted);
+}
+
+.ew-field__input:disabled {
+  cursor: not-allowed;
+}
+
+/* vendor Input 的宿主：让内部 input 填满字段外壳 */
+.ew-field__vendor-input {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+}
+
+.ew-field__vendor-input .ew-field__input {
+  width: 100%;
+}
+
+/* 焦点环由 .ew-field__control:focus-within 统一提供，去掉 vendor 的蓝色光晕 */
+.ew-field__vendor-input .ew-field__input:focus,
+.ew-field__vendor-input .ew-field__input:hover {
+  border: none;
+  box-shadow: none;
+}
+
+.ew-field__input::-webkit-outer-spin-button,
+.ew-field__input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.ew-field__prefix,
+.ew-field__suffix {
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  font-size: 12px;
+  color: var(--ew-muted);
+  background: var(--ew-fill);
+  border-left: 1px solid var(--ew-line);
+}
+
+.ew-field__prefix {
+  border-left: none;
+  border-right: 1px solid var(--ew-line);
+}
+
+/* ---------- 尺寸 ---------- */
+
+.ew-field--sm .ew-field__control {
+  height: var(--ew-control-sm);
+}
+
+.ew-field--sm .ew-field__input {
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.ew-field--sm .ew-field__label {
+  font-size: 12px;
+}
+
+.ew-field--lg .ew-field__control {
+  height: var(--ew-control-lg);
+}
+
+.ew-field--lg .ew-field__input {
+  padding: 0 14px;
+  font-size: 15px;
+}
+
+/* ---------- ghost 变体：只保留下划线 ---------- */
+
+.ew-field--ghost .ew-field__control {
+  height: auto;
+  border: none;
+  border-bottom: 1px solid var(--ew-line);
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.ew-field--ghost .ew-field__control:focus-within {
+  border-bottom-color: var(--ew-accent);
+  box-shadow: none;
+}
+
+.ew-field--ghost .ew-field__input {
+  padding: 6px 0;
+}
+
+/* ---------- Textarea ---------- */
+
+.ew-field--textarea .ew-field__control {
+  height: auto;
+  min-height: 80px;
+  padding: 8px 10px;
+  align-items: flex-start;
+}
+
+.ew-field__textarea {
+  height: auto;
+  min-height: 70px;
+  padding: 0;
+  line-height: 1.6;
+  resize: vertical;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.ew-field__textarea::-webkit-scrollbar {
+  width: 6px;
+}
+
+.ew-field__textarea::-webkit-scrollbar-thumb {
+  background: var(--ew-line-strong);
+  border-radius: 3px;
+}
+
+/* ---------- 反馈 ---------- */
+
+.ew-field__feedback {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 16px;
+  font-size: 12px;
+}
+
+.ew-field__feedback--error {
+  color: var(--ew-danger);
+}
+
+.ew-field__feedback--hint {
+  color: var(--ew-muted);
+}
+
+.ew-field__maxlen {
+  margin-left: auto;
+  color: var(--ew-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 密码 ---------- */
+
+.ew-password {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ew-field__password-toggle.ewcp-button {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 10px;
+  border: none;
+  border-left: 1px solid var(--ew-line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ew-muted);
+  font-size: 14px;
+}
+
+.ew-field__password-toggle.ewcp-button:hover {
+  border-color: var(--ew-line);
+  background: transparent;
+  color: var(--ew-ink);
+}
+
+.ew-field__password-strength {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--ew-muted);
+}
+
+.ew-field__strength-bar {
+  width: 28px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ew-line);
+  transition: background 0.15s;
+}
+
+.ew-field__strength-bar--filled[data-level='1'] {
+  background: var(--ew-danger);
+}
+
+.ew-field__strength-bar--filled[data-level='2'] {
+  background: var(--ew-warn);
+}
+
+.ew-field__strength-bar--filled[data-level='3'],
+.ew-field__strength-bar--filled[data-level='4'] {
+  background: var(--ew-ok);
+}
+
+.ew-field__strength-text {
+  margin-left: 4px;
+}

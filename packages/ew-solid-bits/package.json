@@ -1,0 +1,51 @@
+{
+  "name": "ew-solid-bits",
+  "version": "0.0.1",
+  "description": "Dependency-free, token-driven micro interaction components for Solid.js",
+  "keywords": [
+    "solid-js",
+    "animation",
+    "effects",
+    "micro-interactions"
+  ],
+  "type": "module",
+  "license": "MIT",
+  "author": "eveningwater",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    },
+    "./styles.css": "./dist/bits.css",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsup && node scripts/copy-css.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "solid-js": "^1.9.0",
+    "lottie-web": "^5.12.0"
+  },
+  "devDependencies": {
+    "esbuild-plugin-solid": "^0.6.0",
+    "solid-js": "^1.9.5",
+    "tsup": "^8.3.5",
+    "typescript": "~5.7.2"
+  },
+  "peerDependenciesMeta": {
+    "lottie-web": {
+      "optional": true
+    }
+  }
+}

@@ -1,0 +1,172 @@
+import { Show, createEffect, createSignal, onCleanup, onMount, splitProps, type JSX } from 'solid-js'
+import { Button } from '../button'
+import { Icon } from '../icon'
+import { useLocale } from '../../locale'
+import { cn } from '../../utils/cn'
+
+export interface LayoutProps {
+  /** 是否包含侧栏（横向排布） */
+  hasSider?: boolean
+  class?: string
+  style?: JSX.CSSProperties
+  children?: JSX.Element
+}
+
+export interface LayoutHeaderProps {
+  /** 头部高度，默认取 --ew-layout-header-height */
+  height?: string
+  class?: string
+  style?: JSX.CSSProperties
+  children?: JSX.Element
+}
+
+export interface LayoutSiderProps {
+  width?: number | string
+  collapsedWidth?: number
+  /** 受控折叠；不传时内部维护 */
+  collapsed?: boolean
+  collapsible?: boolean
+  onCollapse?: (collapsed: boolean) => void
+  theme?: 'light' | 'dark'
+  /** 低于该断点时自动折叠 */
+  breakpoint?: 'sm' | 'md' | 'lg'
+  class?: string
+  style?: JSX.CSSProperties
+  children?: JSX.Element
+}
+
+export interface LayoutContentProps {
+  class?: string
+  style?: JSX.CSSProperties
+  children?: JSX.Element
+}
+
+export interface LayoutFooterProps {
+  class?: string
+  style?: JSX.CSSProperties
+  children?: JSX.Element
+}
+
+const BREAKPOINTS = { sm: 639, md: 767, lg: 1023 }
+
+const toWidth = (value: number | string) => (typeof value === 'number' ? `${value}px` : value)
+
+/** 布局容器：纵向排列，hasSider 时与侧栏横向排列 */
+export function Layout(props: LayoutProps) {
+  const [local] = splitProps(props, ['hasSider', 'class', 'style', 'children'])
+  return (
+    <div
+      class={cn('ew-layout', local.hasSider && 'ew-layout--has-sider', local.class)}
+      style={local.style}
+    >
+      {local.children}
+    </div>
+  )
+}
+
+export function LayoutHeader(props: LayoutHeaderProps) {
+  const [local] = splitProps(props, ['height', 'class', 'style', 'children'])
+  return (
+    <header
+      class={cn('ew-layout__header', local.class)}
+      style={{ height: local.height, ...local.style }}
+    >
+      {local.children}
+    </header>
+  )
+}
+
+/** 侧栏：受控/非受控折叠、可折叠按钮，以及 breakpoint 自动折叠 */
+export function LayoutSider(props: LayoutSiderProps) {
+  const t = useLocale()
+  const [local] = splitProps(props, [
+    'width',
+    'collapsedWidth',
+    'collapsed',
+    'collapsible',
+    'onCollapse',
+    'theme',
+    'breakpoint',
+    'class',
+    'style',
+    'children',
+  ])
+
+  const [inner, setInner] = createSignal(local.collapsed ?? false)
+
+  const isCollapsed = () => local.collapsed ?? inner()
+
+  createEffect(() => {
+    if (local.collapsed !== undefined) setInner(local.collapsed)
+  })
+
+  onMount(() => {
+    const breakpoint = local.breakpoint
+    if (!breakpoint || typeof window === 'undefined') return
+    const query = window.matchMedia(`(max-width: ${BREAKPOINTS[breakpoint]}px)`)
+    const sync = () => {
+      if (!query.matches) return
+      setInner(true)
+      local.onCollapse?.(true)
+    }
+    sync()
+    query.addEventListener('change', sync)
+    onCleanup(() => query.removeEventListener('change', sync))
+  })
+
+  const toggle = () => {
+    const next = !isCollapsed()
+    setInner(next)
+    local.onCollapse?.(next)
+  }
+
+  return (
+    <aside
+      class={cn(
+        'ew-layout__sider',
+        isCollapsed() && 'ew-layout__sider--collapsed',
+        local.theme === 'dark' && 'ew-layout__sider--dark',
+        local.class,
+      )}
+      style={{
+        width: isCollapsed()
+          ? `${local.collapsedWidth ?? 64}px`
+          : toWidth(local.width ?? 'var(--ew-layout-sider-width)'),
+        ...local.style,
+      }}
+    >
+      <div class="ew-layout__sider-body">{local.children}</div>
+      <Show when={local.collapsible}>
+        <div class="ew-layout__sider-trigger">
+          <Button
+            variant="ghost"
+            size="sm"
+            block
+            aria-label={isCollapsed() ? t.layout.expand : t.layout.collapse}
+            onClick={toggle}
+          >
+            <Icon name={isCollapsed() ? 'chevron-right' : 'chevron-left'} size="sm" />
+          </Button>
+        </div>
+      </Show>
+    </aside>
+  )
+}
+
+export function LayoutContent(props: LayoutContentProps) {
+  const [local] = splitProps(props, ['class', 'style', 'children'])
+  return (
+    <main class={cn('ew-layout__content', local.class)} style={local.style}>
+      {local.children}
+    </main>
+  )
+}
+
+export function LayoutFooter(props: LayoutFooterProps) {
+  const [local] = splitProps(props, ['class', 'style', 'children'])
+  return (
+    <footer class={cn('ew-layout__footer', local.class)} style={local.style}>
+      {local.children}
+    </footer>
+  )
+}

@@ -1,0 +1,214 @@
+/* 示例页布局样式：只服务于文档演示，不属于组件库产物 */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--ew-paper);
+  color: var(--ew-ink);
+  font-family: var(--ew-font-sans);
+  font-size: var(--ew-font-size);
+  line-height: var(--ew-line-height);
+  -webkit-font-smoothing: antialiased;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+.demo {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 32px 20px 80px;
+}
+
+.demo-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--ew-line);
+  margin-bottom: 24px;
+}
+
+.demo-head h1 {
+  margin: 0;
+  font-size: 26px;
+  letter-spacing: 1px;
+}
+
+.demo-head p {
+  margin: 6px 0 0;
+  color: var(--ew-muted);
+  font-size: 13px;
+}
+
+.demo-themes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.demo-theme {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--ew-line);
+  border-radius: var(--ew-radius-full);
+  background: var(--ew-card);
+  color: var(--ew-ink-soft);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.demo-theme:hover {
+  border-color: var(--ew-accent);
+}
+
+.demo-theme[aria-pressed='true'] {
+  border-color: var(--ew-accent);
+  background: var(--ew-accent-soft);
+  color: var(--ew-accent-strong);
+}
+
+.demo-theme i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: block;
+}
+
+.demo-section {
+  padding: 20px;
+  border: 1px solid var(--ew-line);
+  border-radius: var(--ew-radius-lg);
+  background: var(--ew-card);
+  box-shadow: var(--ew-shadow-sm);
+  margin-bottom: 20px;
+}
+
+.demo-section > h2 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.demo-section > h2 span {
+  margin-left: 8px;
+  color: var(--ew-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.demo-note {
+  margin: 0 0 16px;
+  color: var(--ew-muted);
+  font-size: 12px;
+}
+
+.demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.demo-row:last-child {
+  margin-bottom: 0;
+}
+
+.demo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.demo-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.demo-table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.demo-code {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--ew-radius-md);
+  background: var(--ew-fill);
+  color: var(--ew-ink-soft);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.7;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+/* headless 自定义下拉：结构与样式完全由使用方实现 */
+.demo-hs {
+  position: relative;
+  width: 220px;
+}
+
+.demo-hs-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px dashed var(--ew-accent);
+  border-radius: var(--ew-radius-md);
+  background: var(--ew-accent-soft);
+  color: var(--ew-accent-strong);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.demo-hs-menu {
+  position: absolute;
+  top: 38px;
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  border: 1px solid var(--ew-line);
+  border-radius: var(--ew-radius-md);
+  background: var(--ew-card);
+  box-shadow: var(--ew-shadow-md);
+  z-index: var(--ew-z-popover);
+}
+
+.demo-hs-item {
+  padding: 8px 12px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.demo-hs-item[aria-selected='true'] {
+  color: var(--ew-accent-strong);
+  font-weight: 600;
+  background: var(--ew-accent-soft);
+}
+
+.demo-foot {
+  margin-top: 32px;
+  color: var(--ew-muted);
+  font-size: 12px;
+  text-align: center;
+}

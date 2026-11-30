@@ -1,0 +1,49 @@
+/* ==========================================================================
+ * ew-color-picker 主题变量桥接（手写，不随 vendor:css 生成）
+ *
+ * vendor 组件统一读取 --ewcp-* 变量，这里全部指向本库的 --ew-* 令牌。
+ * 因为值是 var() 引用，5 套主题（含墨夜深色）切换时无需重新声明。
+ * 必须放在 vendor CSS 之后、组件 CSS 之前。
+ * ========================================================================== */
+
+:root,
+.ewcp-scope {
+  /* 主色与语义色 */
+  --ewcp-color-primary: var(--ew-accent);
+  --ewcp-color-primary-hover: var(--ew-accent-strong);
+  --ewcp-color-danger: var(--ew-danger);
+  --ewcp-color-success: var(--ew-ok);
+  --ewcp-color-warning: var(--ew-warn);
+  --ewcp-color-info: var(--ew-muted);
+
+  /* 文字 */
+  --ewcp-color-text: var(--ew-ink);
+  --ewcp-color-text-secondary: var(--ew-ink-soft);
+  --ewcp-color-text-tertiary: var(--ew-muted);
+  --ewcp-color-text-disabled: var(--ew-muted);
+
+  /* 描边 */
+  --ewcp-color-border: var(--ew-line-strong);
+  --ewcp-color-border-light: var(--ew-line);
+  --ewcp-color-border-hover: var(--ew-line-strong);
+  --ewcp-color-border-focus: var(--ew-accent);
+
+  /* 背景 */
+  --ewcp-color-bg: var(--ew-card);
+  --ewcp-color-bg-secondary: var(--ew-fill);
+  --ewcp-color-bg-hover: var(--ew-fill);
+  --ewcp-color-bg-disabled: var(--ew-fill);
+
+  /* 复选框 */
+  --ewcp-color-checkbox-border: var(--ew-line-strong);
+  --ewcp-color-checkbox-disabled-bg: var(--ew-fill);
+  --ewcp-color-checkbox-disabled-checked: var(--ew-line-strong);
+
+  /* 圆角、阴影、层级 */
+  --ewcp-radius-sm: var(--ew-radius-sm);
+  --ewcp-radius-md: var(--ew-radius-md);
+  --ewcp-radius-lg: var(--ew-radius-lg);
+  --ewcp-shadow-popper: var(--ew-shadow-lg);
+  --ewcp-z-popper: var(--ew-z-popover);
+  --ewcp-z-tooltip: var(--ew-z-toast);
+}

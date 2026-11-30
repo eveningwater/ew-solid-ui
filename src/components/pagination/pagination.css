@@ -1,0 +1,55 @@
+/* ===== Pagination ===== */
+
+.ew-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 14px 4px 2px;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.ew-pagination__info {
+  margin-right: auto;
+  color: var(--ew-muted);
+}
+
+/* 基于 Button（.ew-btn）组合，这里只覆盖分页需要的方形尺寸 */
+.ew-pagination__btn {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  font-size: 13px;
+}
+
+.ew-pagination__ellipsis {
+  min-width: 24px;
+  text-align: center;
+  color: var(--ew-muted);
+}
+
+/* 每页条数切换器 */
+.ew-pagination__size {
+  width: 108px;
+  flex: none;
+}
+
+/* 快速跳页 */
+.ew-pagination__jumper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ew-muted);
+  white-space: nowrap;
+}
+
+.ew-pagination__jump-input {
+  width: 60px;
+  flex: none;
+}
+
+.ew-pagination__jump-input .ew-field__input {
+  text-align: center;
+}

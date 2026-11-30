@@ -1,0 +1,90 @@
+/* ===== Menu ===== */
+
+.ew-menu {
+  font-family: inherit;
+  font-size: var(--ew-font-size);
+  color: var(--ew-ink);
+}
+
+.ew-menu__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ew-menu--horizontal .ew-menu__list {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--ew-space-1);
+}
+
+.ew-menu__list--nested {
+  margin-top: 2px;
+}
+
+.ew-menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--ew-space-2);
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--ew-radius-sm);
+  background: transparent;
+  color: var(--ew-ink);
+  font-family: inherit;
+  font-size: var(--ew-font-size);
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.ew-menu__item:hover:not(:disabled) {
+  background: var(--ew-fill);
+}
+
+.ew-menu__item:focus-visible {
+  outline: 2px solid var(--ew-accent);
+  outline-offset: -2px;
+}
+
+.ew-menu__item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ew-menu__item--active {
+  background: var(--ew-accent-soft);
+  color: var(--ew-accent-strong);
+  font-weight: var(--ew-font-weight-medium);
+}
+
+.ew-menu__icon,
+.ew-menu__label {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.ew-menu__label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ew-menu__arrow {
+  display: inline-flex;
+  color: var(--ew-muted);
+  transition: transform 0.15s;
+}
+
+.ew-menu__item--open .ew-menu__arrow {
+  transform: rotate(90deg);
+}

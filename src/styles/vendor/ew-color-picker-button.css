@@ -1,0 +1,135 @@
+/* ==========================================================================
+ * ew-color-picker 样式（自动生成，请勿手改）
+ * 来源：@ew-color-picker/style/dist/{button.css}
+ * 变换：.ew- → .ewcp-；:root → .ewcp-scope
+ * 重新生成：pnpm vendor:css
+ * ========================================================================== */
+
+/* ---------- @ew-color-picker/style/dist/button.css ---------- */
+.ewcp-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 15px;
+  box-sizing: border-box;
+  border: 1px solid var(--ewcp-color-border, #dcdfe6);
+  border-radius: var(--btn-radius, 4px);
+  background: var(--ewcp-color-bg, #fff);
+  color: var(--ewcp-color-text-secondary, #606266);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+  transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+}
+
+.ewcp-button:hover {
+  border-color: var(--ewcp-color-primary, #4096ef);
+  color: var(--ewcp-color-primary, #4096ef);
+}
+
+.ewcp-button--primary {
+  border-color: var(--ewcp-color-primary, #4096ef);
+  background: var(--ewcp-color-primary, #4096ef);
+  color: var(--ewcp-color-bg, #fff);
+}
+
+.ewcp-button--primary:hover {
+  border-color: var(--ewcp-color-primary-hover, #66b1ff);
+  background: var(--ewcp-color-primary-hover, #66b1ff);
+  color: var(--ewcp-color-bg, #fff);
+}
+
+.ewcp-button--danger {
+  border-color: var(--ewcp-color-danger, #f56c6c);
+  background: var(--ewcp-color-danger, #f56c6c);
+  color: var(--ewcp-color-bg, #fff);
+}
+
+.ewcp-button--danger:hover {
+  border-color: #f78989;
+  background: #f78989;
+  color: var(--ewcp-color-bg, #fff);
+}
+
+.ewcp-button--text {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ewcp-color-primary, #4096ef);
+}
+
+.ewcp-button--text:hover {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ewcp-color-primary-hover, #66b1ff);
+}
+
+.ewcp-button--ghost {
+  border-color: var(--ewcp-color-primary, #4096ef);
+  background: transparent;
+  color: var(--ewcp-color-primary, #4096ef);
+}
+
+.ewcp-button--ghost:hover {
+  border-color: var(--ewcp-color-primary, #4096ef);
+  background: rgba(64, 150, 239, 0.08);
+  color: var(--ewcp-color-primary, #4096ef);
+}
+
+.ewcp-button--link {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ewcp-color-primary, #4096ef);
+  text-decoration: none;
+}
+
+.ewcp-button--link:hover {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ewcp-color-primary-hover, #66b1ff);
+  text-decoration: underline;
+}
+
+a.ewcp-button {
+  text-decoration: none;
+}
+
+a.ewcp-button--disabled {
+  pointer-events: none;
+}
+
+.ewcp-button--small {
+  height: 28px;
+  padding: 0 11px;
+  font-size: 12px;
+}
+
+.ewcp-button--large {
+  height: 36px;
+  padding: 0 19px;
+  font-size: 14px;
+}
+
+.ewcp-button--block {
+  display: flex;
+  width: 100%;
+}
+
+.ewcp-button:disabled,
+.ewcp-button--disabled {
+  border-color: var(--ewcp-color-border-light, #e4e7ed);
+  background: var(--ewcp-color-bg-disabled, #f5f7fa);
+  color: var(--ewcp-color-text-disabled, #c0c4cc);
+  cursor: not-allowed;
+}
+
+.ewcp-button--primary:disabled,
+.ewcp-button--danger:disabled {
+  border-color: #a0cfff;
+  background: #a0cfff;
+  color: var(--ewcp-color-bg, #fff);
+}

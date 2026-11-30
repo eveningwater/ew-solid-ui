@@ -1,0 +1,376 @@
+/* ==========================================================================
+ * Bits（动效小品）：只用 --ew-* 令牌，全部尊重 prefers-reduced-motion
+ * ========================================================================== */
+
+/* ---------- 扫光文字 ---------- */
+
+.ew-shiny-text {
+  display: inline-block;
+  color: transparent;
+  background-image: linear-gradient(
+    110deg,
+    var(--ew-ink) 0%,
+    var(--ew-ink) 38%,
+    var(--ew-accent) 50%,
+    var(--ew-ink) 62%,
+    var(--ew-ink) 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: ew-shiny-text var(--ew-shiny-duration, 3s) linear infinite;
+}
+
+.ew-shiny-text--static {
+  color: var(--ew-ink);
+  background: none;
+  animation: none;
+}
+
+@keyframes ew-shiny-text {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -120% 0;
+  }
+}
+
+/* ---------- 渐变文字 ---------- */
+
+.ew-gradient-text {
+  display: inline-block;
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* ---------- 跑马灯 ---------- */
+
+.ew-marquee {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.ew-marquee__track {
+  display: flex;
+  width: max-content;
+  animation: ew-marquee var(--ew-marquee-duration, 18s) linear infinite;
+}
+
+.ew-marquee--reverse .ew-marquee__track {
+  animation-direction: reverse;
+}
+
+.ew-marquee--pausable:hover .ew-marquee__track {
+  animation-play-state: paused;
+}
+
+.ew-marquee__group {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--ew-marquee-gap, 32px);
+  padding-right: var(--ew-marquee-gap, 32px);
+}
+
+@keyframes ew-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ---------- 聚光灯卡片 ---------- */
+
+.ew-spotlight {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--ew-line);
+  border-radius: var(--ew-radius-lg);
+  background: var(--ew-spot-surface, var(--ew-card));
+  isolation: isolate;
+}
+
+.ew-spotlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    var(--ew-spot-radius, 220px) circle at var(--ew-spot-x, 50%) var(--ew-spot-y, 50%),
+    var(--ew-spot-color, var(--ew-accent)),
+    transparent 70%
+  );
+  transition: opacity 0.3s ease;
+}
+
+.ew-spotlight:hover::before {
+  opacity: 0.16;
+}
+
+.ew-spotlight__inner {
+  position: relative;
+  z-index: 1;
+  padding: var(--ew-space-4, 16px);
+}
+
+/* ---------- 数字滚动 ---------- */
+
+.ew-count-up {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 打字机 ---------- */
+
+.ew-typewriter {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.ew-typewriter__cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  align-self: center;
+  background: var(--ew-accent);
+  animation: ew-typewriter-cursor 1s steps(1) infinite;
+}
+
+@keyframes ew-typewriter-cursor {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ew-shiny-text,
+  .ew-marquee__track,
+  .ew-typewriter__cursor {
+    animation: none;
+  }
+
+  .ew-shiny-text {
+    color: var(--ew-ink);
+    background: none;
+  }
+}
+
+/* ==========================================================================
+ * 动态背景：Aurora / DotGrid / GridBeams / ParticleField
+ * ========================================================================== */
+
+.ew-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ew-bg--fixed {
+  position: fixed;
+}
+
+/* ---------- 极光 ---------- */
+
+.ew-aurora__blob {
+  position: absolute;
+  width: 46%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  opacity: 0.5;
+  filter: blur(var(--ew-aurora-blur, 70px));
+  animation: ew-aurora-drift var(--ew-aurora-speed, 20s) ease-in-out infinite;
+  will-change: transform;
+}
+
+.ew-aurora__blob--a {
+  top: -18%;
+  left: -12%;
+  background: radial-gradient(closest-side, var(--ew-aurora-c1, var(--ew-accent)), transparent 72%);
+}
+
+.ew-aurora__blob--b {
+  top: 6%;
+  right: -16%;
+  background: radial-gradient(closest-side, var(--ew-aurora-c2, var(--ew-ok)), transparent 72%);
+  animation-duration: calc(var(--ew-aurora-speed, 20s) * 1.25);
+  animation-delay: -4s;
+}
+
+.ew-aurora__blob--c {
+  bottom: -26%;
+  left: 22%;
+  background: radial-gradient(closest-side, var(--ew-aurora-c3, var(--ew-warn)), transparent 72%);
+  animation-duration: calc(var(--ew-aurora-speed, 20s) * 0.85);
+  animation-delay: -9s;
+}
+
+@keyframes ew-aurora-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(8%, -6%, 0) scale(1.08);
+  }
+  66% {
+    transform: translate3d(-6%, 5%, 0) scale(0.96);
+  }
+}
+
+/* ---------- 点阵光晕 ---------- */
+
+.ew-dot-grid__base,
+.ew-dot-grid__glow {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    circle,
+    currentColor var(--ew-dot-radius, 1.2px),
+    transparent calc(var(--ew-dot-radius, 1.2px) + 0.8px)
+  );
+  background-size: var(--ew-dot-size, 26px) var(--ew-dot-size, 26px);
+}
+
+.ew-dot-grid__base {
+  color: var(--ew-line-strong);
+  opacity: 0.55;
+}
+
+.ew-dot-grid__glow {
+  color: var(--ew-dot-color, var(--ew-accent));
+  opacity: 1;
+  mask-image: radial-gradient(
+    var(--ew-dot-glow-radius, 240px) circle at var(--ew-dot-x, 50%) var(--ew-dot-y, 40%),
+    #000 0%,
+    transparent 72%
+  );
+  -webkit-mask-image: radial-gradient(
+    var(--ew-dot-glow-radius, 240px) circle at var(--ew-dot-x, 50%) var(--ew-dot-y, 40%),
+    #000 0%,
+    transparent 72%
+  );
+}
+
+/* ---------- 网格光束 ---------- */
+
+.ew-grid-beams {
+  background-image:
+    linear-gradient(to right, var(--ew-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--ew-line) 1px, transparent 1px);
+  background-size: var(--ew-grid-cell, 48px) var(--ew-grid-cell, 48px);
+  mask-image: radial-gradient(120% 110% at 50% 0%, #000 32%, transparent 80%);
+  -webkit-mask-image: radial-gradient(120% 110% at 50% 0%, #000 32%, transparent 80%);
+}
+
+.ew-grid-beams__beam {
+  position: absolute;
+  top: -30%;
+  bottom: -30%;
+  width: 34%;
+  background: linear-gradient(90deg, transparent, var(--ew-beam-color), transparent);
+  filter: blur(28px);
+  animation: ew-beam-sweep var(--ew-beam-speed, 14s) linear infinite;
+  will-change: transform;
+}
+
+.ew-grid-beams__beam--b {
+  width: 18%;
+  opacity: 0.65;
+  animation-delay: calc(var(--ew-beam-speed, 14s) / -2);
+}
+
+@keyframes ew-beam-sweep {
+  from {
+    transform: rotate(16deg) translateX(-160%);
+  }
+  to {
+    transform: rotate(16deg) translateX(380%);
+  }
+}
+
+/* ---------- 粒子星网 ---------- */
+
+.ew-particle__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ew-aurora__blob,
+  .ew-grid-beams__beam {
+    animation: none;
+  }
+}
+
+/* ---------- Lottie ---------- */
+
+.ew-lottie {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+.ew-lottie > svg,
+.ew-lottie > canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* ---------- 边框流光 ---------- */
+
+@property --ew-border-beam-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.ew-border-beam {
+  position: relative;
+  border-radius: 12px;
+}
+
+.ew-border-beam__ring {
+  position: absolute;
+  inset: 0;
+  padding: var(--ew-border-beam-width, 1px);
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--ew-border-beam-angle, 0deg),
+    transparent 0deg,
+    transparent calc(360deg - var(--ew-border-beam-span, 120deg) * 2),
+    var(--ew-border-beam-color, var(--ew-accent)) calc(360deg - var(--ew-border-beam-span, 120deg)),
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: ew-border-beam-spin var(--ew-border-beam-duration, 6s) linear infinite;
+}
+
+@keyframes ew-border-beam-spin {
+  to {
+    --ew-border-beam-angle: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ew-border-beam__ring {
+    animation: none;
+  }
+}

@@ -1,0 +1,51 @@
+import type { JSX } from 'solid-js'
+
+export type Lang = 'zh' | 'en'
+export type DocGroup =
+  | 'guide'
+  | 'basic'
+  | 'layout'
+  | 'form'
+  | 'data'
+  | 'charts'
+  | 'bits'
+  | 'pro'
+  | 'feedback'
+  | 'ai'
+  | 'media'
+
+export interface Localized {
+  zh: string
+  en: string
+}
+
+export interface PropRow {
+  name: string
+  type: string
+  default?: string
+  desc: Localized
+}
+
+/** 一个示例区块：标题 + 可运行示例 + 对应源码 */
+export interface DocDemo {
+  title: Localized
+  desc?: Localized
+  demo: () => JSX.Element
+  code: string
+}
+
+export interface DocEntry {
+  id: string
+  group: DocGroup
+  name: Localized
+  desc: Localized
+  /** 展示在「代码」区块的示例源码 */
+  code: string
+  /** 可运行的示例；纯指南页不需要 */
+  demo?: () => JSX.Element
+  /** 额外的示例区块，按顺序渲染在基础示例之后 */
+  demos?: DocDemo[]
+  props?: PropRow[]
+}
+
+export const pick = (value: Localized, lang: Lang): string => value[lang]

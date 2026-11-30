@@ -1,0 +1,51 @@
+/* ===== Grid（Row / Col） ===== */
+
+.ew-row {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+
+.ew-col {
+  position: relative;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  min-width: 0;
+  width: calc(var(--ew-col-span, 12) / 12 * 100%);
+  margin-left: calc(var(--ew-col-offset, 0) / 12 * 100%);
+  padding: calc(var(--ew-row-gutter-y, 0px) / 2) calc(var(--ew-row-gutter-x, 0px) / 2);
+}
+
+.ew-col[data-xs] {
+  width: calc(var(--ew-col-xs-span, var(--ew-col-span, 12)) / 12 * 100%);
+  margin-left: calc(var(--ew-col-xs-offset, var(--ew-col-offset, 0)) / 12 * 100%);
+}
+
+@media (min-width: 640px) {
+  .ew-col[data-sm] {
+    width: calc(var(--ew-col-sm-span, var(--ew-col-span, 12)) / 12 * 100%);
+    margin-left: calc(var(--ew-col-sm-offset, var(--ew-col-offset, 0)) / 12 * 100%);
+  }
+}
+
+@media (min-width: 768px) {
+  .ew-col[data-md] {
+    width: calc(var(--ew-col-md-span, var(--ew-col-span, 12)) / 12 * 100%);
+    margin-left: calc(var(--ew-col-md-offset, var(--ew-col-offset, 0)) / 12 * 100%);
+  }
+}
+
+@media (min-width: 1024px) {
+  .ew-col[data-lg] {
+    width: calc(var(--ew-col-lg-span, var(--ew-col-span, 12)) / 12 * 100%);
+    margin-left: calc(var(--ew-col-lg-offset, var(--ew-col-offset, 0)) / 12 * 100%);
+  }
+}
+
+@media (min-width: 1280px) {
+  .ew-col[data-xl] {
+    width: calc(var(--ew-col-xl-span, var(--ew-col-span, 12)) / 12 * 100%);
+    margin-left: calc(var(--ew-col-xl-offset, var(--ew-col-offset, 0)) / 12 * 100%);
+  }
+}

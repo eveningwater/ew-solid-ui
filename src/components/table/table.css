@@ -1,0 +1,60 @@
+/* ===== DataTable（纯 PC 表格） ===== */
+
+.ew-table {
+  width: 100%;
+  font-family: inherit;
+  font-size: var(--ew-font-size);
+  color: var(--ew-ink);
+}
+
+.ew-table__scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.ew-table__table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+}
+
+.ew-table__th {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--ew-line);
+  background: var(--ew-fill);
+  color: var(--ew-muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ew-table__td {
+  padding: 12px;
+  border-bottom: 1px solid var(--ew-line);
+  vertical-align: middle;
+}
+
+.ew-table__row:last-child .ew-table__td {
+  border-bottom: none;
+}
+
+.ew-table__row:hover .ew-table__td {
+  background: var(--ew-fill);
+}
+
+.ew-table__check {
+  width: 36px;
+  vertical-align: middle;
+}
+
+.ew-table__loading,
+.ew-table__empty {
+  padding: 32px 12px;
+  color: var(--ew-muted);
+  font-size: var(--ew-font-size);
+  text-align: center;
+}
+
+.ew-table__loading {
+  padding: 40px 12px;
+}

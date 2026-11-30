@@ -1,0 +1,105 @@
+/* ===== Tag ===== */
+
+.ew-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--ew-line);
+  border-radius: var(--ew-radius-sm);
+  background: var(--ew-fill);
+  color: var(--ew-ink-soft);
+  font-family: inherit;
+  font-size: var(--ew-font-size-xs);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.ew-tag--sm {
+  height: 20px;
+  padding: 0 6px;
+}
+
+.ew-tag__content {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ew-tag--primary {
+  border-color: transparent;
+  background: var(--ew-accent-soft);
+  color: var(--ew-accent-strong);
+}
+
+.ew-tag--success {
+  border-color: transparent;
+  background: var(--ew-ok-soft);
+  color: var(--ew-ok);
+}
+
+.ew-tag--warning {
+  border-color: transparent;
+  background: var(--ew-warn-soft);
+  color: var(--ew-warn);
+}
+
+.ew-tag--danger {
+  border-color: transparent;
+  background: var(--ew-danger-soft);
+  color: var(--ew-danger);
+}
+
+/* ---------- 可选中 ---------- */
+
+.ew-tag--checkable {
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+
+.ew-tag--checkable:hover {
+  border-color: var(--ew-accent);
+  color: var(--ew-accent-strong);
+}
+
+.ew-tag--checkable:focus-visible {
+  outline: 2px solid var(--ew-accent);
+  outline-offset: 2px;
+}
+
+.ew-tag--checked {
+  border-color: transparent;
+  background: var(--ew-accent);
+  color: var(--ew-on-accent);
+}
+
+.ew-tag--checked:hover {
+  background: var(--ew-accent-strong);
+  color: var(--ew-on-accent);
+}
+
+/* ---------- 关闭按钮 ---------- */
+
+.ew-tag__close.ewcp-button {
+  width: 14px;
+  height: 14px;
+  margin-right: -2px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  opacity: 0.6;
+}
+
+.ew-tag__close.ewcp-button:hover {
+  border-color: transparent;
+  background: rgb(0 0 0 / 10%);
+  color: inherit;
+  opacity: 1;
+}
