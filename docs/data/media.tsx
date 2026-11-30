@@ -1,5 +1,5 @@
 import { For, createSignal } from 'solid-js'
-import { AudioPlayer, Button, Text, VideoPlayer, toast } from 'ew-solid-ui'
+import { AudioPlayer, Button, SharePoster, Text, VideoPlayer, toast } from 'ew-solid-ui'
 import type { DocEntry } from '../types'
 import { useDocT } from '../demo-i18n'
 
@@ -265,6 +265,123 @@ function AudioPlayerModeDemo() {
   )
 }
 
+/* ---------------- SharePoster ---------------- */
+
+function SharePosterDemo() {
+  const t = useDocT()
+
+  return (
+    <div class="doc-col" style={{ 'max-width': '480px' }}>
+      <SharePoster
+        title={t('How a component library keeps its style', '组件库如何保持风格一致')}
+        subtitle={t('Tokens, composition and copy', '令牌、组合与文案')}
+        description={t(
+          'Every surface is built from the same tokens: paper, ink, accent and line. Compose components instead of rewriting markup, and keep copy in the locale pack.',
+          '所有界面都来自同一套令牌：纸色、墨色、强调色与描边。组合现有组件而不是重写结构，文案统一交给语言包。',
+        )}
+        tags={[t('Design tokens', '设计令牌'), t('Composition', '组合'), t('i18n', '国际化')]}
+        meta={t('2026-11-30 · 5 min read', '2026-11-30 · 阅读 5 分钟')}
+        brand={t('EW Solid UI', 'EW Solid UI')}
+        footer={t('Generated with ew-solid-ui', '由 ew-solid-ui 生成')}
+        copyright="© EW Solid UI"
+        url="https://example.com/share"
+      />
+      <Text type="secondary">
+        {t(
+          'Click the button to draw a 1080 × 1440 poster on canvas, preview it in an overlay, then download the PNG.',
+          '点击按钮即在 Canvas 上绘制 1080 × 1440 海报，浮层中预览，并可下载 PNG。',
+        )}
+      </Text>
+      <div class="doc-note">
+        {t(
+          'Colors and fonts fall back to the --ew-* tokens, so the poster follows the current theme. Pass url to add a QR code card, and use onGenerated / onError for your own flows.',
+          '配色与字体回退到 --ew-* 令牌，海报跟随当前主题；传入 url 会绘制二维码卡，可用 onGenerated / onError 接入自己的流程。',
+        )}
+      </div>
+    </div>
+  )
+}
+
+function SharePosterActionsDemo() {
+  const t = useDocT()
+
+  return (
+    <div class="doc-col" style={{ 'max-width': '480px' }}>
+      <SharePoster
+        title={t('Customize the preview footer', '自定义预览浮层底部')}
+        subtitle={t('actions render prop', 'actions 渲染函数')}
+        brand="EW Solid UI"
+        url="https://example.com/share"
+        actions={({ download, close }) => (
+          <>
+            <Button variant="primary" onClick={download}>
+              {t('Download PNG', '下载 PNG')}
+            </Button>
+            <Button onClick={close}>{t('Later', '稍后再说')}</Button>
+          </>
+        )}
+      />
+      <Text type="secondary">
+        {t(
+          'The actions render prop receives download, close and the generated canvas, so the footer can hold any buttons.',
+          'actions 会拿到 download、close 与已生成的 canvas，底部可以换成任意按钮组合。',
+        )}
+      </Text>
+    </div>
+  )
+}
+
+function SharePosterDialogDemo() {
+  const t = useDocT()
+
+  return (
+    <div class="doc-col" style={{ 'max-width': '480px' }}>
+      <SharePoster
+        title={t('Fully custom preview layer', '完全自定义预览浮层')}
+        subtitle={t('dialog render prop', 'dialog 渲染函数')}
+        brand="EW Solid UI"
+        url="https://example.com/share"
+        dialog={({ preview, download, close, posterTitle }) => (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={posterTitle}
+            style={{
+              display: 'flex',
+              'flex-direction': 'column',
+              gap: '12px',
+              width: 'min(420px, 100%)',
+              'max-height': '82vh',
+              padding: '16px',
+              overflow: 'auto',
+              background: 'var(--ew-card)',
+              'border-radius': 'var(--ew-radius-lg)',
+              'box-shadow': 'var(--ew-shadow-lg)',
+            }}
+          >
+            <div style={{ display: 'flex', 'align-items': 'center', 'justify-content': 'space-between' }}>
+              <strong>{posterTitle}</strong>
+              <Button size="sm" variant="text" onClick={close}>
+                {t('Close', '关闭')}
+              </Button>
+            </div>
+            <img src={preview} alt="" style={{ width: '100%', 'border-radius': 'var(--ew-radius-md)' }} />
+            <Button variant="primary" onClick={download}>
+              {t('Save PNG', '保存 PNG')}
+            </Button>
+          </div>
+        )}
+      />
+      <Text type="secondary">
+        {t(
+          'The dialog render prop replaces the whole layer; the mask and Esc handling stay in the component.',
+          'dialog 会替换整个浮层内容，遮罩与 Esc 关闭仍由组件处理。',
+        )}
+      </Text>
+    </div>
+  )
+}
+
 export const mediaEntries: DocEntry[] = [
   {
     id: 'video-player',
@@ -464,6 +581,86 @@ const [trackLog, setTrackLog] = createSignal('No track change yet')
       { name: 'onReady', type: '(player: AudioPlayerInstance | null) => void', desc: { zh: '拿到实例调用 play / next / select 等', en: 'Instance for play / next / select' } },
       { name: 'onPlay / onPause / onEnded', type: '() => void', desc: { zh: '播放事件', en: 'Playback events' } },
       { name: 'onTrackChange', type: '(index: number, track: AudioTrack) => void', desc: { zh: '切歌回调', en: 'Track change callback' } },
+    ],
+  },
+  {
+    id: 'share-poster',
+    group: 'media',
+    name: { zh: 'SharePoster 分享海报', en: 'SharePoster' },
+    badge: { zh: '0.0.4 新增', en: 'New in 0.0.4' },
+    desc: {
+      zh: 'Canvas 绘制 1080 × 1440 分享海报：标题、摘要、标签、元信息与二维码卡，配色跟随 --ew-* 令牌，支持浮层预览与 PNG 下载。',
+      en: 'Draws a 1080 × 1440 share poster on canvas (title, excerpt, tags, meta, QR card) with --ew-* tokens, overlay preview and PNG download.',
+    },
+    demo: () => <SharePosterDemo />,
+    code: `import { SharePoster } from 'ew-solid-ui'
+
+<SharePoster
+  title="How a component library keeps its style"
+  subtitle="Tokens, composition and copy"
+  description="Every surface is built from the same tokens."
+  tags={['Design tokens', 'Composition', 'i18n']}
+  meta="2026-11-30 · 5 min read"
+  brand="EW Solid UI"
+  footer="Generated with ew-solid-ui"
+  copyright="© EW Solid UI"
+  url="https://example.com/share"
+/>`,
+    demos: [
+      {
+        title: { zh: '自定义底部操作', en: 'Custom footer actions' },
+        desc: {
+          zh: 'actions 渲染函数拿到 download / close / canvas，可替换默认的「下载图片 + 关闭」。',
+          en: 'The actions render prop receives download / close / canvas, replacing the default download + close buttons.',
+        },
+        demo: () => <SharePosterActionsDemo />,
+        code: `import { Button, SharePoster } from 'ew-solid-ui'
+
+<SharePoster
+  title="Customize the preview footer"
+  url="https://example.com/share"
+  actions={({ download, close }) => (
+    <>
+      <Button variant="primary" onClick={download}>Download PNG</Button>
+      <Button onClick={close}>Later</Button>
+    </>
+  )}
+/>`,
+      },
+      {
+        title: { zh: '自定义整个浮层', en: 'Custom dialog layer' },
+        desc: {
+          zh: 'dialog 渲染函数替换浮层里的全部内容，遮罩与 Esc 关闭仍由组件处理。',
+          en: 'The dialog render prop replaces the whole layer while the component still owns the mask and Esc handling.',
+        },
+        demo: () => <SharePosterDialogDemo />,
+        code: `import { Button, SharePoster } from 'ew-solid-ui'
+
+<SharePoster
+  title="Fully custom preview layer"
+  url="https://example.com/share"
+  dialog={({ preview, download, close, posterTitle }) => (
+    <div role="dialog" aria-modal="true" aria-label={posterTitle}>
+      <strong>{posterTitle}</strong>
+      <button onClick={close}>Close</button>
+      <img src={preview} alt="" />
+      <Button variant="primary" onClick={download}>Save PNG</Button>
+    </div>
+  )}
+/>`,
+      },
+    ],
+    props: [
+      { name: 'title / subtitle / description', type: 'string', desc: { zh: '标题（最多 3 行）、副标题与摘要（最多 4 行）', en: 'Title (max 3 lines), subtitle and excerpt (max 4 lines)' } },
+      { name: 'tags / meta', type: 'string[] / string', desc: { zh: '标签 chips（最多 4 个）与元信息', en: 'Tag chips (max 4) and meta line' } },
+      { name: 'brand / brandMark', type: 'string', desc: { zh: '页眉品牌与方标，缺省取品牌首字', en: 'Header brand and mark; defaults to the first character' } },
+      { name: 'footer / copyright', type: 'string', desc: { zh: '页脚左右两段文案', en: 'Footer left and right text' } },
+      { name: 'url', type: 'string', desc: { zh: '有值时绘制二维码卡，链接自动加上来源参数', en: 'Draws the QR card and appends share params' } },
+      { name: 'width / height / colors / fontFamily', type: 'number / Partial<PosterColors> / string', default: '1080 / 1440', desc: { zh: '尺寸与视觉覆盖项', en: 'Size and visual overrides' } },
+      { name: 'trigger / filename / class', type: '(generate) => JSX.Element / string / string', desc: { zh: '自定义触发器（拿到 generate 自行渲染按钮）、下载文件名与根类名', en: 'Custom trigger receiving generate, download name and root class' } },
+      { name: 'actions', type: '(actions: SharePosterActions) => JSX.Element', desc: { zh: '自定义预览浮层底部操作区，拿到 download / close / canvas', en: 'Custom preview footer receiving download / close / canvas' } },
+      { name: 'dialog', type: '(context: SharePosterDialogContext) => JSX.Element', desc: { zh: '自定义整个浮层内容，拿到 preview / canvas / download / close / title / posterTitle', en: 'Custom dialog content receiving preview / canvas / download / close / title / posterTitle' } },
+      { name: 'onGenerated / onError', type: '(canvas) => void / (error: unknown) => void', desc: { zh: '生成成功 / 失败回调', en: 'Success / failure callbacks' } },
     ],
   },
 ]

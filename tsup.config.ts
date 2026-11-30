@@ -84,6 +84,8 @@ const componentEntries = [
   'masonry',
   'qrcode',
   'tour',
+  'slider-captcha',
+  'share-poster',
 ]
 
 export default defineConfig({

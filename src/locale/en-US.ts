@@ -134,6 +134,25 @@ export const enUS: LocaleMessages = {
   qrcode: {
     failed: 'Failed to generate QR code',
   },
+  sliderCaptcha: {
+    label: 'Slider captcha',
+    handle: 'Drag the slider',
+    hint: 'Drag right to line up the puzzle piece',
+    loading: 'Loading…',
+    failed: 'Failed to load',
+    refresh: 'Refresh',
+  },
+  sharePoster: {
+    trigger: 'Create share poster',
+    generating: 'Generating…',
+    title: 'Share poster',
+    preview: 'Share poster preview',
+    download: 'Download image',
+    close: 'Close',
+    failed: 'Failed to create the poster',
+    scan: 'Scan to open',
+    scanHint: 'Long press or scan the QR code, or share this poster with a friend',
+  },
   tour: {
     prev: 'Previous',
     next: 'Next',

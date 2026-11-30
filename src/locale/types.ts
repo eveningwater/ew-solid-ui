@@ -133,6 +133,31 @@ export interface LocaleMessages {
   qrcode: {
     failed: string
   }
+  sliderCaptcha: {
+    /** 验证区域的名称 */
+    label: string
+    /** 滑轨的可访问名称 */
+    handle: string
+    /** 滑轨中的操作提示 */
+    hint: string
+    loading: string
+    failed: string
+    refresh: string
+  }
+  sharePoster: {
+    /** 默认触发器文案 */
+    trigger: string
+    generating: string
+    /** 预览层标题与可访问名称 */
+    title: string
+    preview: string
+    download: string
+    close: string
+    failed: string
+    /** 二维码卡文案 */
+    scan: string
+    scanHint: string
+  }
   tour: {
     prev: string
     next: string

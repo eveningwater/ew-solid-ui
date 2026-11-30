@@ -22,6 +22,7 @@ import {
   Rate,
   Select,
   Slider,
+  SliderCaptcha,
   Switch,
   Text,
   TextareaField,
@@ -36,6 +37,7 @@ import {
   type DateRangeValue,
   type DateTimeRangeValue,
   type SelectOption,
+  type SliderCaptchaResult,
   type TimeRangeValue,
   type UploadFileItem,
 } from 'ew-solid-ui'
@@ -1852,6 +1854,69 @@ function MentionsDemo() {
   )
 }
 
+/* ---------------- SliderCaptcha ---------------- */
+
+const svgDataUrl = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+
+/** 演示原图：内联 SVG 的山景，组件会从这张图上抠出拼图块并留下缺口 */
+const CAPTCHA_IMAGE = svgDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="280" height="150" viewBox="0 0 280 150">
+  <defs>
+    <linearGradient id="captcha-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f3e6da"/>
+      <stop offset="1" stop-color="#d8cfc0"/>
+    </linearGradient>
+  </defs>
+  <rect width="280" height="150" fill="url(#captcha-sky)"/>
+  <circle cx="224" cy="42" r="22" fill="#9a5b33" opacity="0.32"/>
+  <path d="M0 118 L58 72 L104 106 L150 62 L206 112 L280 78 V150 H0 Z" fill="#7d4523" opacity="0.32"/>
+  <path d="M0 134 L70 100 L132 128 L196 96 L280 124 V150 H0 Z" fill="#4a443e" opacity="0.26"/>
+</svg>`)
+
+function SliderCaptchaDemo() {
+  const t = useDocT()
+  return (
+    <div class="doc-col">
+      <SliderCaptcha src={CAPTCHA_IMAGE} token="demo-token" />
+      <Text type="secondary">
+        {t(
+          'Pass one image and the component cuts the puzzle piece out of it, leaving a gap behind; refresh makes a new random gap.',
+          '传一张图，组件会从图上抠出拼图块并在原位留下缺口；点击换图会随机生成新的缺口位置。',
+        )}
+      </Text>
+    </div>
+  )
+}
+
+function SliderCaptchaResultDemo() {
+  const t = useDocT()
+  const [result, setResult] = createSignal<SliderCaptchaResult | null>(null)
+
+  return (
+    <div class="doc-col">
+      <SliderCaptcha
+        src={CAPTCHA_IMAGE}
+        token="demo-token"
+        onFinish={setResult}
+        onRefresh={() => setResult(null)}
+      />
+      <Text type="secondary">
+        {result()
+          ? t(
+              `x = ${result()!.x} · max = ${result()!.max} · token = ${result()!.token}`,
+              `x = ${result()!.x} · max = ${result()!.max} · token = ${result()!.token}`,
+            )
+          : t('Drag the slider and release to see the result.', '拖动滑块后松手，这里会显示回传结果。')}
+      </Text>
+      <div class="doc-note">
+        {t(
+          'onFinish only fires on release, then the captcha locks itself; click refresh to reload and reset the offset.',
+          'onFinish 只在松手时触发，之后组件自动锁定；点击「换一张」重新加载并复位偏移。',
+        )}
+      </div>
+    </div>
+  )
+}
+
 export const formEntries: DocEntry[] = [
   {
     id: 'tree-select',
@@ -3423,6 +3488,56 @@ const [text, setText] = createSignal('Notified @alice to handle it')
       { name: 'rows', type: 'number', default: '3', desc: { zh: '文本域行数', en: 'Textarea rows' } },
       { name: 'onSelect', type: '(item: MentionItem, value: string) => void', desc: { zh: '选中成员后回调', en: 'Called after picking a member' } },
       { name: 'placeholder / disabled', type: 'string / boolean', desc: { zh: '占位与禁用', en: 'Placeholder and disabled' } },
+    ],
+  },
+  {
+    id: 'slider-captcha',
+    group: 'form',
+    name: { zh: 'SliderCaptcha 滑块验证', en: 'SliderCaptcha' },
+    badge: { zh: '0.0.4 新增', en: 'New in 0.0.4' },
+    desc: {
+      zh: 'Pointer Events 拖动拼图块完成验证，松手后锁定并回传偏移量；只需传一张原图，组件会自动抠出拼图块并留下缺口，也支持异步挑战与禁用态。',
+      en: 'Drag the puzzle piece with Pointer Events; release to lock and report the offset. Pass a single image and the component cuts out the piece with a gap behind it; async challenges and a disabled state are supported too.',
+    },
+    demo: () => <SliderCaptchaDemo />,
+    code: `import { SliderCaptcha } from 'ew-solid-ui'
+
+<SliderCaptcha
+  src="/captcha-bg.jpg"
+  onFinish={result => console.log(result.x, result.max)}
+/>`,
+    demos: [
+      {
+        title: { zh: '松手回传结果', en: 'Report the result on release' },
+        desc: {
+          zh: '拖动过程中只更新偏移，松手时才调用 onFinish；之后组件锁定，点击换图重新加载并复位。',
+          en: 'Dragging only updates the offset; onFinish fires on release. The captcha then locks until refresh reloads and resets it.',
+        },
+        demo: () => <SliderCaptchaResultDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { SliderCaptcha, Text, type SliderCaptchaResult } from 'ew-solid-ui'
+
+const [result, setResult] = createSignal<SliderCaptchaResult | null>(null)
+
+<SliderCaptcha
+  src="/captcha-bg.jpg"
+  onFinish={setResult}
+  onRefresh={() => setResult(null)}
+/>
+<Text type="secondary">
+  {result() ? \`x = \${result()!.x} · max = \${result()!.max}\` : 'Drag and release to see the result.'}
+</Text>`,
+      },
+    ],
+    props: [
+      { name: 'load', type: '() => Promise<SliderCaptchaChallenge>', desc: { zh: '异步获取挑战（由后端出图），换图时重新调用', en: 'Async challenge loader from your backend, re-called on refresh' } },
+      { name: 'src', type: 'string', desc: { zh: '原图：组件自动抠出拼图块并留下缺口，适合没有后端出图的场景', en: 'Source image; the component cuts out the piece and leaves a gap, for setups without backend rendering' } },
+      { name: 'background / piece', type: 'string', desc: { zh: '直接提供已处理好的背景图与拼图块', en: 'Provide a pre-rendered background and piece' } },
+      { name: 'targetY / token', type: 'number / string', desc: { zh: '拼图块初始顶部偏移 / 业务标识', en: 'Initial top offset / business token' } },
+      { name: 'width / height / pieceSize', type: 'number', default: '280 / 150 / 50', desc: { zh: '尺寸与拼图块边长', en: 'Sizes and piece edge' } },
+      { name: 'disabled', type: 'boolean', desc: { zh: '禁用拖动', en: 'Disable dragging' } },
+      { name: 'onFinish', type: '(result: SliderCaptchaResult) => void', desc: { zh: '松手回调，x 为拼图块左侧偏移', en: 'Release callback, x is the piece offset' } },
+      { name: 'onRefresh', type: '() => void', desc: { zh: '点击换图时的额外回调', en: 'Extra callback when refreshing' } },
     ],
   },
 ]

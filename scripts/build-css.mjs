@@ -89,6 +89,8 @@ const componentNames = [
   'masonry',
   'qrcode',
   'tour',
+  'slider-captcha',
+  'share-poster',
 ]
 
 const tokenFiles = ['tokens.css', 'themes.css']

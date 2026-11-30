@@ -41,6 +41,7 @@ export * from './components/slider'
 export * from './components/rate'
 export * from './components/input-otp'
 export * from './components/mentions'
+export * from './components/slider-captcha'
 
 /* 导航 */
 export * from './components/tabs'
@@ -101,6 +102,7 @@ export * from './components/suggestion'
 /* 媒体 */
 export * from './components/video-player'
 export * from './components/audio-player'
+export * from './components/share-poster'
 
 /* 主题 */
 export * from './theme'

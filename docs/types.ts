@@ -39,6 +39,8 @@ export interface DocEntry {
   group: DocGroup
   name: Localized
   desc: Localized
+  /** 版本标记，例如「0.0.4 新增」，渲染在标题旁 */
+  badge?: Localized
   /** 展示在「代码」区块的示例源码 */
   code: string
   /** 可运行的示例；纯指南页不需要 */

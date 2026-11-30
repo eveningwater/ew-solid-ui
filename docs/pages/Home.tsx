@@ -1,4 +1,4 @@
-import { For, createSignal } from 'solid-js'
+import { For, Show, createSignal } from 'solid-js'
 import {
   Button,
   CodeBlock,
@@ -443,7 +443,12 @@ export function ComponentsGallery(props: { lang: Lang }) {
                 <For each={list}>
                   {entry => (
                     <a class="doc-gallery__card" href={`#/${props.lang}/${entry.id}`}>
-                      <span class="doc-gallery__name">{pick(entry.name, props.lang)}</span>
+                      <span class="doc-gallery__name">
+                        {pick(entry.name, props.lang)}
+                        <Show when={entry.badge}>
+                          {badge => <span class="doc-badge">{pick(badge(), props.lang)}</span>}
+                        </Show>
+                      </span>
                       <span class="doc-gallery__desc">{pick(entry.desc, props.lang)}</span>
                     </a>
                   )}

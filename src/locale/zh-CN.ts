@@ -134,6 +134,25 @@ export const zhCN: LocaleMessages = {
   qrcode: {
     failed: '二维码生成失败',
   },
+  sliderCaptcha: {
+    label: '滑块验证',
+    handle: '拖动滑块',
+    hint: '向右拖动滑块，使拼图对齐',
+    loading: '加载中…',
+    failed: '加载失败',
+    refresh: '换一张',
+  },
+  sharePoster: {
+    trigger: '生成分享海报',
+    generating: '生成中…',
+    title: '分享海报',
+    preview: '分享海报预览',
+    download: '下载图片',
+    close: '关闭',
+    failed: '海报生成失败',
+    scan: '扫码查看',
+    scanHint: '长按识别二维码，或把这张海报分享给朋友',
+  },
   tour: {
     prev: '上一步',
     next: '下一步',

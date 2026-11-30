@@ -245,6 +245,24 @@ pre {
   letter-spacing: -0.01em;
 }
 
+.doc-page__headline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.doc-badge {
+  padding: 2px 8px;
+  border: 1px solid var(--ew-accent);
+  border-radius: 999px;
+  color: var(--ew-accent);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
 .doc-page h2 {
   margin: 34px 0 12px;
   font-size: 18px;
@@ -539,6 +557,10 @@ pre {
 }
 
 .doc-gallery__name {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
   font-size: 14px;
   font-weight: 600;
 }

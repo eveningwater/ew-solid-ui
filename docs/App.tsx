@@ -64,7 +64,12 @@ function ComponentPage(props: { entry: DocEntry; lang: Lang }) {
 
   return (
     <div class="doc-page">
-      <h1>{pick(props.entry.name, props.lang)}</h1>
+      <div class="doc-page__headline">
+        <h1>{pick(props.entry.name, props.lang)}</h1>
+        <Show when={props.entry.badge}>
+          {badge => <span class="doc-badge">{pick(badge(), props.lang)}</span>}
+        </Show>
+      </div>
       <p class="doc-lead">{pick(props.entry.desc, props.lang)}</p>
 
       <For each={sections()}>
