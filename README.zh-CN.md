@@ -4,7 +4,7 @@
 
 夕水前端组件库：**Solid.js + TypeScript + 原生 CSS（CSS 变量驱动主题）**，一套完整的组件体系。
 
-- 81 个基础组件，覆盖表单、数据展示、导航、反馈、AI 对话与媒体
+- 91 个基础组件，覆盖表单、数据展示、导航、反馈、AI 对话与媒体
 - 配套扩展包：`ew-solid-pro`（ProTable / ProForm / ProLayout / JsonSchemaForm 等）、`ew-solid-bits`（动效与动态背景）、`ew-solid-charts`（ECharts 图表）、`ew-solid-ui-admin`（一站式后台方案）
 - 零业务依赖，可独立发布到 npm
 - 统一设计令牌、统一 `ew-` 类命名空间

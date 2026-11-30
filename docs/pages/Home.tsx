@@ -21,6 +21,11 @@ import {
   Typewriter,
 } from 'ew-solid-bits'
 import { entries, navGroups } from '../registry'
+import type { DocGroup } from '../types'
+
+/** 基础组件数：不含 charts / bits / pro 三个扩展包 */
+const CORE_GROUPS: DocGroup[] = ['basic', 'layout', 'form', 'data', 'feedback', 'ai', 'media']
+const coreCount = entries.filter(entry => CORE_GROUPS.includes(entry.group)).length
 import { ConsoleIllustration } from '../components/ConsoleIllustration'
 import { DocSearch } from '../components/DocSearch'
 import { pick, type Lang } from '../types'
@@ -30,7 +35,7 @@ const COPY = {
   zh: {
     eyebrow: `v${VERSION} · Solid.js · TypeScript`,
     sub: '一套完整的 Solid.js 组件库',
-    desc: `${entries.length} 个开箱即用的基础组件，另有 ProComponents、bits 动效与 charts 图表；5 套主题、内置中英文文案、零 CSS-in-JS 运行时。按需引入，类型完整，键盘与读屏友好。`,
+    desc: `${coreCount} 个开箱即用的基础组件，另有 ProComponents、bits 动效与 charts 图表；5 套主题、内置中英文文案、零 CSS-in-JS 运行时。按需引入，类型完整，键盘与读屏友好。`,
     start: '开始使用',
     docs: '查看文档',
     install: '安装',
@@ -52,7 +57,7 @@ const COPY = {
   en: {
     eyebrow: `v${VERSION} · Solid.js · TypeScript`,
     sub: 'A complete component library for Solid.js',
-    desc: `${entries.length} production-ready core components, plus ProComponents, bits effects and ECharts charts — 5 themes, built-in zh/en copy and no CSS-in-JS runtime. Tree-shakeable, fully typed, keyboard and screen-reader friendly.`,
+    desc: `${coreCount} production-ready core components, plus ProComponents, bits effects and ECharts charts — 5 themes, built-in zh/en copy and no CSS-in-JS runtime. Tree-shakeable, fully typed, keyboard and screen-reader friendly.`,
     start: 'Get started',
     docs: 'Read the docs',
     install: 'Install',
@@ -251,7 +256,7 @@ export function Home(props: { lang: Lang }) {
 
           <div class="doc-home__stats landing__stats">
             <div class="doc-home__stat">
-              <b>{entries.length}</b>
+              <b>{coreCount}</b>
               <span>{props.lang === 'zh' ? '组件' : 'Components'}</span>
             </div>
             <div class="doc-home__stat">
@@ -324,7 +329,7 @@ export function Home(props: { lang: Lang }) {
             <div class="landing__bit">
               <span class="landing__bit-label">CountUp</span>
               <b class="landing__count">
-                <CountUp value={entries.length} duration={1400} />
+                <CountUp value={coreCount} duration={1400} />
               </b>
               <span class="landing__bit-text">
                 {props.lang === 'zh' ? '个组件' : 'components'}
