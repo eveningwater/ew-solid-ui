@@ -125,11 +125,11 @@
   "dependencies": {
     "@ew-color-picker/button": "^2.0.18",
     "@ew-color-picker/checkbox": "^2.0.18",
-    "@ew-color-picker/core": "^2.0.16",
+    "@ew-color-picker/core": "^2.0.18",
     "@ew-color-picker/input": "^2.0.18",
     "@ew-color-picker/input-number": "^2.0.18",
     "@ew-color-picker/select": "^2.0.18",
-    "@ew-color-picker/style": "^2.0.16",
+    "@ew-color-picker/style": "^2.0.18",
     "@ew-color-picker/tooltip": "^2.0.18",
     "@ew-color-picker/utils": "^2.0.18",
     "ew-audio-player": "^0.0.1",

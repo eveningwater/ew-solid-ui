@@ -15,8 +15,8 @@ importers:
         specifier: ^2.0.18
         version: 2.0.18
       '@ew-color-picker/core':
-        specifier: ^2.0.16
-        version: 2.0.16
+        specifier: ^2.0.18
+        version: 2.0.18
       '@ew-color-picker/input':
         specifier: ^2.0.18
         version: 2.0.18
@@ -27,26 +27,26 @@ importers:
         specifier: ^2.0.18
         version: 2.0.18
       '@ew-color-picker/style':
-        specifier: ^2.0.16
-        version: 2.0.16
+        specifier: ^2.0.18
+        version: 2.0.18
       '@ew-color-picker/tooltip':
         specifier: ^2.0.18
-        version: 2.0.18(@ew-color-picker/core@2.0.16)
+        version: 2.0.18(@ew-color-picker/core@2.0.18)
       '@ew-color-picker/utils':
         specifier: ^2.0.18
-        version: 2.0.18(@ew-color-picker/core@2.0.16)
+        version: 2.0.18(@ew-color-picker/core@2.0.18)
       ew-audio-player:
         specifier: ^0.0.1
         version: 0.0.1
       ew-auto-image:
         specifier: ^0.0.1
-        version: 0.0.1(@ew-color-picker/utils@2.0.18(@ew-color-picker/core@2.0.16))
+        version: 0.0.1(@ew-color-picker/utils@2.0.18(@ew-color-picker/core@2.0.18))
       ew-color-picker:
         specifier: ^2.0.18
         version: 2.0.18
       ew-message:
         specifier: ^0.1.10
-        version: 0.1.10(@ew-color-picker/core@2.0.16)
+        version: 0.1.10(@ew-color-picker/core@2.0.18)
       ew-responsive-store:
         specifier: ^0.0.5
         version: 0.0.5(solid-js@1.9.20)
@@ -55,7 +55,7 @@ importers:
         version: 0.0.5
       ew-viewer:
         specifier: ^0.0.1
-        version: 0.0.1(@ew-color-picker/utils@2.0.18(@ew-color-picker/core@2.0.16))
+        version: 0.0.1(@ew-color-picker/utils@2.0.18(@ew-color-picker/core@2.0.18))
       highlight.js:
         specifier: ^11.12.0
         version: 11.12.0
@@ -640,9 +640,6 @@ packages:
   '@ew-color-picker/copy-color@2.0.18':
     resolution: {integrity: sha512-WDo+V6XJQdUen2Y08ywGoNMbjLqM9Tg/b5O6ZGCC3wKp19JbIHE2s8hpmfHY+kf65tl+L/xsXiBpF3WCLUp0NQ==}
 
-  '@ew-color-picker/core@2.0.16':
-    resolution: {integrity: sha512-lmwo0NGarZuKRjEAZkDhpS2CIm8agvN9przkzjy92LfTFGZ8mKaAj5qyWMTStOsc3ccVxoRcOz5MftJZ23/WGg==}
-
   '@ew-color-picker/core@2.0.18':
     resolution: {integrity: sha512-9Efa4Ab4J74w+5udZNjQjGNvLcA8tihHiCMibj3MEzvgflIeTLfTYFs6m9wNOXazjLgoxjeiDzDi94AoFk9xhA==}
 
@@ -672,9 +669,6 @@ packages:
 
   '@ew-color-picker/select@2.0.18':
     resolution: {integrity: sha512-PMjlrSgo5aus/bCist/0g4+45OchPeyu+7azWbMSsn+pHfr6Wwd6X92520S+pWY80ZFJ/dUlNWlVPo0cC0Q2DA==}
-
-  '@ew-color-picker/style@2.0.16':
-    resolution: {integrity: sha512-KINCVYVdplFeFSH20Fa9bwpgJwHGhHLF/kgn5LXqVqgpiIdvyJH5gtDwnltLdj9z51BwWWQTk7zocT5Xh/oFTQ==}
 
   '@ew-color-picker/style@2.0.18':
     resolution: {integrity: sha512-S1qmgFlJsqqjyRqjsK6mbb5J+3TQeZD+EJgyvuSS8P8ItLiuBqB9uuhoIBqGiRYUEDBycECpwRqoqd659yyMCg==}
@@ -2143,10 +2137,6 @@ snapshots:
       '@ew-color-picker/core': 2.0.18
       '@ew-color-picker/utils': 2.0.18(@ew-color-picker/core@2.0.18)
 
-  '@ew-color-picker/core@2.0.16':
-    dependencies:
-      '@ew-color-picker/utils': 2.0.18(@ew-color-picker/core@2.0.16)
-
   '@ew-color-picker/core@2.0.18':
     dependencies:
       '@ew-color-picker/utils': 2.0.18(@ew-color-picker/core@2.0.18)
@@ -2216,15 +2206,7 @@ snapshots:
       '@ew-color-picker/tooltip': 2.0.18(@ew-color-picker/core@2.0.18)
       '@ew-color-picker/utils': 2.0.18(@ew-color-picker/core@2.0.18)
 
-  '@ew-color-picker/style@2.0.16': {}
-
   '@ew-color-picker/style@2.0.18': {}
-
-  '@ew-color-picker/tooltip@2.0.18(@ew-color-picker/core@2.0.16)':
-    dependencies:
-      '@ew-color-picker/utils': 2.0.18(@ew-color-picker/core@2.0.16)
-    transitivePeerDependencies:
-      - '@ew-color-picker/core'
 
   '@ew-color-picker/tooltip@2.0.18(@ew-color-picker/core@2.0.18)':
     dependencies:
@@ -2232,13 +2214,9 @@ snapshots:
     transitivePeerDependencies:
       - '@ew-color-picker/core'
 
-  '@ew-color-picker/utils@2.0.16(@ew-color-picker/core@2.0.16)':
+  '@ew-color-picker/utils@2.0.16(@ew-color-picker/core@2.0.18)':
     optionalDependencies:
-      '@ew-color-picker/core': 2.0.16
-
-  '@ew-color-picker/utils@2.0.18(@ew-color-picker/core@2.0.16)':
-    optionalDependencies:
-      '@ew-color-picker/core': 2.0.16
+      '@ew-color-picker/core': 2.0.18
 
   '@ew-color-picker/utils@2.0.18(@ew-color-picker/core@2.0.18)':
     optionalDependencies:
@@ -2666,18 +2644,18 @@ snapshots:
 
   ew-audio-player@0.0.1: {}
 
-  ew-auto-image@0.0.1(@ew-color-picker/utils@2.0.18(@ew-color-picker/core@2.0.16)):
+  ew-auto-image@0.0.1(@ew-color-picker/utils@2.0.18(@ew-color-picker/core@2.0.18)):
     dependencies:
-      '@ew-color-picker/utils': 2.0.18(@ew-color-picker/core@2.0.16)
+      '@ew-color-picker/utils': 2.0.18(@ew-color-picker/core@2.0.18)
 
   ew-color-picker@2.0.18:
     dependencies:
       '@ew-color-picker/ew-color-picker': 2.0.18
       '@ew-color-picker/style': 2.0.18
 
-  ew-message@0.1.10(@ew-color-picker/core@2.0.16):
+  ew-message@0.1.10(@ew-color-picker/core@2.0.18):
     dependencies:
-      '@ew-color-picker/utils': 2.0.16(@ew-color-picker/core@2.0.16)
+      '@ew-color-picker/utils': 2.0.16(@ew-color-picker/core@2.0.18)
     transitivePeerDependencies:
       - '@ew-color-picker/core'
 
@@ -2689,9 +2667,9 @@ snapshots:
     dependencies:
       hls.js: 1.7.4
 
-  ew-viewer@0.0.1(@ew-color-picker/utils@2.0.18(@ew-color-picker/core@2.0.16)):
+  ew-viewer@0.0.1(@ew-color-picker/utils@2.0.18(@ew-color-picker/core@2.0.18)):
     dependencies:
-      '@ew-color-picker/utils': 2.0.18(@ew-color-picker/core@2.0.16)
+      '@ew-color-picker/utils': 2.0.18(@ew-color-picker/core@2.0.18)
 
   expect-type@1.4.0: {}
 
