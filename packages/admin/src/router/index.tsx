@@ -41,6 +41,8 @@ export interface AdminRouterProps {
   loginExtra?: JSX.Element
   /** 透传给 AdminLayout 的属性（导航、面包屑、页签由路由接管） */
   layout?: Omit<AdminLayoutProps, 'navItems' | 'selectedKey' | 'breadcrumb' | 'children'>
+  /** 部署在子路径时传入路由前缀，例如 /ew-solid-ui/admin/ */
+  base?: string
 }
 
 function renderRouteComponent(route: AdminRoute, auth: Auth): RouteDefinition {
@@ -241,7 +243,7 @@ export function AdminRouter(props: AdminRouterProps) {
     return result
   })
 
-  return <Router>{definitions()}</Router>
+  return <Router base={props.base}>{definitions()}</Router>
 }
 
 export {

@@ -9,7 +9,13 @@ const repoRoot = fileURLToPath(new URL('../..', import.meta.url))
 /** 本地示例：直接复用 workspace 源码，无需先构建 */
 export default defineConfig({
   root: fileURLToPath(new URL('./playground', import.meta.url)),
+  // 部署到子路径时用 ADMIN_DEMO_BASE 指定，例如 /ew-solid-ui/admin/；本地开发保持根路径
+  base: process.env.ADMIN_DEMO_BASE ?? '/',
   plugins: [solid()],
+  build: {
+    outDir: fileURLToPath(new URL('../../admin-dist', import.meta.url)),
+    emptyOutDir: true,
+  },
   resolve: {
     alias: [
       {

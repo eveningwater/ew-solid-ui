@@ -1,3 +1,5 @@
+/// <reference types="vite/client" />
+
 import { Show, createSignal } from 'solid-js'
 import { render } from 'solid-js/web'
 import { useNavigate, useParams } from '@solidjs/router'
@@ -572,6 +574,7 @@ render(
               <AdminRouter
                 routes={routes}
                 auth={auth}
+                base={import.meta.env.BASE_URL}
                 homePath="/dashboard"
                 loginExtra={
                   <span>{t('演示账号：admin / 123456', 'Demo account: admin / 123456')}</span>

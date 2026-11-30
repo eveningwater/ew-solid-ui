@@ -1,6 +1,7 @@
 node_modules
 dist
 examples-dist
+admin-dist
 docs-dist
 tsup.config.bundled_*.mjs
 *.log

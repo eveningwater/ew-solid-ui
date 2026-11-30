@@ -13,6 +13,7 @@ import {
   useLocale,
   useTheme,
   zhCN,
+  type IconName,
 } from 'ew-solid-ui'
 import { findEntry, entries, navGroups } from './registry'
 import { DocSearch } from './components/DocSearch'
@@ -134,16 +135,29 @@ function ComponentPage(props: { entry: DocEntry; lang: Lang }) {
  * 布局
  * ------------------------------------------------------------------ */
 
-const GUIDE_NAV = [
-  { id: 'components', zh: '组件总览', en: 'All components', icon: 'menu' as const },
-  { id: 'overview', zh: '介绍', en: 'Introduction', icon: 'info' as const },
-  { id: 'theme', zh: '主题', en: 'Themes', icon: 'sun' as const },
-  { id: 'json-schema-form', zh: 'JSON Schema 表单', en: 'JSON Schema Form', icon: 'database' as const },
-  { id: 'admin', zh: '后台方案', en: 'Admin', icon: 'layers' as const },
-  { id: 'cli', zh: 'CLI 脚手架', en: 'CLI scaffold', icon: 'terminal' as const },
-  { id: 'headless', zh: 'Headless 无头逻辑', en: 'Headless', icon: 'code' as const },
-  { id: 'i18n', zh: '国际化', en: 'i18n', icon: 'link' as const },
-  { id: 'playground', zh: 'Playground', en: 'Playground', icon: 'edit' as const },
+interface GuideNavItem {
+  id: string
+  zh: string
+  en: string
+  icon: IconName
+  /** 子站或外链：存在时渲染为 <a>，不走 hash 路由 */
+  href?: string
+}
+
+/** 后台演示挂在文档站子路径 /ew-solid-ui/admin/，本地开发时指向 admin 的 dev server */
+const ADMIN_DEMO_URL = import.meta.env.PROD ? './admin/' : 'http://localhost:5186'
+
+const GUIDE_NAV: GuideNavItem[] = [
+  { id: 'components', zh: '组件总览', en: 'All components', icon: 'menu' },
+  { id: 'overview', zh: '介绍', en: 'Introduction', icon: 'info' },
+  { id: 'theme', zh: '主题', en: 'Themes', icon: 'sun' },
+  { id: 'json-schema-form', zh: 'JSON Schema 表单', en: 'JSON Schema Form', icon: 'database' },
+  { id: 'admin', zh: '后台方案', en: 'Admin', icon: 'layers' },
+  { id: 'admin-demo', zh: 'Admin 在线演示', en: 'Admin demo', icon: 'external-link', href: ADMIN_DEMO_URL },
+  { id: 'cli', zh: 'CLI 脚手架', en: 'CLI scaffold', icon: 'terminal' },
+  { id: 'headless', zh: 'Headless 无头逻辑', en: 'Headless', icon: 'code' },
+  { id: 'i18n', zh: '国际化', en: 'i18n', icon: 'link' },
+  { id: 'playground', zh: 'Playground', en: 'Playground', icon: 'edit' },
 ]
 
 function Shell(props: {
@@ -250,17 +264,24 @@ function Shell(props: {
         <nav>
           <p class="doc-sidebar__title">{t('指南', 'Guide')}</p>
           <For each={GUIDE_NAV}>
-            {item => (
-              <Button
-                variant="ghost"
-                size="sm"
-                class={`doc-sidebar__link${props.page === item.id ? ' is-active' : ''}`}
-                onClick={() => go(item.id)}
-              >
-                <Icon name={item.icon} size="sm" />
-                {props.lang === 'zh' ? item.zh : item.en}
-              </Button>
-            )}
+            {item =>
+              item.href ? (
+                <a class="doc-sidebar__link" href={item.href} target="_blank" rel="noreferrer">
+                  <Icon name={item.icon} size="sm" />
+                  {props.lang === 'zh' ? item.zh : item.en}
+                </a>
+              ) : (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  class={`doc-sidebar__link${props.page === item.id ? ' is-active' : ''}`}
+                  onClick={() => go(item.id)}
+                >
+                  <Icon name={item.icon} size="sm" />
+                  {props.lang === 'zh' ? item.zh : item.en}
+                </Button>
+              )
+            }
           </For>
 
           <For each={navGroups}>

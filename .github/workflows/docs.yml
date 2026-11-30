@@ -51,10 +51,16 @@ jobs:
       - name: Build examples
         run: pnpm build:examples
 
+      - name: Build admin demo
+        run: pnpm build:admin-demo
+        env:
+          ADMIN_DEMO_BASE: /ew-solid-ui/admin/
+
       - name: Assemble site
         run: |
-          mkdir -p docs-dist/examples
+          mkdir -p docs-dist/examples docs-dist/admin
           cp -R examples-dist/. docs-dist/examples/
+          cp -R admin-dist/. docs-dist/admin/
 
       - uses: actions/configure-pages@v5
 
