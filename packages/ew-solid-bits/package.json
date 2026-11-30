@@ -1,6 +1,6 @@
 {
   "name": "ew-solid-bits",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Dependency-free, token-driven micro interaction components for Solid.js",
   "keywords": [
     "solid-js",
