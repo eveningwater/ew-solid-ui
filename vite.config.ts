@@ -8,6 +8,8 @@ const examplesRoot = fileURLToPath(new URL('./examples', import.meta.url))
 /** 仅用于 examples/ 示例页本地预览，不参与组件库发布构建 */
 export default defineConfig({
   root: examplesRoot,
+  // 示例页会发布到文档站的子路径（/ew-solid-ui/examples/），资源需使用相对路径
+  base: './',
   plugins: [solid()],
   resolve: {
     // 注意顺序：更具体的子路径必须放在包名别名之前，否则会被前缀匹配吃掉

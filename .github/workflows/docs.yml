@@ -6,10 +6,12 @@ on:
     paths:
       - 'src/**'
       - 'docs/**'
+      - 'examples/**'
       - 'packages/**'
       - 'scripts/**'
       - 'package.json'
       - 'pnpm-lock.yaml'
+      - 'vite.config.ts'
       - '.github/workflows/docs.yml'
   workflow_dispatch:
 
@@ -45,6 +47,14 @@ jobs:
 
       - name: Build docs
         run: pnpm docs:build
+
+      - name: Build examples
+        run: pnpm build:examples
+
+      - name: Assemble site
+        run: |
+          mkdir -p docs-dist/examples
+          cp -R examples-dist/. docs-dist/examples/
 
       - uses: actions/configure-pages@v5
 

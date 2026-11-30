@@ -14,12 +14,12 @@
 - 内置 80 个描边图标（`Icon`），零运行时依赖
 - 组件文案内置中文 / 英文，`LocaleProvider` 一行切换
 
-**文档**（`pnpm docs:dev` 启动的本地文档站） · **[Playground](./docs/pages/Playground.tsx)**（`#/zh/playground`） · **[示例页](./examples)**（`pnpm dev`） · **[个人网站](https://www.eveningwater.com)**
+**文档**（`pnpm docs:dev` 启动的本地文档站） · **[Playground](https://eveningwater.github.io/ew-solid-ui/#/zh/playground)** · **[示例页](https://eveningwater.github.io/ew-solid-ui/examples/)** · **[个人网站](https://www.eveningwater.com)**
 
 - 仓库：https://github.com/eveningwater/ew-solid-ui
 - 文档站：`docs/` — `pnpm docs:dev` → http://localhost:5181
 - Playground（在线示例 + 内嵌在线编辑器）：https://eveningwater.github.io/ew-solid-ui/#/zh/playground
-- 示例页：`pnpm dev` → http://localhost:5180
+- 示例页：https://eveningwater.github.io/ew-solid-ui/examples/（本地：`pnpm dev` → http://localhost:5180）
 - 个人网站：https://www.eveningwater.com
 
 ## 安装
