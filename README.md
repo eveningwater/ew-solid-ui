@@ -18,7 +18,7 @@ pnpm add ew-solid-ui solid-js
 
 - Repository: https://github.com/eveningwater/ew-solid-ui
 - Documentation: `docs/` — `pnpm docs:dev` → http://localhost:5181
-- Playground (interactive samples + embedded online editor): http://localhost:5181/#/en/playground
+- Playground (interactive samples + embedded online editor): https://eveningwater.github.io/ew-solid-ui/#/en/playground
 - Examples page: `pnpm dev` → http://localhost:5180
 - My website: https://www.eveningwater.com
 

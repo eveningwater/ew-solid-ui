@@ -18,7 +18,7 @@
 
 - 仓库：https://github.com/eveningwater/ew-solid-ui
 - 文档站：`docs/` — `pnpm docs:dev` → http://localhost:5181
-- Playground（在线示例 + 内嵌在线编辑器）：http://localhost:5181/#/zh/playground
+- Playground（在线示例 + 内嵌在线编辑器）：https://eveningwater.github.io/ew-solid-ui/#/zh/playground
 - 示例页：`pnpm dev` → http://localhost:5180
 - 个人网站：https://www.eveningwater.com
 
