@@ -79,7 +79,7 @@ importers:
         specifier: ^0.6.0
         version: 0.6.0(esbuild@0.27.7)(solid-js@1.9.20)
       ew-iframe-editor:
-        specifier: 0.0.3
+        specifier: ^0.0.3
         version: 0.0.3
       ew-solid-bits:
         specifier: workspace:*
