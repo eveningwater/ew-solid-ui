@@ -1,4 +1,5 @@
 import { For, Show, createMemo, createSignal, splitProps, type JSX } from 'solid-js'
+import { Button } from '../button'
 import { InputField } from '../field'
 import { useDismiss } from '../../headless/useDismiss'
 import { useLocale } from '../../locale'
@@ -115,19 +116,20 @@ export function AutoComplete(props: AutoCompleteProps) {
               <For each={filtered()}>
                 {(option, index) => (
                   <li>
-                    <button
-                      type="button"
+                    <Button
+                      variant="text"
                       role="option"
                       aria-selected={index() === active()}
-                      class="ew-auto-complete__option"
-                      classList={{ 'ew-auto-complete__option--active': index() === active() }}
+                      class={cn('ew-auto-complete__option', {
+                        'ew-auto-complete__option--active': index() === active(),
+                      })}
                       disabled={option.disabled}
                       onMouseDown={event => event.preventDefault()}
                       onMouseEnter={() => setActive(index())}
                       onClick={() => pick(option)}
                     >
                       {option.label ?? option.value}
-                    </button>
+                    </Button>
                   </li>
                 )}
               </For>

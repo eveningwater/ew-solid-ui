@@ -1,5 +1,6 @@
 import { createSignal, onCleanup, onMount, splitProps, type JSX } from 'solid-js'
 import { cn } from '../../utils/cn'
+import { bindScroll, createFrameScheduler, resolveElement } from '../../utils/dom'
 
 export interface AffixProps {
   /** 距离滚动容器顶部多少像素时吸顶，默认 0 */
@@ -11,11 +12,6 @@ export interface AffixProps {
   children: JSX.Element
 }
 
-const resolveTarget = (target: AffixProps['target']) => {
-  if (typeof target === 'function') return target()
-  return target
-}
-
 /**
  * 固钉：用 position: sticky 钉在最近的滚动容器顶部。
  * sticky 天然跟随滚动容器、保留占位且不需要手算 left/width，
@@ -25,13 +21,12 @@ export function Affix(props: AffixProps) {
   const [local] = splitProps(props, ['offsetTop', 'target', 'onChange', 'class', 'children'])
   const [affixed, setAffixed] = createSignal(false)
   let rootEl: HTMLDivElement | undefined
-  let frame = 0
 
   const update = () => {
     const el = rootEl
     if (!el) return
     const offset = local.offsetTop ?? 0
-    const source = resolveTarget(local.target)
+    const source = resolveElement(local.target)
     // 自定义容器时，以容器顶部为基准；否则以视口顶部为基准
     const base = source ? source.getBoundingClientRect().top : 0
     const next = el.getBoundingClientRect().top - base <= offset
@@ -40,24 +35,13 @@ export function Affix(props: AffixProps) {
     local.onChange?.(next)
   }
 
-  const schedule = () => {
-    if (frame) return
-    frame = requestAnimationFrame(() => {
-      frame = 0
-      update()
-    })
-  }
+  const { schedule, cancel } = createFrameScheduler(update)
 
   onMount(() => {
-    const source = resolveTarget(local.target) ?? window
-    source.addEventListener('scroll', schedule, { passive: true })
-    if (source !== window) window.addEventListener('scroll', schedule, { passive: true })
-    window.addEventListener('resize', schedule)
+    const unbind = bindScroll(local.target, schedule)
     onCleanup(() => {
-      source.removeEventListener('scroll', schedule)
-      if (source !== window) window.removeEventListener('scroll', schedule)
-      window.removeEventListener('resize', schedule)
-      if (frame) cancelAnimationFrame(frame)
+      unbind()
+      cancel()
     })
     update()
   })

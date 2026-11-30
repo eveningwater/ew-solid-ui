@@ -46,5 +46,5 @@ export const findEntry = (id: string): DocEntry | undefined =>
   entries.find(entry => entry.id === id)
 
 /** 指南页（不走组件注册表，单独渲染） */
-export const guidePages = ['home', 'components', 'overview', 'theme', 'json-schema-form', 'i18n', 'playground'] as const
+export const guidePages = ['home', 'components', 'overview', 'theme', 'json-schema-form', 'admin', 'cli', 'headless', 'i18n', 'playground'] as const
 export type GuidePage = (typeof guidePages)[number]

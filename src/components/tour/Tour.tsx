@@ -1,9 +1,12 @@
 import { Show, createEffect, createSignal, onCleanup, onMount, splitProps, type JSX } from 'solid-js'
 import { Portal } from 'solid-js/web'
+import { isString } from '@ew-color-picker/utils'
 import { Button } from '../button'
 import { Icon } from '../icon'
 import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
+import { canUseDOM, resolveElement } from '../../utils/dom'
+import { clamp } from '../../utils/number'
 
 export type TourPlacement = 'top' | 'bottom' | 'left' | 'right'
 
@@ -38,8 +41,10 @@ interface Rect {
 
 const resolveTarget = (target: TourStep['target']) => {
   if (!target) return null
-  if (typeof target === 'function') return target() ?? null
-  return typeof document === 'undefined' ? null : document.querySelector<HTMLElement>(target)
+  if (isString(target)) {
+    return canUseDOM ? document.querySelector<HTMLElement>(target) : null
+  }
+  return resolveElement(target)
 }
 
 /** 引导：聚光灯高亮目标 + 跟随定位的面板，Esc 关闭 */
@@ -59,7 +64,7 @@ export function Tour(props: TourProps) {
   const [rect, setRect] = createSignal<Rect | null>(null)
   let panelEl: HTMLDivElement | undefined
 
-  const index = () => Math.min(Math.max(local.current ?? inner(), 0), Math.max(local.steps.length - 1, 0))
+  const index = () => clamp(local.current ?? inner(), 0, Math.max(local.steps.length - 1, 0))
   const step = () => local.steps[index()]
 
   const setIndex = (next: number) => {

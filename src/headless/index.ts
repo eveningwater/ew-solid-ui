@@ -1,4 +1,5 @@
 export { useDismiss, type UseDismissOptions, type UseDismissReturn } from './useDismiss'
+export { useCopy, type UseCopyOptions, type UseCopyReturn } from './useCopy'
 export {
   useModal,
   type UseModalOptions,

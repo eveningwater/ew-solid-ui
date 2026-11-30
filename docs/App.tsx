@@ -18,10 +18,14 @@ import { findEntry, entries, navGroups } from './registry'
 import { DocSearch } from './components/DocSearch'
 import { I18nGuide, Overview, ThemeGuide } from './pages/Guide'
 import { JsonSchemaFormGuide } from './pages/JsonSchemaFormGuide'
+import { AdminGuide } from './pages/AdminGuide'
+import { CliGuide } from './pages/CliGuide'
+import { HeadlessGuide } from './pages/HeadlessGuide'
 import { ComponentsGallery, Home } from './pages/Home'
 import { Playground } from './pages/Playground'
 import { pick, type DocDemo, type DocEntry, type Lang } from './types'
 import { DocLangContext } from './demo-i18n'
+import { VERSION } from './version'
 import './styles.css'
 
 /* ------------------------------------------------------------------ *
@@ -135,6 +139,9 @@ const GUIDE_NAV = [
   { id: 'overview', zh: '介绍', en: 'Introduction', icon: 'info' as const },
   { id: 'theme', zh: '主题', en: 'Themes', icon: 'sun' as const },
   { id: 'json-schema-form', zh: 'JSON Schema 表单', en: 'JSON Schema Form', icon: 'database' as const },
+  { id: 'admin', zh: '后台方案', en: 'Admin', icon: 'layers' as const },
+  { id: 'cli', zh: 'CLI 脚手架', en: 'CLI scaffold', icon: 'terminal' as const },
+  { id: 'headless', zh: 'Headless 无头逻辑', en: 'Headless', icon: 'code' as const },
   { id: 'i18n', zh: '国际化', en: 'i18n', icon: 'link' as const },
   { id: 'playground', zh: 'Playground', en: 'Playground', icon: 'edit' as const },
 ]
@@ -181,7 +188,7 @@ function Shell(props: {
         <a class="doc-brand" href={toHash(props.lang, 'home')}>
           <span class="doc-brand__mark">ew</span>
           ew-solid-ui
-          <StatusBadge label="0.0.1" tone="muted" />
+          <StatusBadge label={VERSION} tone="muted" />
         </a>
 
         <div class="doc-header__search">
@@ -297,6 +304,15 @@ function Shell(props: {
         <Show when={props.page === 'json-schema-form'}>
           <JsonSchemaFormGuide lang={props.lang} />
         </Show>
+        <Show when={props.page === 'admin'}>
+          <AdminGuide lang={props.lang} />
+        </Show>
+        <Show when={props.page === 'cli'}>
+          <CliGuide lang={props.lang} />
+        </Show>
+        <Show when={props.page === 'headless'}>
+          <HeadlessGuide lang={props.lang} />
+        </Show>
         <Show when={props.page === 'i18n'}>
           <I18nGuide
             lang={props.lang}
@@ -312,7 +328,7 @@ function Shell(props: {
         <Show
           when={
             !entry() &&
-            !['home', 'components', 'overview', 'theme', 'json-schema-form', 'i18n', 'playground'].includes(props.page)
+            !['home', 'components', 'overview', 'theme', 'json-schema-form', 'admin', 'cli', 'headless', 'i18n', 'playground'].includes(props.page)
           }
         >
           <div class="doc-page">
@@ -324,10 +340,31 @@ function Shell(props: {
           </div>
         </Show>
         <footer class="doc-footer">
-          <span>MIT License · ew-solid-ui</span>
-          <a href="https://www.eveningwater.com" target="_blank" rel="noreferrer">
-            eveningwater.com
-          </a>
+          <div class="doc-footer__links">
+            <span class="doc-footer__title">{t('友情链接', 'Links')}</span>
+            <a href="https://www.eveningwater.com" target="_blank" rel="noreferrer">
+              eveningwater.com
+            </a>
+            <a href="https://github.com/eveningwater/ew-solid-ui" target="_blank" rel="noreferrer">
+              GitHub
+            </a>
+            <a href="https://www.npmjs.com/package/ew-solid-ui" target="_blank" rel="noreferrer">
+              npm
+            </a>
+            <a href="https://ew-code-editor.eveningwater.com" target="_blank" rel="noreferrer">
+              {t('在线代码编辑器', 'Online code editor')}
+            </a>
+          </div>
+          <div class="doc-footer__meta">
+            <span>MIT License · ew-solid-ui</span>
+            <span>
+              {t('由', 'Built by')}{' '}
+              <a href="https://www.eveningwater.com" target="_blank" rel="noreferrer">
+                eveningwater
+              </a>{' '}
+              {t('维护', '')}
+            </span>
+          </div>
         </footer>
       </main>
     </div>

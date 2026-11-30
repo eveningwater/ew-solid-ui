@@ -34,6 +34,22 @@
   padding: 0 19px;
 }
 
+/* ---------- text 变体：无边框无背景，用于列表项与内联触发器 ---------- */
+
+.ewcp-button--text {
+  height: auto;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--ew-ink);
+}
+
+.ewcp-button--text:hover {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ew-accent-strong);
+}
+
 /* ---------- 各变体的文字色（vendor 基类不带颜色，避免覆盖变体） ---------- */
 
 .ewcp-button--default {

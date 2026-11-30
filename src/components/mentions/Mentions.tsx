@@ -1,4 +1,6 @@
 import { For, Show, createMemo, createSignal, splitProps, type JSX } from 'solid-js'
+import { isString } from '@ew-color-picker/utils'
+import { Button } from '../button'
 import { TextareaField } from '../field'
 import { useDismiss } from '../../headless/useDismiss'
 import { useLocale } from '../../locale'
@@ -26,7 +28,7 @@ export interface MentionsProps {
 }
 
 const textOf = (item: MentionItem) =>
-  item.value ?? (typeof item.label === 'string' ? item.label : item.key)
+  item.value ?? (isString(item.label) ? item.label : item.key)
 
 /** 提及输入：TextareaField + 触发字符下拉，键盘上下 / Enter 选择 */
 export function Mentions(props: MentionsProps) {
@@ -154,19 +156,20 @@ export function Mentions(props: MentionsProps) {
               <For each={filtered()}>
                 {(item, index) => (
                   <li>
-                    <button
-                      type="button"
+                    <Button
+                      variant="text"
                       role="option"
                       aria-selected={index() === active()}
-                      class="ew-mentions__option"
-                      classList={{ 'ew-mentions__option--active': index() === active() }}
+                      class={cn('ew-mentions__option', {
+                        'ew-mentions__option--active': index() === active(),
+                      })}
                       disabled={item.disabled}
                       onMouseDown={event => event.preventDefault()}
                       onMouseEnter={() => setActive(index())}
                       onClick={() => pick(item)}
                     >
                       {item.label ?? textOf(item)}
-                    </button>
+                    </Button>
                   </li>
                 )}
               </For>

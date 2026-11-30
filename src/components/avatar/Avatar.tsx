@@ -1,4 +1,5 @@
 import { Show, createSignal, splitProps, type JSX } from 'solid-js'
+import { isNumber } from '@ew-color-picker/utils'
 import { cn } from '../../utils/cn'
 
 export interface AvatarProps {
@@ -32,7 +33,7 @@ export function Avatar(props: AvatarProps) {
 
   const size = () => {
     const value = local.size ?? 'md'
-    return typeof value === 'number' ? value : SIZES[value]
+    return isNumber(value) ? value : SIZES[value]
   }
 
   const showImage = () => !!local.src && !errored()

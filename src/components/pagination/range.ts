@@ -1,3 +1,5 @@
+import { clamp } from '../../utils/number'
+
 /** 分页纯函数：与组件解耦，便于独立单测 */
 
 export type PageItem = number | 'left-ellipsis' | 'right-ellipsis'
@@ -24,7 +26,7 @@ export function buildPageItems(options: BuildPageItemsOptions): PageItem[] {
   const { totalPages, siblingCount = 1 } = options
   if (totalPages <= 0) return []
 
-  const page = Math.min(Math.max(1, options.page), totalPages)
+  const page = clamp(options.page, 1, totalPages)
   const maxVisible = siblingCount * 2 + 5
   if (totalPages <= maxVisible) {
     return Array.from({ length: totalPages }, (_, index) => index + 1)

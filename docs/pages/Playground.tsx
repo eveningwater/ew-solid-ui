@@ -91,8 +91,20 @@ function FormSample() {
 function ColorSample() {
   const t = useDocT()
   const [color, setColor] = createSignal('#2d8f73')
+  const [host, setHost] = createSignal<HTMLDivElement>()
+
+  createEffect(() => {
+    const element = host()
+    const value = color()
+    if (!element) return
+    element.style.setProperty('--ew-accent', value)
+    element.style.setProperty('--ew-accent-strong', value)
+    element.style.setProperty('--ewcp-color-primary', value)
+    element.style.setProperty('--ewcp-color-primary-hover', value)
+  })
+
   return (
-    <div class="doc-grid" style={{ '--ew-accent': color() }}>
+    <div class="doc-grid" ref={setHost}>
       <ColorPicker
         label={t('Brand color', '品牌色')}
         value={color()}
@@ -134,8 +146,8 @@ const App = () => {
   const [saved, setSaved] = createSignal(false)
 
   return (
-    <div style={{ display: 'flex', 'flex-direction': 'column', gap: '12px' }}>
-      <div style={{ display: 'flex', gap: '8px', 'flex-wrap': 'wrap' }}>
+    <div class="app">
+      <div class="row">
         <Button variant="primary" onClick={() => setSaved(true)}>
           <Icon name="check" size="sm" /> Save
         </Button>
@@ -185,7 +197,7 @@ const App = () => {
   ]
 
   return (
-    <div style={{ display: 'flex', 'flex-direction': 'column', gap: '12px' }}>
+    <div class="app">
       <InputField
         label="Title"
         value={title()}
@@ -208,20 +220,47 @@ render(() => <App />, document.getElementById('root'))`,
     zh: '取色与局部主题',
     en: 'Color & local theme',
     demo: () => <ColorSample />,
-    code: `// Override --ew-accent with an inline style; the subtree picks it up
-<div style={{ '--ew-accent': color() }}>
+    code: `// Write brand tokens onto the wrapper; the subtree picks them up
+const [color, setColor] = createSignal('#2d8f73')
+let host
+
+const apply = () => {
+  const value = color()
+  if (!host) return
+  host.style.setProperty('--ew-accent', value)
+  host.style.setProperty('--ew-accent-strong', value)
+  host.style.setProperty('--ewcp-color-primary', value)
+  host.style.setProperty('--ewcp-color-primary-hover', value)
+}
+
+createEffect(apply)
+
+<div class="app" ref={el => { host = el; apply() }}>
   <ColorPicker value={color()} onChange={setColor} presets={presets} />
   <Button variant="primary">Primary button</Button>
 </div>`,
-    editor: `import { createSignal } from 'solid-js'
+    editor: `import { createEffect, createSignal } from 'solid-js'
 import { render } from 'solid-js/web'
 import { Button, ColorPicker, StatusBadge } from 'ew-solid-ui'
 
 const App = () => {
   const [color, setColor] = createSignal('#2d8f73')
+  let host
+
+  // 把品牌色写成 CSS 变量，子树里的组件会自动跟随
+  const apply = () => {
+    const value = color()
+    if (!host) return
+    host.style.setProperty('--ew-accent', value)
+    host.style.setProperty('--ew-accent-strong', value)
+    host.style.setProperty('--ewcp-color-primary', value)
+    host.style.setProperty('--ewcp-color-primary-hover', value)
+  }
+
+  createEffect(apply)
 
   return (
-    <div style={{ display: 'flex', 'flex-direction': 'column', gap: '16px', '--ew-accent': color() }}>
+    <div class="app" ref={el => { host = el; apply() }}>
       <ColorPicker
         label="Brand color"
         value={color()}
@@ -241,10 +280,28 @@ render(() => <App />, document.getElementById('root'))`,
 const EDITOR_URL = 'https://ew-code-editor.eveningwater.com'
 
 /** 注入在线编辑器的示例基础样式 */
-const EDITOR_CSS = `body { margin: 0; padding: 20px; background: #f6f4ef; font-family: system-ui, sans-serif; }`
+const EDITOR_CSS = `body { margin: 0; padding: 20px; background: #f6f4ef; font-family: system-ui, sans-serif; }
+.app { display: flex; flex-direction: column; gap: 12px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }`
 
 /** 内嵌 iframe 的尺寸与外观 */
 const EDITOR_IFRAME_STYLE = `.ew-iframe { display: block; width: 100%; height: 620px; border: 1px solid rgba(0, 0, 0, 0.12); border-radius: 12px; background: #fff; }`
+
+/**
+ * 新窗口承载页：编辑器只在 iframe 里才会向父级发送 ready，
+ * 所以用 docs/public/editor.html 内嵌编辑器，收到 ready 后再注入代码。
+ */
+function openEditorWithCode(code: string) {
+  const messages = [
+    { type: 'framework', content: 'solid-ts' },
+    { type: 'html', content: '<div id="root"></div>' },
+    { type: 'css', content: EDITOR_CSS },
+    { type: 'js', content: code },
+  ]
+  const carrier = new URL('editor.html', window.location.href)
+  carrier.hash = encodeURIComponent(JSON.stringify(messages))
+  window.open(carrier.href, '_blank')
+}
 
 export function Playground(props: { lang: Lang }) {
   const t = (zh: string, en: string) => (props.lang === 'zh' ? zh : en)
@@ -275,7 +332,7 @@ export function Playground(props: { lang: Lang }) {
   onCleanup(() => editor?.destroy())
 
   return (
-    <div class="doc-page">
+    <div class="doc-page doc-page--full">
       <h1>Playground</h1>
       <p class="doc-lead">
         {t(
@@ -316,15 +373,13 @@ export function Playground(props: { lang: Lang }) {
 
       <p class="doc-note">
         {t(
-          '需要独立窗口时，可在新页面打开同一个编辑器。',
-          'Prefer a standalone window? Open the same editor in a new page.',
+          '需要独立窗口时，可在新页面打开同一个编辑器，当前示例代码会一并注入。',
+          'Prefer a standalone window? Open the same editor in a new page — the current sample is injected as well.',
         )}
       </p>
       <Button
         variant="primary"
-        href={EDITOR_URL}
-        target="_blank"
-        rel="noopener noreferrer"
+        onClick={() => openEditorWithCode(sample().editor)}
       >
         <Icon name="link" size="sm" />
         {t('在新窗口打开在线编辑器', 'Open online editor in new window')}

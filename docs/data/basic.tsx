@@ -82,6 +82,7 @@ function ButtonDemo() {
         <Button variant="danger">{t('Danger', '危险')}</Button>
         <Button variant="ghost">{t('Ghost', '幽灵')}</Button>
         <Button variant="link">{t('Link', '链接')}</Button>
+        <Button variant="text">{t('Text', '文本')}</Button>
         <Button disabled>{t('Disabled', '禁用')}</Button>
       </div>
       <div class="doc-row">
@@ -978,6 +979,7 @@ const types = ['default', 'secondary', 'success', 'warning', 'danger'] as const
 <Button variant="danger">Danger</Button>
 <Button variant="ghost">Ghost</Button>
 <Button variant="link">Link</Button>
+<Button variant="text">Text</Button>
 
 <Button size="sm" variant="primary">Small</Button>
 <Button size="lg" variant="primary">Large</Button>
@@ -1024,9 +1026,12 @@ const types = ['default', 'secondary', 'success', 'warning', 'danger'] as const
     props: [
       {
         name: 'variant',
-        type: "'default' | 'primary' | 'danger' | 'ghost' | 'link'",
+        type: "'default' | 'primary' | 'danger' | 'ghost' | 'link' | 'text'",
         default: "'default'",
-        desc: { zh: '视觉变体', en: 'Visual variant' },
+        desc: {
+          zh: '视觉变体；text 无边框无背景，用于列表项与内联触发器',
+          en: 'Visual variant; text has no border or background, for list rows and inline triggers',
+        },
       },
       {
         name: 'size',
@@ -1044,6 +1049,14 @@ const types = ['default', 'secondary', 'success', 'warning', 'danger'] as const
         type: 'boolean',
         default: 'false',
         desc: { zh: '占满父容器宽度', en: 'Fill the parent width' },
+      },
+      {
+        name: 'onMouseDown / onMouseEnter',
+        type: '(event: MouseEvent) => void',
+        desc: {
+          zh: '列表项等场景的鼠标事件透传，分别用于阻止聚焦转移与悬停联动',
+          en: 'Mouse events forwarded to the root element for list rows (prevent focus shift, hover state)',
+        },
       },
     ],
   },

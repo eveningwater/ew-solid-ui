@@ -1,4 +1,5 @@
 import { For, Show, createSignal, splitProps, type JSX } from 'solid-js'
+import { isString } from '@ew-color-picker/utils'
 import { Button } from '../button'
 import { Icon } from '../icon'
 import { Progress } from '../progress'
@@ -82,7 +83,7 @@ export function Upload(props: UploadProps) {
     patch(item.uid, { status: 'uploading', percent: 0 })
     try {
       const url = await local.customRequest(item)
-      patch(item.uid, { status: 'done', percent: 100, url: typeof url === 'string' ? url : item.url })
+      patch(item.uid, { status: 'done', percent: 100, url: isString(url) ? url : item.url })
     } catch (error) {
       patch(item.uid, {
         status: 'error',

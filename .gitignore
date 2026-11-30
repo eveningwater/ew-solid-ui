@@ -8,3 +8,6 @@ tsup.config.bundled_*.mjs
 .trae
 DESIGN.md
 .trae-html-share-packages
+# CLI 构建时从 packages/admin 同步，不提交
+packages/cli/templates/admin/src/admin
+packages/cli/src/versions.json

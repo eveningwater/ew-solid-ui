@@ -1,4 +1,5 @@
 import { splitProps, type JSX } from 'solid-js'
+import { isNumber } from '@ew-color-picker/utils'
 import { cn } from '../../utils/cn'
 
 export type FlexAlign = 'start' | 'center' | 'end' | 'baseline' | 'stretch'
@@ -56,7 +57,7 @@ export function Flex(props: FlexProps) {
         display: local.inline ? 'inline-flex' : 'flex',
         'flex-direction': local.vertical ? 'column' : 'row',
         'flex-wrap': local.wrap ? 'wrap' : undefined,
-        gap: typeof local.gap === 'number' ? `${local.gap}px` : local.gap,
+        gap: isNumber(local.gap) ? `${local.gap}px` : local.gap,
         'align-items': local.align ? ALIGN[local.align] : undefined,
         'justify-content': local.justify ? JUSTIFY[local.justify] : undefined,
         flex: local.flex,

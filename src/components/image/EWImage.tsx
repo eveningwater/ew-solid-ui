@@ -1,8 +1,10 @@
 import { Show, createEffect, createSignal, onCleanup, splitProps } from 'solid-js'
+import { isNumber } from '@ew-color-picker/utils'
 import EWViewer from 'ew-viewer'
 import { Button } from '../button'
 import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
+import { clamp } from '../../utils/number'
 
 export interface EWImageProps {
   src?: string
@@ -34,7 +36,7 @@ export interface EWImageProps {
 
 const toSize = (value: string | number | undefined): string | undefined => {
   if (value === undefined) return undefined
-  return typeof value === 'number' ? `${value}px` : value
+  return isNumber(value) ? `${value}px` : value
 }
 
 /**
@@ -116,7 +118,7 @@ export function EWImage(props: EWImageProps) {
       img: list,
       previewMode: 'img',
     })
-    viewer.viewImage(Math.min(Math.max(startIndex(), 0), list.length - 1))
+    viewer.viewImage(clamp(startIndex(), 0, list.length - 1))
   }
 
   const imageNode = () => (

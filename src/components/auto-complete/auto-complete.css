@@ -28,26 +28,35 @@
   list-style: none;
 }
 
-.ew-auto-complete__option {
-  display: block;
+/* 候选项复用 Button（variant="text"），这里把按钮外观收敛成整行选项 */
+.ewcp-button.ew-auto-complete__option {
+  display: flex;
+  justify-content: flex-start;
   width: 100%;
+  height: auto;
   padding: 7px 10px;
   border: 0;
   border-radius: var(--ew-radius-sm);
   background: transparent;
   color: var(--ew-ink);
-  font-family: inherit;
   font-size: var(--ew-font-size);
+  line-height: normal;
+  white-space: normal;
   text-align: left;
-  cursor: pointer;
 }
 
-.ew-auto-complete__option:hover:not(:disabled),
-.ew-auto-complete__option--active:not(:disabled) {
+.ewcp-button.ew-auto-complete__option .ew-btn__content {
+  display: block;
+  width: 100%;
+}
+
+.ewcp-button.ew-auto-complete__option:hover:not(:disabled),
+.ewcp-button.ew-auto-complete__option--active:not(:disabled) {
   background: var(--ew-fill);
+  color: var(--ew-ink);
 }
 
-.ew-auto-complete__option:disabled {
+.ewcp-button.ew-auto-complete__option:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }

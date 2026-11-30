@@ -1,11 +1,12 @@
-import { Show, createSignal, onCleanup, splitProps, type JSX } from 'solid-js'
+import { Show, splitProps, type JSX } from 'solid-js'
 import { Dynamic } from 'solid-js/web'
+import { isNumber, isString } from '@ew-color-picker/utils'
 import { Button } from '../button'
 import { Icon } from '../icon'
 import { toast } from '../toast'
+import { useCopy } from '../../headless/useCopy'
 import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
-import { copyText } from '../../utils/clipboard'
 
 export type TypographyType = 'default' | 'secondary' | 'success' | 'warning' | 'danger'
 
@@ -69,20 +70,10 @@ const ellipsisStyle = (ellipsis?: boolean | EllipsisConfig): JSX.CSSProperties |
 /** 复制按钮：文本内容复制到剪贴板并给出轻提示 */
 function CopyButton(props: { text: string }) {
   const t = useLocale()
-  const [copied, setCopied] = createSignal(false)
-  let timer: ReturnType<typeof setTimeout> | undefined
+  const { copied, copy } = useCopy({ onCopied: () => toast.success(t.typography.copied) })
 
-  onCleanup(() => {
-    if (timer) clearTimeout(timer)
-  })
-
-  const onCopy = async () => {
-    const ok = await copyText(props.text)
-    if (!ok) return
-    setCopied(true)
-    toast.success(t.typography.copied)
-    if (timer) clearTimeout(timer)
-    timer = setTimeout(() => setCopied(false), 1600)
+  const onCopy = () => {
+    void copy(props.text)
   }
 
   return (
@@ -115,7 +106,7 @@ export function Text(props: TextProps) {
   ])
 
   const text = () =>
-    typeof local.children === 'string' || typeof local.children === 'number'
+    isString(local.children) || isNumber(local.children)
       ? String(local.children)
       : ''
 
@@ -189,7 +180,7 @@ export function Paragraph(props: ParagraphProps) {
   ])
 
   const text = () =>
-    typeof local.children === 'string' || typeof local.children === 'number'
+    isString(local.children) || isNumber(local.children)
       ? String(local.children)
       : ''
 

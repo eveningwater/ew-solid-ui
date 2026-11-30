@@ -222,6 +222,11 @@ export interface LocaleMessages {
     notFoundDesc: string
     serverErrorTitle: string
     serverErrorDesc: string
+    editorLoading: string
+    /** 页脚友情链接标题 */
+    links: string
+    /** 页脚「在线代码编辑器」链接文案 */
+    codeEditor: string
   }
   /** 高级组件（ew-solid-pro）文案 */
   pro: {

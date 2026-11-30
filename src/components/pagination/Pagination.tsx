@@ -1,6 +1,8 @@
 import { For, Show, createMemo, createSignal, type JSX } from 'solid-js'
+import { isNumber } from '@ew-color-picker/utils'
 import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
+import { clamp } from '../../utils/number'
 import { Button } from '../button'
 import { InputField } from '../field'
 import { Select } from '../select'
@@ -40,7 +42,7 @@ export function Pagination(props: PaginationProps) {
   const [jump, setJump] = createSignal('')
 
   const totalPages = createMemo(() => getTotalPages(props.total, props.pageSize))
-  const currentPage = createMemo(() => Math.min(Math.max(1, props.page), totalPages()))
+  const currentPage = createMemo(() => clamp(props.page, 1, totalPages()))
   const items = createMemo(() =>
     buildPageItems({
       page: currentPage(),
@@ -64,7 +66,7 @@ export function Pagination(props: PaginationProps) {
 
   const go = (target: number) => {
     if (props.disabled) return
-    const next = Math.min(Math.max(1, target), totalPages())
+    const next = clamp(target, 1, totalPages())
     if (next !== props.page) props.onChange(next, props.pageSize)
   }
 
@@ -89,7 +91,7 @@ export function Pagination(props: PaginationProps) {
   const ellipsisType = (index: number): PaginationItemType => {
     const nextPage = items()
       .slice(index + 1)
-      .find(item => typeof item === 'number') as number | undefined
+      .find(item => isNumber(item)) as number | undefined
     return nextPage !== undefined && nextPage < currentPage() ? 'jump-prev' : 'jump-next'
   }
 
@@ -132,7 +134,7 @@ export function Pagination(props: PaginationProps) {
 
       <For each={items()}>
         {(item, index) =>
-          typeof item === 'number'
+          isNumber(item)
             ? renderItem(
                 item,
                 'page',

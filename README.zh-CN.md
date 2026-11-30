@@ -371,11 +371,18 @@ import 'ew-solid-bits/styles.css'
 `ew-solid-ui-admin` 在 `ew-solid-ui` + `ew-solid-pro` 之上提供可直接使用的后台骨架：
 
 ```bash
-pnpm add ew-solid-ui-admin ew-solid-pro
+pnpm add ew-solid-ui-admin ew-solid-pro ew-solid-bits
+```
+
+本仓库内可直接启动本地示例（登录 / 布局 / 权限 / CRUD 全流程）：
+
+```bash
+pnpm dev:admin   # http://localhost:5186
 ```
 
 ```tsx
 import { AdminProvider, AdminLayout, createAuth } from 'ew-solid-ui-admin'
+import 'ew-solid-bits/styles.css'
 import 'ew-solid-ui-admin/styles.css'
 
 const auth = createAuth({ onSignIn: values => login(values) })

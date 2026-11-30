@@ -8,6 +8,7 @@ import {
   Icon,
   Layout,
   LayoutContent,
+  LayoutFooter,
   LayoutHeader,
   Menu,
   PRESET_THEMES,
@@ -227,6 +228,10 @@ export function AdminLayout(props: AdminLayoutProps) {
             {renderTabs()}
             <div class="ew-admin-layout__body">{local.children}</div>
           </LayoutContent>
+
+          <Show when={local.footer}>
+            <LayoutFooter class="ew-admin-layout__footer">{local.footer}</LayoutFooter>
+          </Show>
 
           <Drawer
             open={menuOpen()}

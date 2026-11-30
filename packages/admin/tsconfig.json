@@ -14,9 +14,13 @@
     "baseUrl": ".",
     "paths": {
       "ew-solid-ui": ["../../src/index.ts"],
-      "ew-solid-pro": ["../pro-components/src/index.ts"]
+      "ew-solid-pro": ["../pro-components/src/index.ts"],
+      "ew-solid-bits": ["../ew-solid-bits/src/index.ts"],
+      "ew-solid-charts": ["../ew-solid-charts/src/index.ts"],
+      "ew-solid-ui-admin": ["./src/index.ts"],
+      "ew-solid-ui-admin/router": ["./src/router/index.tsx"]
     },
     "types": []
   },
-  "include": ["src", "tsup.config.ts"]
+  "include": ["src", "playground", "tsup.config.ts", "vite.config.ts"]
 }

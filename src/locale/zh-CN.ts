@@ -221,6 +221,9 @@ export const zhCN: LocaleMessages = {
     notFoundDesc: '对不起，你访问的页面不存在。',
     serverErrorTitle: '服务异常',
     serverErrorDesc: '对不起，服务出现异常，请稍后重试。',
+    editorLoading: '编辑器加载中，示例代码会在就绪后自动注入。',
+    links: '友情链接',
+    codeEditor: '在线代码编辑器',
   },
   pro: {
     search: '搜索',

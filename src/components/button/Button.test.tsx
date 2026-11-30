@@ -54,8 +54,7 @@ describe('Button', () => {
     expect(getByRole('button').textContent).toContain('更新后')
   })
 
-  it('class 变化时同步到根节点，并保留原有变体类名', async () => {
-    const [active, setActive] = createSignal(false)
+  it('class 变化时同步到根节点，并保留原有变体类名', async () => {    const [active, setActive] = createSignal(false)
     const { getByRole } = render(() => (
       <Button variant="ghost" class={`nav-link${active() ? ' is-active' : ''}`}>
         Nav
@@ -76,5 +75,25 @@ describe('Button', () => {
     await Promise.resolve()
     expect(button.classList.contains('is-active')).toBe(false)
     expect(button.classList.contains('nav-link')).toBe(true)
+  })
+
+  it('透传 mousedown 与 mouseenter 事件', () => {
+    const onMouseDown = vi.fn()
+    const onMouseEnter = vi.fn()
+    const { getByRole } = render(() => (
+      <Button onMouseDown={onMouseDown} onMouseEnter={onMouseEnter}>
+        Hover
+      </Button>
+    ))
+    const button = getByRole('button')
+    fireEvent.mouseDown(button)
+    fireEvent.mouseEnter(button)
+    expect(onMouseDown).toHaveBeenCalledTimes(1)
+    expect(onMouseEnter).toHaveBeenCalledTimes(1)
+  })
+
+  it('variant="text" 渲染无外观的文本按钮', () => {
+    const { getByRole } = render(() => <Button variant="text">Text</Button>)
+    expect(getByRole('button').classList.contains('ewcp-button--text')).toBe(true)
   })
 })

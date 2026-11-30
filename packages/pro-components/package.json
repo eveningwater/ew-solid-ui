@@ -1,6 +1,6 @@
 {
   "name": "ew-solid-pro",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "Schema-driven heavyweight components for Solid.js, built on ew-solid-ui",
   "keywords": [
     "solid-js",

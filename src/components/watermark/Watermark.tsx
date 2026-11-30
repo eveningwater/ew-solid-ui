@@ -1,5 +1,6 @@
 import { Show, createEffect, createSignal, splitProps, type JSX } from 'solid-js'
 import { cn } from '../../utils/cn'
+import { canUseDOM } from '../../utils/dom'
 
 export interface WatermarkProps {
   /** 文字水印，数组表示多行 */
@@ -92,7 +93,7 @@ export function Watermark(props: WatermarkProps) {
   }
 
   createEffect(() => {
-    if (typeof document === 'undefined') return
+    if (!canUseDOM) return
     // 显式读取依赖，保证文本 / 间距 / 角度等变化时重绘
     const source = local.image
     const text = local.text

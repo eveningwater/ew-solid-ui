@@ -1,6 +1,7 @@
 import { For, createMemo, onMount, splitProps } from 'solid-js'
 import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
+import { clamp } from '../../utils/number'
 
 export interface InputOTPProps {
   value: string
@@ -54,7 +55,7 @@ export function InputOTP(props: InputOTPProps) {
   }
 
   const focusCell = (index: number) => {
-    const target = Math.min(Math.max(index, 0), total() - 1)
+    const target = clamp(index, 0, total() - 1)
     const el = cells[target]
     el?.focus()
     el?.select()

@@ -1,5 +1,6 @@
 import { createMemo, createSignal, onMount, type JSX } from 'solid-js'
 import { useStorage } from 'ew-responsive-store/solid'
+import { canUseDOM, resolveElement } from '../utils/dom'
 import type { CssVar } from './tokens'
 import { DEFAULT_THEME_ID, getPresetTheme, PRESET_THEMES } from './themes'
 import { ThemeContext, type ThemeContextValue } from './useTheme'
@@ -19,9 +20,9 @@ export interface ThemeProviderProps {
 }
 
 function resolveTarget(target: ThemeProviderProps['target']): HTMLElement | undefined {
-  if (typeof target === 'function') return target()
-  if (target) return target
-  return typeof document === 'undefined' ? undefined : document.documentElement
+  const el = resolveElement(target)
+  if (el) return el
+  return canUseDOM ? document.documentElement : undefined
 }
 
 /** 把主题应用到目标元素：只切 data-theme / data-ew-dark 两个属性 */

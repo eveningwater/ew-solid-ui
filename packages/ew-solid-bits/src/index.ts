@@ -9,4 +9,10 @@ export { DotGridBackground, type DotGridBackgroundProps } from './DotGridBackgro
 export { GridBeamsBackground, type GridBeamsBackgroundProps } from './GridBeamsBackground'
 export { ParticleField, type ParticleFieldProps } from './ParticleField'
 export { Lottie, type LottieProps } from './Lottie'
+export {
+  lottieOrbit,
+  lottieBubbles,
+  lottieEqualizer,
+  lottieWordmark,
+} from './lottie-presets'
 export { BorderBeam, type BorderBeamProps } from './BorderBeam'

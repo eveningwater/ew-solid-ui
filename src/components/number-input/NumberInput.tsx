@@ -1,5 +1,6 @@
 import { createEffect, createMemo, onCleanup, onMount, splitProps } from 'solid-js'
 import { InputNumber as RawInputNumber } from '@ew-color-picker/input-number'
+import { isNumber } from '@ew-color-picker/utils'
 import { cn } from '../../utils/cn'
 
 export type InputNumberSize = 'small' | 'medium' | 'default' | 'large'
@@ -47,7 +48,7 @@ export interface NumberInputProps {
 /** 空值/字符串统一成 number | null */
 const toNumber = (value: number | string | null): number | null => {
   if (value === null || value === '') return null
-  const next = typeof value === 'number' ? value : Number(value)
+  const next = isNumber(value) ? value : Number(value)
   return Number.isNaN(next) ? null : next
 }
 

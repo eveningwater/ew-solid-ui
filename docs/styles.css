@@ -392,6 +392,24 @@ pre {
   max-width: 1060px;
 }
 
+/* Playground 需要更宽的内容区承载编辑器 */
+.doc-page--full {
+  max-width: none;
+}
+
+.doc-content:has(.doc-page--full) {
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+.doc-embed {
+  overflow-x: auto;
+}
+
+.doc-embed .ew-iframe {
+  min-width: 880px;
+}
+
 .doc-home__hero h1 {
   display: flex;
   flex-wrap: wrap;
@@ -900,13 +918,55 @@ pre {
 
 .doc-footer {
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 14px;
   max-width: 880px;
   margin: 48px auto 0;
-  padding-top: 14px;
+  padding-top: 18px;
   border-top: 1px solid var(--ew-line);
   color: var(--ew-muted);
   font-size: 12px;
+}
+
+.doc-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+}
+
+.doc-footer__title {
+  color: var(--ew-ink);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.doc-footer__links a {
+  color: var(--ew-muted);
+  text-decoration: none;
+  border-bottom: 1px dashed transparent;
+}
+
+.doc-footer__links a:hover {
+  color: var(--ew-accent);
+  border-bottom-color: currentColor;
+}
+
+.doc-footer__meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.doc-footer__meta a {
+  color: var(--ew-muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.doc-footer__meta a:hover {
+  color: var(--ew-accent);
 }
 
 /* ---------- 响应式 ---------- */
@@ -1228,6 +1288,88 @@ pre {
   line-height: 1.1;
 }
 
+/* ---------- 首页虚线描边插画 ---------- */
+
+.landing__illustration {
+  margin: 0 0 8px;
+  padding: 0 0 8px;
+  pointer-events: none;
+}
+
+.doc-illu {
+  display: block;
+  width: 100%;
+  height: auto;
+  animation: doc-illu-float 7s ease-in-out infinite alternate;
+}
+
+.doc-illu line,
+.doc-illu rect,
+.doc-illu circle,
+.doc-illu polyline {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 7 6;
+  animation: doc-illu-flow 2.6s linear infinite;
+}
+
+.doc-illu__accent {
+  stroke: var(--ew-accent);
+}
+
+.doc-illu__ok {
+  stroke: var(--ew-ok);
+}
+
+.doc-illu__warn {
+  stroke: var(--ew-warn);
+}
+
+.doc-illu__muted {
+  stroke: var(--ew-line-strong);
+}
+
+@keyframes doc-illu-flow {
+  to {
+    stroke-dashoffset: -26;
+  }
+}
+
+@keyframes doc-illu-float {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(-8px);
+  }
+}
+
+@media (max-width: 720px) {
+  /* 窄屏也保留插画，靠放大裁切保住细节 */
+  .landing__illustration {
+    overflow: hidden;
+    margin: 0;
+  }
+
+  .doc-illu {
+    width: 150%;
+    margin-left: -25%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doc-illu,
+  .doc-illu line,
+  .doc-illu rect,
+  .doc-illu circle,
+  .doc-illu polyline {
+    animation: none;
+  }
+}
+
 /* ---------- 首页动态背景展示 ---------- */
 
 .landing__hero {
@@ -1484,6 +1626,34 @@ pre {
 .doc-lottie-demo {
   width: 160px;
   height: 160px;
+}
+
+.doc-lottie-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+
+.doc-lottie-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--ew-line);
+  border-radius: 12px;
+  background: var(--ew-card);
+}
+
+.doc-lottie-item .ew-lottie {
+  width: 140px;
+  height: 140px;
+}
+
+.doc-lottie-label {
+  color: var(--ew-muted);
+  font-size: 12px;
 }
 
 /* ---------- Bits: BorderBeam 示例 ---------- */

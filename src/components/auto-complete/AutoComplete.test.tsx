@@ -63,4 +63,18 @@ describe('AutoComplete', () => {
     fireEvent.focus(input)
     expect(queryByRole('listbox')).toBeNull()
   })
+
+  it('悬停候选项时更新高亮，按下时阻止输入框失焦', () => {
+    const { getByRole, getAllByRole } = render(() => <AutoComplete options={OPTIONS} />)
+    fireEvent.input(getByRole('textbox'), { target: { value: 'ap' } })
+    const options = getAllByRole('option')
+
+    fireEvent.mouseEnter(options[1])
+    expect(options[1].getAttribute('aria-selected')).toBe('true')
+    expect(options[0].getAttribute('aria-selected')).toBe('false')
+
+    const event = new MouseEvent('mousedown', { bubbles: true, cancelable: true })
+    options[1].dispatchEvent(event)
+    expect(event.defaultPrevented).toBe(true)
+  })
 })

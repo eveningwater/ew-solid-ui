@@ -221,6 +221,9 @@ export const enUS: LocaleMessages = {
     notFoundDesc: 'Sorry, the page you visited does not exist.',
     serverErrorTitle: 'Server error',
     serverErrorDesc: 'Sorry, something went wrong. Please try again later.',
+    editorLoading: 'Loading the editor; the sample code will be injected once it is ready.',
+    links: 'Links',
+    codeEditor: 'Online code editor',
   },
   pro: {
     search: 'Search',

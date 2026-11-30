@@ -1,5 +1,6 @@
 import { For, Show, createSignal, onCleanup, onMount, type JSX } from 'solid-js'
 import { Portal } from 'solid-js/web'
+import { isBrowser } from '@ew-color-picker/utils'
 import { Button } from '../button'
 import { Icon, type IconName } from '../icon'
 import { useLocale } from '../../locale'
@@ -40,7 +41,7 @@ const remove = (id: string) => setItems(list => list.filter(item => item.id !== 
 /** 命令式通知 API，需在应用根节点挂载一次 <Notifications /> */
 export const notification = {
   open(config: NotificationConfig): string {
-    if (hostCount === 0 && typeof window !== 'undefined') {
+    if (hostCount === 0 && isBrowser) {
       console.warn('[ew-solid-ui] <Notifications /> 未挂载，通知不会显示')
     }
     const id = config.key ?? `notification-${++sequence}`

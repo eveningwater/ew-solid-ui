@@ -1,8 +1,10 @@
+import { isBrowser } from '@ew-color-picker/utils'
 import { Show, createSignal, onCleanup, onMount, splitProps, type JSX } from 'solid-js'
 import { FloatButton } from '../float-button'
 import { Icon } from '../icon'
 import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
+import { bindScroll, prefersReducedMotion, resolveElement } from '../../utils/dom'
 
 export interface BackTopProps {
   /** 滚动超过该距离后显示，默认 400 */
@@ -16,11 +18,6 @@ export interface BackTopProps {
   onClick?: () => void
   class?: string
   children?: JSX.Element
-}
-
-const resolveTarget = (target: BackTopProps['target']) => {
-  if (typeof target === 'function') return target()
-  return target
 }
 
 /** 回到顶部：复用 FloatButton，滚动超过阈值后出现 */
@@ -39,26 +36,22 @@ export function BackTop(props: BackTopProps) {
   const [visible, setVisible] = createSignal(false)
 
   const currentTop = () => {
-    const el = resolveTarget(local.target)
+    const el = resolveElement(local.target)
     if (el) return el.scrollTop
-    return typeof window === 'undefined' ? 0 : window.scrollY
+    return isBrowser ? window.scrollY : 0
   }
 
   const update = () => setVisible(currentTop() > (local.visibilityHeight ?? 400))
 
   onMount(() => {
-    const source: HTMLElement | Window = resolveTarget(local.target) ?? window
-    source.addEventListener('scroll', update, { passive: true })
-    onCleanup(() => source.removeEventListener('scroll', update))
+    onCleanup(bindScroll(local.target, update, { resize: false }))
     update()
   })
 
   const back = () => {
-    const reduce =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    const behavior: ScrollBehavior = local.smooth === false || reduce ? 'auto' : 'smooth'
-    const el = resolveTarget(local.target)
+    const behavior: ScrollBehavior =
+      local.smooth === false || prefersReducedMotion() ? 'auto' : 'smooth'
+    const el = resolveElement(local.target)
     if (el) el.scrollTo({ top: 0, behavior })
     else window.scrollTo({ top: 0, behavior })
     local.onClick?.()

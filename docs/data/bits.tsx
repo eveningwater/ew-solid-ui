@@ -8,6 +8,10 @@ import {
   GradientText,
   GridBeamsBackground,
   Lottie,
+  lottieBubbles,
+  lottieEqualizer,
+  lottieOrbit,
+  lottieWordmark,
   Marquee,
   ParticleField,
   ShinyText,
@@ -208,9 +212,25 @@ function BorderBeamDemo() {
 }
 
 function LottieDemo() {
+  const t = useDocT()
+  const samples = [
+    { key: 'orbit', label: t('轨道', 'Orbit'), data: lottieOrbit },
+    { key: 'bubbles', label: t('气泡', 'Bubbles'), data: lottieBubbles },
+    { key: 'equalizer', label: t('均衡器', 'Equalizer'), data: lottieEqualizer },
+    { key: 'wordmark', label: t('文字描边', 'Wordmark'), data: lottieWordmark },
+    { key: 'pulse', label: t('脉冲', 'Pulse'), data: PULSE_JSON },
+  ]
+
   return (
-    <div class="doc-lottie-demo">
-      <Lottie data={PULSE_JSON} loop ariaLabel="Pulse animation" />
+    <div class="doc-lottie-grid">
+      <For each={samples}>
+        {item => (
+          <div class="doc-lottie-item">
+            <Lottie data={item.data} loop ariaLabel={`${item.label} animation`} />
+            <span class="doc-lottie-label">{item.label}</span>
+          </div>
+        )}
+      </For>
     </div>
   )
 }
@@ -297,14 +317,16 @@ export const bitsEntries: DocEntry[] = [
       {
         title: { zh: 'Lottie 动画', en: 'Lottie' },
         desc: {
-          zh: '直接播放 Lottie / Bodymovin JSON。lottie-web 是可选依赖，运行时动态加载；未安装时静默降级。',
-          en: 'Plays Lottie / Bodymovin JSON. lottie-web is an optional peer loaded at runtime; without it the component renders nothing.',
+          zh: '直接播放 Lottie / Bodymovin JSON。内置轨道、气泡、均衡器、文字描边四个手写预设，也可传入任意动画数据或 URL；lottie-web 运行时动态加载，未安装时静默降级。',
+          en: 'Plays Lottie / Bodymovin JSON. Four handcrafted presets ship with the package, and any animation data or URL works too; lottie-web loads at runtime and degrades quietly when absent.',
         },
         demo: () => <LottieDemo />,
         code: `// pnpm add lottie-web
-import { Lottie } from 'ew-solid-bits'
+import { Lottie, lottieOrbit, lottieBubbles, lottieEqualizer, lottieWordmark } from 'ew-solid-bits'
 
-<Lottie data={pulseJson} loop speed={1} ariaLabel="Pulse animation" />
+<Lottie data={lottieOrbit} loop ariaLabel="Orbit animation" />
+<Lottie data={lottieBubbles} loop />
+<Lottie data={lottieWordmark} loop />
 <Lottie src="/animations/empty.json" width={240} height={240} />`,
       },
       {

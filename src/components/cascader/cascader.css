@@ -140,38 +140,51 @@
   border-left: 1px solid var(--ew-line);
 }
 
-.ew-cascader__option {
+/* 候选项复用 Button（variant="text"），这里把按钮外观收敛成整行选项 */
+.ewcp-button.ew-cascader__option {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--ew-space-2);
   width: 100%;
+  height: auto;
   padding: 6px 8px;
   border: 0;
   border-radius: var(--ew-radius-sm);
   background: transparent;
   color: var(--ew-ink);
-  font-family: inherit;
   font-size: var(--ew-font-size);
+  line-height: normal;
+  white-space: normal;
   text-align: left;
-  cursor: pointer;
 }
 
-.ew-cascader__option:hover:not(:disabled) {
+.ewcp-button.ew-cascader__option .ew-btn__content {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ew-space-2);
+  min-width: 0;
+}
+
+.ewcp-button.ew-cascader__option:hover:not(:disabled) {
   background: var(--ew-fill);
+  color: var(--ew-ink);
 }
 
-.ew-cascader__option:disabled {
+.ewcp-button.ew-cascader__option:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
 
-.ew-cascader__option--active {
+.ewcp-button.ew-cascader__option--active,
+.ewcp-button.ew-cascader__option--active:hover {
   background: var(--ew-accent-soft);
   color: var(--ew-accent-strong);
 }
 
-.ew-cascader__option--selected {
+.ewcp-button.ew-cascader__option--selected {
   font-weight: var(--ew-font-weight-medium);
 }
 

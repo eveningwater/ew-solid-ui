@@ -1,3 +1,5 @@
+import { canUseDOM } from './dom'
+
 /** 复制文本到剪贴板：优先 Clipboard API，非安全上下文回退到临时 textarea */
 export async function copyText(text: string): Promise<boolean> {
   if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
@@ -8,7 +10,7 @@ export async function copyText(text: string): Promise<boolean> {
       // 权限被拒时继续走回退方案
     }
   }
-  if (typeof document === 'undefined') return false
+  if (!canUseDOM) return false
   const textarea = document.createElement('textarea')
   textarea.value = text
   textarea.setAttribute('readonly', '')

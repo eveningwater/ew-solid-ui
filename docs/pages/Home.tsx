@@ -21,10 +21,10 @@ import {
   Typewriter,
 } from 'ew-solid-bits'
 import { entries, navGroups } from '../registry'
+import { ConsoleIllustration } from '../components/ConsoleIllustration'
 import { DocSearch } from '../components/DocSearch'
 import { pick, type Lang } from '../types'
-
-const VERSION = '0.0.1'
+import { VERSION } from '../version'
 
 const COPY = {
   zh: {
@@ -267,6 +267,10 @@ export function Home(props: { lang: Lang }) {
               <span>{props.lang === 'zh' ? '样式运行时' : 'Style runtime'}</span>
             </div>
           </div>
+        </section>
+
+        <section class="landing__illustration" aria-hidden="true">
+          <ConsoleIllustration />
         </section>
 
         <section class="landing__section">

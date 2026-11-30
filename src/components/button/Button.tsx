@@ -7,7 +7,7 @@ import {
 } from '@ew-color-picker/button'
 import { cn } from '../../utils/cn'
 
-export type ButtonVariant = 'default' | 'primary' | 'danger' | 'link' | 'ghost'
+export type ButtonVariant = 'default' | 'primary' | 'danger' | 'link' | 'ghost' | 'text'
 export type ButtonSize = 'sm' | 'md' | 'lg'
 
 export interface ButtonProps {
@@ -33,6 +33,10 @@ export interface ButtonProps {
   target?: string
   rel?: string
   onClick?: (event: MouseEvent) => void
+  /** 列表项等场景需要阻止默认的聚焦转移时使用 */
+  onMouseDown?: (event: MouseEvent) => void
+  /** 列表项等场景的悬停联动 */
+  onMouseEnter?: (event: MouseEvent) => void
 }
 
 /** 组件 API 的 size 映射到 ew-color-picker 的尺寸命名 */
@@ -54,6 +58,8 @@ export function Button(props: ButtonProps) {
     'children',
     'href',
     'onClick',
+    'onMouseDown',
+    'onMouseEnter',
   ])
 
   let hostEl: HTMLSpanElement | undefined
@@ -66,6 +72,10 @@ export function Button(props: ButtonProps) {
   let appliedClassTokens: string[] = []
 
   const splitClass = (value?: string) => (value ?? '').split(/\s+/).filter(Boolean)
+
+  // vendor 只接管 click，鼠标按下与悬停需要自己绑到根节点
+  const handleMouseDown = (event: MouseEvent) => props.onMouseDown?.(event)
+  const handleMouseEnter = (event: MouseEvent) => props.onMouseEnter?.(event)
 
   /** vendor 只在创建时写入 className，这里补齐后续变化（如侧栏选中态切换） */
   const syncClass = () => {
@@ -106,10 +116,16 @@ export function Button(props: ButtonProps) {
       onClick: event => props.onClick?.(event),
     } satisfies ButtonComponentOptions)
     instance.mount(hostEl)
+    const element = instance.getElement()
+    element?.addEventListener('mousedown', handleMouseDown)
+    element?.addEventListener('mouseenter', handleMouseEnter)
     appliedClassTokens = splitClass(local.class)
   }
 
   const destroyInstance = () => {
+    const element = instance?.getElement()
+    element?.removeEventListener('mousedown', handleMouseDown)
+    element?.removeEventListener('mouseenter', handleMouseEnter)
     instance?.destroy()
     instance = undefined
   }

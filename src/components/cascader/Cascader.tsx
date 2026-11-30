@@ -155,15 +155,14 @@ export function Cascader(props: CascaderProps) {
                   <For each={column}>
                     {option => (
                       <li>
-                        <button
-                          type="button"
+                        <Button
+                          variant="text"
                           role="option"
                           aria-selected={path()[level()] === option.value}
-                          class="ew-cascader__option"
-                          classList={{
+                          class={cn('ew-cascader__option', {
                             'ew-cascader__option--active': path()[level()] === option.value,
                             'ew-cascader__option--selected': value()[level()] === option.value,
-                          }}
+                          })}
                           disabled={option.disabled}
                           onClick={() => pick(level(), option)}
                         >
@@ -171,7 +170,7 @@ export function Cascader(props: CascaderProps) {
                           <Show when={option.children?.length}>
                             <Icon name="chevron-right" size="xs" />
                           </Show>
-                        </button>
+                        </Button>
                       </li>
                     )}
                   </For>

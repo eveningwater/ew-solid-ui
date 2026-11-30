@@ -1,4 +1,5 @@
 import { splitProps, type JSX } from 'solid-js'
+import { isNumber } from '@ew-color-picker/utils'
 import { cn } from '../../utils/cn'
 
 export type GridSpan = number | { span?: number; offset?: number }
@@ -89,8 +90,8 @@ export function Col(props: ColProps) {
     for (const key of BREAKPOINTS) {
       const value = local[key]
       if (value === undefined) continue
-      const span = typeof value === 'number' ? value : value.span
-      const offset = typeof value === 'number' ? undefined : value.offset
+      const span = isNumber(value) ? value : value.span
+      const offset = isNumber(value) ? undefined : value.offset
       if (span !== undefined) vars[`--ew-col-${key}-span`] = String(span)
       if (offset !== undefined) vars[`--ew-col-${key}-offset`] = String(offset)
     }

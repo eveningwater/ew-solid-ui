@@ -227,6 +227,12 @@
   flex-direction: column;
   gap: 4px;
   min-width: 0;
+  width: 100%;
+}
+
+/* 密码框内部仍复用 InputField，撑满后与普通输入框宽度一致 */
+.ew-password .ew-field {
+  width: 100%;
 }
 
 .ew-field__password-toggle.ewcp-button {

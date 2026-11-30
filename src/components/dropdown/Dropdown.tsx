@@ -1,5 +1,5 @@
 import { For, Show, createSignal, splitProps, type JSX } from 'solid-js'
-import { Popover } from '../popover'
+import { Tooltip } from '../tooltip'
 import type { TooltipPlacement } from '@ew-color-picker/tooltip'
 import { cn } from '../../utils/cn'
 
@@ -71,19 +71,19 @@ export function Dropdown(props: DropdownProps) {
   )
 
   return (
-    <Popover
+    <Tooltip
       content={content}
-      title={undefined}
       trigger={local.trigger ?? 'click'}
       placement={local.placement ?? 'bottom'}
-      open={open()}
-      onOpenChange={setOpen}
+      visible={open()}
+      onVisibleChange={setOpen}
       disabled={local.disabled}
       showArrow={false}
+      enterable
       class={cn('ew-dropdown-trigger', local.class)}
       popperClass="ew-dropdown-popper"
     >
       {local.children}
-    </Popover>
+    </Tooltip>
   )
 }

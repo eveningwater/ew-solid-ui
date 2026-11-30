@@ -1,4 +1,5 @@
 import { For, children, createMemo, splitProps, type JSX } from 'solid-js'
+import { isNumber } from '@ew-color-picker/utils'
 import { cn } from '../../utils/cn'
 
 export interface SpaceProps {
@@ -36,7 +37,7 @@ export function Space(props: SpaceProps) {
 
   const gap = () => {
     const size = local.size ?? 'md'
-    return typeof size === 'number' ? `${size}px` : SIZES[size]
+    return isNumber(size) ? `${size}px` : SIZES[size]
   }
 
   return (

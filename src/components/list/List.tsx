@@ -1,4 +1,5 @@
 import { For, Show, createMemo, createSignal, splitProps, type JSX } from 'solid-js'
+import { isString } from '@ew-color-picker/utils'
 import { Empty } from '../empty'
 import { Pagination } from '../pagination'
 import { Skeleton } from '../skeleton'
@@ -171,7 +172,7 @@ function ListRoot<T>(props: ListProps<T>) {
           when={source().length > 0 || local.children}
           fallback={
             <div class="ew-list__empty">
-              {typeof local.empty === 'string' ? local.empty : (local.empty ?? <Empty size="sm" />)}
+              {isString(local.empty) ? local.empty : (local.empty ?? <Empty size="sm" />)}
             </div>
           }
         >

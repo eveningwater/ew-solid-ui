@@ -7,7 +7,7 @@ import type {
   TooltipPlacement,
   TooltipTrigger,
 } from '@ew-color-picker/tooltip'
-import { isHTMLElement, isNumber, isString, isUndefined } from '@ew-color-picker/utils'
+import { isBoolean, isFunction, isHTMLElement, isNumber, isString, isUndefined } from '@ew-color-picker/utils'
 import { cn } from '../../utils/cn'
 
 /** 与 scripts/vendor-color-picker-css.mjs 的 PREFIX 保持一致 */
@@ -48,6 +48,11 @@ const defined = (options: Record<string, unknown>) =>
 
 const isText = (value: unknown): value is string | number => isString(value) || isNumber(value)
 
+const isHoverTrigger = (trigger?: TooltipTrigger | TooltipTrigger[]) => {
+  const list = Array.isArray(trigger) ? trigger : [trigger ?? 'hover']
+  return list.includes('hover')
+}
+
 /**
  * 文字提示：行为、定位与浮层由 @ew-color-picker/tooltip 负责，
  * 本组件只处理 Solid 生命周期、受控同步、JSX 内容渲染与主题化。
@@ -87,7 +92,7 @@ export function Tooltip(props: TooltipProps) {
     disposeContent?.()
     renderedSource = source
     disposeContent = render(
-      () => (typeof source === 'function' ? source() : source) as JSX.Element,
+      () => (isFunction(source) ? source() : source) as JSX.Element,
       contentEl,
     )
     return contentEl
@@ -95,7 +100,7 @@ export function Tooltip(props: TooltipProps) {
 
   const resolveContent = (): string | HTMLElement | undefined => {
     const source = local.content
-    if (source === null || source === undefined || typeof source === 'boolean') return undefined
+    if (source === null || source === undefined || isBoolean(source)) return undefined
     if (isText(source)) return String(source)
     if (isHTMLElement(source)) return source
     return ensureContentElement()
@@ -120,13 +125,18 @@ export function Tooltip(props: TooltipProps) {
       onVisibleChange: (visible: boolean) => local.onVisibleChange?.(visible),
     }
     // 只有显式布尔值才进入受控模式
-    if (typeof local.visible === 'boolean') options.visible = local.visible
+    if (isBoolean(local.visible)) options.visible = local.visible
     return defined(options) as Partial<TooltipOptions>
   }
 
   onMount(() => {
     if (!hostEl) return
     tooltip = new RawTooltip(buildOptions())
+    // 厂商 tooltip 会无条件给浮层绑定 mouseleave → requestHide，
+    // 点击等非 hover 触发时不该因为鼠标离开浮层就关闭（关闭交给外部点击 / Esc / 选中项）
+    if (!isHoverTrigger(local.trigger)) {
+      ;(tooltip as unknown as { requestHide: () => void }).requestHide = () => {}
+    }
   })
 
   // 文案 / 位置 / 受控状态等变化时同步给浮层

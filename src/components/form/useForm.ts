@@ -1,4 +1,5 @@
 import { createSignal } from 'solid-js'
+import { isNumber } from '@ew-color-picker/utils'
 
 export type FormValues = Record<string, unknown>
 
@@ -66,7 +67,7 @@ async function runRules(
       return rule.message ?? '请输入数字'
     }
 
-    const numeric = typeof value === 'number'
+    const numeric = isNumber(value)
     if (rule.min !== undefined) {
       const tooSmall = numeric ? value < rule.min : String(value).length < rule.min
       if (tooSmall) return rule.message ?? (numeric ? `不能小于 ${rule.min}` : `长度不能小于 ${rule.min}`)

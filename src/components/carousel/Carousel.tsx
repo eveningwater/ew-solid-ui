@@ -13,6 +13,8 @@ import { Button } from '../button'
 import { Icon } from '../icon'
 import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
+import { prefersReducedMotion } from '../../utils/dom'
+import { clamp } from '../../utils/number'
 
 export type CarouselEffect = 'slide' | 'fade' | 'blinds' | '3d'
 
@@ -37,7 +39,7 @@ export interface CarouselProps {
 const BLINDS = 8
 
 const clampIndex = (value: number, count: number) =>
-  count === 0 ? 0 : Math.min(Math.max(value, 0), count - 1)
+  count === 0 ? 0 : clamp(value, 0, count - 1)
 
 const mod = (value: number, count: number) => ((value % count) + count) % count
 
@@ -141,10 +143,6 @@ export function Carousel(props: CarouselProps) {
 
   /* ---------------- 百叶窗：逐条揭开当前页 ---------------- */
 
-  const prefersReduced = () =>
-    typeof window !== 'undefined' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
   const blindsFrames = () => {
     const frames: Keyframe[] = []
     const steps = 20
@@ -156,7 +154,7 @@ export function Carousel(props: CarouselProps) {
         const left = (index / BLINDS) * 100
         const right = ((index + 1) / BLINDS) * 100
         const start = (index / BLINDS) * stagger
-        const revealed = Math.max(0, Math.min(1, (progress - start) / (1 - stagger)))
+        const revealed = clamp((progress - start) / (1 - stagger), 0, 1)
         points.push(
           `${left}% 0%`,
           `${left}% ${revealed * 100}%`,
@@ -176,7 +174,7 @@ export function Carousel(props: CarouselProps) {
     const el = slideEls[current]
     if (!el) return current
     el.getAnimations().forEach(animation => animation.cancel())
-    if (prefersReduced()) {
+    if (prefersReducedMotion()) {
       el.style.clipPath = 'none'
       return current
     }

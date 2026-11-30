@@ -1,7 +1,9 @@
 import { onCleanup, onMount, createSignal } from 'solid-js'
 import { Portal } from 'solid-js/web'
 import ewMessage, { type Message } from 'ew-message'
+import { isBrowser } from '@ew-color-picker/utils'
 import { cn } from '../../utils/cn'
+import { canUseDOM } from '../../utils/dom'
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning'
 
@@ -28,7 +30,7 @@ export const toastItems = items
 
 const getContainer = (): HTMLElement | undefined => {
   if (containerEl) return containerEl
-  if (typeof document === 'undefined') return undefined
+  if (!canUseDOM) return undefined
   if (!fallbackEl) {
     fallbackEl = document.createElement('div')
     fallbackEl.className = 'ew-toaster'
@@ -66,7 +68,7 @@ export function pushToast(type: ToastType, text: string, duration = DEFAULT_DURA
   const id = ++sequence
   setItems(list => [...list, { id, type, text }])
 
-  if (typeof window === 'undefined') return id
+  if (!isBrowser) return id
 
   const message = ewMessage({
     content: text,

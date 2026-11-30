@@ -1,4 +1,5 @@
 import { For, splitProps, type JSX } from 'solid-js'
+import { isNumber, isString } from '@ew-color-picker/utils'
 import { cn } from '../../utils/cn'
 import { iconPaths, type IconName } from './icons'
 
@@ -25,7 +26,7 @@ export interface IconProps {
 const sizeMap: Record<string, number> = { xs: 14, sm: 16, md: 20, lg: 24 }
 
 const resolveSize = (size: IconSize | undefined) =>
-  typeof size === 'number' ? size : (sizeMap[size ?? 'md'] ?? 20)
+  isNumber(size) ? size : (sizeMap[size ?? 'md'] ?? 20)
 
 /** 内置描边图标：颜色跟随 currentColor，尺寸随 size，默认可被读屏忽略 */
 export function Icon(props: IconProps) {
@@ -46,7 +47,7 @@ export function Icon(props: IconProps) {
     <svg
       class={cn(
         'ew-icon',
-        `ew-icon--${typeof local.size === 'string' ? local.size : 'custom'}`,
+        `ew-icon--${isString(local.size) ? local.size : 'custom'}`,
         local.spin && 'ew-icon--spin',
         local.class,
       )}
@@ -62,7 +63,6 @@ export function Icon(props: IconProps) {
       role={local.ariaLabel ? 'img' : undefined}
       aria-label={local.ariaLabel}
       aria-hidden={local.ariaLabel ? undefined : 'true'}
-      tabindex={-1}
     >
       <For each={iconPaths[local.name] as readonly string[]}>{d => <path d={d} />}</For>
     </svg>

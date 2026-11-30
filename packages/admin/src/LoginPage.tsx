@@ -10,6 +10,7 @@ import {
   createForm,
   useLocale,
 } from 'ew-solid-ui'
+import { AuroraBackground, Lottie, lottieOrbit, lottieWordmark } from 'ew-solid-bits'
 import type { AdminSignInValues, Auth } from './createAuth'
 
 export interface LoginPageProps {
@@ -26,6 +27,8 @@ export interface LoginPageProps {
   /** 表单下方的补充内容，例如注册链接 */
   extra?: JSX.Element
   footer?: JSX.Element
+  /** 是否渲染动态背景（bits 极光 + Lottie 波纹），默认 true */
+  background?: boolean
   onSuccess?: () => void
   class?: string
 }
@@ -46,6 +49,7 @@ export function LoginPage(props: LoginPageProps) {
     'initialValues',
     'extra',
     'footer',
+    'background',
     'onSuccess',
     'class',
   ])
@@ -79,6 +83,23 @@ export function LoginPage(props: LoginPageProps) {
 
   return (
     <div class={cn('ew-admin-login', local.class)}>
+      <Show when={local.background !== false}>
+        <div class="ew-admin-login__bg" aria-hidden="true">
+          <AuroraBackground
+            class="ew-admin-login__aurora"
+            speed={28}
+            blur={90}
+            opacity={0.55}
+            colors={['var(--ew-accent)', 'var(--ew-ok)', 'var(--ew-warn)']}
+          />
+          <Lottie class="ew-admin-login__lottie" data={lottieOrbit} loop speed={0.6} ariaLabel="EW" />
+        </div>
+      </Show>
+
+      <div class="ew-admin-login__wordmark" aria-hidden="true">
+        <Lottie data={lottieWordmark} loop speed={0.8} />
+      </div>
+
       <div class="ew-admin-login__card">
         <div class="ew-admin-login__brand">
           <Show when={local.logo}>

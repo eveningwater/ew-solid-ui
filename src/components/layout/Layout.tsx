@@ -1,4 +1,5 @@
 import { Show, createEffect, createSignal, onCleanup, onMount, splitProps, type JSX } from 'solid-js'
+import { isBrowser, isNumber } from '@ew-color-picker/utils'
 import { Button } from '../button'
 import { Icon } from '../icon'
 import { useLocale } from '../../locale'
@@ -49,7 +50,7 @@ export interface LayoutFooterProps {
 
 const BREAKPOINTS = { sm: 639, md: 767, lg: 1023 }
 
-const toWidth = (value: number | string) => (typeof value === 'number' ? `${value}px` : value)
+const toWidth = (value: number | string) => (isNumber(value) ? `${value}px` : value)
 
 /** 布局容器：纵向排列，hasSider 时与侧栏横向排列 */
 export function Layout(props: LayoutProps) {
@@ -102,7 +103,7 @@ export function LayoutSider(props: LayoutSiderProps) {
 
   onMount(() => {
     const breakpoint = local.breakpoint
-    if (!breakpoint || typeof window === 'undefined') return
+    if (!breakpoint || !isBrowser) return
     const query = window.matchMedia(`(max-width: ${BREAKPOINTS[breakpoint]}px)`)
     const sync = () => {
       if (!query.matches) return

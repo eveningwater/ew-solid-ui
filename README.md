@@ -453,11 +453,18 @@ Supported: scalar types + `enum`, nested `object` (fieldset), `array` (add / rem
 `ew-solid-ui-admin` builds a ready-to-use admin shell on top of `ew-solid-ui` and `ew-solid-pro`:
 
 ```bash
-pnpm add ew-solid-ui-admin ew-solid-pro
+pnpm add ew-solid-ui-admin ew-solid-pro ew-solid-bits
+```
+
+Inside this repo you can start the local demo (login / layout / permission / CRUD):
+
+```bash
+pnpm dev:admin   # http://localhost:5186
 ```
 
 ```tsx
 import { AdminProvider, AdminLayout, createAuth } from 'ew-solid-ui-admin'
+import 'ew-solid-bits/styles.css'
 import 'ew-solid-ui-admin/styles.css'
 
 const auth = createAuth({ onSignIn: values => login(values) })

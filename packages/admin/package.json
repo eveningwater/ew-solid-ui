@@ -1,6 +1,7 @@
 {
   "name": "ew-solid-ui-admin",
   "version": "0.0.1",
+  "private": true,
   "description": "One-stop admin solution for Solid.js: layout, auth, CRUD pages and router adapters, built on ew-solid-ui and ew-solid-pro",
   "keywords": [
     "solid-js",
@@ -37,11 +38,15 @@
     "./package.json": "./package.json"
   },
   "scripts": {
+    "dev": "vite",
     "build": "tsup && node scripts/copy-css.mjs",
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
     "@solidjs/router": "^0.15.0",
+    "echarts": "^5.5.0 || ^6.0.0",
+    "ew-solid-bits": "^0.0.3",
+    "ew-solid-charts": "^0.0.3",
     "ew-solid-pro": "workspace:*",
     "ew-solid-ui": "workspace:*",
     "solid-js": "^1.9.0"
@@ -53,9 +58,15 @@
   },
   "devDependencies": {
     "@solidjs/router": "^0.15.3",
+    "echarts": "^6.0.0",
     "esbuild-plugin-solid": "^0.6.0",
+    "ew-solid-bits": "workspace:*",
+    "ew-solid-charts": "workspace:*",
+    "lottie-web": "^5.13.0",
     "solid-js": "^1.9.5",
     "tsup": "^8.3.5",
-    "typescript": "~5.7.2"
+    "typescript": "~5.7.2",
+    "vite": "^6.3.1",
+    "vite-plugin-solid": "^2.11.6"
   }
 }

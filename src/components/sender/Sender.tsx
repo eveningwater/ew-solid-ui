@@ -1,4 +1,5 @@
 import { Show, createSignal, onCleanup, splitProps, type JSX } from 'solid-js'
+import { isBrowser, isFunction } from '@ew-color-picker/utils'
 import { Button } from '../button'
 import { Icon } from '../icon'
 import { TextareaField } from '../field'
@@ -45,7 +46,7 @@ interface SpeechRecognitionLike {
 type SpeechRecognitionCtor = new () => SpeechRecognitionLike
 
 const getSpeechCtor = (): SpeechRecognitionCtor | undefined => {
-  if (typeof window === 'undefined') return undefined
+  if (!isBrowser) return undefined
   const host = window as unknown as {
     SpeechRecognition?: SpeechRecognitionCtor
     webkitSpeechRecognition?: SpeechRecognitionCtor
@@ -157,7 +158,7 @@ export function Sender(props: SenderProps) {
               <Icon name="mic" size="sm" />
             </Button>
           </Show>
-          {typeof local.actions === 'function'
+          {isFunction(local.actions)
             ? local.actions({ loading: !!local.loading })
             : local.actions}
           <Show

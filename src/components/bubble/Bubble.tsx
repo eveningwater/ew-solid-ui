@@ -1,8 +1,11 @@
 import { Show, createEffect, createSignal, onCleanup, splitProps, type JSX } from 'solid-js'
+import { isString } from '@ew-color-picker/utils'
 import { Button } from '../button'
 import { Icon } from '../icon'
+import { useCopy } from '../../headless/useCopy'
 import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
+import { prefersReducedMotion } from '../../utils/dom'
 
 export type BubbleRole = 'user' | 'assistant' | 'system'
 export type BubblePlacement = 'start' | 'end'
@@ -60,11 +63,13 @@ export function Bubble(props: BubbleProps) {
   ])
 
   const [visible, setVisible] = createSignal(0)
-  const [copied, setCopied] = createSignal(false)
-  let copyTimer: number | undefined
+  const { copied, copy: copyValue } = useCopy({
+    duration: 1500,
+    onCopied: value => local.onCopy?.(value),
+  })
 
-  const text = () => (typeof local.content === 'string' ? local.content : '')
-  const isText = () => typeof local.content === 'string'
+  const text = () => (isString(local.content) ? local.content : '')
+  const isText = () => isString(local.content)
   const placement = () => local.placement ?? (local.role === 'user' ? 'end' : 'start')
 
   // 逐字输出：偏好减少动效时直接展示全文
@@ -76,10 +81,7 @@ export function Bubble(props: BubbleProps) {
       return
     }
     const { step = 1, interval = 30 } = typing === true ? {} : typing
-    const reduceMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    if (reduceMotion) {
+    if (prefersReducedMotion()) {
       setVisible(value.length)
       return
     }
@@ -94,29 +96,14 @@ export function Bubble(props: BubbleProps) {
     onCleanup(() => window.clearInterval(timer))
   })
 
-  onCleanup(() => {
-    if (copyTimer) window.clearTimeout(copyTimer)
-  })
+  const copy = () => {
+    void copyValue(text())
+  }
 
   const shownText = () => {
     const value = text()
     const slice = local.typing ? value.slice(0, visible()) : value
     return local.contentRender ? local.contentRender(slice) : slice
-  }
-
-  const copy = async () => {
-    const value = text()
-    if (!value) return
-    try {
-      await navigator.clipboard.writeText(value)
-    } catch {
-      // 浏览器拒绝剪贴板权限时静默失败，不打断对话
-      return
-    }
-    local.onCopy?.(value)
-    setCopied(true)
-    if (copyTimer) window.clearTimeout(copyTimer)
-    copyTimer = window.setTimeout(() => setCopied(false), 1500)
   }
 
   return (

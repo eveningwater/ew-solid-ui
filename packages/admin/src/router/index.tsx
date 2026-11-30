@@ -37,6 +37,8 @@ export interface AdminRouterProps {
   homePath?: string
   /** 关闭内置登录页与登录拦截 */
   login?: boolean
+  /** 内置登录页下方的补充内容，例如演示账号提示 */
+  loginExtra?: JSX.Element
   /** 透传给 AdminLayout 的属性（导航、面包屑、页签由路由接管） */
   layout?: Omit<AdminLayoutProps, 'navItems' | 'selectedKey' | 'breadcrumb' | 'children'>
 }
@@ -71,6 +73,7 @@ function LoginRoute(props: {
   homePath: string
   title?: string
   logo?: JSX.Element
+  extra?: JSX.Element
 }) {
   const navigate = useNavigate()
   return (
@@ -79,6 +82,7 @@ function LoginRoute(props: {
         auth={props.auth}
         title={props.title}
         logo={props.logo}
+        extra={props.extra}
         onSuccess={() => navigate(props.homePath, { replace: true })}
       />
     </Show>
@@ -228,6 +232,7 @@ export function AdminRouter(props: AdminRouterProps) {
             homePath={homePath()}
             title={typeof props.layout?.title === 'string' ? props.layout.title : undefined}
             logo={props.layout?.logo}
+            extra={props.loginExtra}
           />
         ),
       })

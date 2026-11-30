@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createAuth } from '../createAuth'
 import { adminBreadcrumbs, adminMenuItems, adminRouteMeta, type AdminRoute } from './helpers'
 

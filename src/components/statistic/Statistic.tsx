@@ -1,4 +1,5 @@
 import { Show, splitProps, type JSX } from 'solid-js'
+import { isNumber, isString } from '@ew-color-picker/utils'
 import { Skeleton } from '../skeleton'
 import { cn } from '../../utils/cn'
 
@@ -30,9 +31,9 @@ export function Statistic(props: StatisticProps) {
   ])
 
   const formatted = () => {
-    if (typeof local.value === 'string') return local.value
+    if (isString(local.value)) return local.value
     const fixed =
-      typeof local.precision === 'number' ? local.value.toFixed(local.precision) : String(local.value)
+      isNumber(local.precision) ? local.value.toFixed(local.precision) : String(local.value)
     const [integer, decimal] = fixed.split('.')
     const sign = integer.startsWith('-') ? '-' : ''
     const digits = sign ? integer.slice(1) : integer

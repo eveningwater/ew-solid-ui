@@ -14,6 +14,7 @@ import { Button } from '../button'
 import { Icon } from '../icon'
 import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
+import { clamp } from '../../utils/number'
 
 export type FieldSize = 'sm' | 'md' | 'lg'
 export type FieldVariant = 'default' | 'ghost'
@@ -371,7 +372,7 @@ export function TextareaField(props: TextareaFieldProps) {
     const minHeight = minRows() * lineHeight + padding
     const maxHeight = maxRows() * lineHeight + padding
     el.style.height = 'auto'
-    el.style.height = `${Math.min(Math.max(el.scrollHeight, minHeight), maxHeight)}px`
+    el.style.height = `${clamp(el.scrollHeight, minHeight, maxHeight)}px`
     el.style.overflowY = el.scrollHeight > maxHeight ? 'auto' : 'hidden'
   }
 

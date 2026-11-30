@@ -27,25 +27,35 @@
   list-style: none;
 }
 
-.ew-mentions__option {
-  display: block;
+/* 候选项复用 Button（variant="text"），这里把按钮外观收敛成整行选项 */
+.ewcp-button.ew-mentions__option {
+  display: flex;
+  justify-content: flex-start;
   width: 100%;
+  height: auto;
   padding: 7px 10px;
-  border: none;
+  border: 0;
   border-radius: var(--ew-radius-sm);
   background: transparent;
   color: var(--ew-ink);
-  font: inherit;
+  font-size: var(--ew-font-size);
+  line-height: normal;
+  white-space: normal;
   text-align: left;
-  cursor: pointer;
 }
 
-.ew-mentions__option--active,
-.ew-mentions__option:hover {
+.ewcp-button.ew-mentions__option .ew-btn__content {
+  display: block;
+  width: 100%;
+}
+
+.ewcp-button.ew-mentions__option--active:not(:disabled),
+.ewcp-button.ew-mentions__option:hover:not(:disabled) {
   background: var(--ew-fill);
+  color: var(--ew-ink);
 }
 
-.ew-mentions__option:disabled {
+.ewcp-button.ew-mentions__option:disabled {
   color: var(--ew-muted);
   cursor: not-allowed;
 }

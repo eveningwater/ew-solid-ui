@@ -25,6 +25,7 @@
 
 .ew-form--vertical .ew-form-item {
   flex-direction: column;
+  align-items: stretch;
   gap: 6px;
 }
 

@@ -1,4 +1,5 @@
 import { Show, createSignal, onCleanup, onMount, type JSX } from 'solid-js'
+import { isString } from '@ew-color-picker/utils'
 import { useLocale } from '../../locale'
 import { Button } from '../button'
 import { Icon } from '../icon'
@@ -52,7 +53,7 @@ export function confirmDialog(input: ConfirmOptions | string): Promise<boolean> 
   }
   // 同一时间只保留一个确认框：新调用会让上一个返回 false
   if (pending) settle(false)
-  setOptions(typeof input === 'string' ? { message: input } : input)
+  setOptions(isString(input) ? { message: input } : input)
   return new Promise<boolean>(resolve => {
     pending = resolve
   })

@@ -30,6 +30,7 @@ describe('Cascader', () => {
     ))
     fireEvent.click(getByRole('button', { name: /请选择/ }))
     expect(getAllByRole('option')).toHaveLength(2)
+    expect(getAllByRole('option')[0].classList.contains('ewcp-button--text')).toBe(true)
 
     fireEvent.click(getByRole('option', { name: /华东/ }))
     fireEvent.click(getByRole('option', { name: /上海/ }))

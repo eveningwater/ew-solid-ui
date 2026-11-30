@@ -1,4 +1,4 @@
-import { Show, createMemo, createSignal, onCleanup, splitProps } from 'solid-js'
+import { Show, createMemo, createSignal, splitProps } from 'solid-js'
 import hljs from 'highlight.js/lib/core'
 import typescript from 'highlight.js/lib/languages/typescript'
 import javascript from 'highlight.js/lib/languages/javascript'
@@ -9,9 +9,9 @@ import bash from 'highlight.js/lib/languages/bash'
 import markdown from 'highlight.js/lib/languages/markdown'
 import { Button } from '../button'
 import { Icon } from '../icon'
+import { useCopy } from '../../headless/useCopy'
 import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
-import { copyText } from '../../utils/clipboard'
 
 /** 常用语言只注册一次，避免每个实例重复注册 */
 let registered = false
@@ -92,9 +92,8 @@ export function CodeBlock(props: CodeBlockProps) {
     'maxHeight',
     'class',
   ])
-  const [copied, setCopied] = createSignal(false)
   const [expanded, setExpanded] = createSignal(local.defaultExpanded === true)
-  let timer: number | undefined
+  const { copied, copy: copyCode } = useCopy()
 
   const language = createMemo(() => {
     const raw = (local.language ?? 'plaintext').toLowerCase()
@@ -115,15 +114,9 @@ export function CodeBlock(props: CodeBlockProps) {
     return hljs.highlight(code, { language: lang, ignoreIllegals: true }).value
   })
 
-  const copy = async () => {
-    const ok = await copyText(local.code)
-    if (!ok) return
-    setCopied(true)
-    window.clearTimeout(timer)
-    timer = window.setTimeout(() => setCopied(false), 1600)
+  const copy = () => {
+    void copyCode(local.code)
   }
-
-  onCleanup(() => window.clearTimeout(timer))
 
   const body = (
     <pre

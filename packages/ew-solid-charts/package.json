@@ -1,6 +1,6 @@
 {
   "name": "ew-solid-charts",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "Theme-aware Solid.js chart components built on ECharts",
   "keywords": [
     "solid-js",

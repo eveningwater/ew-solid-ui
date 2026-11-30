@@ -337,6 +337,7 @@
 }
 
 .ew-pro-layout__main {
+  flex: 1;
   min-width: 0;
 }
 

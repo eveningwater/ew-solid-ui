@@ -27,6 +27,7 @@ describe('Mentions', () => {
     const textarea = getByRole('textbox') as HTMLTextAreaElement
     fireEvent.input(textarea, { target: { value: 'hi @al' } })
     expect(getAllByRole('option')).toHaveLength(1)
+    expect(getAllByRole('option')[0].classList.contains('ewcp-button--text')).toBe(true)
 
     fireEvent.click(getByText('Alice'))
     expect(onChange).toHaveBeenCalledWith('hi @alice ')

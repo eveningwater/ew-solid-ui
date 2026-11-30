@@ -1,5 +1,5 @@
 import { createEffect, onCleanup, onMount, splitProps } from 'solid-js'
-import EwColorPicker from 'ew-color-picker'
+import { createEwColorPicker } from '@ew-color-picker/ew-color-picker'
 import { colorRgbaToHex } from '@ew-color-picker/utils'
 import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
@@ -46,7 +46,7 @@ export function ColorPicker(props: ColorPickerProps) {
   ])
 
   let hostEl: HTMLDivElement | undefined
-  let picker: EwColorPicker | undefined
+  let picker: ReturnType<typeof createEwColorPicker> | undefined
   // 外部同步色值时置位，避免把程序化更新当成用户操作回传
   let syncing = false
 
@@ -59,7 +59,7 @@ export function ColorPicker(props: ColorPickerProps) {
 
   onMount(() => {
     if (!hostEl) return
-    picker = new EwColorPicker({
+    picker = createEwColorPicker({
       el: hostEl,
       prefix: PREFIX,
       defaultColor: normalizeHex(local.value) ?? FALLBACK_COLOR,
