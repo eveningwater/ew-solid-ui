@@ -38,7 +38,7 @@ const copyMinifiedCss = (): Plugin => ({
 });
 
 export default defineConfig({
-  plugins: [dts({ rollupTypes: true, outDir: "dist" }), copyMinifiedCss()],
+  plugins: [dts({ bundleTypes: true, outDir: "dist" }), copyMinifiedCss()],
   build: {
     lib: {
       entry: resolve(rootDir, "src/index.ts"),
