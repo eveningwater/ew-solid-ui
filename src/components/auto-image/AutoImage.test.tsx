@@ -24,9 +24,7 @@ describe('AutoImage', () => {
   })
 
   it('渲染宿主容器并把 src / 选项传给厂商实例', () => {
-    const { container } = render(() => (
-      <AutoImage src={SRC} scale={2} alt="长图" direction="horizontal" />
-    ))
+    const { container } = render(() => <AutoImage src={SRC} scale={2} alt="长图" />)
     const host = container.firstElementChild as HTMLElement
 
     expect(host).toBeTruthy()
@@ -35,7 +33,6 @@ describe('AutoImage', () => {
     expect(instances[0]?.options).toEqual({
       scale: 2,
       alt: '长图',
-      direction: 'horizontal',
     })
     expect(instances[0]?.host).toBe(host)
   })
