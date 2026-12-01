@@ -10,6 +10,7 @@ import {
   Modal,
   PasswordField,
   Prompts,
+  Select,
   Sender,
   StatusBadge,
   Welcome,
@@ -20,6 +21,7 @@ import {
   type ConversationItem,
 } from 'ew-solid-ui'
 import { createChat } from 'ew-solid-ui/headless'
+import { MODELS } from './config'
 import { CHAT_TEXT, type ChatLang } from './i18n'
 import { createChatRequest } from './request'
 import {
@@ -259,6 +261,20 @@ export function ChatApp(props: ChatAppProps) {
   const patchSettings = (patch: Partial<ChatSettings>) =>
     setSettingsDraft(prev => ({ ...prev, ...patch }))
 
+  const modelOptions = createMemo(() => {
+    const list = MODELS.map(model => ({ value: model.id, label: model.label }))
+    const current = settingsDraft().model
+    // 历史设置里存的自定义模型也保留在下拉中，避免选中项丢失
+    return MODELS.some(model => model.id === current)
+      ? list
+      : [...list, { value: current, label: current }]
+  })
+
+  const modelDesc = (value: string) => MODELS.find(model => model.id === value)?.desc
+
+  const modelLabel = () =>
+    MODELS.find(model => model.id === settings().model)?.label ?? settings().model
+
   const submitSettings = () => {
     const value = settingsDraft()
     const next: ChatSettings = {
@@ -425,7 +441,7 @@ export function ChatApp(props: ChatAppProps) {
             }
           />
           <p class="ew-chat__disclaimer">
-            {text().disclaimer} · {settings().model}
+            {text().disclaimer} · {modelLabel()}
           </p>
         </div>
       </section>
@@ -454,13 +470,24 @@ export function ChatApp(props: ChatAppProps) {
             value={settingsDraft().apiKey}
             onInput={value => patchSettings({ apiKey: value })}
           />
-          <InputField
-            full
-            label={text().model}
-            placeholder={DEFAULT_SETTINGS.model}
-            value={settingsDraft().model}
-            onInput={value => patchSettings({ model: value })}
-          />
+          <div class="ew-chat__field">
+            <span class="ew-chat__field-label">{text().model}</span>
+            <Select
+              full
+              value={settingsDraft().model}
+              options={modelOptions()}
+              onSelect={value => patchSettings({ model: value })}
+              renderLabel={option => (
+                <span class="ew-chat__model">
+                  <span>{option.label}</span>
+                  <Show when={modelDesc(option.value)}>
+                    <span class="ew-chat__model-desc">{modelDesc(option.value)}</span>
+                  </Show>
+                </span>
+              )}
+            />
+            <p class="ew-chat__field-hint">{text().modelHint}</p>
+          </div>
           <InputField
             full
             label={text().baseUrl}

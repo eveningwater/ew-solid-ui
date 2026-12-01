@@ -36,6 +36,7 @@ export interface ChatText {
   apiKey: string
   apiKeyHint: string
   model: string
+  modelHint: string
   baseUrl: string
   saveSuccess: string
   demo: string
@@ -85,6 +86,7 @@ export const CHAT_TEXT: Record<ChatLang, ChatText> = {
     apiKey: 'API Key',
     apiKeyHint: '只保存在当前浏览器的 localStorage，不会上传到任何第三方服务。',
     model: '模型',
+    modelHint: '以下都是 OpenRouter 免费模型（:free），注册一个免费 Key 就能用。',
     baseUrl: '接口地址',
     saveSuccess: '设置已保存',
     demo: '演示模式',
@@ -142,6 +144,7 @@ export const CHAT_TEXT: Record<ChatLang, ChatText> = {
     apiKey: 'API key',
     apiKeyHint: 'Stored in localStorage of this browser only; never uploaded anywhere else.',
     model: 'Model',
+    modelHint: 'All of these are free on OpenRouter (:free); a free key is enough.',
     baseUrl: 'Endpoint',
     saveSuccess: 'Settings saved',
     demo: 'Demo mode',

@@ -72,8 +72,16 @@ const CHAT_STRUCTURE_CODE = `my-chat
 
 const CHAT_CONFIG_CODE = `// src/config.ts：填了 Key 走真实模型，留空则是本地演示回复
 export const API_KEY = 'sk-or-v1-...'
-export const MODEL = 'nvidia/nemotron-3-ultra-550b-a55b:free'
-export const BASE_URL = 'https://openrouter.ai/api/v1/chat/completions'`
+export const BASE_URL = 'https://openrouter.ai/api/v1/chat/completions'
+
+// 内置 8 个 OpenRouter 免费模型（:free），页面「设置」里可下拉切换
+export const MODELS = [
+  { id: 'nvidia/nemotron-3.5-lightning:free', label: 'Nemotron 3.5 Lightning', desc: '速度最快' },
+  { id: 'minimax/minimax-m3.1-flash:free', label: 'MiniMax M3.1 Flash', desc: '中文表现好' },
+  // ...
+]
+
+export const MODEL = MODELS[0].id`
 
 type Desc = { zh: string; en: string }
 
@@ -211,6 +219,12 @@ export function CliGuide(props: { lang: Lang }) {
         {t(
           '没有配置 Key 时是本地演示模式，填了 Key 直接走真实模型；页面右上角的「设置」也能临时填写，只存在浏览器 localStorage。',
           'Without a key it runs in demo mode; with a key it talks to the real model. The settings dialog in the top-right also accepts a key, stored in localStorage only.',
+        )}
+      </p>
+      <p class="doc-lead">
+        {t(
+          '模型在「设置」里下拉选择，内置 8 个 OpenRouter 免费模型（:free），每个都带一句说明。',
+          'Pick the model from a dropdown in settings: eight free OpenRouter models (:free) are built in, each with a one-line description.',
         )}
       </p>
       <CodeBlock language="ts" code={CHAT_CONFIG_CODE} />
