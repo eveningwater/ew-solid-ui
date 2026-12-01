@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file. Versions follow
 [Semantic Versioning](https://semver.org/) and the format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [0.0.5] - Unreleased
+## [0.0.5] - 2026-12-01
 
 ### Added
 
@@ -91,7 +91,7 @@ All notable changes to this project are documented in this file. Versions follow
 - First release: the complete Solid.js component library with components, 5 themes, zh/en copy,
   headless hooks and pure utils
 
-[0.0.5]: https://github.com/eveningwater/ew-solid-ui/compare/v0.0.4...main
+[0.0.5]: https://github.com/eveningwater/ew-solid-ui/compare/v0.0.4...v0.0.5
 [0.0.4]: https://github.com/eveningwater/ew-solid-ui/compare/v0.0.3...v0.0.4
 [0.0.3]: https://github.com/eveningwater/ew-solid-ui/compare/v0.0.2...v0.0.3
 [0.0.2]: https://github.com/eveningwater/ew-solid-ui/compare/v0.0.1...v0.0.2
