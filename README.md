@@ -678,7 +678,7 @@ scripts/                    # build-css.mjs / vendor-color-picker-css.mjs / rele
 
 ## Changelog
 
-Release notes live in [CHANGELOG.md](./CHANGELOG.md) and are also rendered on the docs site: https://eveningwater.github.io/ew-solid-ui/#/en/changelog
+Release notes live in [CHANGELOG.md](./CHANGELOG.md) (Chinese: [CHANGELOG.zh-CN.md](./CHANGELOG.zh-CN.md)) and are also rendered on the docs site: https://eveningwater.github.io/ew-solid-ui/#/en/changelog
 
 ## Release
 

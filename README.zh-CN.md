@@ -670,7 +670,7 @@ vendor 样式按需内联进各自的组件 CSS。
 
 ## 更新日志
 
-版本变更记录在 [CHANGELOG.md](./CHANGELOG.md)，文档站也有一份：https://eveningwater.github.io/ew-solid-ui/#/zh/changelog
+版本变更记录在 [CHANGELOG.zh-CN.md](./CHANGELOG.zh-CN.md)（英文版见 [CHANGELOG.md](./CHANGELOG.md)），文档站也有一份：https://eveningwater.github.io/ew-solid-ui/#/zh/changelog
 
 ## 发布
 

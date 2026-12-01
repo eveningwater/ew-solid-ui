@@ -1,0 +1,78 @@
+# 更新日志
+
+本项目的所有重要变更都记录在这里，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)，
+格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
+
+## [0.0.5] - 未发布
+
+### 新增
+
+- 新增 43 个内置图标，图标总数达到 123（120 个 24×24 描边图标 + 3 个品牌图标）：
+  - 数据报表：`dashboard`、`chart-pie`、`trending-up`、`trending-down`、`activity`、`table`
+  - 组织账号：`users`、`user-plus`、`building`、`briefcase`、`log-in`、`log-out`、`key`
+  - 交易电商：`credit-card`、`wallet`、`money`、`shopping-cart`、`package`、`truck`、`receipt`、`gift`
+  - 设备网络：`phone`、`mobile`、`printer`、`wifi`、`server`
+  - 文件编辑：`save`、`share`、`undo`、`redo`、`history`、`archive`、`inbox`、`clipboard`、`qr-code`
+  - 媒体与其它：`play`、`pause`、`volume-x`、`help`、`dots-vertical`
+  - 品牌图标（实心）：`github`、`gitee`、`gitcode`
+- 文档站图标墙为 0.0.5 新增图标加 `0.0.5` 版本角标
+- 新增更新日志：`CHANGELOG.md`、`CHANGELOG.zh-CN.md` 与文档站「更新日志」页
+
+### 变更
+
+- `Collapse`、`Menu`、`Dropdown`、`Tabs`、`Tree`、`Carousel` 的整行条目与图标按钮统一复用 `Button`，
+  不再手写原生 `<button>`；原有 hover / focus-visible / disabled 表现保持不变
+- `Button` 新增 `id`、`tabindex`、`aria-controls`、`onKeyDown` 透传，支持标签页的 roving tabindex 与方向键导航
+
+### 依赖升级
+
+- `ew-color-picker` 与 `@ew-color-picker/*` 全量升级到 `2.0.23`
+
+### 文档
+
+- 中英文 README 重构：新增目录、扩展包表、环境要求，图标章节按用途分组并标注新增版本
+- 中文 README 补齐 ProComponents / JSON Schema Form / 图标章节，修正过期信息
+- 补齐 MIT `LICENSE`
+
+## [0.0.4] - 2026-11-30
+
+### 新增
+
+- `SliderCaptcha` 滑块验证码组件
+- `SharePoster` 分享海报组件
+
+### 文档
+
+- 组件数量更正为 93（不含 pro / bits / charts 扩展包）
+- 文档站新增 admin 在线演示入口
+
+## [0.0.3] - 2026-11-30
+
+### 新增
+
+- 新增 `ew-solid-ui-admin` 一站式后台方案包：`AdminLayout`、登录态 `createAuth`、CRUD / 表单 / 详情 / 异常页、路由适配
+- 文档站 Playground 内嵌在线编辑器（`ew-iframe-editor`），切换示例时注入对应的 Solid TypeScript 代码
+
+### 文档
+
+- 线上示例页发布地址更新
+- 文档站新增后台方案与 CLI 指南入口
+
+## [0.0.2] - 2026-11-30
+
+### 变更
+
+- `@ew-color-picker/*` 依赖统一到 `2.0.18`
+- 在线编辑器资源改为从 npm 加载，默认 CDN 指向 GitHub Pages
+
+## [0.0.1] - 2026-11-30
+
+### 新增
+
+- 首个版本：完整 Solid.js 组件库，包含组件、5 套主题、中英文案、headless hooks 与纯函数工具
+
+[0.0.5]: https://github.com/eveningwater/ew-solid-ui/compare/v0.0.4...main
+[0.0.4]: https://github.com/eveningwater/ew-solid-ui/compare/v0.0.3...v0.0.4
+[0.0.3]: https://github.com/eveningwater/ew-solid-ui/compare/v0.0.2...v0.0.3
+[0.0.2]: https://github.com/eveningwater/ew-solid-ui/compare/v0.0.1...v0.0.2
+[0.0.1]: https://github.com/eveningwater/ew-solid-ui/releases
