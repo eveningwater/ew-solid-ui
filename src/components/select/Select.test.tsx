@@ -62,4 +62,37 @@ describe('Select', () => {
     fireEvent.click(trigger)
     expect(trigger.getAttribute('aria-expanded')).toBe('false')
   })
+
+  it('filterable 时按关键词过滤，无匹配展示 locale 文案', () => {
+    const { getByRole, getAllByRole, getByText, queryAllByRole } = render(() => (
+      <Select value="" options={OPTIONS} filterable onSelect={() => {}} />
+    ))
+    const input = getByRole('combobox') as HTMLInputElement
+    fireEvent.click(input)
+    expect(getAllByRole('option')).toHaveLength(3)
+
+    fireEvent.input(input, { target: { value: '归档' } })
+    expect(getAllByRole('option')).toHaveLength(1)
+    expect(getByText('归档')).toBeTruthy()
+
+    fireEvent.input(input, { target: { value: '不存在' } })
+    expect(queryAllByRole('option')).toHaveLength(0)
+    expect(getByText('无匹配选项')).toBeTruthy()
+  })
+
+  it('无选项时展示 emptyText，loading 时展示加载文案', () => {
+    const { getByRole, getByText } = render(() => (
+      <Select value="" options={[]} emptyText="没有可选项" onSelect={() => {}} />
+    ))
+    fireEvent.click(getByRole('combobox'))
+    expect(getByText('没有可选项')).toBeTruthy()
+  })
+
+  it('loading 时展示 loadingText', () => {
+    const { getByRole, getByText } = render(() => (
+      <Select value="" options={OPTIONS} loading loadingText="正在加载选项" onSelect={() => {}} />
+    ))
+    fireEvent.click(getByRole('combobox'))
+    expect(getByText('正在加载选项')).toBeTruthy()
+  })
 })

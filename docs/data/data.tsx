@@ -11,6 +11,7 @@ import {
   Dropdown,
   Empty,
   Icon,
+  InputField,
   List,
   Menu,
   Pagination,
@@ -56,14 +57,18 @@ const createRows = (t: (en: string, zh: string) => string): ArticleRow[] =>
     updated: `2026-11-${String((index % 28) + 1).padStart(2, '0')}`,
   }))
 
-const createTableColumns = (t: (en: string, zh: string) => string): TableColumn<ArticleRow>[] => [
-  { key: 'title', title: t('Title', '标题'), field: 'title' },
+const createTableColumns = (
+  t: (en: string, zh: string) => string,
+  sortable = false,
+): TableColumn<ArticleRow>[] => [
+  { key: 'title', title: t('Title', '标题'), field: 'title', sorter: sortable },
   {
     key: 'status',
     title: t('Status', '状态'),
     render: row => <StatusBadge label={row.status} tone={row.tone} />,
+    sorter: sortable ? (a, b) => a.status.localeCompare(b.status) : false,
   },
-  { key: 'updated', title: t('Updated at', '更新时间'), field: 'updated' },
+  { key: 'updated', title: t('Updated at', '更新时间'), field: 'updated', sorter: sortable },
 ]
 
 const createColumns = (t: (en: string, zh: string) => string): PcMobDataColumn<ArticleRow>[] => [
@@ -158,6 +163,123 @@ function TableStateDemo() {
         loading
       />
     </div>
+  )
+}
+
+function TableSortDemo() {
+  const t = useDocT()
+  const [current, setCurrent] = createSignal('')
+
+  return (
+    <div class="doc-col">
+      <DataTable
+        columns={createTableColumns(t, true)}
+        data={createRows(t)}
+        rowKey={row => row.id}
+        onSortChange={(key, order) => setCurrent(order ? `${key} · ${order}` : '')}
+      />
+      <span class="doc-note">
+        {current() || t('Click a sortable header', '点击可排序表头')}
+      </span>
+    </div>
+  )
+}
+
+interface TreeRow {
+  id: string
+  name: string
+  owner: string
+  children?: TreeRow[]
+}
+
+function TableTreeDemo() {
+  const t = useDocT()
+  const tree: TreeRow[] = [
+    {
+      id: 'p1',
+      name: t('Design system', '设计系统'),
+      owner: 'eveningwater',
+      children: [
+        { id: 'c1', name: t('Button', '按钮'), owner: 'eveningwater' },
+        { id: 'c2', name: t('Table', '表格'), owner: 'eveningwater' },
+      ],
+    },
+    {
+      id: 'p2',
+      name: t('Docs site', '文档站'),
+      owner: 'eveningwater',
+      children: [{ id: 'c3', name: t('Guide', '指南'), owner: 'eveningwater' }],
+    },
+  ]
+  const columns: TableColumn<TreeRow>[] = [
+    { key: 'name', title: t('Name', '名称'), field: 'name' },
+    { key: 'owner', title: t('Owner', '负责人'), field: 'owner' },
+  ]
+
+  return (
+    <DataTable
+      columns={columns}
+      data={tree}
+      rowKey={row => row.id}
+      childrenField="children"
+      defaultExpandedKeys={['p1']}
+    />
+  )
+}
+
+function TableEditableDemo() {
+  const t = useDocT()
+  const [rows, setRows] = createSignal<ArticleRow[]>(createRows(t).slice(0, 3))
+  const columns: TableColumn<ArticleRow>[] = [
+    {
+      key: 'title',
+      title: t('Title', '标题'),
+      field: 'title',
+      renderEditor: (draft, context) => (
+        <InputField
+          size="sm"
+          value={draft.title}
+          aria-label={t('Title', '标题')}
+          onInput={value => context.setValue(value)}
+        />
+      ),
+    },
+    {
+      key: 'status',
+      title: t('Status', '状态'),
+      render: row => <StatusBadge label={row.status} tone={row.tone} />,
+    },
+    { key: 'updated', title: t('Updated at', '更新时间'), field: 'updated' },
+  ]
+
+  return (
+    <DataTable
+      columns={columns}
+      data={rows()}
+      rowKey={row => row.id}
+      editable
+      onSave={row => setRows(list => list.map(item => (item.id === row.id ? row : item)))}
+    />
+  )
+}
+
+function TableVirtualDemo() {
+  const t = useDocT()
+  const rows: ArticleRow[] = Array.from({ length: 2000 }, (_, index) => ({
+    id: `virtual-${index}`,
+    title: t(`Sample work ${index + 1}`, `示例作品 ${index + 1}`),
+    status: t('Public', '公开'),
+    tone: 'success',
+    updated: `2026-11-${String((index % 28) + 1).padStart(2, '0')}`,
+  }))
+
+  return (
+    <DataTable
+      columns={createTableColumns(t, true)}
+      data={rows}
+      rowKey={row => row.id}
+      virtual={{ height: 320, rowHeight: 45 }}
+    />
   )
 }
 
@@ -1256,6 +1378,27 @@ function ListStateDemo() {
   )
 }
 
+function ListVirtualDemo() {
+  const t = useDocT()
+  const rows = Array.from({ length: 1000 }, (_, index) => ({
+    id: index,
+    name: t(`Member ${index + 1}`, `成员 ${index + 1}`),
+  }))
+
+  return (
+    <List
+      bordered
+      virtual={{ height: 280, itemHeight: 48 }}
+      dataSource={rows}
+      renderItem={item => (
+        <List.Item class="doc-virtual-item">
+          <List.Item.Meta title={item.name} />
+        </List.Item>
+      )}
+    />
+  )
+}
+
 function StatisticDemo() {
   const t = useDocT()
 
@@ -2152,8 +2295,8 @@ export const dataEntries: DocEntry[] = [
     group: 'data',
     name: { zh: 'List 列表', en: 'List' },
     desc: {
-      zh: 'dataSource + renderItem 驱动，支持头尾区域、边框、栅格、竖向布局、分页、加载骨架与空状态；条目用 List.Item / List.Item.Meta 组合。',
-      en: 'Driven by dataSource + renderItem with header/footer, borders, grid, vertical layout, pagination, skeleton and empty state; items compose via List.Item / List.Item.Meta.',
+      zh: 'dataSource + renderItem 驱动，支持头尾区域、边框、栅格、竖向布局、分页、虚拟滚动、加载骨架与空状态；条目用 List.Item / List.Item.Meta 组合。',
+      en: 'Driven by dataSource + renderItem with header/footer, borders, grid, vertical layout, pagination, virtual scrolling, skeleton and empty state; items compose via List.Item / List.Item.Meta.',
     },
     demo: () => <ListDemo />,
     code: `import { Avatar, Button, List } from 'ew-solid-ui'
@@ -2225,6 +2368,31 @@ export const dataEntries: DocEntry[] = [
   )}
 />`,
       },
+      {
+        title: { zh: '虚拟滚动', en: 'Virtual scrolling' },
+        desc: {
+          zh: 'virtual 固定滚动容器高度与行高，只渲染窗口内的条目，适合上千条数据；行高需与 itemHeight 一致。与 children / grid / pagination 互斥。',
+          en: 'virtual fixes the viewport and row height so only visible items render, which suits thousands of rows; the row height must match itemHeight. It is mutually exclusive with children, grid and pagination.',
+        },
+        demo: () => <ListVirtualDemo />,
+        code: `import { List } from 'ew-solid-ui'
+
+const rows = Array.from({ length: 1000 }, (_, index) => ({
+  id: index,
+  name: \`Member \${index + 1}\`,
+}))
+
+<List
+  bordered
+  virtual={{ height: 280, itemHeight: 48 }}
+  dataSource={rows}
+  renderItem={item => (
+    <List.Item class="row">
+      <List.Item.Meta title={item.name} />
+    </List.Item>
+  )}
+/>`,
+      },
     ],
     props: [
       { name: 'dataSource / renderItem', type: 'T[] / (item, index) => JSX.Element', desc: { zh: '数据与条目渲染', en: 'Data and item renderer' } },
@@ -2234,6 +2402,7 @@ export const dataEntries: DocEntry[] = [
       { name: 'itemLayout', type: "'horizontal' | 'vertical'", default: "'horizontal'", desc: { zh: '操作组位置', en: 'Actions placement' } },
       { name: 'grid', type: '{ gutter?, column? }', desc: { zh: '栅格布局', en: 'Grid layout' } },
       { name: 'pagination', type: 'false | { pageSize?, current?, onChange? }', desc: { zh: '内建分页', en: 'Built-in pagination' } },
+      { name: 'virtual', type: '{ height, itemHeight, overscan? }', desc: { zh: '虚拟滚动，itemHeight 可为函数以支持变高；与 children / grid / pagination 互斥', en: 'Virtual scrolling; itemHeight may be a function for variable heights. Exclusive with children, grid and pagination' } },
       { name: 'loading / empty', type: 'boolean / JSX.Element | string', desc: { zh: '加载骨架与空状态', en: 'Skeleton and empty state' } },
       { name: 'List.Item', type: '{ actions?, extra? }', desc: { zh: '条目容器', en: 'Item container' } },
       { name: 'List.Item.Meta', type: '{ avatar?, title?, description? }', desc: { zh: '条目元信息', en: 'Item meta' } },
@@ -3039,8 +3208,8 @@ import { Card, Tag } from 'ew-solid-ui'
     group: 'data',
     name: { zh: 'DataTable 表格', en: 'DataTable' },
     desc: {
-      zh: '纯 PC 标准 table：列定义、行选择、加载与空态。响应式 PC + 移动端组合请用 PcMobData。',
-      en: 'Pure desktop table: columns, row selection, loading and empty state. Use PcMobData for responsive desktop + mobile.',
+      zh: '纯 PC 标准 table：列定义、行选择、排序、树形展开、行编辑、加载与空态。响应式 PC + 移动端组合请用 PcMobData。',
+      en: 'Pure desktop table: columns, row selection, sorting, tree expansion, row editing, loading and empty state. Use PcMobData for responsive desktop + mobile.',
     },
     demo: () => <TableDemo />,
     code: `import { DataTable, StatusBadge, type TableColumn } from 'ew-solid-ui'
@@ -3092,9 +3261,105 @@ const ids = rows.map(row => row.id)
 <DataTable columns={columns} data={[]} rowKey={row => row.id} emptyText="No matching works" />
 <DataTable columns={columns} data={rows} rowKey={row => row.id} loading />`,
       },
+      {
+        title: { zh: '排序', en: 'Sorting' },
+        desc: {
+          zh: '列上配置 sorter：true 按 field 值比较，或传比较函数。点击表头按升序 → 降序 → 取消循环，onSortChange 回传当前状态。',
+          en: 'Set sorter on a column: true compares by field, or pass a comparator. Clicking cycles ascending → descending → none, and onSortChange reports the state.',
+        },
+        demo: () => <TableSortDemo />,
+        code: `import { DataTable, type TableColumn } from 'ew-solid-ui'
+
+const columns: TableColumn<Row>[] = [
+  { key: 'title', title: 'Title', field: 'title', sorter: true },
+  { key: 'status', title: 'Status', render: row => <StatusBadge label={row.status} />, sorter: (a, b) => a.status.localeCompare(b.status) },
+]
+
+<DataTable
+  columns={columns}
+  data={rows}
+  rowKey={row => row.id}
+  onSortChange={(key, order) => console.log(key, order)}
+/>`,
+      },
+      {
+        title: { zh: '树形表格', en: 'Tree table' },
+        desc: {
+          zh: 'childrenField 指定子节点字段，表格自动渲染缩进与展开按钮；defaultExpandedKeys 控制初始展开行，排序只影响同层节点。',
+          en: 'childrenField points at the children array so the table renders indentation and expanders; defaultExpandedKeys sets the initial expansion and sorting only reorders siblings.',
+        },
+        demo: () => <TableTreeDemo />,
+        code: `import { DataTable, type TableColumn } from 'ew-solid-ui'
+
+interface Row {
+  id: string
+  name: string
+  children?: Row[]
+}
+
+const columns: TableColumn<Row>[] = [{ key: 'name', title: 'Name', field: 'name' }]
+
+<DataTable
+  columns={columns}
+  data={tree}
+  rowKey={row => row.id}
+  childrenField="children"
+  defaultExpandedKeys={['p1']}
+/>`,
+      },
+      {
+        title: { zh: '可编辑表格', en: 'Editable rows' },
+        desc: {
+          zh: 'editable 开启行编辑，列上 renderEditor 拿到草稿行与 setValue / setDraft / save / cancel；保存时 onSave 回传合并后的整行。',
+          en: 'editable turns on row editing; renderEditor receives the draft row plus setValue, setDraft, save and cancel, and onSave returns the merged row.',
+        },
+        demo: () => <TableEditableDemo />,
+        code: `import { DataTable, InputField, type TableColumn } from 'ew-solid-ui'
+
+const columns: TableColumn<Row>[] = [
+  {
+    key: 'title',
+    title: 'Title',
+    field: 'title',
+    renderEditor: (draft, context) => (
+      <InputField size="sm" value={draft.title} onInput={value => context.setValue(value)} />
+    ),
+  },
+  { key: 'updated', title: 'Updated at', field: 'updated' },
+]
+
+<DataTable
+  columns={columns}
+  data={rows()}
+  rowKey={row => row.id}
+  editable
+  onSave={row => setRows(list => list.map(item => (item.id === row.id ? row : item)))}
+/>`,
+      },
+      {
+        title: { zh: '虚拟滚动', en: 'Virtual scrolling' },
+        desc: {
+          zh: 'virtual 固定滚动区高度与行高，只渲染窗口内的行、表头吸顶；排序与树形展开后的行数同样参与窗口计算。',
+          en: 'virtual fixes the viewport height and row height so only visible rows render with a sticky header; sorting and tree expansion also feed the window calculation.',
+        },
+        demo: () => <TableVirtualDemo />,
+        code: `import { DataTable, type TableColumn } from 'ew-solid-ui'
+
+const columns: TableColumn<Row>[] = [
+  { key: 'title', title: 'Title', field: 'title', sorter: true },
+  { key: 'updated', title: 'Updated at', field: 'updated', sorter: true },
+]
+
+<DataTable
+  columns={columns}
+  data={rows}
+  rowKey={row => row.id}
+  virtual={{ height: 320, rowHeight: 45 }}
+/>`,
+      },
     ],
     props: [
-      { name: 'columns', type: 'TableColumn<T>[]', desc: { zh: '列定义', en: 'Column definitions' } },
+      { name: 'columns', type: 'TableColumn<T>[]', desc: { zh: '列定义（含 sorter / renderEditor）', en: 'Column definitions with sorter and renderEditor' } },
       { name: 'data', type: 'T[]', desc: { zh: '当前页数据', en: 'Rows of the current page' } },
       { name: 'rowKey', type: '(row: T) => string', desc: { zh: '行唯一标识', en: 'Row identity' } },
       {
@@ -3105,6 +3370,36 @@ const ids = rows.map(row => row.id)
       },
       { name: 'loading', type: 'boolean', desc: { zh: '加载态', en: 'Loading state' } },
       { name: 'emptyText', type: 'string', desc: { zh: '空态文案', en: 'Empty text' } },
+      {
+        name: 'childrenField / expandedKeys',
+        type: 'keyof T / string[]',
+        desc: { zh: '树形表格的子节点字段与受控展开行', en: 'Children field and controlled expanded keys for tree rows' },
+      },
+      {
+        name: 'sortKey / sortOrder',
+        type: 'string / "asc" | "desc"',
+        desc: { zh: '受控排序；不传时点击表头内部管理', en: 'Controlled sorting; internal when omitted' },
+      },
+      {
+        name: 'onSortChange',
+        type: '(key, order | null) => void',
+        desc: { zh: '排序变化回调', en: 'Sorting change callback' },
+      },
+      {
+        name: 'editable / editingKeys',
+        type: 'boolean / string[]',
+        desc: { zh: '开启行编辑与受控编辑行', en: 'Enable row editing and controlled editing keys' },
+      },
+      {
+        name: 'onSave / onCancel',
+        type: '(row) => void / (key) => void',
+        desc: { zh: '保存与取消编辑回调', en: 'Save and cancel callbacks' },
+      },
+      {
+        name: 'virtual',
+        type: '{ height, rowHeight, overscan? }',
+        desc: { zh: '固定行高虚拟滚动 + 表头吸顶', en: 'Fixed-row-height virtualization with a sticky header' },
+      },
     ],
   },
   {

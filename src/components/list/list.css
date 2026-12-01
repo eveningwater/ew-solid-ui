@@ -145,6 +145,12 @@
   margin-top: var(--ew-space-3);
 }
 
+/* 虚拟滚动：固定高度容器，只渲染窗口内的条目 */
+.ew-list__viewport {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 .ew-list__loading {
   padding: 16px;
 }

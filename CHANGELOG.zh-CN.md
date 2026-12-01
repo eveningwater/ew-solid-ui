@@ -3,6 +3,61 @@
 本项目的所有重要变更都记录在这里，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)，
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.0.6] - 2026-12-02
+
+### 新增
+
+- `List` 虚拟滚动：`virtual={{ height, itemHeight, overscan }}` 只渲染可视窗口，`ul` 用 `padding`
+  撑起总高度；与 `children`、`grid`、`pagination` 冲突时只在开发环境告警一次并忽略
+- 新增 headless `createVirtualizer`（`ew-solid-ui/headless`）：`count` / `itemHeight` / `container` /
+  `overscan` → `range()`、`offset()`、`totalSize()`、`scrollToIndex()`。固定行高走 O(1)，
+  `itemHeight` 传函数时切换为前缀和 + 二分，支持变高
+- `DataTable` 排序：`columns[].sorter`（传 `true` 按 `field` 比较，或传比较函数）+ 受控的
+  `sortKey` / `sortOrder` / `onSortChange`，点击表头循环「升序 → 降序 → 取消」，`ProTable` 自动继承
+- `DataTable` 树形展示：`childrenField` 渲染缩进与展开列，支持 `defaultExpandedKeys` /
+  `expandedKeys` / `onExpand`，排序只重排同层节点
+- `DataTable` 行编辑：`editable` + `columns[].renderEditor(draft, { setValue, setDraft, save, cancel })`，
+  `onSave` 回传合并后的整行
+- `DataTable` 虚拟滚动：`virtual={{ height, rowHeight }}`，与 `List` 共用同一内核
+- `Select` 搜索与状态文案：`filterable`、`remote`、`onSearch`、`searchDelay`、`searchPosition`、
+  `emptyText`、`noMatchText`、`loading`、`loadingText`；新增 locale `select.empty` /
+  `select.noMatch` / `select.loading`
+- `Button`、`Checkbox`、`Select`、`InputField`、`NumberInput` 支持服务端渲染：调用上游
+  `renderStatic` 并传 `prefix: 'ewcp-'`，首屏 HTML 里就有按钮文字、选项与输入框；
+  `DatePicker`、`Sender`、`Conversations`、`Pagination` 通过组合这些控件自动受益
+- 新增 `src/utils/prefix.ts`：`UI_PREFIX`（`'ewcp-'`）与 `withStaticPrefix(options)`，
+  保证运行时与静态标记使用同一套 class 前缀
+- 新增 SSR 冒烟测试：`vitest.ssr.config.ts` + `src/ssr/smoke.spec.tsx`（`pnpm test:ssr`），
+  并接入发布工作流
+- 新增 `scripts/check-peers.mjs`（`pnpm check:peers`）：扩展包仍写 `workspace:` 或 peer 区间
+  不包含当前核心版本时，发布直接失败
+
+### 变更
+
+- `cn`、`clamp` 与内部日志改为复用 `@ew-color-picker/utils`（`classnames`、`clamp`、
+  `createConsoleLogger`），删除本地实现；`devWarn` 依赖上游 `isDev()` 判断，生产构建自动静默
+- 扩展包的 `ew-solid-ui` / `ew-solid-pro` peer 由 `workspace:*` 改为 `>=0.0.4 <0.1.0`
+- 文档站首页头部不再折行：导航项 `nowrap`，搜索框吸收剩余空间，CTA / 版本号 / 搜索分别在
+  1100px / 960px 断点收起
+
+### 修复
+
+- 客户端挂载前先清空宿主节点里的 SSR 静态标记，静态按钮、复选框、下拉与输入框不会在
+  水合后重复出现
+
+### 依赖升级
+
+- `ew-color-picker` 与 `@ew-color-picker/*` 全量升级到 `2.0.24`：`renderStatic` 支持服务端渲染、
+  `createConsoleLogger` 的 `dev` 参数生效、`classnames` 与 `clamp` 正常导出
+
+### 文档
+
+- 新增 `List` 与 `DataTable` 的虚拟滚动示例
+- `DataTable` 页补充排序、树形、行编辑三节及对应 props
+- `Select` 页补充搜索、空态与加载态示例
+- 重写 SSR 章节：哪些组件已支持服务端降级、为什么 `ColorPicker` / `SliderCaptcha` / 播放器
+  不做适配、以及水合时如何避免重复渲染
+
 ## [0.0.5] - 2026-12-01
 
 ### 新增

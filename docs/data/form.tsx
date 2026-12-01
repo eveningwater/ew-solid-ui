@@ -274,6 +274,57 @@ function SelectRenderDemo() {
   )
 }
 
+function SelectSearchDemo() {
+  const t = useDocT()
+  const [value, setValue] = createSignal('')
+  const options = (): SelectOption[] => [
+    { label: t('Public', '公开'), value: 'public' },
+    { label: t('Visible to signed-in users', '登录可见'), value: 'login' },
+    { label: t('Visible to selected users', '指定可见'), value: 'custom' },
+    { label: t('Archived (not selectable)', '归档（不可选）'), value: 'archived', disabled: true },
+  ]
+
+  return (
+    <div class="doc-col" style={{ 'max-width': '320px' }}>
+      <Select
+        value={value()}
+        options={options()}
+        filterable
+        placeholder={t('Search visibility', '搜索可见范围')}
+        onSelect={setValue}
+      />
+      <div class="doc-note">
+        {t(
+          'filterable turns the trigger into a search input; a keyword without hits shows noMatchText.',
+          'filterable 让触发器变成搜索输入框，无命中时展示 noMatchText。',
+        )}
+      </div>
+    </div>
+  )
+}
+
+function SelectStateDemo() {
+  const t = useDocT()
+
+  return (
+    <div class="doc-col" style={{ 'max-width': '320px' }}>
+      <Select
+        value=""
+        options={[]}
+        emptyText={t('No scopes available', '没有可用的可见范围')}
+        onSelect={() => {}}
+      />
+      <Select
+        value=""
+        options={[]}
+        loading
+        loadingText={t('Loading scopes…', '正在加载可见范围…')}
+        onSelect={() => {}}
+      />
+    </div>
+  )
+}
+
 function SelectDemo() {
   const t = useDocT()
   const [value, setValue] = createSignal('public')
@@ -2863,8 +2914,8 @@ const [checked, setChecked] = createSignal(true)
     group: 'form',
     name: { zh: 'Select 下拉选择', en: 'Select' },
     desc: {
-      zh: '轻量自定义下拉：键盘导航、点击外部关闭、Esc 关闭，选项支持禁用。',
-      en: 'Lightweight custom select: keyboard navigation, outside click and Esc to close, disabled options.',
+      zh: '轻量自定义下拉：键盘导航、点击外部关闭、Esc 关闭，选项支持禁用；支持搜索过滤与空态 / 加载态文案。',
+      en: 'Lightweight custom select: keyboard navigation, outside click and Esc to close, disabled options, plus search filtering and empty / loading copy.',
     },
     demo: () => <SelectDemo />,
     code: `import { Select } from 'ew-solid-ui'
@@ -2913,6 +2964,46 @@ const [value, setValue] = createSignal('md')
   )}
 />`,
       },
+      {
+        title: { zh: '搜索过滤', en: 'Searchable' },
+        desc: {
+          zh: 'filterable 开启关键词过滤，本地直接过滤 options；远程场景用 remote + onSearch，由使用方拉取后回写 options。',
+          en: 'filterable filters the local options by keyword; for remote lists use remote + onSearch and write the fetched options back.',
+        },
+        demo: () => <SelectSearchDemo />,
+        code: `import { Select } from 'ew-solid-ui'
+
+<Select
+  value={value()}
+  options={options}
+  filterable
+  placeholder="Search visibility"
+  onSelect={setValue}
+/>
+
+// 远程搜索：本地不过滤，只触发 onSearch
+<Select
+  value={value()}
+  options={options()}
+  filterable
+  remote
+  searchDelay={300}
+  onSearch={keyword => search(keyword).then(setOptions)}
+  onSelect={setValue}
+/>`,
+      },
+      {
+        title: { zh: '空态与加载态', en: 'Empty and loading' },
+        desc: {
+          zh: 'emptyText / noMatchText / loadingText 可覆盖默认文案；不传时取 locale（zh-CN / en-US）。',
+          en: 'emptyText, noMatchText and loadingText override the defaults; when omitted they come from the locale (zh-CN / en-US).',
+        },
+        demo: () => <SelectStateDemo />,
+        code: `import { Select } from 'ew-solid-ui'
+
+<Select value="" options={[]} emptyText="No scopes available" onSelect={() => {}} />
+<Select value="" options={[]} loading loadingText="Loading scopes…" onSelect={() => {}} />`,
+      },
     ],
     props: [
       { name: 'value', type: 'string', desc: { zh: '当前值', en: 'Current value' } },
@@ -2924,6 +3015,33 @@ const [value, setValue] = createSignal('md')
       },
       { name: 'placeholder', type: 'string', desc: { zh: '占位文案', en: 'Placeholder' } },
       { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", desc: { zh: '尺寸', en: 'Size' } },
+      {
+        name: 'filterable / remote',
+        type: 'boolean',
+        default: 'false',
+        desc: { zh: '开启搜索 / 远程搜索（本地不过滤）', en: 'Enable search / remote search without local filtering' },
+      },
+      {
+        name: 'onSearch',
+        type: '(query: string) => void',
+        desc: { zh: '关键词变化回调（已防抖）', en: 'Debounced keyword change callback' },
+      },
+      {
+        name: 'searchDelay / searchPosition',
+        type: 'number / "trigger" | "dropdown" | "all"',
+        default: '300 / "trigger"',
+        desc: { zh: '搜索防抖与搜索框位置', en: 'Search debounce and search box position' },
+      },
+      {
+        name: 'emptyText / noMatchText',
+        type: 'string',
+        desc: { zh: '无数据 / 无匹配文案，默认取 locale', en: 'Empty and no-match copy, defaults to the locale' },
+      },
+      {
+        name: 'loading / loadingText',
+        type: 'boolean / string',
+        desc: { zh: '加载态与加载文案', en: 'Loading state and copy' },
+      },
     ],
   },
   {

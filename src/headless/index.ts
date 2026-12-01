@@ -23,6 +23,12 @@ export {
   type CalendarViewMode,
 } from './useDatePicker'
 export {
+  createVirtualizer,
+  type VirtualizerOptions,
+  type VirtualRange,
+  type VirtualizerReturn,
+} from './createVirtualizer'
+export {
   createChat,
   type ChatRole,
   type ChatMessageStatus,

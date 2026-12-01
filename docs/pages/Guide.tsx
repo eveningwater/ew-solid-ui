@@ -120,18 +120,23 @@ export function Overview(props: { lang: Lang }) {
         <h2>{props.lang === 'zh' ? '服务端渲染（SSR）' : 'Server-side rendering (SSR)'}</h2>
         <p class="doc-note">
           {props.lang === 'zh'
-            ? '纯展示类组件（Icon、Avatar、Tag、Card、Table、Descriptions、Timeline、Tabs、Progress、Bubble、BubbleList、Welcome 等）可以直接 renderToString，渲染过程不访问浏览器全局。'
-            : 'Presentational components (Icon, Avatar, Tag, Card, Table, Descriptions, Timeline, Tabs, Progress, Bubble, BubbleList, Welcome and friends) render fine through renderToString and never touch browser globals.'}
+            ? '纯展示类组件（Icon、Avatar、Tag、Card、DataTable、List、Descriptions、Timeline、Tabs、Progress、Bubble 等）可以直接 renderToString，渲染过程不访问浏览器全局。'
+            : 'Presentational components (Icon, Avatar, Tag, Card, DataTable, List, Descriptions, Timeline, Tabs, Progress, Bubble and friends) render fine through renderToString and never touch browser globals.'}
         </p>
         <p class="doc-note">
           {props.lang === 'zh'
-            ? '封装了 @ew-color-picker/* 的交互控件（Button、Checkbox、Select、InputField、Dropdown、DatePicker、ColorPicker、Conversations 条目、Sender 按钮等）由命令式实例渲染，DOM 在 onMount 中创建，所以服务端只会输出宿主节点，例如 <span class="ew-btn-host"></span>。'
-            : 'Interactive controls built on @ew-color-picker/* (Button, Checkbox, Select, InputField, Dropdown, DatePicker, ColorPicker, Conversations items, Sender buttons) are rendered by imperative instances created in onMount, so the server only emits their host node, e.g. <span class="ew-btn-host"></span>.'}
+            ? '表单基础控件已经支持服务端降级：Button、Checkbox、Select、InputField、NumberInput 在服务端调用底层 renderStatic 输出静态标记，首屏就有按钮文字、选项与输入框；DatePicker、Sender、Conversations、Pagination 内部复用这些控件，触发器文字也会随之出现。'
+            : 'Form controls now degrade on the server: Button, Checkbox, Select, InputField and NumberInput call the underlying renderStatic so the first response already contains button text, options and inputs. DatePicker, Sender, Conversations and Pagination reuse those controls, so their trigger labels come along.'}
         </p>
         <p class="doc-note">
           {props.lang === 'zh'
-            ? '也就是说：SSR 不会抛错，但首屏 HTML 里缺少这些控件的文字与输入框，水合后才会出现，SEO 与禁用 JS 的场景因此不可用。当前推荐在 CSR / SPA 中使用；SolidStart 等 SSR 场景请等后续版本补齐服务端降级渲染。'
-            : 'In short: SSR will not throw, but the first HTML response is missing the text and inputs of those controls — they appear only after hydration, which breaks SEO and no-JS scenarios. Use the library in CSR / SPA for now; server-side fallbacks are planned for a later release.'}
+            ? '重型交互控件不做 SSR 适配：ColorPicker、SliderCaptcha 与播放器不会出现在需要 SEO 的首屏，服务端只保证不访问浏览器全局、不抛错，水合后正常工作。确实要放进公开页时，用 client-only 边界包裹即可，不需要为它们增加静态标记。'
+            : 'Heavy interactive widgets are intentionally not SSR-adapted: ColorPicker, SliderCaptcha and the players never sit on a SEO-critical first screen. The server only guarantees they do not touch browser globals or throw; wrap them in a client-only boundary if they must appear on a public page.'}
+        </p>
+        <p class="doc-note">
+          {props.lang === 'zh'
+            ? '水合说明：客户端挂载时会先清空宿主节点里的静态标记，再交给底层实例，因此不会出现重复渲染。'
+            : 'Hydration note: on mount the host node is cleared before the underlying instance is created, so the static markup never duplicates.'}
         </p>
       </section>
     </div>

@@ -1,7 +1,31 @@
-import { For, Show, type JSX } from 'solid-js'
+import { For, Show, createMemo, createSignal, type JSX } from 'solid-js'
 import { useLocale } from '../../locale'
+import { createVirtualizer } from '../../headless/createVirtualizer'
 import { cn } from '../../utils/cn'
+import { Button } from '../button'
 import { Checkbox } from '../checkbox'
+import { Icon } from '../icon'
+
+export type TableSortOrder = 'asc' | 'desc'
+
+export interface TableSort {
+  key: string
+  order: TableSortOrder
+}
+
+/** 编辑态下单元格的上下文：草稿行、更新与提交入口 */
+export interface TableEditorContext<T> {
+  /** 当前行草稿 */
+  draft: T
+  /** 更新本列 field 对应的值 */
+  setValue: (value: unknown) => void
+  /** 局部更新整行草稿 */
+  setDraft: (patch: Partial<T>) => void
+  /** 提交当前行 */
+  save: () => void
+  /** 取消当前行编辑 */
+  cancel: () => void
+}
 
 export interface TableColumn<T> {
   key: string
@@ -10,6 +34,10 @@ export interface TableColumn<T> {
   align?: 'left' | 'center' | 'right'
   render?: (row: T, index: number) => JSX.Element
   field?: keyof T
+  /** 排序：true 按 field 值比较，也可传自定义比较函数 */
+  sorter?: boolean | ((a: T, b: T) => number)
+  /** 编辑态下该列渲染的控件 */
+  renderEditor?: (row: T, context: TableEditorContext<T>) => JSX.Element
 }
 
 export interface DataTableProps<T> {
@@ -26,18 +54,152 @@ export interface DataTableProps<T> {
   onSelectAll?: (checked: boolean) => void
   allChecked?: boolean
   someChecked?: boolean
+  /** 子节点字段名，传入后按树形展开渲染 */
+  childrenField?: keyof T
+  /** 展开的行 key（受控） */
+  expandedKeys?: string[]
+  /** 非受控初始展开行 */
+  defaultExpandedKeys?: string[]
+  onExpand?: (key: string, expanded: boolean) => void
+  /** 受控排序字段 */
+  sortKey?: string
+  sortOrder?: TableSortOrder
+  /** 非受控初始排序 */
+  defaultSort?: TableSort
+  /** 点击表头时回调，order 为 null 表示取消排序 */
+  onSortChange?: (key: string, order: TableSortOrder | null) => void
+  /** 开启行编辑，需在列上配置 renderEditor */
+  editable?: boolean
+  /** 编辑中的行 key（受控） */
+  editingKeys?: string[]
+  /** 非受控初始编辑行 */
+  defaultEditingKeys?: string[]
+  onEditingChange?: (keys: string[]) => void
+  /** 保存某行，row 为合并草稿后的数据 */
+  onSave?: (row: T) => void
+  onCancel?: (key: string) => void
+  /**
+   * 固定行高虚拟滚动：只渲染窗口内的行，表头吸顶。
+   * 树形展开 / 排序后的行数同样参与窗口计算。
+   */
+  virtual?: {
+    /** 滚动容器高度（px） */
+    height: number
+    /** 行高（px），行高不一致时传 (index) => number */
+    rowHeight: number | ((index: number) => number)
+    /** 上下额外渲染的行数，默认 3 */
+    overscan?: number
+  }
   class?: string
 }
 
+interface FlatRow<T> {
+  row: T
+  key: string
+  level: number
+  expandable: boolean
+}
+
+const compareValues = (a: unknown, b: unknown) => {
+  if (a === b) return 0
+  if (a == null) return -1
+  if (b == null) return 1
+  if (typeof a === 'number' && typeof b === 'number') return a - b
+  return String(a).localeCompare(String(b))
+}
+
 /**
- * 纯 PC 数据表格：标准 table 渲染，列定义、行选择、加载与空态。
+ * 标准数据表格：列定义、行选择、排序、树形展开、行编辑、加载与空态。
  * 需要「PC 表格 + 移动端卡片」的响应式组合请用 PcMobData。
  */
 export function DataTable<T>(props: DataTableProps<T>) {
   const t = useLocale()
   const columns = () => props.columns ?? []
+  const [innerSort, setInnerSort] = createSignal<TableSort | undefined>(props.defaultSort)
+  const [innerExpanded, setInnerExpanded] = createSignal<string[]>(props.defaultExpandedKeys ?? [])
+  const [innerEditing, setInnerEditing] = createSignal<string[]>(props.defaultEditingKeys ?? [])
+  const [drafts, setDrafts] = createSignal<Record<string, T>>({})
+
+  const sort = (): TableSort | undefined =>
+    props.sortKey && props.sortOrder
+      ? { key: props.sortKey, order: props.sortOrder }
+      : props.sortKey
+        ? undefined
+        : innerSort()
+
+  const childrenOf = (row: T): T[] => {
+    const field = props.childrenField
+    if (!field) return []
+    const value = row[field] as unknown
+    return Array.isArray(value) ? (value as T[]) : []
+  }
+
+  const comparator = (a: T, b: T) => {
+    const state = sort()
+    if (!state) return 0
+    const column = columns().find(item => item.key === state.key)
+    if (!column?.sorter) return 0
+    if (typeof column.sorter === 'function') return column.sorter(a, b)
+    const field = column.field
+    return compareValues(field ? a[field] : undefined, field ? b[field] : undefined)
+  }
+
+  /** 排序只作用于同层节点，子节点跟随父节点重排 */
+  const sortRows = (rows: T[]): T[] => {
+    const state = sort()
+    const field = props.childrenField
+    if (!state || !columns().some(column => column.key === state.key && column.sorter)) return rows
+    const factor = state.order === 'desc' ? -1 : 1
+    return [...rows]
+      .sort((a, b) => comparator(a, b) * factor)
+      .map(row => {
+        const children = childrenOf(row)
+        if (!field || !children.length) return row
+        const next = { ...row } as Record<string, unknown>
+        next[field as string] = sortRows(children)
+        return next as T
+      })
+  }
+
+  const isExpanded = (key: string) => (props.expandedKeys ?? innerExpanded()).includes(key)
+  const isEditing = (key: string) => (props.editingKeys ?? innerEditing()).includes(key)
   const checked = (row: T) => props.selectedKeys?.includes(props.rowKey(row)) ?? false
-  const columnsCount = () => columns().length + (props.selectable ? 1 : 0)
+  const columnsCount = () =>
+    columns().length + (props.selectable ? 1 : 0) + (props.editable ? 1 : 0)
+
+  const flatten = (rows: T[], level = 0): FlatRow<T>[] => {
+    const build = (row: T): FlatRow<T> => {
+      const key = props.rowKey(row)
+      const children = childrenOf(row)
+      return { row, key, level, expandable: children.length > 0 }
+    }
+    if (!props.childrenField) return rows.map(row => ({ ...build(row), level: 0 }))
+    return rows.flatMap(row => {
+      const item = build(row)
+      if (!item.expandable || !isExpanded(item.key)) return [item]
+      return [item, ...flatten(childrenOf(row), level + 1)]
+    })
+  }
+
+  const flatRows = createMemo(() => flatten(sortRows(props.data)))
+
+  const [viewportEl, setViewportEl] = createSignal<HTMLDivElement>()
+  const virtualEnabled = () => Boolean(props.virtual) && !props.loading
+  const virtualizer = createVirtualizer({
+    count: () => (virtualEnabled() ? flatRows().length : 0),
+    itemHeight: (index: number) => {
+      const rowHeight = props.virtual?.rowHeight ?? 1
+      return typeof rowHeight === 'function' ? rowHeight(index) : rowHeight
+    },
+    container: () => viewportEl(),
+    overscan: () => props.virtual?.overscan ?? 3,
+  })
+  const windowStart = () => (virtualEnabled() ? virtualizer.range().start : 0)
+  const windowRows = createMemo(() => {
+    if (!virtualEnabled()) return flatRows()
+    const { start, end } = virtualizer.range()
+    return flatRows().slice(start, end)
+  })
 
   const cellContent = (column: TableColumn<T>, row: T, index: number) => {
     if (column.render) return column.render(row, index)
@@ -45,10 +207,93 @@ export function DataTable<T>(props: DataTableProps<T>) {
     return ''
   }
 
+  const updateEditing = (keys: string[]) => {
+    if (!props.editingKeys) setInnerEditing(keys)
+    props.onEditingChange?.(keys)
+  }
+
+  const updateDraft = (row: T, key: string, patch: Partial<T>) => {
+    setDrafts(prev => ({ ...prev, [key]: { ...(prev[key] ?? row), ...patch } }))
+  }
+
+  const startEdit = (row: T, key: string) => {
+    setDrafts(prev => ({ ...prev, [key]: { ...(prev[key] ?? row) } }))
+    if (!isEditing(key)) updateEditing([...(props.editingKeys ?? innerEditing()), key])
+  }
+
+  const cancelEdit = (key: string) => {
+    setDrafts(prev => {
+      const next = { ...prev }
+      delete next[key]
+      return next
+    })
+    updateEditing((props.editingKeys ?? innerEditing()).filter(item => item !== key))
+    props.onCancel?.(key)
+  }
+
+  const saveEdit = (row: T, key: string) => {
+    props.onSave?.(drafts()[key] ?? row)
+    cancelEdit(key)
+  }
+
+  const editorContext = (row: T, key: string, column: TableColumn<T>): TableEditorContext<T> => {
+    const draft = drafts()[key] ?? row
+    return {
+      draft,
+      setValue: value => {
+        if (!column.field) return
+        updateDraft(row, key, { [column.field]: value } as Partial<T>)
+      },
+      setDraft: patch => updateDraft(row, key, patch),
+      save: () => saveEdit(row, key),
+      cancel: () => cancelEdit(key),
+    }
+  }
+
+  const renderCell = (column: TableColumn<T>, flat: FlatRow<T>, index: number) => {
+    if (props.editable && isEditing(flat.key) && column.renderEditor) {
+      return column.renderEditor(drafts()[flat.key] ?? flat.row, editorContext(flat.row, flat.key, column))
+    }
+    return cellContent(column, flat.row, index)
+  }
+
+  const toggleExpand = (key: string) => {
+    const current = props.expandedKeys ?? innerExpanded()
+    const next = current.includes(key) ? current.filter(item => item !== key) : [...current, key]
+    if (!props.expandedKeys) setInnerExpanded(next)
+    props.onExpand?.(key, next.includes(key))
+  }
+
+  const toggleSort = (column: TableColumn<T>) => {
+    if (!column.sorter) return
+    const current = sort()
+    const next: TableSortOrder | null =
+      current?.key !== column.key ? 'asc' : current.order === 'asc' ? 'desc' : null
+    if (!props.sortKey) setInnerSort(next ? { key: column.key, order: next } : undefined)
+    props.onSortChange?.(column.key, next)
+  }
+
+  const ariaSort = (column: TableColumn<T>) => {
+    if (!column.sorter) return undefined
+    const current = sort()
+    if (current?.key !== column.key) return 'none'
+    return current.order === 'asc' ? 'ascending' : 'descending'
+  }
+
+  const sortIcon = (column: TableColumn<T>) => {
+    const current = sort()
+    if (current?.key !== column.key) return 'sort' as const
+    return current.order === 'asc' ? ('arrow-up' as const) : ('arrow-down' as const)
+  }
+
   return (
     <div class={cn('ew-table', props.class)}>
-      <div class="ew-table__scroll">
-        <table class="ew-table__table">
+      <div
+        class="ew-table__scroll"
+        ref={el => setViewportEl(el)}
+        style={props.virtual ? { height: `${props.virtual.height}px`, 'overflow-y': 'auto' } : undefined}
+      >
+        <table class={cn('ew-table__table', virtualEnabled() && 'ew-table__table--virtual')}>
           <thead>
             <tr>
               <Show when={props.selectable}>
@@ -64,13 +309,33 @@ export function DataTable<T>(props: DataTableProps<T>) {
               <For each={columns()}>
                 {column => (
                   <th
-                    class="ew-table__th"
+                    class={cn('ew-table__th', column.sorter && 'ew-table__th--sortable')}
                     style={{ width: column.width, 'text-align': column.align ?? 'left' }}
+                    aria-sort={ariaSort(column)}
                   >
-                    {column.title}
+                    <Show when={column.sorter} fallback={column.title}>
+                      <Button
+                        variant="text"
+                        size="sm"
+                        class={cn(
+                          'ew-table__sorter',
+                          sort()?.key === column.key && 'ew-table__sorter--active',
+                        )}
+                        aria-label={`${t.table.sort} ${column.title}`}
+                        onClick={() => toggleSort(column)}
+                      >
+                        {column.title}
+                        <Icon name={sortIcon(column)} size="xs" class="ew-table__sorter-icon" />
+                      </Button>
+                    </Show>
                   </th>
                 )}
               </For>
+              <Show when={props.editable}>
+                <th class="ew-table__th ew-table__actions" style={{ width: '140px' }}>
+                  {t.table.actions}
+                </th>
+              </Show>
             </tr>
           </thead>
           <tbody>
@@ -82,31 +347,116 @@ export function DataTable<T>(props: DataTableProps<T>) {
               </tr>
             </Show>
             <Show when={!props.loading}>
-              <For each={props.data}>
-                {(row, index) => (
-                  <tr class="ew-table__row">
-                    <Show when={props.selectable}>
-                      <td class="ew-table__td ew-table__check">
-                        <Checkbox
-                          checked={checked(row)}
-                          ariaLabel={t.table.selectRow}
-                          onChange={next => props.onSelect?.(props.rowKey(row), next)}
-                        />
-                      </td>
-                    </Show>
-                    <For each={columns()}>
-                      {column => (
-                        <td
-                          class="ew-table__td"
-                          style={{ width: column.width, 'text-align': column.align ?? 'left' }}
-                        >
-                          {cellContent(column, row, index())}
+              <Show when={virtualEnabled()}>
+                <tr class="ew-table__spacer" aria-hidden="true">
+                  <td
+                    colSpan={columnsCount()}
+                    style={{ height: `${virtualizer.offset().top}px`, padding: '0', border: '0' }}
+                  />
+                </tr>
+              </Show>
+              <For each={windowRows()}>
+                {(flat, index) => {
+                  const rowIndex = () => index() + windowStart()
+
+                  return (
+                    <tr class={cn('ew-table__row', isEditing(flat.key) && 'ew-table__row--editing')}>
+                      <Show when={props.selectable}>
+                        <td class="ew-table__td ew-table__check">
+                          <Checkbox
+                            checked={checked(flat.row)}
+                            ariaLabel={t.table.selectRow}
+                            onChange={next => props.onSelect?.(flat.key, next)}
+                          />
                         </td>
-                      )}
-                    </For>
-                  </tr>
-                )}
+                      </Show>
+                      <For each={columns()}>
+                        {(column, columnIndex) => (
+                          <td
+                            class="ew-table__td"
+                            style={{ width: column.width, 'text-align': column.align ?? 'left' }}
+                          >
+                            <Show
+                              when={props.childrenField && columnIndex() === 0}
+                              fallback={renderCell(column, flat, rowIndex())}
+                            >
+                              <div
+                                class="ew-table__tree"
+                                style={{ 'padding-left': `${flat.level * 16}px` }}
+                              >
+                                <Show
+                                  when={flat.expandable}
+                                  fallback={<span class="ew-table__indent" aria-hidden="true" />}
+                                >
+                                  <Button
+                                    variant="text"
+                                    size="sm"
+                                    class={cn(
+                                      'ew-table__expander',
+                                      isExpanded(flat.key) && 'ew-table__expander--open',
+                                    )}
+                                    aria-label={
+                                      isExpanded(flat.key) ? t.table.collapse : t.table.expand
+                                    }
+                                    aria-expanded={isExpanded(flat.key)}
+                                    onClick={() => toggleExpand(flat.key)}
+                                  >
+                                    <Icon
+                                      name="chevron-right"
+                                      size="xs"
+                                      class="ew-table__expander-icon"
+                                    />
+                                  </Button>
+                                </Show>
+                                <span class="ew-table__tree-content">
+                                  {renderCell(column, flat, rowIndex())}
+                                </span>
+                              </div>
+                            </Show>
+                          </td>
+                        )}
+                      </For>
+                      <Show when={props.editable}>
+                        <td class="ew-table__td ew-table__actions">
+                          <div class="ew-table__cell-actions">
+                            <Show
+                              when={isEditing(flat.key)}
+                              fallback={
+                                <Button
+                                  variant="link"
+                                  size="sm"
+                                  onClick={() => startEdit(flat.row, flat.key)}
+                                >
+                                  {t.table.edit}
+                                </Button>
+                              }
+                            >
+                              <Button
+                                variant="link"
+                                size="sm"
+                                onClick={() => saveEdit(flat.row, flat.key)}
+                              >
+                                {t.table.save}
+                              </Button>
+                              <Button variant="link" size="sm" onClick={() => cancelEdit(flat.key)}>
+                                {t.table.cancel}
+                              </Button>
+                            </Show>
+                          </div>
+                        </td>
+                      </Show>
+                    </tr>
+                  )
+                }}
               </For>
+              <Show when={virtualEnabled()}>
+                <tr class="ew-table__spacer" aria-hidden="true">
+                  <td
+                    colSpan={columnsCount()}
+                    style={{ height: `${virtualizer.offset().bottom}px`, padding: '0', border: '0' }}
+                  />
+                </tr>
+              </Show>
             </Show>
           </tbody>
         </table>

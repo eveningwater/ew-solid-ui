@@ -1,11 +1,13 @@
 import { createEffect, createRoot, onCleanup, onMount, splitProps, type JSX } from 'solid-js'
-import { insert } from 'solid-js/web'
+import { insert, isServer } from 'solid-js/web'
 import {
   Button as RawButton,
   type ButtonComponentOptions,
   type ButtonSize as RawButtonSize,
 } from '@ew-color-picker/button'
 import { cn } from '../../utils/cn'
+import { UI_PREFIX, withStaticPrefix } from '../../utils/prefix'
+import { staticText } from '../../utils/ssr'
 
 export type ButtonVariant = 'default' | 'primary' | 'danger' | 'link' | 'ghost' | 'text'
 export type ButtonSize = 'sm' | 'md' | 'lg'
@@ -122,7 +124,7 @@ export function Button(props: ButtonProps) {
       href: local.href,
       target: props.target,
       rel: props.rel,
-      prefix: 'ewcp-',
+      prefix: UI_PREFIX,
       className: cn('ew-btn', local.class),
       attrs,
       onClick: event => props.onClick?.(event),
@@ -146,6 +148,8 @@ export function Button(props: ButtonProps) {
 
   onMount(() => {
     if (!hostEl) return
+    // 清掉 SSR 静态标记，避免与 vendor 实例重复渲染
+    hostEl.innerHTML = ''
     contentEl = document.createElement('span')
     contentEl.className = 'ew-btn__content'
     // 用 insert 建立响应式插入，children 变化时（含纯文本）能实时更新
@@ -180,6 +184,30 @@ export function Button(props: ButtonProps) {
     disposeContent = undefined
     contentEl = undefined
   })
+
+  // 服务端：输出 vendor 的静态标记，首屏即有按钮与文字
+  if (isServer) {
+    return (
+      <span
+        class="ew-btn-host"
+        innerHTML={RawButton.renderStatic(
+          withStaticPrefix({
+            text: staticText(local.children),
+            type: local.variant ?? 'default',
+            size: toRawSize(local.size),
+            disabled: local.disabled ?? false,
+            block: local.block ?? false,
+            nativeType: local.type ?? 'button',
+            href: local.href,
+            target: props.target,
+            rel: props.rel,
+            className: cn('ew-btn', local.class),
+            attrs: rest as Record<string, string | number | boolean | null | undefined>,
+          } satisfies ButtonComponentOptions),
+        )}
+      />
+    )
+  }
 
   return (
     <span

@@ -1,7 +1,12 @@
 import { createEffect, createMemo, onCleanup, onMount, splitProps } from 'solid-js'
-import { InputNumber as RawInputNumber } from '@ew-color-picker/input-number'
+import { isServer } from 'solid-js/web'
+import {
+  InputNumber as RawInputNumber,
+  type InputNumberOptions,
+} from '@ew-color-picker/input-number'
 import { isNumber } from '@ew-color-picker/utils'
 import { cn } from '../../utils/cn'
+import { UI_PREFIX } from '../../utils/prefix'
 
 export type InputNumberSize = 'small' | 'medium' | 'default' | 'large'
 export type InputNumberStatus = 'error' | 'warning'
@@ -12,8 +17,8 @@ export interface InputNumberChangeInfo {
   type: InputNumberChangeType
 }
 
-/** 与 scripts/vendor-color-picker-css.mjs 的 PREFIX 保持一致 */
-const PREFIX = 'ewcp-'
+/** 与 scripts/vendor-color-picker-css.mjs 的 PREFIX 保持一致，见 src/utils/prefix.ts */
+const PREFIX = UI_PREFIX
 
 export interface NumberInputProps {
   /** 受控值；null 表示空 */
@@ -119,38 +124,42 @@ export function NumberInput(props: NumberInputProps) {
 
   let lastKey = ''
 
+  /** 运行时实例与 SSR 静态标记共用的参数 */
+  const buildOptions = (): Record<string, unknown> => ({
+    prefix: PREFIX,
+    value: local.value ?? null,
+    min: local.min,
+    max: local.max,
+    step: local.step,
+    precision: local.precision,
+    disabled: local.disabled ?? false,
+    readOnly: local.readOnly,
+    placeholder: local.placeholder,
+    size: local.size,
+    allowClear: local.allowClear,
+    controls: local.controls,
+    controlsPosition: local.controlsPosition,
+    keyboard: local.keyboard,
+    changeOnBlur: local.changeOnBlur,
+    changeOnWheel: local.changeOnWheel,
+    status: local.status,
+    variant: local.variant,
+    prefixContent: local.prefixContent,
+    suffixContent: local.suffixContent,
+    addonBefore: local.addonBefore,
+    addonAfter: local.addonAfter,
+  })
+
+  /** 去掉 undefined，避免覆盖 ew-color-picker 的默认值 */
+  const definedOptions = () =>
+    Object.fromEntries(Object.entries(buildOptions()).filter(([, value]) => value !== undefined))
+
   const mount = () => {
     if (!hostEl) return
-    const options: Record<string, unknown> = {
-      prefix: PREFIX,
-      value: local.value ?? null,
-      min: local.min,
-      max: local.max,
-      step: local.step,
-      precision: local.precision,
-      disabled: local.disabled ?? false,
-      readOnly: local.readOnly,
-      placeholder: local.placeholder,
-      size: local.size,
-      allowClear: local.allowClear,
-      controls: local.controls,
-      controlsPosition: local.controlsPosition,
-      keyboard: local.keyboard,
-      changeOnBlur: local.changeOnBlur,
-      changeOnWheel: local.changeOnWheel,
-      status: local.status,
-      variant: local.variant,
-      prefixContent: local.prefixContent,
-      suffixContent: local.suffixContent,
-      addonBefore: local.addonBefore,
-      addonAfter: local.addonAfter,
+    instance = new RawInputNumber({
+      ...definedOptions(),
       onChange: emitValue,
-    }
-    // 去掉 undefined，避免覆盖 ew-color-picker 的默认值
-    const defined = Object.fromEntries(
-      Object.entries(options).filter(([, value]) => value !== undefined),
-    )
-    instance = new RawInputNumber(defined)
+    } as InputNumberOptions)
     const element = instance.getElement()
     if (element) hostEl.replaceChildren(element)
   }
@@ -193,6 +202,17 @@ export function NumberInput(props: NumberInputProps) {
     instance?.destroy()
     instance = undefined
   })
+
+  // 服务端：输出 vendor 静态标记，首屏即有输入框与数值
+  // 客户端 mount 用 replaceChildren，会一并清掉静态标记
+  if (isServer) {
+    return (
+      <div
+        class={cn('ew-number-field', local.class)}
+        innerHTML={RawInputNumber.renderStatic(definedOptions() as InputNumberOptions)}
+      />
+    )
+  }
 
   return (
     <div

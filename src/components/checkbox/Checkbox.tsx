@@ -1,7 +1,9 @@
 import { createEffect, onCleanup, onMount, splitProps, type JSX } from 'solid-js'
-import { render } from 'solid-js/web'
+import { render, isServer } from 'solid-js/web'
 import { Checkbox as RawCheckbox, type CheckboxOptions } from '@ew-color-picker/checkbox'
 import { cn } from '../../utils/cn'
+import { UI_PREFIX, withStaticPrefix } from '../../utils/prefix'
+import { staticText } from '../../utils/ssr'
 
 export interface CheckboxProps {
   checked: boolean
@@ -38,6 +40,8 @@ export function Checkbox(props: CheckboxProps) {
 
   onMount(() => {
     if (!hostEl) return
+    // 清掉 SSR 静态标记，避免与 vendor 实例重复渲染
+    hostEl.innerHTML = ''
     labelEl = document.createElement('span')
     labelEl.className = 'ew-checkbox__label-content'
     disposeLabel = render(() => local.label, labelEl)
@@ -47,7 +51,7 @@ export function Checkbox(props: CheckboxProps) {
       indeterminate: local.indeterminate ?? false,
       label: local.label ? labelEl : undefined,
       disabled: local.disabled ?? false,
-      prefix: 'ewcp-',
+      prefix: UI_PREFIX,
       className: cn('ew-checkbox', local.class),
       attrs: buildAttrs(),
       onChange: checked => local.onChange(checked),
@@ -73,6 +77,25 @@ export function Checkbox(props: CheckboxProps) {
     disposeLabel = undefined
     labelEl = undefined
   })
+
+  // 服务端：输出静态复选框，label 仅支持纯文本
+  if (isServer) {
+    return (
+      <span
+        class="ew-checkbox-host"
+        innerHTML={RawCheckbox.renderStatic(
+          withStaticPrefix({
+            checked: local.checked,
+            indeterminate: local.indeterminate ?? false,
+            disabled: local.disabled ?? false,
+            label: staticText(local.label) || undefined,
+            className: cn('ew-checkbox', local.class),
+            attrs: buildAttrs(),
+          } satisfies CheckboxOptions),
+        )}
+      />
+    )
+  }
 
   return (
     <span

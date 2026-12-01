@@ -1,5 +1,5 @@
 import { createEffect, onCleanup, onMount, splitProps, type JSX } from 'solid-js'
-import { render } from 'solid-js/web'
+import { render, isServer } from 'solid-js/web'
 import {
   Select as RawSelect,
   type SelectOption as RawSelectOption,
@@ -8,6 +8,7 @@ import {
 import { useLocale } from '../../locale'
 import { type SelectOption } from '../../headless/useSelect'
 import { cn } from '../../utils/cn'
+import { UI_PREFIX, withStaticPrefix } from '../../utils/prefix'
 
 export type { SelectOption }
 
@@ -21,6 +22,24 @@ export interface SelectProps {
   full?: boolean
   /** 自定义选项/选中项的展示内容 */
   renderLabel?: (option: SelectOption) => JSX.Element
+  /** 开启搜索过滤 */
+  filterable?: boolean
+  /** 关键词变化回调；remote 模式下由使用方自行过滤 options */
+  onSearch?: (query: string) => void
+  /** 远程搜索：本地不过滤，只触发 onSearch */
+  remote?: boolean
+  /** 搜索防抖（ms），默认 300 */
+  searchDelay?: number
+  /** 搜索框位置，默认 trigger */
+  searchPosition?: 'trigger' | 'dropdown' | 'all'
+  /** 无数据文案，默认取 locale */
+  emptyText?: string
+  /** 搜索无匹配文案，默认取 locale */
+  noMatchText?: string
+  /** 加载态 */
+  loading?: boolean
+  /** 加载中文案，默认取 locale */
+  loadingText?: string
   class?: string
 }
 
@@ -42,6 +61,15 @@ export function Select(props: SelectProps) {
     'size',
     'full',
     'renderLabel',
+    'filterable',
+    'onSearch',
+    'remote',
+    'searchDelay',
+    'searchPosition',
+    'emptyText',
+    'noMatchText',
+    'loading',
+    'loadingText',
     'class',
   ])
 
@@ -69,7 +97,22 @@ export function Select(props: SelectProps) {
     ) + String(!!local.renderLabel)
 
   const currentSignature = () =>
-    optionsSignature() + '|' + toRawSize(local.size) + '|' + (local.class ?? '')
+    optionsSignature() +
+    '|' +
+    toRawSize(local.size) +
+    '|' +
+    (local.class ?? '') +
+    // 以下选项没有对应 setter，变化时需要重建实例
+    '|' +
+    JSON.stringify([
+      local.filterable ?? false,
+      local.remote ?? false,
+      local.searchDelay ?? null,
+      local.searchPosition ?? 'trigger',
+      local.emptyText ?? '',
+      local.noMatchText ?? '',
+      local.loadingText ?? '',
+    ])
 
   const buildItems = (): RawSelectOption[] => {
     itemDisposers.forEach(dispose => dispose())
@@ -96,11 +139,20 @@ export function Select(props: SelectProps) {
       placeholder: local.placeholder ?? t.select.placeholder,
       disabled: local.disabled ?? false,
       size: toRawSize(local.size),
-      prefix: 'ewcp-',
+      prefix: UI_PREFIX,
       className: local.class,
       // 与旧实现保持一致：不额外引入清空按钮与长文本 tooltip
       clearable: false,
       tooltip: false,
+      filterable: local.filterable ?? false,
+      remote: local.remote ?? false,
+      searchDelay: local.searchDelay,
+      searchPosition: local.searchPosition,
+      emptyText: local.emptyText ?? t.select.empty,
+      noMatchText: local.noMatchText ?? t.select.noMatch,
+      loading: local.loading ?? false,
+      loadingText: local.loadingText ?? t.select.loading,
+      onSearch: query => local.onSearch?.(query),
       onChange: value => local.onSelect(String(value)),
     } satisfies SelectOptions)
     instance.mount(hostEl)
@@ -116,6 +168,8 @@ export function Select(props: SelectProps) {
 
   onMount(() => {
     if (!hostEl) return
+    // 清掉 SSR 静态标记，避免与 vendor 实例重复渲染
+    hostEl.innerHTML = ''
     createInstance()
   })
 
@@ -130,12 +184,43 @@ export function Select(props: SelectProps) {
     }
     if (instance.getValue() !== local.value) instance.setValue(local.value, false)
     instance.setPlaceholder(local.placeholder ?? t.select.placeholder)
+    instance.setLoading(local.loading ?? false)
     applyDisabled(local.disabled ?? false)
   })
 
   onCleanup(() => {
     destroyInstance()
   })
+
+  // 服务端：输出静态下拉触发器与选项，renderLabel 的富内容不参与序列化
+  if (isServer) {
+    return (
+      <span
+        class={cn('ew-select-host', local.full && 'ew-select-host--full')}
+        innerHTML={RawSelect.renderStatic(
+          withStaticPrefix({
+            value: local.value,
+            items: local.options.map(option => ({
+              label: option.label,
+              value: option.value,
+              disabled: option.disabled,
+            })),
+            placeholder: local.placeholder ?? t.select.placeholder,
+            disabled: local.disabled ?? false,
+            size: toRawSize(local.size),
+            className: local.class,
+            // 与运行时保持一致：不引入清空按钮与 tooltip
+            clearable: false,
+            tooltip: false,
+            emptyText: local.emptyText ?? t.select.empty,
+            noMatchText: local.noMatchText ?? t.select.noMatch,
+            loading: local.loading ?? false,
+            loadingText: local.loadingText ?? t.select.loading,
+          } satisfies SelectOptions),
+        )}
+      />
+    )
+  }
 
   return (
     <span

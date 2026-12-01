@@ -3,13 +3,27 @@ import { isString } from '@ew-color-picker/utils'
 import { Empty } from '../empty'
 import { Pagination } from '../pagination'
 import { Skeleton } from '../skeleton'
+import { createVirtualizer } from '../../headless/createVirtualizer'
 import { cn } from '../../utils/cn'
+import { devWarn } from '../../utils/logger'
 
 export interface ListGrid {
   /** 列间距（px），默认 16 */
   gutter?: number
   /** 列数，默认 3 */
   column?: number
+}
+
+export interface ListVirtual {
+  /** 滚动容器高度（px） */
+  height: number
+  /**
+   * 单条高度（px）：行高一致传数字；
+   * 行高不一致传 (index) => number，内部用前缀和定位窗口
+   */
+  itemHeight: number | ((index: number) => number)
+  /** 窗口上下额外渲染的条数，默认 3 */
+  overscan?: number
 }
 
 export interface ListPagination {
@@ -38,6 +52,11 @@ export interface ListProps<T> {
   empty?: JSX.Element | string
   /** 底部分页，传 false 关闭 */
   pagination?: false | ListPagination
+  /**
+   * 固定行高虚拟滚动：只渲染窗口内的条目。
+   * 与 children / grid / pagination 互斥，同时使用会被忽略并给出开发环境告警。
+   */
+  virtual?: ListVirtual
   class?: string
   /** 手动组合 ListItem 时使用，与 dataSource 二选一 */
   children?: JSX.Element
@@ -113,10 +132,12 @@ function ListRoot<T>(props: ListProps<T>) {
     'loading',
     'empty',
     'pagination',
+    'virtual',
     'class',
     'children',
   ])
   const [innerPage, setInnerPage] = createSignal(1)
+  const [viewportEl, setViewportEl] = createSignal<HTMLDivElement>()
 
   const source = () => local.dataSource ?? []
   const pageSize = () => (local.pagination ? (local.pagination.pageSize ?? 10) : source().length)
@@ -127,6 +148,53 @@ function ListRoot<T>(props: ListProps<T>) {
     const start = (Math.max(1, page()) - 1) * pageSize()
     return source().slice(start, start + pageSize())
   })
+
+  let warnedVirtual = false
+  /** 虚拟滚动配置；与 children / grid / pagination 冲突时返回 undefined */
+  const virtualConfig = createMemo(() => {
+    const config = local.virtual
+    if (!config) return undefined
+    const conflict = local.children
+      ? 'children'
+      : local.grid
+        ? 'grid'
+        : local.pagination
+          ? 'pagination'
+          : ''
+    if (conflict) {
+      if (!warnedVirtual) {
+        warnedVirtual = true
+        devWarn(`List: "virtual" is ignored because "${conflict}" is used at the same time.`)
+      }
+      return undefined
+    }
+    return config
+  })
+
+  const virtualizer = createVirtualizer({
+    count: () => (virtualConfig() ? source().length : 0),
+    itemHeight: (index: number) => {
+      const height = virtualConfig()?.itemHeight ?? 1
+      return typeof height === 'function' ? height(index) : height
+    },
+    container: () => viewportEl(),
+    overscan: () => virtualConfig()?.overscan ?? 3,
+  })
+
+  const virtualItems = createMemo(() => {
+    if (!virtualConfig()) return []
+    const { start, end } = virtualizer.range()
+    return source().slice(start, end)
+  })
+
+  const renderListItem = (item: T, index: number) =>
+    local.renderItem ? (
+      local.renderItem(item, index)
+    ) : (
+      <ListItemRoot>
+        <ListItemMetaRoot title={String(item)} />
+      </ListItemRoot>
+    )
 
   const changePage = (next: number) => {
     setInnerPage(next)
@@ -180,19 +248,34 @@ function ListRoot<T>(props: ListProps<T>) {
             when={!local.children}
             fallback={<ul class="ew-list__items">{local.children}</ul>}
           >
-            <ul class="ew-list__items">
-              <For each={pageItems()}>
-                {(item, index) =>
-                  local.renderItem ? (
-                    local.renderItem(item, index())
-                  ) : (
-                    <ListItemRoot>
-                      <ListItemMetaRoot title={String(item)} />
-                    </ListItemRoot>
-                  )
-                }
-              </For>
-            </ul>
+            <Show
+              when={virtualConfig()}
+              fallback={
+                <ul class="ew-list__items">
+                  <For each={pageItems()}>{(item, index) => renderListItem(item, index())}</For>
+                </ul>
+              }
+            >
+              {config => (
+                <div
+                  class="ew-list__viewport"
+                  ref={el => setViewportEl(el)}
+                  style={{ height: `${config().height}px` }}
+                >
+                  <ul
+                    class="ew-list__items"
+                    style={{
+                      'padding-top': `${virtualizer.offset().top}px`,
+                      'padding-bottom': `${virtualizer.offset().bottom}px`,
+                    }}
+                  >
+                    <For each={virtualItems()}>
+                      {(item, index) => renderListItem(item, virtualizer.range().start + index())}
+                    </For>
+                  </ul>
+                </div>
+              )}
+            </Show>
           </Show>
         </Show>
 

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render } from '@solidjs/testing-library'
+import { InputField } from '../field'
 import { DataTable, type TableColumn } from './DataTable'
 
 interface Row {
@@ -72,5 +73,132 @@ describe('DataTable', () => {
 
     fireEvent.click(checkboxes[1])
     expect(onSelect).toHaveBeenCalledWith('r1', true)
+  })
+
+  it('点击可排序表头按升序 / 降序 / 取消排序循环', () => {
+    const sortable: Row[] = [
+      { id: 'r1', title: 'C', status: '公开' },
+      { id: 'r2', title: 'A', status: '草稿' },
+      { id: 'r3', title: 'B', status: '公开' },
+    ]
+    const sortColumns: TableColumn<Row>[] = [
+      { key: 'title', title: '标题', field: 'title', sorter: true },
+      { key: 'status', title: '状态', field: 'status' },
+    ]
+    const { getAllByRole, getByRole } = render(() => (
+      <DataTable columns={sortColumns} data={sortable} rowKey={row => row.id} />
+    ))
+
+    const titles = () =>
+      getAllByRole('row')
+        .slice(1)
+        .map(row => row.textContent)
+
+    expect(titles()).toEqual(['C公开', 'A草稿', 'B公开'])
+
+    fireEvent.click(getByRole('button', { name: '排序 标题' }))
+    expect(titles()).toEqual(['A草稿', 'B公开', 'C公开'])
+
+    fireEvent.click(getByRole('button', { name: '排序 标题' }))
+    expect(titles()).toEqual(['C公开', 'B公开', 'A草稿'])
+
+    fireEvent.click(getByRole('button', { name: '排序 标题' }))
+    expect(titles()).toEqual(['C公开', 'A草稿', 'B公开'])
+  })
+
+  it('树形表格默认收起，展开后渲染子行', () => {
+    interface Node {
+      id: string
+      name: string
+      children?: Node[]
+    }
+    const tree: Node[] = [
+      { id: 'p1', name: '父节点', children: [{ id: 'c1', name: '子节点' }] },
+    ]
+    const treeColumns: TableColumn<Node>[] = [{ key: 'name', title: '名称', field: 'name' }]
+    const { getAllByRole, getByText, getByRole } = render(() => (
+      <DataTable
+        columns={treeColumns}
+        data={tree}
+        rowKey={row => row.id}
+        childrenField="children"
+      />
+    ))
+
+    expect(getAllByRole('row')).toHaveLength(2)
+
+    fireEvent.click(getByRole('button', { name: '展开' }))
+    expect(getAllByRole('row')).toHaveLength(3)
+    expect(getByText('子节点')).toBeTruthy()
+
+    fireEvent.click(getByRole('button', { name: '收起' }))
+    expect(getAllByRole('row')).toHaveLength(2)
+  })
+
+  it('可编辑表格保存时回传合并草稿后的行', () => {
+    const onSave = vi.fn()
+    const editColumns: TableColumn<Row>[] = [
+      {
+        key: 'title',
+        title: '标题',
+        field: 'title',
+        renderEditor: (draft, context) => (
+          <InputField
+            value={draft.title}
+            aria-label="标题输入"
+            onInput={value => context.setValue(value)}
+          />
+        ),
+      },
+      { key: 'status', title: '状态', field: 'status' },
+    ]
+    const { getAllByRole, getByRole, getByText } = render(() => (
+      <DataTable
+        columns={editColumns}
+        data={rows}
+        rowKey={row => row.id}
+        editable
+        onSave={onSave}
+      />
+    ))
+
+    fireEvent.click(getAllByRole('button', { name: '编辑' })[0])
+    const input = getByRole('textbox') as HTMLInputElement
+    expect(input.value).toBe('作品一')
+
+    fireEvent.input(input, { target: { value: '新标题' } })
+    fireEvent.click(getByText('保存'))
+
+    expect(onSave).toHaveBeenCalledWith({ id: 'r1', title: '新标题', status: '公开' })
+    expect(getByText('作品一')).toBeTruthy()
+  })
+
+  it('virtual 只渲染窗口内的行，滚动后窗口跟随', async () => {
+    const many: Row[] = Array.from({ length: 100 }, (_, index) => ({
+      id: `r${index}`,
+      title: `标题 ${index}`,
+      status: '公开',
+    }))
+    const { container, getByText, queryByText } = render(() => (
+      <DataTable
+        columns={columns}
+        data={many}
+        rowKey={row => row.id}
+        virtual={{ height: 300, rowHeight: 40, overscan: 0 }}
+      />
+    ))
+
+    expect(getByText('标题 0')).toBeTruthy()
+    expect(container.querySelectorAll('.ew-table__row').length).toBeLessThan(many.length)
+
+    const viewport = container.querySelector('.ew-table__scroll') as HTMLDivElement
+    Object.defineProperty(viewport, 'clientHeight', { value: 300, configurable: true })
+    viewport.scrollTop = 2000
+    fireEvent.scroll(viewport)
+    await new Promise(resolve => requestAnimationFrame(() => resolve(undefined)))
+
+    expect(queryByText('标题 0')).toBeNull()
+    expect(getByText('标题 50')).toBeTruthy()
+    expect(container.querySelectorAll('.ew-table__row')).toHaveLength(8)
   })
 })

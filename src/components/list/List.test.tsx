@@ -48,4 +48,50 @@ describe('List', () => {
     expect(getByText('没有匹配成员')).toBeTruthy()
     expect(container.querySelectorAll('.ew-list__item')).toHaveLength(0)
   })
+
+  it('virtual 只渲染窗口内条目，滚动后窗口跟随', async () => {
+    const many = Array.from({ length: 100 }, (_, index) => `行 ${index}`)
+    const { container, getByText, queryByText } = render(() => (
+      <List
+        virtual={{ height: 300, itemHeight: 30, overscan: 0 }}
+        dataSource={many}
+        renderItem={item => (
+          <List.Item>
+            <List.Item.Meta title={item} />
+          </List.Item>
+        )}
+      />
+    ))
+
+    const viewport = container.querySelector('.ew-list__viewport') as HTMLDivElement
+    expect(viewport).toBeTruthy()
+    expect(container.querySelectorAll('.ew-list__item').length).toBeLessThan(many.length)
+    expect(getByText('行 0')).toBeTruthy()
+    expect(queryByText('行 50')).toBeNull()
+
+    Object.defineProperty(viewport, 'clientHeight', { value: 300, configurable: true })
+    viewport.scrollTop = 1500
+    fireEvent.scroll(viewport)
+    await new Promise(resolve => requestAnimationFrame(() => resolve(undefined)))
+
+    expect(queryByText('行 0')).toBeNull()
+    expect(getByText('行 50')).toBeTruthy()
+    expect(container.querySelectorAll('.ew-list__item')).toHaveLength(10)
+    expect((container.querySelector('.ew-list__items') as HTMLElement).style.paddingTop).toBe(
+      '1500px',
+    )
+  })
+
+  it('virtual 与分页同时使用时不启用虚拟滚动', () => {
+    const { container } = render(() => (
+      <List
+        dataSource={data}
+        pagination={{ pageSize: 3 }}
+        virtual={{ height: 120, itemHeight: 40 }}
+      />
+    ))
+
+    expect(container.querySelector('.ew-list__viewport')).toBeNull()
+    expect(container.querySelectorAll('.ew-list__item')).toHaveLength(3)
+  })
 })

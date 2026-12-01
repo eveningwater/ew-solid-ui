@@ -1,1 +1,8 @@
-export { DataTable, type DataTableProps, type TableColumn } from './DataTable'
+export {
+  DataTable,
+  type DataTableProps,
+  type TableColumn,
+  type TableEditorContext,
+  type TableSort,
+  type TableSortOrder,
+} from './DataTable'

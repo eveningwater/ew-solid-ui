@@ -16,9 +16,19 @@ export interface LocaleMessages {
     loading: string
     selectAll: string
     selectRow: string
+    sort: string
+    edit: string
+    save: string
+    cancel: string
+    actions: string
+    expand: string
+    collapse: string
   }
   select: {
     placeholder: string
+    empty: string
+    noMatch: string
+    loading: string
   }
   modal: {
     close: string

@@ -9,6 +9,7 @@ import {
   splitProps,
   type JSX,
 } from 'solid-js'
+import { isServer } from 'solid-js/web'
 import { Input as RawInput, type InputComponentOptions } from '@ew-color-picker/input'
 import { Button } from '../button'
 import { Icon } from '../icon'
@@ -151,6 +152,8 @@ export function InputField(props: InputFieldProps) {
 
   onMount(() => {
     if (!hostEl) return
+    // 清掉 SSR 静态输入框，避免与 vendor 实例重复渲染
+    hostEl.innerHTML = ''
     instance = new RawInput({
       value: String(local.value ?? ''),
       placeholder: local.placeholder,
@@ -225,7 +228,27 @@ export function InputField(props: InputFieldProps) {
           ref={el => {
             hostEl = el
           }}
-        />
+        >
+          {/* 服务端：原生 input 兜底，样式与 vendor 实例一致（都用 .ew-field__input） */}
+          <Show when={isServer}>
+            <input
+              class={cn('ew-field__input', local.inputClass)}
+              id={controlId()}
+              type={local.type ?? 'text'}
+              value={local.value ?? ''}
+              placeholder={local.placeholder}
+              disabled={local.disabled}
+              readOnly={local.readonly}
+              autocomplete={local.autocomplete}
+              maxlength={local.maxLength}
+              pattern={local.pattern}
+              inputmode={local.inputMode}
+              step={local.step}
+              min={local.min}
+              max={local.max}
+            />
+          </Show>
+        </span>
         <Show when={local.suffix}>
           <span class="ew-field__suffix">{local.suffix}</span>
         </Show>

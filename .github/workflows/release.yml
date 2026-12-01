@@ -51,8 +51,14 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      - name: Check peer ranges
+        run: pnpm check:peers
+
       - name: Test
         run: pnpm test
+
+      - name: SSR smoke
+        run: pnpm test:ssr
 
       - name: Publish to npm
         env:

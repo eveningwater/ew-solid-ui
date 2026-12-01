@@ -47,6 +47,84 @@
   vertical-align: middle;
 }
 
+/* 排序表头：按钮自带内边距，这里收窄单元格上下留白 */
+.ew-table__th--sortable {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.ew-table__sorter {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+  color: inherit;
+}
+
+.ew-table__sorter--active {
+  color: var(--ew-accent-strong);
+}
+
+.ew-table__sorter-icon {
+  flex: none;
+}
+
+/* 树形展开 */
+.ew-table__tree {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ew-table__tree-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.ew-table__indent {
+  display: inline-block;
+  width: 20px;
+}
+
+.ew-table__expander {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  padding: 0;
+}
+
+.ew-table__expander-icon {
+  transition: transform 0.15s;
+}
+
+.ew-table__expander--open .ew-table__expander-icon {
+  transform: rotate(90deg);
+}
+
+/* 行编辑 */
+.ew-table__actions {
+  white-space: nowrap;
+}
+
+.ew-table__cell-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* 虚拟滚动：表头吸顶，占位行不画边框 */
+.ew-table__table--virtual .ew-table__th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.ew-table__spacer td {
+  padding: 0;
+  border: 0;
+}
+
 .ew-table__loading,
 .ew-table__empty {
   padding: 32px 12px;
