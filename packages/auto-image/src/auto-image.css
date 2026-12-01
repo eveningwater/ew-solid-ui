@@ -1,0 +1,78 @@
+.ew-auto-image-item {
+    position: relative;
+    border-radius: inherit;
+}
+.ew-auto-image-item-preview {
+    position: relative;
+    overflow: hidden;
+    border-radius: inherit;
+    cursor: pointer;
+}
+.ew-auto-image-item-preview::before {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+    background: rgba(0,0,0,.02);
+    border-radius: inherit;
+    pointer-events: none;
+    content: "";
+}
+.ew-auto-image-item-full {
+    display: flex;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    padding-bottom: calc(100% / (188 / 319));
+}
+.ew-auto-image-item-full-img {
+    pointer-events: none;
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    object-position: top;
+    object-fit: cover;
+    border-radius: inherit;
+    transition: object-position .08s linear;
+}
+.ew-auto-image-item-full-gong-img{
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity .1s linear;
+    pointer-events: none;
+}
+.ew-auto-image-item-full-long-progress {
+    width: 0%;
+    position: absolute;
+    height: 100%;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    border-radius: inherit;
+    pointer-events: none;
+}
+.ew-auto-image-item-full-long-progress::before,
+.ew-auto-image-item-full-long-progress::after {
+    content:"";
+    width: inherit;
+    background: rgba(0,0,0,.02);
+    position: absolute;
+    bottom: 0;
+    height: 5px;
+    left: 0;
+    z-index: 1000;
+    border-radius: inherit;
+    pointer-events: none;
+}
+.ew-auto-image-item-full-long-progress::after {
+    background: linear-gradient(135deg,#f2f1f4 10%,#ececed 90%);
+}

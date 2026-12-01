@@ -1,0 +1,38 @@
+# 更新日志
+
+[English](./CHANGELOG.md) | 简体中文
+
+`ew-viewer` 的重要变更都记录在这里。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
+
+## [0.0.2] - 2026-12-01
+
+### 依赖
+
+- `@ew-color-picker/utils` peer 依赖升级到 `^2.0.23`。
+
+## [0.0.1] - 2026-11-29
+
+首次公开发布，从旧的 `ewViewer` 插件拆分而来。
+
+### 新增
+
+- 选项：`img`、`container`、`previewMode`、`isClickOutside`、`showCloseBtn`、`closeTime`、`zoomOnWheeling`、`autoSize`、`minImageRatio` / `maxImageRatio`、`imageRatio`、`showToolBar`、`currentImageIndex`、`autoOpen`、`loop`、`interval`、`minRotate` / `maxRotate`、`zIndex` 以及 12 个图标选项。
+- 方法：`viewImage()`、`open()`、`close()`、`update()`、`destroy()`。
+- 无缝滑动轮播：图片放在 flex 轨道上，首尾各有一个克隆位，越界后轨道无声归位。
+- ESM / CJS / IIFE 三种产物 + `d.ts`，样式单独输出为 `style.css`。
+
+### 变更
+
+- 样式不再运行时注入，需要自行引入 `ew-viewer/style.css`（或外链 `dist/style.css`），移除 `injectStyle` / `styleNonce` 选项与注入的 `<style>` 标签。
+- `destroy()` 变为完整销毁：解绑 `window` 监听并清空全部定时器。
+- 图片测量改为一次性加载并按**下标**对齐，不再依赖加载顺序。
+- 同容器多实例各自持有根节点，事件判定改用 `data-ew-role`。
+- 翻转简化为 toggle。
+- 切图改为沿轨道滑动，不再是淡入淡出。
+
+### 修复
+
+- `update()` 不再让图片数组无限增长。
+- 乱序加载时旋转、翻转、尺寸状态不再错位。
+- 没有渲染出图片节点时调用全屏不再抛错。
+- `destroy()` 会清理轮播定时器，`close()` 不再与轮播定时器互相覆盖。

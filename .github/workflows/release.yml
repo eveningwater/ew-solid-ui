@@ -52,7 +52,7 @@ jobs:
         run: pnpm typecheck
 
       - name: Test
-        run: pnpm test
+        run: pnpm test && pnpm test:packages
 
       - name: Publish to npm
         env:
@@ -79,6 +79,8 @@ jobs:
           }
 
           # 先发扩展包，再发主包
+          publish packages/viewer
+          publish packages/auto-image
           publish packages/ew-solid-charts
           publish packages/ew-solid-bits
           publish packages/pro-components

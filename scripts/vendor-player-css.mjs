@@ -24,12 +24,13 @@ const files = [
   },
   {
     pkg: 'ew-viewer',
-    from: 'node_modules/ew-viewer/dist/style.css',
+    // viewer / auto-image 源码已迁入本仓库 packages/，直接读本地构建产物
+    from: 'packages/viewer/dist/style.css',
     to: 'ew-viewer.css',
   },
   {
     pkg: 'ew-auto-image',
-    from: 'node_modules/ew-auto-image/dist/style.css',
+    from: 'packages/auto-image/dist/style.css',
     to: 'ew-auto-image.css',
   },
 ]

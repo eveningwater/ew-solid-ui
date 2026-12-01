@@ -1,0 +1,38 @@
+# Changelog
+
+English | [简体中文](./CHANGELOG.zh-CN.md)
+
+All notable changes to `ew-viewer` are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.0.2] - 2026-12-01
+
+### Dependencies
+
+- Bump the `@ew-color-picker/utils` peer dependency to `^2.0.23`.
+
+## [0.0.1] - 2026-11-29
+
+First public release, extracted from the legacy `ewViewer` plugin.
+
+### Added
+
+- Options: `img`, `container`, `previewMode`, `isClickOutside`, `showCloseBtn`, `closeTime`, `zoomOnWheeling`, `autoSize`, `minImageRatio` / `maxImageRatio`, `imageRatio`, `showToolBar`, `currentImageIndex`, `autoOpen`, `loop`, `interval`, `minRotate` / `maxRotate`, `zIndex` and 12 icon options.
+- Methods: `viewImage()`, `open()`, `close()`, `update()` and `destroy()`.
+- Seamless sliding carousel: slides sit on a flex track with cloned first/last slides, and the track is silently repositioned after crossing the boundary.
+- ESM, CJS and IIFE builds plus `d.ts`, and a standalone `style.css`.
+
+### Changed
+
+- Styles are no longer injected at runtime. Import `ew-viewer/style.css` (or link `dist/style.css`) yourself; the `injectStyle` / `styleNonce` options and the injected `<style>` element were removed.
+- `destroy()` now performs a full teardown: it unbinds `window` listeners and clears every timer.
+- Image measuring loads once and is aligned by index, instead of matching by load order.
+- Multiple instances in one container each keep their own root node; events are detected through `data-ew-role` instead of className matching.
+- Flipping is a simple toggle.
+- Switching images animates along the track instead of fading in and out.
+
+### Fixed
+
+- The image array no longer grows on every `update()`.
+- Rotation, flip and size state no longer mismatch when images finish loading out of order.
+- Calling fullscreen no longer throws when no image node is rendered.
+- Carousel timers are cleared on `destroy()`, and `close()` no longer conflicts with the carousel timer.

@@ -1,0 +1,172 @@
+.ew-viewer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: var(--ew-viewer-z-index, 2000);
+  transition: all 0.3s;
+}
+/* 显示 */
+.ew-viewer.show {
+  transform: scale(1);
+  opacity: 1;
+}
+/* 隐藏 */
+.ew-viewer.hidden {
+  transform: scale(0);
+  opacity: 0;
+}
+/* 遮罩层样式 */
+.ew-viewer-mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  transition: all 0.6s;
+}
+.ew-viewer-track {
+  display: flex;
+  height: 100%;
+  transition: transform 0.45s ease;
+  will-change: transform;
+}
+/* .show 仅标记当前图片，用于全屏定位；所有滑块始终可见，靠轨道位移切换 */
+.ew-viewer-img-box {
+  position: relative;
+  flex: 0 0 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ew-viewer-img {
+  width: 100%;
+  height: 100%;
+  transition: width 0.3s, height 0.3s, transform 0.3s;
+}
+.ew-viewer-bg-img {
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  width: 100%;
+  height: 100%;
+  transition: width 0.3s, height 0.3s, transform 0.3s, background-size 0.3s;
+  will-change: background-size;
+}
+.ew-viewer-close-btn {
+  width: 80px;
+  height: 80px;
+  position: absolute;
+  right: -40px;
+  top: -40px;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 50%;
+  cursor: pointer;
+  color: #fff;
+  transition: all 0.1s;
+}
+.ew-viewer-close-btn > svg:hover {
+  opacity: 0.5;
+}
+.ew-viewer-close-btn > svg {
+  width: 20px;
+  height: 20px;
+  position: absolute;
+  left: 15px;
+  bottom: 15px;
+}
+.ew-viewer-tooltip-ratio {
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  margin: auto;
+  width: max-content;
+  text-align: center;
+  height: max-content;
+  line-height: max-content;
+  padding: 6px 10px;
+  transition: all 0.3s;
+}
+.ew-viewer-tooltip-ratio.show {
+  visibility: visible;
+  opacity: 1;
+}
+.ew-viewer-tooltip-ratio.hidden {
+  visibility: hidden;
+  opacity: 0;
+}
+.ew-viewer-content {
+  height: calc(100% - 110px);
+  position: relative;
+  overflow: hidden;
+}
+.ew-viewer-footer {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  text-align: center;
+}
+.ew-viewer-footer svg {
+  width: 12px;
+  height: 12px;
+}
+.ew-viewer-title {
+  color: #fff;
+  margin-bottom: 6px;
+}
+.ew-viewer-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.ew-viewer-button > div {
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.5);
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+  box-sizing: border-box;
+  line-height: 24px;
+}
+.ew-viewer-button > div + div {
+  margin-left: 4px;
+}
+.ew-viewer-button > div:hover {
+  opacity: 0.6;
+}
+.ew-viewer-thumb {
+  max-width: 100%;
+  height: 50px;
+  white-space: nowrap;
+  background-color: rgba(0, 0, 0, 0.5);
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0 2em;
+}
+.ew-viewer-thumb-img {
+  width: 50px;
+  height: 50px;
+  cursor: pointer;
+  opacity: 0.5;
+  object-fit: contain;
+  object-position: center;
+  background-color: rgba(255, 255, 255, 0.5);
+}
+.ew-viewer-thumb-img.active {
+  opacity: 1;
+}
+.ew-viewer-thumb-img:hover {
+  opacity: 0.5;
+}
+.ew-viewer-thumb-img + .ew-viewer-thumb-img {
+  margin-left: 4px;
+}
