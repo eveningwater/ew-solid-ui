@@ -7,6 +7,9 @@ pnpm create ew-solid-ui my-admin
 # 在线 AI 对话
 pnpm create ew-solid-ui my-chat --template chat
 
+# npm 需要多一个 -- 才能把参数透传给脚手架
+npm create ew-solid-ui@latest my-chat -- --template chat
+
 cd my-chat
 pnpm install
 pnpm dev`
@@ -167,8 +170,8 @@ export function CliGuide(props: { lang: Lang }) {
       </div>
       <p class="doc-note">
         {t(
-          '目标目录已存在且不为空时会直接报错，不会覆盖已有文件；非交互环境（如 CI）默认包含图表页。',
-          'If the target directory exists and is not empty the CLI stops instead of overwriting; in non-interactive environments it includes the charts page by default.',
+          '目标目录已存在且不为空时会直接报错，不会覆盖已有文件；非交互环境（如 CI）默认包含图表页。用 npm 时参数要写在 -- 之后，例如 npm create ew-solid-ui@latest my-chat -- --template chat。',
+          'If the target directory exists and is not empty the CLI stops instead of overwriting; in non-interactive environments it includes the charts page by default. With npm, put flags after --, e.g. npm create ew-solid-ui@latest my-chat -- --template chat.',
         )}
       </p>
 
