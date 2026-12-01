@@ -13,6 +13,7 @@ import {
   Text,
   Title,
   Tooltip,
+  brandIconPaths,
   iconPaths,
   type BadgeTone,
   type ChipOption,
@@ -103,7 +104,7 @@ function ButtonDemo() {
 
 /* ---------------- Icon ---------------- */
 
-const ICON_NAMES = Object.keys(iconPaths) as IconName[]
+const ICON_NAMES = [...Object.keys(iconPaths), ...Object.keys(brandIconPaths)] as IconName[]
 
 function IconDemo() {
   return (
@@ -1065,17 +1066,21 @@ const types = ['default', 'secondary', 'success', 'warning', 'danger'] as const
     group: 'basic',
     name: { zh: 'Icon 图标', en: 'Icon' },
     desc: {
-      zh: '内置 24×24 描边图标，颜色跟随 currentColor，零运行时依赖；可按名字从 iconPaths 取路径自定义。',
-      en: 'Bundled 24×24 stroke icons. Color follows currentColor with zero runtime deps; iconPaths exposes raw paths for custom use.',
+      zh: '内置 24×24 描边图标与 GitHub / Gitee / GitCode 品牌图标，颜色跟随 currentColor，零运行时依赖；可按名字从 iconPaths / brandIconPaths 取路径自定义。',
+      en: 'Bundled 24×24 stroke icons plus GitHub / Gitee / GitCode brand marks. Color follows currentColor with zero runtime deps; iconPaths and brandIconPaths expose raw paths for custom use.',
     },
     demo: () => <IconDemo />,
-    code: `import { Icon, iconPaths } from 'ew-solid-ui'
+    code: `import { Icon, iconPaths, brandIconPaths } from 'ew-solid-ui'
 
 <Icon name="close" />
 <Icon name="search" size="lg" />
 <Icon name="warning" color="var(--ew-warn)" />
 <Icon name="loading" spin />
 <Icon name="success" ariaLabel="Completed" />
+
+// Brand marks are filled and take no strokeWidth
+<Icon name="github" />
+<Icon name="gitee" ariaLabel="Gitee" />
 
 // Grab raw paths when you need to draw the SVG yourself
 const paths = iconPaths['chevron-down']`,
@@ -1120,7 +1125,7 @@ const sizes = ['xs', 'sm', 'md', 'lg'] as const
       {
         name: 'name',
         type: 'IconName',
-        desc: { zh: '图标名，见 iconPaths 的键', en: 'Icon name, keys of iconPaths' },
+        desc: { zh: '图标名，见 iconPaths 与 brandIconPaths 的键', en: 'Icon name, keys of iconPaths / brandIconPaths' },
       },
       {
         name: 'size',

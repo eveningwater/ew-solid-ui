@@ -4,6 +4,7 @@ import {
   CodeBlock,
   Icon,
   StatusBadge,
+  brandIconPaths,
   iconPaths,
   useTheme,
   type IconName,
@@ -21,6 +22,7 @@ import {
   Typewriter,
 } from 'ew-solid-bits'
 import { entries, navGroups } from '../registry'
+import { GitHubLink } from '../components/GitHubLink'
 import type { DocGroup } from '../types'
 
 /** 基础组件数：不含 charts / bits / pro 三个扩展包 */
@@ -216,7 +218,7 @@ export function Home(props: { lang: Lang }) {
               </For>
             </div>
 
-            <Button variant="primary" size="sm" href={href('components')}>
+            <Button variant="primary" size="sm" class="landing__start" href={href('components')}>
               {t().start}
             </Button>
 
@@ -249,6 +251,7 @@ export function Home(props: { lang: Lang }) {
             <Button variant="ghost" size="lg" href={href('overview')}>
               {t().docs}
             </Button>
+            <GitHubLink lang={props.lang} size="lg" />
           </div>
           <div class="landing__install">
             <code>pnpm add ew-solid-ui solid-js</code>
@@ -264,7 +267,7 @@ export function Home(props: { lang: Lang }) {
               <span>{props.lang === 'zh' ? '主题' : 'Themes'}</span>
             </div>
             <div class="doc-home__stat">
-              <b>{Object.keys(iconPaths).length}</b>
+              <b>{Object.keys(iconPaths).length + Object.keys(brandIconPaths).length}</b>
               <span>{props.lang === 'zh' ? '内置图标' : 'Icons'}</span>
             </div>
             <div class="doc-home__stat">

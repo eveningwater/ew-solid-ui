@@ -17,6 +17,7 @@ import {
 } from 'ew-solid-ui'
 import { findEntry, entries, navGroups } from './registry'
 import { DocSearch } from './components/DocSearch'
+import { GITHUB_URL, GitHubLink } from './components/GitHubLink'
 import { I18nGuide, Overview, ThemeGuide } from './pages/Guide'
 import { JsonSchemaFormGuide } from './pages/JsonSchemaFormGuide'
 import { AdminGuide } from './pages/AdminGuide'
@@ -163,6 +164,7 @@ const GUIDE_NAV: GuideNavItem[] = [
   { id: 'headless', zh: 'Headless 无头逻辑', en: 'Headless', icon: 'code' },
   { id: 'i18n', zh: '国际化', en: 'i18n', icon: 'link' },
   { id: 'playground', zh: 'Playground', en: 'Playground', icon: 'edit' },
+  { id: 'github', zh: 'GitHub 源码', en: 'GitHub source', icon: 'github', href: GITHUB_URL },
 ]
 
 function Shell(props: {
@@ -215,6 +217,8 @@ function Shell(props: {
         </div>
 
         <div class="doc-header__actions">
+          <GitHubLink lang={props.lang} />
+
           <div class="doc-lang" role="group" aria-label={t('语言', 'Language')}>
             <Button
               variant="ghost"

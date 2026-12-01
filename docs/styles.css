@@ -62,6 +62,7 @@ pre {
   font-weight: 650;
   font-size: 15px;
   letter-spacing: 0.01em;
+  white-space: nowrap;
 }
 
 .doc-brand:hover {
@@ -88,6 +89,59 @@ pre {
   margin-left: auto;
 }
 
+/* ---------- GitHub 源码入口 ---------- */
+
+.doc-github.ewcp-button {
+  border-color: var(--ew-ink);
+  border-radius: var(--ew-radius-full);
+  background: var(--ew-ink);
+  color: var(--ew-card);
+  font-weight: 600;
+  transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+}
+
+.doc-github.ewcp-button--small {
+  padding: 0 12px;
+  font-size: 12px;
+}
+
+.doc-github.ewcp-button--large {
+  padding: 0 18px;
+  font-size: 13px;
+}
+
+.doc-github.ewcp-button:hover {
+  border-color: var(--ew-ink);
+  background: var(--ew-ink);
+  color: var(--ew-card);
+  opacity: 0.88;
+  transform: translateY(-1px);
+  box-shadow: var(--ew-shadow-sm);
+}
+
+/* 窄屏只保留图标，给顶栏的其他控件让位 */
+@media (max-width: 640px) {
+  .doc-header {
+    padding: 0 10px;
+  }
+
+  .doc-header__actions {
+    gap: 10px;
+  }
+
+  .doc-header .ew-badge {
+    display: none;
+  }
+
+  .doc-header .doc-github.ewcp-button {
+    padding: 0 9px;
+  }
+
+  .doc-header .doc-github__label {
+    display: none;
+  }
+}
+
 .doc-header__menu {
   display: none;
   align-items: center;
@@ -103,6 +157,7 @@ pre {
 
 .doc-lang {
   display: inline-flex;
+  flex: none;
   padding: 2px;
   border: 1px solid var(--ew-line);
   border-radius: var(--ew-radius-full);
@@ -630,6 +685,7 @@ pre {
   color: var(--ew-muted);
   font-size: 12px;
   line-height: 24px;
+  white-space: nowrap;
 }
 
 .landing__lang:hover {
@@ -1061,8 +1117,9 @@ pre {
     display: inline-flex;
   }
 
-  .landing__actions .doc-themes {
-    display: inline-flex;
+  .landing__bar {
+    gap: 16px;
+    padding: 0 16px;
   }
 
   .landing__hero {
@@ -1088,7 +1145,8 @@ pre {
 
 @media (max-width: 600px) {
   .landing__bar {
-    gap: 12px;
+    gap: 10px;
+    padding: 0 12px;
   }
 
   .landing__actions {
@@ -1096,6 +1154,15 @@ pre {
   }
 
   .landing__actions .doc-themes {
+    display: none;
+  }
+
+  /* 窄屏顶栏只保留品牌、语言与菜单，主视觉里已有同款 CTA */
+  .landing__start {
+    display: none;
+  }
+
+  .landing__bar .ew-badge {
     display: none;
   }
 

@@ -1,7 +1,7 @@
 import { For, splitProps, type JSX } from 'solid-js'
 import { isNumber, isString } from '@ew-color-picker/utils'
 import { cn } from '../../utils/cn'
-import { iconPaths, type IconName } from './icons'
+import { brandIconPaths, iconPaths, type IconName } from './icons'
 
 export type IconSize = 'xs' | 'sm' | 'md' | 'lg' | number
 
@@ -28,7 +28,14 @@ const sizeMap: Record<string, number> = { xs: 14, sm: 16, md: 20, lg: 24 }
 const resolveSize = (size: IconSize | undefined) =>
   isNumber(size) ? size : (sizeMap[size ?? 'md'] ?? 20)
 
-/** 内置描边图标：颜色跟随 currentColor，尺寸随 size，默认可被读屏忽略 */
+/** 品牌图标是实心标志，渲染方式与描边图标不同 */
+const isBrandIcon = (name: IconName): name is keyof typeof brandIconPaths =>
+  name in brandIconPaths
+
+const resolvePaths = (name: IconName): readonly string[] =>
+  isBrandIcon(name) ? brandIconPaths[name] : iconPaths[name as keyof typeof iconPaths]
+
+/** 内置图标：描边图标默认裁到 1.75 线宽，品牌图标按实心填充渲染 */
 export function Icon(props: IconProps) {
   const [local] = splitProps(props, [
     'name',
@@ -42,6 +49,7 @@ export function Icon(props: IconProps) {
   ])
 
   const px = () => resolveSize(local.size)
+  const brand = () => isBrandIcon(local.name)
 
   return (
     <svg
@@ -54,9 +62,9 @@ export function Icon(props: IconProps) {
       width={px()}
       height={px()}
       viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width={local.strokeWidth ?? 1.75}
+      fill={brand() ? 'currentColor' : 'none'}
+      stroke={brand() ? 'none' : 'currentColor'}
+      stroke-width={brand() ? undefined : (local.strokeWidth ?? 1.75)}
       stroke-linecap="round"
       stroke-linejoin="round"
       style={{ color: local.color, ...(local.style ?? {}) }}
@@ -64,10 +72,10 @@ export function Icon(props: IconProps) {
       aria-label={local.ariaLabel}
       aria-hidden={local.ariaLabel ? undefined : 'true'}
     >
-      <For each={iconPaths[local.name] as readonly string[]}>{d => <path d={d} />}</For>
+      <For each={resolvePaths(local.name)}>{d => <path d={d} />}</For>
     </svg>
   )
 }
 
-export { iconPaths }
-export type { IconName }
+export { brandIconPaths, iconPaths }
+export type { BrandIconName, IconName } from './icons'

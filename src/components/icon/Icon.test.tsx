@@ -26,4 +26,12 @@ describe('Icon', () => {
     const { container: preset } = render(() => <Icon name="plus" size="lg" />)
     expect(preset.querySelector('svg')?.getAttribute('width')).toBe('24')
   })
+
+  it('品牌图标按实心填充渲染，不描边', () => {
+    const { container } = render(() => <Icon name="github" />)
+    const svg = container.querySelector('svg')
+    expect(svg?.getAttribute('fill')).toBe('currentColor')
+    expect(svg?.getAttribute('stroke')).toBe('none')
+    expect(svg?.querySelectorAll('path').length).toBe(1)
+  })
 })

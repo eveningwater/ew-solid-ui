@@ -1,1 +1,9 @@
-export { Icon, iconPaths, type IconProps, type IconName, type IconSize } from './Icon'
+export {
+  Icon,
+  iconPaths,
+  brandIconPaths,
+  type IconProps,
+  type IconName,
+  type BrandIconName,
+  type IconSize,
+} from './Icon'
