@@ -1008,6 +1008,52 @@ pre {
   letter-spacing: 0.2px;
 }
 
+/* ---------- 更新日志页 ---------- */
+
+.doc-release {
+  margin: 20px 0;
+  padding: 16px 18px;
+  border: 1px solid var(--ew-line);
+  border-radius: var(--ew-radius-md);
+  background: var(--ew-fill);
+}
+
+.doc-release__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.doc-release__head h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.doc-release__section {
+  margin-top: 12px;
+}
+
+.doc-release__section h3 {
+  margin: 0 0 6px;
+  color: var(--ew-ink-soft);
+  font-size: 12px;
+  font-weight: var(--ew-font-weight-medium);
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.doc-release__list {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--ew-ink-soft);
+  line-height: 1.7;
+}
+
+.doc-release__list li + li {
+  margin-top: 4px;
+}
+
 /* ---------- Playground ---------- */
 
 .doc-playground {

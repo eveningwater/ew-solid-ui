@@ -23,6 +23,7 @@ import { JsonSchemaFormGuide } from './pages/JsonSchemaFormGuide'
 import { AdminGuide } from './pages/AdminGuide'
 import { CliGuide } from './pages/CliGuide'
 import { HeadlessGuide } from './pages/HeadlessGuide'
+import { Changelog } from './pages/Changelog'
 import { ComponentsGallery, Home } from './pages/Home'
 import { Playground } from './pages/Playground'
 import { pick, type DocDemo, type DocEntry, type Lang } from './types'
@@ -164,6 +165,7 @@ const GUIDE_NAV: GuideNavItem[] = [
   { id: 'headless', zh: 'Headless 无头逻辑', en: 'Headless', icon: 'code' },
   { id: 'i18n', zh: '国际化', en: 'i18n', icon: 'link' },
   { id: 'playground', zh: 'Playground', en: 'Playground', icon: 'edit' },
+  { id: 'changelog', zh: '更新日志', en: 'Changelog', icon: 'history' },
   { id: 'github', zh: 'GitHub 源码', en: 'GitHub source', icon: 'github', href: GITHUB_URL },
 ]
 
@@ -352,13 +354,16 @@ function Shell(props: {
         <Show when={props.page === 'playground'}>
           <Playground lang={props.lang} />
         </Show>
+        <Show when={props.page === 'changelog'}>
+          <Changelog lang={props.lang} />
+        </Show>
         <Show when={entry()}>
           {current => <ComponentPage entry={current()} lang={props.lang} />}
         </Show>
         <Show
           when={
             !entry() &&
-            !['home', 'components', 'overview', 'theme', 'json-schema-form', 'admin', 'cli', 'headless', 'i18n', 'playground'].includes(props.page)
+            !['home', 'components', 'overview', 'theme', 'json-schema-form', 'admin', 'cli', 'headless', 'i18n', 'playground', 'changelog'].includes(props.page)
           }
         >
           <div class="doc-page">

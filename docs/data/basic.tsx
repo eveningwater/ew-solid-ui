@@ -148,6 +148,10 @@ const ICONS_ADDED_IN_005 = new Set<string>([
   'volume-x',
   'help',
   'dots-vertical',
+  // 品牌图标同样是 0.0.5 新增
+  'github',
+  'gitee',
+  'gitcode',
 ])
 
 function IconDemo() {
