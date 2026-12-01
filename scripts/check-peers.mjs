@@ -1,10 +1,6 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
-import { createRequire } from 'node:module'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-
-const require = createRequire(import.meta.url)
-const semver = require('semver')
 
 const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const readJson = path => JSON.parse(readFileSync(resolve(rootDir, path), 'utf8'))
@@ -26,6 +22,46 @@ for (const entry of packageDirs) {
   } catch {
     // 没有 package.json 的目录跳过
   }
+}
+
+// 只做本仓库 peer 用到的最小 semver 判断，避免为脚本引入依赖
+const parse = version => version.split('.').map(Number)
+const compare = (a, b) => {
+  for (let i = 0; i < 3; i += 1) {
+    const diff = (a[i] ?? 0) - (b[i] ?? 0)
+    if (diff) return diff
+  }
+  return 0
+}
+
+const upperBound = value => {
+  const [major, minor, patch] = parse(value)
+  if (major > 0) return [major + 1, 0, 0]
+  if (minor > 0) return [0, minor + 1, 0]
+  return [0, 0, patch + 1]
+}
+
+const satisfies = (version, range) => {
+  const current = parse(version)
+  return range
+    .trim()
+    .split(/\s+/)
+    .every(part => {
+      if (part === '*' || part === '') return true
+      if (part.startsWith('>=')) return compare(current, parse(part.slice(2))) >= 0
+      if (part.startsWith('<=')) return compare(current, parse(part.slice(2))) <= 0
+      if (part.startsWith('>')) return compare(current, parse(part.slice(1))) > 0
+      if (part.startsWith('<')) return compare(current, parse(part.slice(1))) < 0
+      if (part.startsWith('^')) {
+        const base = part.slice(1)
+        return compare(current, parse(base)) >= 0 && compare(current, upperBound(base)) < 0
+      }
+      if (part.startsWith('~')) {
+        const base = parse(part.slice(1))
+        return compare(current, base) >= 0 && compare(current, [base[0], base[1] + 1, 0]) < 0
+      }
+      return compare(current, parse(part)) === 0
+    })
 }
 
 /**
@@ -51,7 +87,7 @@ for (const entry of packageDirs) {
       failures.push(`${pkg.name}: peer "${name}": "${range}" 会在发布时被替换成精确版本`)
       continue
     }
-    if (!semver.satisfies(local, range)) {
+    if (!satisfies(local, range)) {
       failures.push(`${pkg.name}: peer "${name}": "${range}" 不包含工作区版本 ${local}`)
     }
   }
