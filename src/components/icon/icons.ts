@@ -450,7 +450,7 @@ export const iconPaths = {
 } as const
 
 /**
- * 品牌图标：官方实心标志（Simple Icons，CC0），统一 24×24、单条路径，
+ * 品牌图标（0.0.5 新增）：官方实心标志（Simple Icons，CC0），统一 24×24、单条路径，
  * 渲染时 fill=currentColor、不描边。与描边图标分开放，避免混进线性图标总览。
  */
 export const brandIconPaths = {

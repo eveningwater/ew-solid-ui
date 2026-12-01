@@ -44,6 +44,7 @@
 - [样式约定](#样式约定)
 - [目录结构](#目录结构)
 - [本地开发](#本地开发)
+- [更新日志](#更新日志)
 - [发布](#发布)
 - [从 ew-article-system 迁移](#从-ew-article-system-迁移)
 - [已知待办](#已知待办)
@@ -316,9 +317,9 @@ Object.keys(brandIconPaths) // github、gitee、gitcode
 | 设备网络 | `phone`*、`mobile`*、`printer`*、`wifi`*、`server`* |
 | 媒体文件 | `play`*、`pause`*、`image`、`file`、`folder`、`inbox`*、`archive`*、`clipboard`*、`qr-code`*、`cloud`、`history`* |
 | 主题配色 | `sun`、`moon`、`palette`、`droplet`、`contrast`、`eyedropper`、`swap` |
-| 品牌（实心） | `github`、`gitee`、`gitcode` |
+| 品牌（实心） | `github`*、`gitee`*、`gitcode`* |
 
-> `*` 标记的是 **0.0.5** 新增的 40 个图标，其余图标在 0.0.4 及更早版本已提供。
+> `*` 标记的是 **0.0.5** 新增的 43 个图标（40 个描边图标 + 3 个品牌图标），其余图标在 0.0.4 及更早版本已提供。
 
 不传 `ariaLabel` 时 SVG 对读屏隐藏；单独承载语义的图标请补上可访问名称。
 
@@ -666,6 +667,10 @@ Playground 提供可交互示例，并通过 `ew-iframe-editor` 内嵌在线编�
 
 Solid 包装层只负责生命周期、受控同步，以及把 JSX（`children`、`label`、`renderLabel`）渲染成 DOM 节点；
 vendor 样式按需内联进各自的组件 CSS。
+
+## 更新日志
+
+版本变更记录在 [CHANGELOG.md](./CHANGELOG.md)，文档站也有一份：https://eveningwater.github.io/ew-solid-ui/#/zh/changelog
 
 ## 发布
 

@@ -45,6 +45,7 @@ pnpm add ew-solid-ui solid-js
 - [Per-component imports](#per-component-imports)
 - [Documentation & Playground](#documentation--playground)
 - [Development](#development)
+- [Changelog](#changelog)
 - [Release](#release)
 - [Contributing](#contributing)
 - [License](#license)
@@ -319,9 +320,9 @@ Object.keys(brandIconPaths) // github, gitee, gitcode
 | Devices & network | `phone`*, `mobile`*, `printer`*, `wifi`*, `server`* |
 | Media & files | `play`*, `pause`*, `image`, `file`, `folder`, `inbox`*, `archive`*, `clipboard`*, `qr-code`*, `cloud`, `history`* |
 | Theme & color | `sun`, `moon`, `palette`, `droplet`, `contrast`, `eyedropper`, `swap` |
-| Brand (filled) | `github`, `gitee`, `gitcode` |
+| Brand (filled) | `github`*, `gitee`*, `gitcode`* |
 
-`*` marks the icons added in **0.0.5** (40 icons); everything else shipped in 0.0.4 and earlier.
+`*` marks the icons added in **0.0.5** (43 in total: 40 line icons + 3 brand marks); everything else shipped in 0.0.4 and earlier.
 
 When `ariaLabel` is omitted the SVG is hidden from assistive technology; provide it for standalone meaningful icons.
 
@@ -674,6 +675,10 @@ examples/                   # local examples page (pnpm dev)
 docs/                       # documentation site + Playground (pnpm docs:dev)
 scripts/                    # build-css.mjs / vendor-color-picker-css.mjs / release.mjs
 ```
+
+## Changelog
+
+Release notes live in [CHANGELOG.md](./CHANGELOG.md) and are also rendered on the docs site: https://eveningwater.github.io/ew-solid-ui/#/en/changelog
 
 ## Release
 
