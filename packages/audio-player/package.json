@@ -1,0 +1,49 @@
+{
+  "name": "ew-audio-player",
+  "version": "0.0.1",
+  "description": "原生 HTML5 音乐播放器（TypeScript 实现，零依赖，支持播放列表/歌词跟随滚动/播放模式/进度/音量）",
+  "main": "dist/index.umd.js",
+  "module": "dist/index.es.js",
+  "types": "dist/index.d.ts",
+  "style": "dist/style.css",
+  "exports": {
+    ".": {
+      "import": "./dist/index.es.js",
+      "require": "./dist/index.umd.js",
+      "types": "./dist/index.d.ts",
+      "style": "./dist/style.css"
+    },
+    "./dist/style.css": "./dist/style.css"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "vite build && tsc --emitDeclarationOnly",
+    "build:lib": "vite build",
+    "build:types": "tsc --emitDeclarationOnly --outDir dist",
+    "dev": "vite",
+    "example": "python3 -m http.server 8766",
+    "pack": "npm pack",
+    "test": "vitest run"
+  },
+  "keywords": [
+    "audio",
+    "music",
+    "player",
+    "lrc",
+    "html5",
+    "typescript",
+    "no-dependency"
+  ],
+  "author": "eveningwater",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "happy-dom": "^21.0.4",
+    "typescript": "^5.4.0",
+    "vite": "^5.2.0",
+    "vite-plugin-dts": "^3.8.0",
+    "vitest": "^2.1.9"
+  }
+}

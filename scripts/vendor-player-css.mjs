@@ -14,17 +14,17 @@ const vendorDir = path.join(root, 'src/styles/vendor')
 const files = [
   {
     pkg: 'ew-video-player-pro',
-    from: 'node_modules/ew-video-player-pro/dist/style.css',
+    // 播放器 / 图片查看器源码已迁入本仓库 packages/，直接读本地构建产物
+    from: 'packages/video-player/dist/style.css',
     to: 'ew-video-player.css',
   },
   {
     pkg: 'ew-audio-player',
-    from: 'node_modules/ew-audio-player/dist/style.css',
+    from: 'packages/audio-player/dist/style.css',
     to: 'ew-audio-player.css',
   },
   {
     pkg: 'ew-viewer',
-    // viewer / auto-image 源码已迁入本仓库 packages/，直接读本地构建产物
     from: 'packages/viewer/dist/style.css',
     to: 'ew-viewer.css',
   },
