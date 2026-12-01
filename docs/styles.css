@@ -476,6 +476,17 @@ pre {
   padding-right: 24px;
 }
 
+/* 在线对话：铺满内容区，滚动交给聊天应用自己做 */
+.doc-content:has(.doc-chat) {
+  height: calc(100vh - 56px);
+  padding: 0;
+  overflow: hidden;
+}
+
+.doc-chat {
+  height: 100%;
+}
+
 .doc-embed {
   overflow-x: auto;
 }

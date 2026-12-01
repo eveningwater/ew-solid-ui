@@ -6,22 +6,34 @@ import { fileURLToPath } from 'node:url'
 
 import versions from './versions.json'
 
+type TemplateId = 'admin' | 'chat'
+
+const TEMPLATE_IDS: TemplateId[] = ['admin', 'chat']
+
+const isTemplateId = (value: string): value is TemplateId =>
+  (TEMPLATE_IDS as string[]).includes(value)
+
 /** 模板目录：dist 与 src 同级向上都能找到 */
-const templateDir = fileURLToPath(new URL('../templates/admin', import.meta.url))
+const templateDir = (template: TemplateId) =>
+  fileURLToPath(new URL(`../templates/${template}`, import.meta.url))
 
 const PROJECT_NAME_RE = /^[a-z0-9][a-z0-9._-]*$/
 
 const HELP = `
 用法：
-  create-ew-solid-ui <项目名> [--no-charts]
+  create-ew-solid-ui <项目名> [--template admin|chat] [--no-charts]
 
 示例：
   pnpm create ew-solid-ui my-admin
-  npm create ew-solid-ui@latest my-admin
+  pnpm create ew-solid-ui my-chat --template chat
   pnpm create ew-solid-ui my-admin --no-charts
 
-生成的项目包含：登录页、后台布局、仪表盘、用户 CRUD、系统设置、异常页，
-数据与鉴权都是本地模拟，直接改 src 即可接入后端。
+模板：
+  admin  后台方案：登录、布局、菜单与页签、CRUD、Schema 表单、图表（默认）
+  chat   在线 AI 对话：会话管理、流式回答、Markdown 渲染、API Key 设置
+
+admin 模板的数据与鉴权都是本地模拟，直接改 src 即可接入后端；
+chat 模板没有 Key 时是本地演示模式，在 src/config.ts 填写即可接入真实模型。
 `
 
 const fail = (message: string) => {
@@ -40,9 +52,17 @@ const askYesNo = async (
   return answer === 'y' || answer === 'yes' || answer === '是'
 }
 
+const askTemplate = async (rl: ReturnType<typeof createInterface>): Promise<TemplateId> => {
+  const answer = (await rl.question('选择模板：1) admin 后台  2) chat 对话（默认 1）：'))
+    .trim()
+    .toLowerCase()
+  return answer === '2' || answer === 'chat' ? 'chat' : 'admin'
+}
+
 interface GenerateOptions {
   target: string
   name: string
+  template: TemplateId
   charts: boolean
 }
 
@@ -56,7 +76,7 @@ const renderPackageJson = (raw: string, name: string, charts: boolean) => {
       .replaceAll('__VERSION_CHARTS__', versions['ew-solid-charts']),
   )
 
-  if (!charts) {
+  if (!charts && pkg.dependencies) {
     delete pkg.dependencies['ew-solid-charts']
     delete pkg.dependencies.echarts
   }
@@ -84,9 +104,9 @@ const stripCharts = async (target: string) => {
 }
 
 const generate = async (options: GenerateOptions) => {
-  const { target, name, charts } = options
+  const { target, name, template, charts } = options
 
-  await cp(templateDir, target, {
+  await cp(templateDir(template), target, {
     recursive: true,
     filter: source => !source.endsWith('.DS_Store'),
   })
@@ -102,6 +122,9 @@ const generate = async (options: GenerateOptions) => {
     htmlFile,
     (await readFile(htmlFile, 'utf8')).replaceAll('__PROJECT_TITLE__', name),
   )
+
+  // chat 模板没有图表相关的依赖与标记注释
+  if (template === 'chat') return
 
   if (!charts) await stripCharts(target)
 
@@ -119,7 +142,16 @@ const main = async () => {
     return
   }
 
-  const nameArg = args.find(arg => !arg.startsWith('-'))
+  const templateInline = args.find(arg => arg.startsWith('--template='))
+  const templateIndex = args.indexOf('--template')
+  const templateFlag = templateInline
+    ? templateInline.slice('--template='.length)
+    : templateIndex >= 0
+      ? args[templateIndex + 1]
+      : undefined
+  // --template chat 的值不是项目名，跳过它（内联写法与未传时 index 为 -1）
+  const skipIndex = templateIndex >= 0 ? templateIndex + 1 : -1
+  const nameArg = args.find((arg, index) => !arg.startsWith('-') && index !== skipIndex)
   const chartsFlag = args.includes('--no-charts') ? false : undefined
   const interactive = Boolean(process.stdin.isTTY)
   const rl = interactive ? createInterface({ input: process.stdin, output: process.stdout }) : null
@@ -135,6 +167,18 @@ const main = async () => {
       return
     }
 
+    if (templateFlag && !isTemplateId(templateFlag)) {
+      fail(`未知模板 ${templateFlag}，可选：${TEMPLATE_IDS.join(' / ')}`)
+      return
+    }
+
+    const template: TemplateId =
+      templateFlag && isTemplateId(templateFlag)
+        ? templateFlag
+        : rl && !templateFlag
+          ? await askTemplate(rl)
+          : 'admin'
+
     const target = resolve(process.cwd(), name)
     if (existsSync(target) && (await readdir(target)).length > 0) {
       fail(`目录 ${name} 已存在且不为空`)
@@ -142,17 +186,24 @@ const main = async () => {
     }
 
     const charts =
-      chartsFlag ??
-      (rl ? await askYesNo(rl, '需要图表页（echarts + ew-solid-charts）？', true) : true)
+      template === 'admin'
+        ? (chartsFlag ??
+          (rl ? await askYesNo(rl, '需要图表页（echarts + ew-solid-charts）？', true) : true))
+        : false
 
-    await generate({ target, name, charts })
+    await generate({ target, name, template, charts })
 
-    console.log(`\n已创建 ${name}\n`)
+    console.log(`\n已创建 ${name}（${template} 模板）\n`)
     console.log(`  cd ${name}`)
     console.log('  pnpm install')
     console.log('  pnpm dev\n')
-    console.log('演示账号：admin / 123456')
-    console.log('鉴权与数据都在 src 内，接入后端时替换 createAuth 的 onSignIn 与 src/store/users.ts\n')
+    if (template === 'admin') {
+      console.log('演示账号：admin / 123456')
+      console.log('鉴权与数据都在 src 内，接入后端时替换 createAuth 的 onSignIn 与 src/store/users.ts\n')
+    } else {
+      console.log('没有 Key 时是本地演示模式：在 src/config.ts 填入 API Key，')
+      console.log('或在页面右上角的「设置」里填写（只存 localStorage）。\n')
+    }
   } finally {
     rl?.close()
   }

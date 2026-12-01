@@ -1,13 +1,13 @@
 import { CodeBlock } from 'ew-solid-ui'
 import type { Lang } from '../types'
 
-const CREATE_CODE = `# 生成项目，目录名即项目名
+const CREATE_CODE = `# 后台方案（默认模板）
 pnpm create ew-solid-ui my-admin
 
-# 等价的 npm 写法
-npm create ew-solid-ui@latest my-admin
+# 在线 AI 对话
+pnpm create ew-solid-ui my-chat --template chat
 
-cd my-admin
+cd my-chat
 pnpm install
 pnpm dev`
 
@@ -57,6 +57,24 @@ const routes: AdminRoute[] = [
   },
 ]`
 
+const CHAT_STRUCTURE_CODE = `my-chat
+├── src
+│   ├── ChatApp.tsx   # 会话列表 + 消息区 + 输入框的完整实现
+│   ├── request.ts    # OpenRouter 流式请求 / 本地演示回复
+│   ├── storage.ts    # 会话与设置的 localStorage 持久化
+│   ├── i18n.ts       # 中英文案
+│   ├── config.ts     # API_KEY / MODEL / BASE_URL
+│   └── main.tsx      # Provider 与 toast / confirm 宿主
+├── index.html
+├── package.json
+├── tsconfig.json
+└── vite.config.ts`
+
+const CHAT_CONFIG_CODE = `// src/config.ts：填了 Key 走真实模型，留空则是本地演示回复
+export const API_KEY = 'sk-or-v1-...'
+export const MODEL = 'nvidia/nemotron-3-ultra-550b-a55b:free'
+export const BASE_URL = 'https://openrouter.ai/api/v1/chat/completions'`
+
 type Desc = { zh: string; en: string }
 
 const OPTIONS: Array<{ name: string; desc: Desc }> = [
@@ -68,10 +86,17 @@ const OPTIONS: Array<{ name: string; desc: Desc }> = [
     },
   },
   {
+    name: '--template admin|chat',
+    desc: {
+      zh: '选择模板，默认 admin；chat 生成在线 AI 对话项目，文档站的#/chat 页面就是同一份源码',
+      en: 'Pick a template (default admin). chat scaffolds an online AI chat app — the same source that powers the #/chat page of this site',
+    },
+  },
+  {
     name: '--no-charts',
     desc: {
-      zh: '不生成数据分析页，也不安装 ew-solid-charts 与 echarts',
-      en: 'Skip the analytics page and the ew-solid-charts / echarts dependencies',
+      zh: '不生成数据分析页，也不安装 ew-solid-charts 与 echarts（仅 admin 模板）',
+      en: 'Skip the analytics page and the ew-solid-charts / echarts dependencies (admin template only)',
     },
   },
   {
@@ -172,6 +197,30 @@ export function CliGuide(props: { lang: Lang }) {
         )}
         <a href={`#/${props.lang}/admin`}>{t('后台方案', 'the admin guide')}</a>
         {t(' 一页。依赖版本由 CLI 发布时注入，始终与当前组件库版本对齐。', ' for layout, permissions, CRUD and charts. Dependency versions are injected when the CLI is published, so they always match the library.')}
+      </p>
+
+      <h2>06 {t('在线对话模板', 'AI chat template')}</h2>
+      <p class="doc-lead">
+        {t(
+          '--template chat 生成一个开箱即用的在线对话应用：会话列表、流式回答、Markdown 渲染、停止与重新生成、导出、深浅色与中英文案都已接好。',
+          '--template chat scaffolds a ready-to-run chat app: conversation list, streaming answers, Markdown rendering, stop / regenerate, export, light-dark and zh/en copy.',
+        )}
+      </p>
+      <CodeBlock language="bash" code={CHAT_STRUCTURE_CODE} />
+      <p class="doc-lead">
+        {t(
+          '没有配置 Key 时是本地演示模式，填了 Key 直接走真实模型；页面右上角的「设置」也能临时填写，只存在浏览器 localStorage。',
+          'Without a key it runs in demo mode; with a key it talks to the real model. The settings dialog in the top-right also accepts a key, stored in localStorage only.',
+        )}
+      </p>
+      <CodeBlock language="ts" code={CHAT_CONFIG_CODE} />
+      <p class="doc-lead">
+        {t('在线效果见 ', 'See it live on ')}
+        <a href={`#/${props.lang}/chat`}>{t('AI 在线对话', 'the AI chat page')}</a>
+        {t(
+          '，它与生成的模板共用同一份 ChatApp 源码。',
+          ' — the docs page and the template share one ChatApp source.',
+        )}
       </p>
     </div>
   )

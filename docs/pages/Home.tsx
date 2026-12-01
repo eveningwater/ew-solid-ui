@@ -51,6 +51,7 @@ const COPY = {
       guide: '指南',
       theme: '主题',
       playground: 'Playground',
+      chat: 'AI 对话',
     },
   },
   en: {
@@ -73,6 +74,7 @@ const COPY = {
       guide: 'Guide',
       theme: 'Themes',
       playground: 'Playground',
+      chat: 'AI chat',
     },
   },
 }
@@ -172,6 +174,9 @@ export function Home(props: { lang: Lang }) {
             </a>
             <a href={href('playground')} onClick={closeMenu}>
               {t().links.playground}
+            </a>
+            <a href={href('chat')} onClick={closeMenu}>
+              {t().links.chat}
             </a>
           </nav>
 

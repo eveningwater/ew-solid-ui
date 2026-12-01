@@ -15,7 +15,7 @@ import {
   zhCN,
   type IconName,
 } from 'ew-solid-ui'
-import { findEntry, entries, navGroups } from './registry'
+import { findEntry, entries, guidePages, navGroups } from './registry'
 import { LIB_LINKS } from './libLinks'
 import { DocSearch } from './components/DocSearch'
 import { GITHUB_URL, GitHubLink } from './components/GitHubLink'
@@ -25,6 +25,7 @@ import { AdminGuide } from './pages/AdminGuide'
 import { CliGuide } from './pages/CliGuide'
 import { HeadlessGuide } from './pages/HeadlessGuide'
 import { Changelog } from './pages/Changelog'
+import { Chat } from './pages/Chat'
 import { ComponentsGallery, Home } from './pages/Home'
 import { Playground } from './pages/Playground'
 import { pick, type DocDemo, type DocEntry, type Lang } from './types'
@@ -172,6 +173,7 @@ const GUIDE_NAV: GuideNavItem[] = [
   { id: 'json-schema-form', zh: 'JSON Schema 表单', en: 'JSON Schema Form', icon: 'database' },
   { id: 'admin', zh: '后台方案', en: 'Admin', icon: 'layers' },
   { id: 'admin-demo', zh: 'Admin 在线演示', en: 'Admin demo', icon: 'external-link', href: ADMIN_DEMO_URL },
+  { id: 'chat', zh: 'AI 在线对话', en: 'AI chat', icon: 'message' },
   { id: 'cli', zh: 'CLI 脚手架', en: 'CLI scaffold', icon: 'terminal' },
   { id: 'headless', zh: 'Headless 无头逻辑', en: 'Headless', icon: 'code' },
   { id: 'i18n', zh: '国际化', en: 'i18n', icon: 'link' },
@@ -353,6 +355,9 @@ function Shell(props: {
         <Show when={props.page === 'cli'}>
           <CliGuide lang={props.lang} />
         </Show>
+        <Show when={props.page === 'chat'}>
+          <Chat lang={props.lang} />
+        </Show>
         <Show when={props.page === 'headless'}>
           <HeadlessGuide lang={props.lang} />
         </Show>
@@ -373,8 +378,7 @@ function Shell(props: {
         </Show>
         <Show
           when={
-            !entry() &&
-            !['home', 'components', 'overview', 'theme', 'json-schema-form', 'admin', 'cli', 'headless', 'i18n', 'playground', 'changelog'].includes(props.page)
+            !entry() && !(guidePages as readonly string[]).includes(props.page)
           }
         >
           <div class="doc-page">

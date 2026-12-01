@@ -1,0 +1,13 @@
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ew-paper);
+  color: var(--ew-ink);
+  font-family: var(--ew-font-sans);
+  -webkit-font-smoothing: antialiased;
+}

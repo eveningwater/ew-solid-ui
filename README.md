@@ -73,7 +73,7 @@ pnpm add ew-solid-ui solid-js
 | `ew-solid-bits` | Text effects, Lottie playback, border beam and four animated backgrounds | `solid-js` (`lottie-web` optional) |
 | `ew-solid-charts` | ECharts wrappers: line / area / bar / pie / donut / scatter | `solid-js` (`echarts` optional) |
 | `ew-solid-ui-admin` | Admin layout, auth helpers, CRUD pages and router adapter | `ew-solid-ui`, `ew-solid-pro`, `ew-solid-bits`, `ew-solid-charts`, `solid-js` (`@solidjs/router` optional) |
-| `create-ew-solid-ui` | One-command admin scaffold: `pnpm create ew-solid-ui` | — |
+| `create-ew-solid-ui` | One-command scaffold: `pnpm create ew-solid-ui` for the admin template, add `--template chat` for the AI chat template | — |
 
 `echarts`, `lottie-web` and `@solidjs/router` are optional peers: without them the rest of the library still works, and only the corresponding feature is unavailable.
 
@@ -411,6 +411,12 @@ const chat = createChat({
 
 await chat.send('Hello') // chunks append to the last assistant message
 chat.abort()             // abort, message status becomes done
+```
+
+A complete chat app is one command away: `pnpm create ew-solid-ui my-chat --template chat`.
+The generated project shares its source with the [live AI chat page](https://eveningwater.github.io/ew-solid-ui/#/en/chat):
+conversation list, streaming answers, Markdown rendering, stop / regenerate, export and theme switching.
+Without an API key it runs in demo mode; add a key to talk to a real model.
 ```
 
 ## ProComponents (optional package)
