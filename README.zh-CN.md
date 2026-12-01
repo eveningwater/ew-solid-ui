@@ -28,6 +28,7 @@
 - [环境要求](#环境要求)
 - [安装](#安装)
 - [快速上手](#快速上手)
+- [服务端渲染（SSR）](#服务端渲染ssr)
 - [主题](#主题)
 - [国际化](#国际化)
 - [组件](#组件)
@@ -103,6 +104,15 @@ render(
 import 'ew-solid-ui/styles.css'          // 令牌 + 主题 + 全部组件
 import 'ew-solid-ui/components/button.css' // 只用 Button 时
 ```
+
+## 服务端渲染（SSR）
+
+当前以 CSR / SPA 为主，接入 SSR 前请先了解边界：
+
+- **可以直接 SSR**：纯展示组件，如 `Icon`、`Avatar`、`Tag`、`Card`、`Table`、`Descriptions`、`Timeline`、`Tabs`、`Progress`、`Bubble`、`BubbleList`、`Welcome`。渲染过程不访问 `window` / `document`。
+- **服务端只有宿主节点**：基于 `@ew-color-picker/*` 的交互控件，如 `Button`、`Checkbox`、`Select`、`InputField`、`Dropdown`、`DatePicker`、`ColorPicker`、`Conversations` 条目、`Sender` 按钮。这些组件由命令式实例渲染，DOM 在 `onMount` 里创建，服务端输出的是 `<span class="ew-btn-host"></span>` 这样的占位，文字和输入框要等客户端挂载后才出现。
+
+也就是说，`renderToString` 不会报错，但首屏 HTML 缺少上述控件的内容，对 SEO 和禁用 JS 的场景不友好。SolidStart 等服务端渲染框架建议等后续版本补齐服务端降级渲染后再用。
 
 ## 主题
 
@@ -258,7 +268,7 @@ const ja: LocaleMessages = {
 | `DateRangePicker` | 日期区间：两次点击选起止、区间高亮、悬停预览、年份跳转与可选范围 |
 | `TimeRangePicker` | 时间区间：单面板同时选起止时分，倒序自动交换 |
 | `DateTimeRangePicker` | 日期区间 + 时间区间组合，可只选日期或补全时间 |
-| `ColorPicker` | 基于 [ew-color-picker](https://github.com/eveningwater/ew-color-picker) 封装：色相条 + 饱和度面板 + 预置色板 + HEX 编辑 |
+| `ColorPicker` | 基于 [ew-color-picker](https://github.com/eveningwater/ew-color-picker) 封装：色相条 + 饱和度面板 + 预置色板 + HEX 编辑，`gradient` 可切换为渐变面板（色标增删、线性/径向、角度、插值） |
 | `NumberInput` | 基于 `@ew-color-picker/input-number` 的数字输入：步进、精度、边界、变体与状态 |
 | `EWImage` | 懒加载、骨架、失败兜底、点击大图预览（预览由 `ew-viewer` 提供缩放/旋转/翻转/全屏） |
 | `AutoImage` | 长图按比例裁剪 + 悬停平移查看（`ew-auto-image`，支持 `scale`） |

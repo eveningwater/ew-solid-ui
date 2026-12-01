@@ -29,6 +29,7 @@ pnpm add ew-solid-ui solid-js
 - [Requirements](#requirements)
 - [Install](#install)
 - [Quick start](#quick-start)
+- [Server-side rendering (SSR)](#server-side-rendering-ssr)
 - [Themes](#themes)
 - [Internationalization](#internationalization)
 - [Components](#components)
@@ -127,6 +128,15 @@ Import the full stylesheet once, or only what you use:
 import 'ew-solid-ui/styles.css'            // tokens + themes + all components
 import 'ew-solid-ui/components/button.css' // Button only
 ```
+
+## Server-side rendering (SSR)
+
+The library targets CSR / SPA today. Before wiring it into an SSR setup, know the boundary:
+
+- **Renders on the server**: presentational components such as `Icon`, `Avatar`, `Tag`, `Card`, `Table`, `Descriptions`, `Timeline`, `Tabs`, `Progress`, `Bubble`, `BubbleList` and `Welcome`. They never touch `window` / `document` while rendering.
+- **Host node only**: interactive controls built on `@ew-color-picker/*`, such as `Button`, `Checkbox`, `Select`, `InputField`, `Dropdown`, `DatePicker`, `ColorPicker`, `Conversations` items and `Sender` buttons. These are rendered by imperative instances whose DOM is created in `onMount`, so the server emits a placeholder like `<span class="ew-btn-host"></span>` and their text and inputs only appear after hydration.
+
+In other words, `renderToString` will not throw, but the first HTML response is missing the content of those controls — that hurts SEO and no-JS scenarios. For SolidStart and other SSR frameworks, wait for the server-side fallbacks planned for a later release.
 
 ## Themes
 
@@ -281,7 +291,7 @@ You can also import from `ew-solid-ui/locale` directly: `LocaleProvider`, `useLo
 | `DateRangePicker` | Date range: two-click selection, in-range highlighting, hover preview, year jump and bounds |
 | `TimeRangePicker` | Time range: pick both ends in one panel; reversed values swap automatically |
 | `DateTimeRangePicker` | Date range + time range combined, with optional time |
-| `ColorPicker` | Wraps [ew-color-picker](https://github.com/eveningwater/ew-color-picker), fully re-themed with library tokens |
+| `ColorPicker` | Wraps [ew-color-picker](https://github.com/eveningwater/ew-color-picker), fully re-themed with library tokens; pass `gradient` for the gradient panel (stops, linear/radial, angle, interpolation) |
 | `NumberInput` | Numeric input built on `@ew-color-picker/input-number`: stepping, precision, clamping, variants |
 | `EWImage` | Lazy loading, skeleton, failure fallback, `object-fit`, click-to-preview via `ew-viewer` (zoom / rotate / flip / fullscreen) |
 | `AutoImage` | Long-image cropping with hover panning via `ew-auto-image` (`scale`) |

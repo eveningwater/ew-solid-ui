@@ -115,6 +115,25 @@ export function Overview(props: { lang: Lang }) {
           </For>
         </div>
       </section>
+
+      <section class="doc-section">
+        <h2>{props.lang === 'zh' ? '服务端渲染（SSR）' : 'Server-side rendering (SSR)'}</h2>
+        <p class="doc-note">
+          {props.lang === 'zh'
+            ? '纯展示类组件（Icon、Avatar、Tag、Card、Table、Descriptions、Timeline、Tabs、Progress、Bubble、BubbleList、Welcome 等）可以直接 renderToString，渲染过程不访问浏览器全局。'
+            : 'Presentational components (Icon, Avatar, Tag, Card, Table, Descriptions, Timeline, Tabs, Progress, Bubble, BubbleList, Welcome and friends) render fine through renderToString and never touch browser globals.'}
+        </p>
+        <p class="doc-note">
+          {props.lang === 'zh'
+            ? '封装了 @ew-color-picker/* 的交互控件（Button、Checkbox、Select、InputField、Dropdown、DatePicker、ColorPicker、Conversations 条目、Sender 按钮等）由命令式实例渲染，DOM 在 onMount 中创建，所以服务端只会输出宿主节点，例如 <span class="ew-btn-host"></span>。'
+            : 'Interactive controls built on @ew-color-picker/* (Button, Checkbox, Select, InputField, Dropdown, DatePicker, ColorPicker, Conversations items, Sender buttons) are rendered by imperative instances created in onMount, so the server only emits their host node, e.g. <span class="ew-btn-host"></span>.'}
+        </p>
+        <p class="doc-note">
+          {props.lang === 'zh'
+            ? '也就是说：SSR 不会抛错，但首屏 HTML 里缺少这些控件的文字与输入框，水合后才会出现，SEO 与禁用 JS 的场景因此不可用。当前推荐在 CSR / SPA 中使用；SolidStart 等 SSR 场景请等后续版本补齐服务端降级渲染。'
+            : 'In short: SSR will not throw, but the first HTML response is missing the text and inputs of those controls — they appear only after hydration, which breaks SEO and no-JS scenarios. Use the library in CSR / SPA for now; server-side fallbacks are planned for a later release.'}
+        </p>
+      </section>
     </div>
   )
 }
