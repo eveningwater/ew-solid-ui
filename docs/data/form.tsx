@@ -630,6 +630,33 @@ function ColorDemo() {
   )
 }
 
+function ColorGradientDemo() {
+  const t = useDocT()
+  const [gradient, setGradient] = createSignal(
+    'linear-gradient(90deg, #9a5b33 0%, #2d8f73 50%, #2e6fb4 100%)',
+  )
+  return (
+    <div class="doc-col">
+      <ColorPicker
+        label={t('Gradient', '渐变')}
+        gradient
+        value={gradient()}
+        onChange={setGradient}
+      />
+      <div class="doc-note">
+        <div
+          style={{
+            height: '40px',
+            'border-radius': 'var(--ew-radius-sm)',
+            background: gradient(),
+          }}
+        />
+        <code>{gradient()}</code>
+      </div>
+    </div>
+  )
+}
+
 
 /* ---------------- NumberInput ---------------- */
 
@@ -3204,8 +3231,8 @@ const [range, setRange] = createSignal<DateTimeRangeValue>([
     group: 'form',
     name: { zh: 'ColorPicker 取色器', en: 'ColorPicker' },
     desc: {
-      zh: '基于 ew-color-picker 封装，面板样式全部使用本库设计令牌，5 套主题与深色模式自动适配。',
-      en: 'Wraps ew-color-picker; the panel is fully themed with this library’s tokens across all 5 themes and dark mode.',
+      zh: '基于 ew-color-picker 封装，面板样式全部使用本库设计令牌，5 套主题与深色模式自动适配；传 gradient 可切换成渐变取色面板。',
+      en: 'Wraps ew-color-picker; the panel is fully themed with this library’s tokens across all 5 themes and dark mode. Pass gradient for the gradient panel.',
     },
     demo: () => <ColorDemo />,
     code: `import { ColorPicker } from 'ew-solid-ui'
@@ -3247,6 +3274,20 @@ const [bgColor, setBgColor] = createSignal('#e8e4dd')
 
 <div style={{ color: textColor(), background: bgColor() }}>Live preview</div>`,
       },
+      {
+        title: { zh: '渐变取色', en: 'Gradient picker' },
+        desc: {
+          zh: '传 gradient 打开渐变面板，value 传 CSS 渐变字符串（linear-gradient / radial-gradient），只作为初始值，后续以 onChange 回传为准。面板内可以增删色标、拖动色标位置、切换线性 / 径向与 repeating、调角度或径向中心、选插值方式，也能逐个修改色标的颜色和停靠点。拖动结束或点「确定」时回传序列化后的完整 CSS 渐变，点「清空」回传空串。注意两点：gradient 只在挂载时读取，运行中要在纯色和渐变之间切换需要重新挂载组件；渐变与纯色的值格式不同，不要用同一份 state 混着存。',
+          en: 'Pass gradient to open the gradient panel. value takes a CSS gradient string (linear-gradient / radial-gradient) and is only the initial value — afterwards the onChange payload is the source of truth. Inside the panel you can add or remove stops, drag their positions, switch between linear and radial plus repeating, set the angle or radial center, pick an interpolation mode, and edit each stop’s color and offset. Dragging or pressing OK emits the serialized CSS gradient; Clear emits an empty string. Two caveats: gradient is read at mount time, so switching between solid and gradient at runtime needs a remount, and the two modes produce different value formats, so do not keep them in the same state.',
+        },
+        demo: () => <ColorGradientDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { ColorPicker } from 'ew-solid-ui'
+
+const [gradient, setGradient] = createSignal('linear-gradient(90deg, #9a5b33, #2e6fb4)')
+
+<ColorPicker gradient value={gradient()} onChange={setGradient} />`,
+      },
     ],
     props: [
       { name: 'value', type: 'string', desc: { zh: '色值（#rrggbb），空串表示未设置', en: 'Color (#rrggbb), empty means unset' } },
@@ -3256,6 +3297,15 @@ const [bgColor, setBgColor] = createSignal('#e8e4dd')
         desc: { zh: '选色 / 清空回调', en: 'Change / clear handler' },
       },
       { name: 'presets', type: 'string[]', desc: { zh: '预置色板', en: 'Preset swatches' } },
+      {
+        name: 'gradient',
+        type: 'boolean',
+        default: 'false',
+        desc: {
+          zh: '渲染渐变选择器，此时 value 为 CSS 渐变字符串',
+          en: 'Render the gradient picker; value becomes a CSS gradient string',
+        },
+      },
       { name: 'label', type: 'string', desc: { zh: '字段标题', en: 'Field label' } },
       { name: 'disabled', type: 'boolean', default: 'false', desc: { zh: '禁用', en: 'Disabled' } },
     ],

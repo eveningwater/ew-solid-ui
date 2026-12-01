@@ -18,6 +18,8 @@ export interface ColorPickerProps {
   onChange: (value: string) => void
   /** 预置色板 */
   presets?: string[]
+  /** 渲染渐变选择器（ew-color-picker 的 gradient 插件），此时 value 为 CSS 渐变字符串 */
+  gradient?: boolean
   disabled?: boolean
   class?: string
 }
@@ -41,6 +43,7 @@ export function ColorPicker(props: ColorPickerProps) {
     'value',
     'onChange',
     'presets',
+    'gradient',
     'disabled',
     'class',
   ])
@@ -57,6 +60,13 @@ export function ColorPicker(props: ColorPickerProps) {
     local.onChange(hex)
   }
 
+  /** 渐变模式回传的是完整 CSS 渐变，不做 hex 规范化 */
+  const emitGradient = (css: string) => {
+    if (syncing) return
+    if (css === local.value) return
+    local.onChange(css)
+  }
+
   onMount(() => {
     if (!hostEl) return
     picker = createEwColorPicker({
@@ -71,18 +81,28 @@ export function ColorPicker(props: ColorPickerProps) {
       panelMode: window.matchMedia('(max-width: 640px)').matches ? 'mini' : 'medium',
       clearText: t.colorPicker.clear,
       sureText: t.colorPicker.confirm,
-      changeColor: (color: string) => emitChange(color),
+      // 渐变模式下只认 gradientChange，避免 stop 的 hex 覆盖整段渐变
+      changeColor: local.gradient ? undefined : (color: string) => emitChange(color),
       // 点「确定」时再兜底回传一次，覆盖只改输入框未拖动的情况
-      sure: (color: string) => emitChange(color),
+      sure: local.gradient ? undefined : (color: string) => emitChange(color),
+      // 渐变模式：交给 ew-color-picker 内置的 gradient 插件渲染
+      ...(local.gradient
+        ? {
+            showGradient: true,
+            gradient: local.value || undefined,
+            gradientChange: (css: string) => emitGradient(css),
+          }
+        : {}),
       clear: () => {
         if (syncing) return
         local.onChange('')
       },
-    })
+    } as Parameters<typeof createEwColorPicker>[0])
   })
 
-  // 外部 value 变化 → 同步到面板
+  // 外部 value 变化 → 同步到面板（渐变值由插件自己维护，不做颜色同步）
   createEffect(() => {
+    if (local.gradient) return
     const next = normalizeHex(local.value)
     if (!picker || !next) return
     if (normalizeHex(toHex(picker.getColor())) === next) return
