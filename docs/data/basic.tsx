@@ -1,4 +1,4 @@
-import { For, createSignal } from 'solid-js'
+import { For, Show, createSignal } from 'solid-js'
 import {
   AutoImage,
   Badge,
@@ -106,15 +106,66 @@ function ButtonDemo() {
 
 const ICON_NAMES = [...Object.keys(iconPaths), ...Object.keys(brandIconPaths)] as IconName[]
 
+/** 0.0.5 新增的图标：图标墙上打版本角标，新增图标时同步维护 */
+const ICONS_ADDED_IN_005 = new Set<string>([
+  'dashboard',
+  'chart-pie',
+  'trending-up',
+  'trending-down',
+  'activity',
+  'table',
+  'users',
+  'user-plus',
+  'building',
+  'briefcase',
+  'log-in',
+  'log-out',
+  'key',
+  'credit-card',
+  'wallet',
+  'money',
+  'shopping-cart',
+  'package',
+  'truck',
+  'receipt',
+  'gift',
+  'phone',
+  'mobile',
+  'printer',
+  'wifi',
+  'server',
+  'save',
+  'share',
+  'undo',
+  'redo',
+  'history',
+  'archive',
+  'inbox',
+  'clipboard',
+  'qr-code',
+  'play',
+  'pause',
+  'volume-x',
+  'help',
+  'dots-vertical',
+])
+
 function IconDemo() {
+  const t = useDocT()
   return (
     <div class="doc-col">
+      <div class="doc-note">{t('Badge 0.0.5 marks icons added in this release.', '带 0.0.5 角标的为本次新增图标。')}</div>
       <div class="doc-icon-grid">
         <For each={ICON_NAMES}>
           {name => (
-            <div class="doc-icon-cell">
+            <div class="doc-icon-cell" classList={{ 'doc-icon-cell--new': ICONS_ADDED_IN_005.has(name) }}>
               <Icon name={name} size="lg" />
               <span>{name}</span>
+              <Show when={ICONS_ADDED_IN_005.has(name)}>
+                <span class="doc-icon-cell__badge" title={t('Added in 0.0.5', '0.0.5 新增')}>
+                  0.0.5
+                </span>
+              </Show>
             </div>
           )}
         </For>
@@ -1066,8 +1117,8 @@ const types = ['default', 'secondary', 'success', 'warning', 'danger'] as const
     group: 'basic',
     name: { zh: 'Icon 图标', en: 'Icon' },
     desc: {
-      zh: '内置 24×24 描边图标与 GitHub / Gitee / GitCode 品牌图标，颜色跟随 currentColor，零运行时依赖；可按名字从 iconPaths / brandIconPaths 取路径自定义。',
-      en: 'Bundled 24×24 stroke icons plus GitHub / Gitee / GitCode brand marks. Color follows currentColor with zero runtime deps; iconPaths and brandIconPaths expose raw paths for custom use.',
+      zh: '内置 24×24 描边图标与 GitHub / Gitee / GitCode 品牌图标，颜色跟随 currentColor，零运行时依赖；带 0.0.5 角标的是本版本新增，可按名字从 iconPaths / brandIconPaths 取路径自定义。',
+      en: 'Bundled 24×24 stroke icons plus GitHub / Gitee / GitCode brand marks. Color follows currentColor with zero runtime deps; icons tagged 0.0.5 are new in this release. iconPaths and brandIconPaths expose raw paths for custom use.',
     },
     demo: () => <IconDemo />,
     code: `import { Icon, iconPaths, brandIconPaths } from 'ew-solid-ui'
