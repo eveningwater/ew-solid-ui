@@ -1,7 +1,7 @@
 {
   "name": "create-ew-solid-ui",
-  "version": "0.0.4",
-  "description": "Scaffold an ew-solid-ui admin project in seconds",
+  "version": "0.0.5",
+  "description": "Scaffold an ew-solid-ui project in seconds: admin dashboard or AI chat",
   "keywords": [
     "solid-js",
     "admin",
