@@ -25,6 +25,12 @@ export interface ButtonProps {
   'aria-expanded'?: boolean | 'true' | 'false'
   /** 选中状态：用于 listbox / tab 等复合控件 */
   'aria-selected'?: boolean | 'true' | 'false'
+  /** 关联的面板 id，用于 tab / option 等复合控件 */
+  'aria-controls'?: string
+  /** 元素 id，供 aria-labelledby 等反向关联 */
+  id?: string
+  /** roving tabindex 场景：标签页、树形开关等只有当前项可聚焦 */
+  tabindex?: number
   /** 语义角色，例如 role="option" */
   role?: string
   children?: JSX.Element
@@ -37,6 +43,8 @@ export interface ButtonProps {
   onMouseDown?: (event: MouseEvent) => void
   /** 列表项等场景的悬停联动 */
   onMouseEnter?: (event: MouseEvent) => void
+  /** 复合控件的方向键导航 */
+  onKeyDown?: (event: KeyboardEvent) => void
 }
 
 /** 组件 API 的 size 映射到 ew-color-picker 的尺寸命名 */
@@ -60,6 +68,7 @@ export function Button(props: ButtonProps) {
     'onClick',
     'onMouseDown',
     'onMouseEnter',
+    'onKeyDown',
   ])
 
   let hostEl: HTMLSpanElement | undefined
@@ -73,9 +82,10 @@ export function Button(props: ButtonProps) {
 
   const splitClass = (value?: string) => (value ?? '').split(/\s+/).filter(Boolean)
 
-  // vendor 只接管 click，鼠标按下与悬停需要自己绑到根节点
+  // vendor 只接管 click，键盘、鼠标按下与悬停需要自己绑到根节点
   const handleMouseDown = (event: MouseEvent) => props.onMouseDown?.(event)
   const handleMouseEnter = (event: MouseEvent) => props.onMouseEnter?.(event)
+  const handleKeyDown = (event: KeyboardEvent) => props.onKeyDown?.(event)
 
   /** vendor 只在创建时写入 className，这里补齐后续变化（如侧栏选中态切换） */
   const syncClass = () => {
@@ -119,6 +129,7 @@ export function Button(props: ButtonProps) {
     const element = instance.getElement()
     element?.addEventListener('mousedown', handleMouseDown)
     element?.addEventListener('mouseenter', handleMouseEnter)
+    element?.addEventListener('keydown', handleKeyDown)
     appliedClassTokens = splitClass(local.class)
   }
 
@@ -126,6 +137,7 @@ export function Button(props: ButtonProps) {
     const element = instance?.getElement()
     element?.removeEventListener('mousedown', handleMouseDown)
     element?.removeEventListener('mouseenter', handleMouseEnter)
+    element?.removeEventListener('keydown', handleKeyDown)
     instance?.destroy()
     instance = undefined
   }

@@ -326,14 +326,13 @@ export function Carousel(props: CarouselProps) {
 
       <Show when={count() > 1}>
         <div class="ew-carousel__dots" role="tablist">
-          {/* 指示点是固定数量的纯视觉控件，用原生 button 承载 aria-selected */}
+          {/* 指示点复用 Button，尺寸与配色由 carousel.css 收敛 */}
           <For each={local.items}>
             {(_, index) => (
-              <button
-                type="button"
+              <Button
+                variant="text"
                 role="tab"
-                class="ew-carousel__dot"
-                classList={{ 'ew-carousel__dot--active': index() === active() }}
+                class={cn('ew-carousel__dot', index() === active() && 'ew-carousel__dot--active')}
                 aria-selected={index() === active()}
                 aria-label={`${index() + 1}`}
                 onClick={() => goTo(index())}

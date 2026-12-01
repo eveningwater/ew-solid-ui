@@ -1,4 +1,5 @@
 import { For, Show, createSignal, splitProps, type JSX } from 'solid-js'
+import { Button } from '../button'
 import { Tooltip } from '../tooltip'
 import type { TooltipPlacement } from '@ew-color-picker/tooltip'
 import { cn } from '../../utils/cn'
@@ -50,11 +51,10 @@ export function Dropdown(props: DropdownProps) {
             <li class="ew-dropdown__divider" role="separator" />
           ) : (
             <li role="none">
-              <button
-                type="button"
+              <Button
+                variant="text"
                 role="menuitem"
-                class="ew-dropdown__item"
-                classList={{ 'ew-dropdown__item--danger': item.danger }}
+                class={cn('ew-dropdown__item', item.danger && 'ew-dropdown__item--danger')}
                 disabled={item.disabled}
                 onClick={() => select(item)}
               >
@@ -62,7 +62,7 @@ export function Dropdown(props: DropdownProps) {
                   <span class="ew-dropdown__icon">{item.icon}</span>
                 </Show>
                 <span class="ew-dropdown__label">{item.label}</span>
-              </button>
+              </Button>
             </li>
           )
         }

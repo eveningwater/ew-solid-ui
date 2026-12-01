@@ -26,6 +26,8 @@ describe('Tabs', () => {
 
     expect(onChange).toHaveBeenCalledWith('api')
     expect(getAllByRole('tab')[1].getAttribute('aria-selected')).toBe('true')
+    expect(getAllByRole('tab')[1].getAttribute('tabindex')).toBe('0')
+    expect(getAllByRole('tab')[0].getAttribute('tabindex')).toBe('-1')
     expect(getByRole('tabpanel').textContent).toBe('API 面板内容')
   })
 

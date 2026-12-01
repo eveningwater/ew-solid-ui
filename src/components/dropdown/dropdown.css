@@ -23,41 +23,53 @@
   box-shadow: var(--ew-shadow-lg);
 }
 
-.ew-dropdown__item {
+/* 菜单项复用 Button（variant="text"），这里把按钮外观收敛成整行条目 */
+.ewcp-button.ew-dropdown__item {
   display: flex;
-  align-items: center;
-  gap: var(--ew-space-2);
   width: 100%;
-  padding: 7px 10px;
+  height: auto;
+  padding: 0;
   border: 0;
   border-radius: var(--ew-radius-sm);
   background: transparent;
   color: var(--ew-ink);
-  font-family: inherit;
   font-size: var(--ew-font-size);
   line-height: 1.4;
   text-align: left;
-  cursor: pointer;
   transition: background 0.15s;
 }
 
-.ew-dropdown__item:hover:not(:disabled),
-.ew-dropdown__item:focus-visible {
+.ewcp-button.ew-dropdown__item .ew-btn__content {
+  display: flex;
+  align-items: center;
+  gap: var(--ew-space-2);
+  width: 100%;
+  min-width: 0;
+  padding: 7px 10px;
+}
+
+.ewcp-button.ew-dropdown__item:hover:not(:disabled),
+.ewcp-button.ew-dropdown__item:focus-visible {
   background: var(--ew-fill);
+  color: var(--ew-ink);
   outline: none;
 }
 
-.ew-dropdown__item:disabled {
+.ewcp-button.ew-dropdown__item:disabled {
+  border: 0;
+  background: transparent;
+  color: var(--ew-ink);
   opacity: 0.45;
   cursor: not-allowed;
 }
 
-.ew-dropdown__item--danger {
+.ewcp-button.ew-dropdown__item--danger {
   color: var(--ew-danger);
 }
 
-.ew-dropdown__item--danger:hover:not(:disabled) {
+.ewcp-button.ew-dropdown__item--danger:hover:not(:disabled) {
   background: var(--ew-danger-soft);
+  color: var(--ew-danger);
 }
 
 .ew-dropdown__icon {

@@ -1,4 +1,5 @@
 import { For, Show, createSignal, splitProps, type JSX } from 'solid-js'
+import { Button } from '../button'
 import { Icon } from '../icon'
 import { cn } from '../../utils/cn'
 
@@ -22,7 +23,7 @@ export interface MenuProps {
 
 /**
  * 菜单：role=menu / menuitem，vertical / inline 支持子菜单。
- * 菜单项不是按钮变体，使用原生 button 承载 role=menuitem。
+ * 菜单项复用 Button（variant="text"），层级缩进通过 --ew-menu-indent 传给样式。
  */
 export function Menu(props: MenuProps) {
   const [local] = splitProps(props, [
@@ -56,16 +57,18 @@ export function Menu(props: MenuProps) {
           const hasChildren = () => nested() && !!item.children?.length
           const open = () => expanded().includes(item.key)
           return (
-            <li class="ew-menu__entry" role="none">
-              <button
-                type="button"
+            <li
+              class="ew-menu__entry"
+              role="none"
+              style={{ '--ew-menu-indent': `${12 + depth * 16}px` }}
+            >
+              <Button
+                variant="text"
                 role="menuitem"
-                class="ew-menu__item"
-                classList={{
+                class={cn('ew-menu__item', {
                   'ew-menu__item--active': item.key === selected(),
                   'ew-menu__item--open': hasChildren() && open(),
-                }}
-                style={{ 'padding-left': `${12 + depth * 16}px` }}
+                })}
                 disabled={item.disabled}
                 aria-expanded={hasChildren() ? open() : undefined}
                 onClick={() => {
@@ -82,7 +85,7 @@ export function Menu(props: MenuProps) {
                     <Icon name="chevron-right" size="xs" />
                   </span>
                 </Show>
-              </button>
+              </Button>
               <Show when={hasChildren() && open()}>{renderItems(item.children ?? [], depth + 1)}</Show>
             </li>
           )

@@ -53,14 +53,28 @@
   height: 18px;
 }
 
-.ew-tree__switcher {
+.ewcp-button.ew-tree__switcher {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
   padding: 0;
   border: 0;
   border-radius: var(--ew-radius-sm);
   background: transparent;
   color: var(--ew-muted);
-  cursor: pointer;
   transition: transform 0.15s ease;
+}
+
+.ewcp-button.ew-tree__switcher:hover:not(:disabled) {
+  border: 0;
+  background: transparent;
+  color: var(--ew-muted);
+}
+
+.ew-tree__switcher .ew-btn__content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .ew-tree__switcher--open {

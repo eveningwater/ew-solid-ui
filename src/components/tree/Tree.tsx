@@ -1,4 +1,5 @@
 import { For, Show, createMemo, createSignal, splitProps, type JSX } from 'solid-js'
+import { Button } from '../button'
 import { Checkbox } from '../checkbox'
 import { Icon } from '../icon'
 import { useLocale } from '../../locale'
@@ -158,10 +159,10 @@ export function Tree(props: TreeProps) {
                   when={node.children?.length}
                   fallback={<span class="ew-tree__switcher-placeholder" />}
                 >
-                  <button
-                    type="button"
-                    class="ew-tree__switcher"
-                    classList={{ 'ew-tree__switcher--open': open() }}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    class={cn('ew-tree__switcher', open() && 'ew-tree__switcher--open')}
                     aria-label={open() ? 'collapse' : 'expand'}
                     tabindex={-1}
                     onClick={event => {
@@ -170,7 +171,7 @@ export function Tree(props: TreeProps) {
                     }}
                   >
                     <Icon name="chevron-right" size="xs" />
-                  </button>
+                  </Button>
                 </Show>
                 <Show when={local.checkable}>
                   <Checkbox

@@ -1,4 +1,5 @@
 import { For, Show, createMemo, createSignal, splitProps, type JSX } from 'solid-js'
+import { Button } from '../button'
 import { Icon } from '../icon'
 import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
@@ -27,7 +28,7 @@ export interface TabsProps {
 
 /**
  * 标签页：role=tablist / tab / tabpanel，方向键切换。
- * 标签是固定数量的 role=tab 控件，语义与 Button 变体不同，使用原生 button。
+ * 标签与关闭位复用 Button，roving tabindex 交给 tabindex 属性。
  */
 export function Tabs(props: TabsProps) {
   const t = useLocale()
@@ -99,11 +100,10 @@ export function Tabs(props: TabsProps) {
                 'ew-tabs__item--closable': canClose(item),
               }}
             >
-              <button
-                type="button"
+              <Button
+                variant="text"
                 role="tab"
-                class="ew-tabs__tab"
-                classList={{ 'ew-tabs__tab--active': item.key === active() }}
+                class={cn('ew-tabs__tab', item.key === active() && 'ew-tabs__tab--active')}
                 aria-selected={item.key === active()}
                 aria-controls={`ew-tabs-panel-${item.key}`}
                 id={`ew-tabs-tab-${item.key}`}
@@ -113,10 +113,11 @@ export function Tabs(props: TabsProps) {
                 onKeyDown={event => onKeyDown(event, index())}
               >
                 {item.label}
-              </button>
+              </Button>
               <Show when={canClose(item)}>
-                <button
-                  type="button"
+                <Button
+                  variant="ghost"
+                  size="sm"
                   class="ew-tabs__close"
                   aria-label={t.tabs.close}
                   onClick={event => {
@@ -125,7 +126,7 @@ export function Tabs(props: TabsProps) {
                   }}
                 >
                   <Icon name="close" size="xs" />
-                </button>
+                </Button>
               </Show>
             </div>
           )}

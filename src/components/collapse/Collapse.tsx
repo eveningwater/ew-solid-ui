@@ -1,4 +1,5 @@
 import { For, Show, createSignal, createUniqueId, splitProps, type JSX } from 'solid-js'
+import { Button } from '../button'
 import { Icon } from '../icon'
 import { cn } from '../../utils/cn'
 
@@ -52,8 +53,8 @@ export function Collapse(props: CollapseProps) {
           const open = () => active().includes(item.key)
           return (
             <div class="ew-collapse__item" classList={{ 'ew-collapse__item--open': open() }}>
-              <button
-                type="button"
+              <Button
+                variant="text"
                 class="ew-collapse__header"
                 aria-expanded={open()}
                 aria-controls={`${id}-panel-${item.key}`}
@@ -68,7 +69,7 @@ export function Collapse(props: CollapseProps) {
                 <Show when={item.extra}>
                   <span class="ew-collapse__extra">{item.extra}</span>
                 </Show>
-              </button>
+              </Button>
               <Show when={open()}>
                 <div
                   class="ew-collapse__panel"
