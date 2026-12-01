@@ -4,7 +4,7 @@
 
 夕水前端组件库：**Solid.js + TypeScript + 原生 CSS（CSS 变量驱动主题）**，一套完整的组件体系。
 
-- 93 个基础组件，覆盖表单、数据展示、导航、反馈、AI 对话与媒体
+- 84 个基础组件，覆盖表单、数据展示、导航、反馈、AI 对话与媒体
 - 配套扩展包：`ew-solid-pro`（ProTable / ProForm / ProLayout / JsonSchemaForm 等）、`ew-solid-bits`（动效与动态背景）、`ew-solid-charts`（ECharts 图表）、`ew-solid-ui-admin`（一站式后台方案）
 - 零业务依赖，可独立发布到 npm
 - 统一设计令牌、统一 `ew-` 类命名空间
@@ -53,7 +53,7 @@
 
 | 包名 | 内容 | peerDependencies |
 | --- | --- | --- |
-| `ew-solid-ui` | 93 个有样式组件、5 套主题、中英文案、无头 hooks、纯函数工具、图标集 | `solid-js` ^1.9 |
+| `ew-solid-ui` | 84 个有样式组件、5 套主题、中英文案、无头 hooks、纯函数工具、图标集 | `solid-js` ^1.9 |
 | `ew-solid-pro` | `ProCard` / `ProDescriptions` / `ProTable` / `ProForm` / `ProList` / `ProLayout` / `JsonSchemaForm` | `ew-solid-ui`、`solid-js` |
 | `ew-solid-bits` | 文字特效、Lottie 播放、边框光束与四种动态背景 | `solid-js`（`lottie-web` 可选） |
 | `ew-solid-charts` | ECharts 封装：line / area / bar / pie / donut / scatter | `solid-js`（`echarts` 可选） |
@@ -261,7 +261,7 @@ const ja: LocaleMessages = {
 | `ColorPicker` | 基于 [ew-color-picker](https://github.com/eveningwater/ew-color-picker) 封装：色相条 + 饱和度面板 + 预置色板 + HEX 编辑 |
 | `NumberInput` | 基于 `@ew-color-picker/input-number` 的数字输入：步进、精度、边界、变体与状态 |
 | `EWImage` | 懒加载、骨架、失败兜底、点击大图预览（预览由 `ew-viewer` 提供缩放/旋转/翻转/全屏） |
-| `AutoImage` | 长图按比例裁剪 + 悬停放大（`ew-auto-image`，支持 `scale`、`direction`） |
+| `AutoImage` | 长图按比例裁剪 + 悬停平移查看（`ew-auto-image`，支持 `scale`） |
 
 ```tsx
 <PcMobData
@@ -326,7 +326,7 @@ Object.keys(brandIconPaths) // github、gitee、gitcode
 
 ## AutoImage 长图裁剪
 
-把长图（聊天截图、漫画、信息长图）按固定比例裁剪，鼠标悬停时按原高度展示光标所在区域。封装 [`ew-auto-image`](https://eveningwater.github.io/ew-viewer/packages/auto-image.html)，厂商类名统一改用组件库令牌配色。
+把长图（聊天截图、漫画、信息长图）按固定比例裁剪，鼠标悬停时在裁剪框内平移查看，底部进度条提示当前所在位置。封装 [`ew-auto-image`](https://eveningwater.github.io/ew-viewer/packages/auto-image.html)，厂商类名统一改用组件库令牌配色。
 
 ```tsx
 import { AutoImage } from 'ew-solid-ui'
@@ -334,22 +334,21 @@ import { AutoImage } from 'ew-solid-ui'
 // 默认 16:9 裁剪
 <AutoImage src="/long.png" alt="长图" />
 
-// 更高的裁剪比例，悬停放大跟随纵向位置
-<AutoImage src="/long.png" scale={2} direction="horizontal" />
+// 更高的裁剪比例，悬停时在框内平移
+<AutoImage src="/long.png" scale={2} />
 ```
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `src` | `string` | — | 长图地址（必填） |
 | `scale` | `number` | `16 / 9` | 裁剪宽高比（不是缩放倍数），预览高度 = 宽度 / `scale` |
-| `direction` | `'vertical' \| 'horizontal'` | `'vertical'` | 悬停放大的跟随轴：`vertical` 跟随横向位置，`horizontal` 跟随纵向位置 |
 | `alt` | `string` | 厂商默认值 | 图片描述 |
 | `class` | `string` | — | 挂到宿主元素上的额外类名 |
 
 说明：
 
-- `ew-auto-image@0.0.1` 的 `style.css` 缺少悬停层（`.ew-auto-image-item-show`）的定位与初始隐藏规则，默认会盖住裁剪区；组件库在自身样式中补齐并交给厂商 hover 时切换，见 `src/components/auto-image/auto-image.css`。
-- `src` / `scale` / `direction` 变化会重建厂商实例；包裹的 `div` 就是挂载容器，同一容器可放多个实例。
+- 悬停交互由 `ew-auto-image@0.0.2` 提供（平移查看 + 底部进度条），组件库只补圆角、底色与进度条配色，见 `src/components/auto-image/auto-image.css`。
+- `src` / `scale` 变化会重建厂商实例；包裹的 `div` 就是挂载容器，同一容器可放多个实例。
 - 按需引入时用 `ew-solid-ui/components/auto-image.css`，已包含厂商样式。
 
 ## 代码高亮

@@ -22,22 +22,19 @@ import {
   Typewriter,
 } from 'ew-solid-bits'
 import { entries, navGroups } from '../registry'
+import { LIB_LINKS } from '../libLinks'
 import { GitHubLink } from '../components/GitHubLink'
-import type { DocGroup } from '../types'
 
-/** 基础组件数：不含 charts / bits / pro 三个扩展包 */
-const CORE_GROUPS: DocGroup[] = ['basic', 'layout', 'form', 'data', 'feedback', 'ai', 'media']
-const coreCount = entries.filter(entry => CORE_GROUPS.includes(entry.group)).length
 import { ConsoleIllustration } from '../components/ConsoleIllustration'
 import { DocSearch } from '../components/DocSearch'
 import { pick, type Lang } from '../types'
-import { VERSION } from '../version'
+import { COMPONENT_COUNT, VERSION } from '../version'
 
 const COPY = {
   zh: {
     eyebrow: `v${VERSION} · Solid.js · TypeScript`,
     sub: '一套完整的 Solid.js 组件库',
-    desc: `${coreCount} 个开箱即用的基础组件，另有 ProComponents、bits 动效与 charts 图表；5 套主题、内置中英文文案、零 CSS-in-JS 运行时。按需引入，类型完整，键盘与读屏友好。`,
+    desc: `${COMPONENT_COUNT} 个开箱即用的基础组件，另有 ProComponents、bits 动效与 charts 图表；5 套主题、内置中英文文案、零 CSS-in-JS 运行时。按需引入，类型完整，键盘与读屏友好。`,
     start: '开始使用',
     docs: '查看文档',
     install: '安装',
@@ -59,7 +56,7 @@ const COPY = {
   en: {
     eyebrow: `v${VERSION} · Solid.js · TypeScript`,
     sub: 'A complete component library for Solid.js',
-    desc: `${coreCount} production-ready core components, plus ProComponents, bits effects and ECharts charts — 5 themes, built-in zh/en copy and no CSS-in-JS runtime. Tree-shakeable, fully typed, keyboard and screen-reader friendly.`,
+    desc: `${COMPONENT_COUNT} production-ready core components, plus ProComponents, bits effects and ECharts charts — 5 themes, built-in zh/en copy and no CSS-in-JS runtime. Tree-shakeable, fully typed, keyboard and screen-reader friendly.`,
     start: 'Get started',
     docs: 'Read the docs',
     install: 'Install',
@@ -259,7 +256,7 @@ export function Home(props: { lang: Lang }) {
 
           <div class="doc-home__stats landing__stats">
             <div class="doc-home__stat">
-              <b>{coreCount}</b>
+              <b>{COMPONENT_COUNT}</b>
               <span>{props.lang === 'zh' ? '组件' : 'Components'}</span>
             </div>
             <div class="doc-home__stat">
@@ -332,7 +329,7 @@ export function Home(props: { lang: Lang }) {
             <div class="landing__bit">
               <span class="landing__bit-label">CountUp</span>
               <b class="landing__count">
-                <CountUp value={coreCount} duration={1400} />
+                <CountUp value={COMPONENT_COUNT} duration={1400} />
               </b>
               <span class="landing__bit-text">
                 {props.lang === 'zh' ? '个组件' : 'components'}
@@ -414,6 +411,18 @@ export function Home(props: { lang: Lang }) {
             </a>
           </span>
         </div>
+        <div class="landing__footer-inner landing__footer-links">
+          <span>{props.lang === 'zh' ? '友情链接' : 'Links'}</span>
+          <span class="doc-row" style={{ gap: '16px' }}>
+            <For each={LIB_LINKS}>
+              {link => (
+                <a href={link.href} target="_blank" rel="noreferrer">
+                  {link.label}
+                </a>
+              )}
+            </For>
+          </span>
+        </div>
       </footer>
     </div>
   )
@@ -427,8 +436,8 @@ export function ComponentsGallery(props: { lang: Lang }) {
       <h1>{t('组件总览', 'All components')}</h1>
       <p class="doc-lead">
         {t(
-          `共 ${entries.length} 个组件，按分类整理。点击卡片进入对应示例、代码与 API 文档。`,
-          `${entries.length} components grouped by category. Click a card for examples, code and API docs.`,
+          `共 ${entries.length} 个组件页面（${COMPONENT_COUNT} 个核心组件 + pro / bits / charts 扩展包与变体页面），点击卡片进入示例、代码与 API 文档。`,
+          `${entries.length} component pages (${COMPONENT_COUNT} core components plus the pro / bits / charts packages and variant pages). Click a card for examples, code and API docs.`,
         )}
       </p>
 

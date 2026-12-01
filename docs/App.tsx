@@ -16,6 +16,7 @@ import {
   type IconName,
 } from 'ew-solid-ui'
 import { findEntry, entries, navGroups } from './registry'
+import { LIB_LINKS } from './libLinks'
 import { DocSearch } from './components/DocSearch'
 import { GITHUB_URL, GitHubLink } from './components/GitHubLink'
 import { I18nGuide, Overview, ThemeGuide } from './pages/Guide'
@@ -133,6 +134,16 @@ function ComponentPage(props: { entry: DocEntry; lang: Lang }) {
             </tbody>
           </table>
         </div>
+      </Show>
+
+      <Show when={props.entry.more}>
+        {more => (
+          <p class="doc-note">
+            <a href={more().href} target="_blank" rel="noreferrer">
+              {pick(more().label ?? { zh: '更多 API 与配置项', en: 'More API and options' }, props.lang)} →
+            </a>
+          </p>
+        )}
       </Show>
     </div>
   )
@@ -389,6 +400,13 @@ function Shell(props: {
             <a href="https://ew-code-editor.eveningwater.com" target="_blank" rel="noreferrer">
               {t('在线代码编辑器', 'Online code editor')}
             </a>
+            <For each={LIB_LINKS}>
+              {link => (
+                <a href={link.href} target="_blank" rel="noreferrer">
+                  {link.label}
+                </a>
+              )}
+            </For>
           </div>
           <div class="doc-footer__meta">
             <span>MIT License · ew-solid-ui</span>

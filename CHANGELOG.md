@@ -29,12 +29,22 @@ All notable changes to this project are documented in this file. Versions follow
 - `Button` forwards `id`, `tabindex`, `aria-controls` and `onKeyDown`, enabling roving tabindex and
   arrow-key navigation inside composite widgets
 
+### Fixed
+
+- Upgraded `ew-auto-image` and `ew-viewer` to `0.0.2`: `AutoImage` no longer paints a dark mask over the
+  image on hover — it pans the long image inside the crop frame instead and keeps the bottom progress hint.
+  The temporary `direction` / `zoom` props were dropped to follow upstream
+
 ### Upgraded
 
+- `ew-auto-image` and `ew-viewer` upgraded to `0.0.2`
 - `ew-color-picker` and all `@ew-color-picker/*` packages upgraded to `2.0.23`
 
 ### Docs
 
+- Component count is now a single source of truth: 84 core components (= directories under
+  `src/components` = rows in the README component tables). The gallery page reports 97 component pages
+  separately, since it also lists the pro / bits / charts packages and the date-range variants
 - Rewrote both READMEs: table of contents, packages table, requirements, and an icon section grouped
   by purpose with version marks
 - Filled the missing ProComponents / JSON Schema Form / Icons chapters in the Chinese README and fixed
@@ -50,7 +60,7 @@ All notable changes to this project are documented in this file. Versions follow
 
 ### Docs
 
-- Component count corrected to 93 (excluding the pro / bits / charts packages)
+- Component overview page regrouped by category (the count itself was unified in 0.0.5: 84 core components)
 - Added an entry for the online admin demo
 
 ## [0.0.3] - 2026-11-30

@@ -8,7 +8,7 @@
 
 **English | [中文](./README.zh-CN.md)**
 
-A complete Solid.js component library driven by plain CSS design tokens — 93 core components, ProComponents (`ProTable` / `ProForm` / `ProLayout` / `JsonSchemaForm`), bits micro-interactions, ECharts charts, 5 a11y-friendly themes, built-in zh/en copy, a headless hook layer and 123 bundled icons. No CSS-in-JS runtime, no business dependencies.
+A complete Solid.js component library driven by plain CSS design tokens — 84 core components, ProComponents (`ProTable` / `ProForm` / `ProLayout` / `JsonSchemaForm`), bits micro-interactions, ECharts charts, 5 a11y-friendly themes, built-in zh/en copy, a headless hook layer and 123 bundled icons. No CSS-in-JS runtime, no business dependencies.
 
 **[Documentation](https://eveningwater.github.io/ew-solid-ui/)** · **[Playground](https://eveningwater.github.io/ew-solid-ui/#/en/playground)** · **[Examples](https://eveningwater.github.io/ew-solid-ui/examples/)** · **[Website](https://www.eveningwater.com)**
 
@@ -53,7 +53,7 @@ pnpm add ew-solid-ui solid-js
 ## Features
 
 - **Token-driven theming** — every component CSS rule references `var(--ew-*)`; a theme is just a set of variable values
-- **Complete component set** — 93 core components, plus companion packages: `ew-solid-pro` (ProCard / ProDescriptions / ProTable / ProForm / ProList / ProLayout / JsonSchemaForm), `ew-solid-bits` (effects and animated backgrounds), `ew-solid-charts` (ECharts wrappers) and `ew-solid-ui-admin` (one-stop admin solution)
+- **Complete component set** — 84 core components, plus companion packages: `ew-solid-pro` (ProCard / ProDescriptions / ProTable / ProForm / ProList / ProLayout / JsonSchemaForm), `ew-solid-bits` (effects and animated backgrounds), `ew-solid-charts` (ECharts wrappers) and `ew-solid-ui-admin` (one-stop admin solution)
 - **5 preset themes** — Classic / Ink (dark) / Mint / Sakura / Sky, switched by a single `data-theme` attribute
 - **Built-in i18n** — `zh-CN` and `en-US` dictionaries for tables, pagination, dialogs, date panels, color picker buttons and more
 - **123 bundled icons** — 120 dependency-free line icons plus GitHub / Gitee / GitCode brand marks, with `size` / `color` / `spin` / `ariaLabel`
@@ -68,7 +68,7 @@ pnpm add ew-solid-ui solid-js
 
 | Package | What you get | Peer dependencies |
 | --- | --- | --- |
-| `ew-solid-ui` | 93 styled components, 5 themes, zh/en copy, headless hooks, pure utils, icon set | `solid-js` ^1.9 |
+| `ew-solid-ui` | 84 styled components, 5 themes, zh/en copy, headless hooks, pure utils, icon set | `solid-js` ^1.9 |
 | `ew-solid-pro` | `ProCard` / `ProDescriptions` / `ProTable` / `ProForm` / `ProList` / `ProLayout` / `JsonSchemaForm` | `ew-solid-ui`, `solid-js` |
 | `ew-solid-bits` | Text effects, Lottie playback, border beam and four animated backgrounds | `solid-js` (`lottie-web` optional) |
 | `ew-solid-charts` | ECharts wrappers: line / area / bar / pie / donut / scatter | `solid-js` (`echarts` optional) |
@@ -284,7 +284,7 @@ You can also import from `ew-solid-ui/locale` directly: `LocaleProvider`, `useLo
 | `ColorPicker` | Wraps [ew-color-picker](https://github.com/eveningwater/ew-color-picker), fully re-themed with library tokens |
 | `NumberInput` | Numeric input built on `@ew-color-picker/input-number`: stepping, precision, clamping, variants |
 | `EWImage` | Lazy loading, skeleton, failure fallback, `object-fit`, click-to-preview via `ew-viewer` (zoom / rotate / flip / fullscreen) |
-| `AutoImage` | Long-image cropping with hover zoom via `ew-auto-image` (`scale`, `direction`) |
+| `AutoImage` | Long-image cropping with hover panning via `ew-auto-image` (`scale`) |
 
 ## Icons
 
@@ -347,7 +347,7 @@ escaped plain text. Colors come from `--ew-*`, so all five themes including dark
 
 ## AutoImage
 
-Long images (chat screenshots, comics, infographics) cropped to a fixed ratio; hovering shows the region under the cursor at full height. Wraps [`ew-auto-image`](https://eveningwater.github.io/ew-viewer/packages/auto-image.html) and re-themes the vendor class names with library tokens.
+Long images (chat screenshots, comics, infographics) cropped to a fixed ratio; hovering pans the image inside the frame and a bottom hint shows the current position. Wraps [`ew-auto-image`](https://eveningwater.github.io/ew-viewer/packages/auto-image.html) and re-themes the vendor class names with library tokens.
 
 ```tsx
 import { AutoImage } from 'ew-solid-ui'
@@ -355,15 +355,14 @@ import { AutoImage } from 'ew-solid-ui'
 // default 16:9 crop
 <AutoImage src="/long.png" alt="Long image" />
 
-// taller crop, hover zoom follows the vertical cursor position
-<AutoImage src="/long.png" scale={2} direction="horizontal" />
+// taller crop, hover pans inside the frame
+<AutoImage src="/long.png" scale={2} />
 ```
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `src` | `string` | — | Long image URL (required) |
 | `scale` | `number` | `16 / 9` | Aspect ratio of the crop (not a zoom factor); preview height = width / `scale` |
-| `direction` | `'vertical' \| 'horizontal'` | `'vertical'` | Axis followed by the hover zoom: `vertical` follows the cursor's horizontal position, `horizontal` follows the vertical position |
 | `alt` | `string` | vendor default | Image alt text |
 | `class` | `string` | — | Extra class on the host element |
 

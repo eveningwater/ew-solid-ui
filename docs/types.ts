@@ -48,6 +48,8 @@ export interface DocEntry {
   /** 额外的示例区块，按顺序渲染在基础示例之后 */
   demos?: DocDemo[]
   props?: PropRow[]
+  /** 上游 / 完整 API 文档地址，渲染在 API 表格下方 */
+  more?: { href: string; label?: Localized }
 }
 
 export const pick = (value: Localized, lang: Lang): string => value[lang]

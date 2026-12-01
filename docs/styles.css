@@ -810,6 +810,20 @@ pre {
   border-top: 1px solid var(--ew-line);
 }
 
+.landing__footer-links {
+  padding-top: 0;
+  font-size: 12px;
+}
+
+.landing__footer-links a {
+  color: var(--ew-muted);
+  text-decoration: none;
+}
+
+.landing__footer-links a:hover {
+  color: var(--ew-accent);
+}
+
 .landing__footer-inner {
   display: flex;
   flex-wrap: wrap;

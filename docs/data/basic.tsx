@@ -528,44 +528,15 @@ function ImageStateDemo() {
 
 /* ---------------- AutoImage ---------------- */
 
-const LONG_IMG = (() => {
-  const lines = Array.from({ length: 40 }, (_, index) => {
-    const width = 180 + ((index * 37) % 210)
-    return `<rect x="24" y="${150 + index * 26}" width="${width}" height="10" rx="5" fill="#d8cfc2"/>`
-  }).join('')
-  const cards = [0, 1]
-    .map(
-      index =>
-        `<rect x="${24 + index * 216}" y="${
-          150 + 40 * 26 + 24
-        }" width="196" height="120" rx="12" fill="${index ? '#2d8f73' : '#9a5b33'}"/>`,
-    )
-    .join('')
-  const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="1400">` +
-    `<rect width="480" height="1400" fill="#fffdf8"/>` +
-    `<rect width="480" height="96" fill="#9a5b33"/>` +
-    `<text x="24" y="60" font-size="26" fill="#ffffff" font-family="sans-serif">Long image · Product spec</text>` +
-    `<rect x="24" y="118" width="120" height="14" rx="7" fill="#e7e1d6"/>` +
-    lines +
-    cards +
-    `<rect x="24" y="1310" width="432" height="56" rx="12" fill="#8f2d6b"/>` +
-    `<text x="240" y="1346" font-size="20" fill="#ffffff" text-anchor="middle" font-family="sans-serif">Page footer</text>` +
-    `</svg>`
-  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`
-})()
+/** 真实长图，便于看清裁剪效果 */
+const LONG_IMG = 'https://www.eveningwater.com/docs/assets/docs/css-world/images/1/1.png'
 
 function AutoImageDemo() {
   const t = useDocT()
   return (
     <div class="doc-col" style={{ 'max-width': '520px' }}>
       <AutoImage src={LONG_IMG} scale={16 / 9} alt={t('Long image', '长图')} />
-      <AutoImage
-        src={LONG_IMG}
-        scale={2}
-        direction="horizontal"
-        alt={t('Long image (vertical follow)', '长图（纵向跟随）')}
-      />
+      <AutoImage src={LONG_IMG} scale={2} alt={t('Long image (square-ish crop)', '长图（方形裁剪）')} />
     </div>
   )
 }
@@ -604,34 +575,15 @@ function AutoImageScaleDemo() {
   )
 }
 
-function AutoImageDirectionDemo() {
+function AutoImagePanDemo() {
   const t = useDocT()
   return (
-    <div class="doc-col">
-      <div class="doc-grid">
-        <div class="doc-col" style={{ gap: '6px' }}>
-          <AutoImage
-            src={LONG_IMG}
-            scale={2}
-            direction="vertical"
-            alt={t('Follows horizontal movement', '跟随横向移动')}
-          />
-          <span class="doc-note">direction: vertical</span>
-        </div>
-        <div class="doc-col" style={{ gap: '6px' }}>
-          <AutoImage
-            src={LONG_IMG}
-            scale={2}
-            direction="horizontal"
-            alt={t('Follows vertical movement', '跟随纵向移动')}
-          />
-          <span class="doc-note">direction: horizontal</span>
-        </div>
-      </div>
+    <div class="doc-col" style={{ 'max-width': '520px' }}>
+      <AutoImage src={LONG_IMG} scale={2} alt={t('Hover to pan', '悬停平移查看')} />
       <div class="doc-note">
         {t(
-          'The hover zoom layer follows the cursor: vertical tracks horizontal movement, horizontal tracks vertical movement.',
-          '悬停放大层跟随光标：vertical 跟随横向位移，horizontal 跟随纵向位移。',
+          'Move the cursor to switch the visible slice; the bottom bar shows the current vertical position.',
+          '移动光标切换可见区域，底部进度条反映当前纵向位置。',
         )}
       </div>
     </div>
@@ -1383,6 +1335,10 @@ const rows = [
       en: 'Unified image: lazy loading, skeleton, fallback, object-fit, sizing and click-to-preview powered by ew-viewer (zoom, rotate, flip, fullscreen).',
     },
     demo: () => <ImageDemo />,
+    more: {
+      href: 'https://eveningwater.github.io/ew-viewer/packages/viewer.html',
+      label: { zh: '更多 API（ew-viewer 预览层）', en: 'More API (ew-viewer preview layer)' },
+    },
     code: `import { EWImage } from 'ew-solid-ui'
 
 <EWImage src="/cover.jpg" alt="Cover" width={160} height={100} radius="8px" previewSrc="/cover@2x.jpg" />
@@ -1473,14 +1429,18 @@ const fits = ['cover', 'contain', 'fill', 'none', 'scale-down'] as const
     group: 'basic',
     name: { zh: 'AutoImage 长图裁剪', en: 'AutoImage' },
     desc: {
-      zh: '长图按比例裁剪出固定高度，悬停时跟随光标放大对应区域，底部进度条提示当前可见位置。',
-      en: 'Crops long images to a fixed ratio and zooms the region under the cursor on hover, with a progress hint.',
+      zh: '长图按比例裁剪出固定高度，悬停时在裁剪框内平移查看，底部进度条提示当前所在位置。',
+      en: 'Crops long images to a fixed ratio and pans the image inside the frame on hover, with a bottom progress hint.',
     },
     demo: () => <AutoImageDemo />,
+    more: {
+      href: 'https://eveningwater.github.io/ew-viewer/packages/auto-image.html',
+      label: { zh: '更多 API（ew-auto-image）', en: 'More API (ew-auto-image)' },
+    },
     code: `import { AutoImage } from 'ew-solid-ui'
 
-<AutoImage src="/long.png" scale={16 / 9} alt="Long image" />
-<AutoImage src="/long.png" scale={2} direction="horizontal" />`,
+<AutoImage src={longImage} scale={16 / 9} alt="Long image" />
+<AutoImage src={longImage} scale={2} alt="Square-ish crop" />`,
     demos: [
       {
         title: { zh: '不同宽高比', en: 'Different ratios' },
@@ -1503,16 +1463,15 @@ const ratios = [
 </For>`,
       },
       {
-        title: { zh: '悬停跟随方向', en: 'Hover direction' },
+        title: { zh: '悬停平移查看', en: 'Pan on hover' },
         desc: {
-          zh: 'direction 决定悬停放大层跟随光标的轴：vertical 跟随横向移动，horizontal 跟随纵向移动。',
-          en: 'direction picks the axis the zoom layer follows: vertical tracks horizontal movement and vice versa.',
+          zh: '悬停时光标位置决定裁剪框内显示的区域，底部进度条随纵向位置变化；移出后复位到顶部。',
+          en: 'On hover the cursor decides which slice of the long image is visible, with the bottom hint tracking the vertical position; it resets to the top on leave.',
         },
-        demo: () => <AutoImageDirectionDemo />,
+        demo: () => <AutoImagePanDemo />,
         code: `import { AutoImage } from 'ew-solid-ui'
 
-<AutoImage src={longImage} scale={2} direction="vertical" alt="Follows horizontal movement" />
-<AutoImage src={longImage} scale={2} direction="horizontal" alt="Follows vertical movement" />`,
+<AutoImage src={longImage} scale={2} alt="Hover to pan" />`,
       },
     ],
     props: [
@@ -1523,13 +1482,8 @@ const ratios = [
         default: '16 / 9',
         desc: { zh: '宽高比（不是缩放倍数）', en: 'Aspect ratio (not a zoom factor)' },
       },
-      {
-        name: 'direction',
-        type: "'vertical' | 'horizontal'",
-        default: "'vertical'",
-        desc: { zh: '悬停放大的跟随轴', en: 'Axis followed by hover zoom' },
-      },
       { name: 'alt', type: 'string', desc: { zh: '图片描述', en: 'Image alt' } },
+      { name: 'class', type: 'string', desc: { zh: '附加类名', en: 'Extra class name' } },
     ],
   },
   {
