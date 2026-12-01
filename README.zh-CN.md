@@ -244,6 +244,7 @@ const ja: LocaleMessages = {
 | `StatusBadge` | 通用语义徽章（`default` / `muted` / `primary` / `success` / `warning` / `danger`） |
 | `Icon` | 内置 120 个 24×24 描边图标 + 3 个品牌图标，`name` / `size` / `color` / `spin` / `ariaLabel` |
 | `CodeBlock` | 基于 highlight.js 的代码高亮块（tsx/css/html/json/bash/md），内置复制按钮，令牌主题 |
+| `Markdown` | 基于 marked 的 Markdown 渲染，每种节点的渲染都可替换（图片换 `EWImage` 预览、代码换 `CodeBlock` 高亮） |
 | `Select` | 基于 `@ew-color-picker/select`：ARIA listbox、键盘导航、可 teleport 的下拉浮层 |
 | `Tooltip` | 基于 `@ew-color-picker/tooltip` 的文字提示：自动定位、四种触发、主题化浮层 |
 | `Modal` | Portal 挂载、Esc/遮罩关闭、滚动锁定、焦点还原 |

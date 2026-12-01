@@ -16,6 +16,8 @@
   - 媒体与其它：`play`、`pause`、`volume-x`、`help`、`dots-vertical`
   - 品牌图标（实心）：`github`、`gitee`、`gitcode`
 - 文档站图标墙为 0.0.5 新增图标加 `0.0.5` 版本角标
+- 新增 `Markdown` 渲染组件：`marked` 只做词法解析、节点交给 Solid 渲染，`components` 可替换任意节点渲染
+  （图片换成 `EWImage` 接入大图预览、代码块换成 `CodeBlock` 做高亮）
 - 新增更新日志：`CHANGELOG.md`、`CHANGELOG.zh-CN.md` 与文档站「更新日志」页
 
 ### 变更

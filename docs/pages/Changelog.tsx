@@ -1,5 +1,4 @@
-import { createMemo } from 'solid-js'
-import { marked } from 'marked'
+import { Markdown } from 'ew-solid-ui'
 import changelogEn from '../../CHANGELOG.md?raw'
 import changelogZh from '../../CHANGELOG.zh-CN.md?raw'
 import type { Lang } from '../types'
@@ -12,7 +11,6 @@ const stripTitle = (source: string) => source.replace(/^#\s.*\n+/, '')
 
 export function Changelog(props: { lang: Lang }) {
   const t = (zh: string, en: string) => (props.lang === 'zh' ? zh : en)
-  const html = createMemo(() => marked.parse(stripTitle(SOURCES[props.lang]), { async: false }) as string)
 
   return (
     <div class="doc-page">
@@ -23,8 +21,7 @@ export function Changelog(props: { lang: Lang }) {
           'New features, changes and upgrades per release. See the GitHub repository for the full commit history.',
         )}
       </p>
-      {/* 内容来自 CHANGELOG.md / CHANGELOG.zh-CN.md，渲染前已去掉 H1 */}
-      <div class="doc-changelog" innerHTML={html()} />
+      <Markdown content={stripTitle(SOURCES[props.lang])} class="doc-changelog" />
       <p class="doc-note">
         <a
           href={`https://github.com/eveningwater/ew-solid-ui/blob/main/${props.lang === 'zh' ? 'CHANGELOG.zh-CN.md' : 'CHANGELOG.md'}`}

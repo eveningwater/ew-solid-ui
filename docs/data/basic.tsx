@@ -8,6 +8,7 @@ import {
   EWImage,
   Icon,
   Link,
+  Markdown,
   Paragraph,
   StatusBadge,
   Text,
@@ -947,6 +948,33 @@ function TypographyEllipsisDemo() {
   )
 }
 
+/* ---------------- Markdown ---------------- */
+
+/** 离线可用的示例图，避免文档站依赖外链 */
+const MARKDOWN_IMAGE = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320"><rect width="100%" height="100%" fill="#f3e6da"/><text x="50%" y="52%" text-anchor="middle" font-size="30" fill="#9a5b33">ew-solid-ui</text></svg>',
+)}`
+
+const MARKDOWN_SAMPLE = `# Markdown 渲染
+
+支持 **加粗**、*斜体*、\`行内代码\` 与 [链接](https://github.com/eveningwater/ew-solid-ui)。
+
+> 引用块：每种节点的渲染都可以替换。
+
+- 列表项一
+- 列表项二
+
+| 能力 | 说明 |
+| --- | --- |
+| 图片 | 换成 EWImage 即可大图预览 |
+| 代码块 | 换成 CodeBlock 即可高亮 |
+
+\`\`\`ts
+const total = 1 + 1
+\`\`\`
+
+![示例图](${MARKDOWN_IMAGE})`
+
 export const basicEntries: DocEntry[] = [
   {
     id: 'typography',
@@ -1714,6 +1742,68 @@ const [open, setOpen] = createSignal(false)
         type: 'number',
         default: '200',
         desc: { zh: '收起时的可视高度（px）', en: 'Visible height when collapsed (px)' },
+      },
+      { name: 'class', type: 'string', desc: { zh: '附加类名', en: 'Extra class name' } },
+    ],
+  },
+  {
+    id: 'markdown',
+    group: 'basic',
+    name: { zh: 'Markdown 渲染', en: 'Markdown' },
+    desc: {
+      zh: 'marked 只做词法解析，节点交给 Solid 渲染；components 可以替换任意节点渲染，例如图片换成 EWImage 接入大图预览、代码块换成 CodeBlock 做高亮。',
+      en: 'marked only tokenizes the source and Solid renders the nodes; components can replace any node renderer, e.g. images with EWImage preview or code blocks with CodeBlock highlighting.',
+    },
+    badge: { zh: '0.0.5 新增', en: 'New in 0.0.5' },
+    demo: () => (
+      <Markdown
+        content={MARKDOWN_SAMPLE}
+        components={{
+          image: ({ src, alt }) => (
+            <EWImage src={src} alt={alt} preview width="100%" height={200} />
+          ),
+          code: ({ code, lang }) => (
+            <CodeBlock code={code} language={lang ?? 'ts'} copyable={false} />
+          ),
+        }}
+      />
+    ),
+    code: `import { CodeBlock, EWImage, Markdown } from 'ew-solid-ui'
+
+<Markdown
+  content={markdown}
+  components={{
+    // 图片改用 EWImage：懒加载 + 点击大图预览
+    image: ({ src, alt }) => <EWImage src={src} alt={alt} preview />,
+    // 代码块改用 CodeBlock：语法高亮
+    code: ({ code, lang }) => <CodeBlock code={code} language={lang ?? 'ts'} />,
+  }}
+/>`,
+    props: [
+      {
+        name: 'content',
+        type: 'string',
+        desc: { zh: 'Markdown 源文本', en: 'Markdown source text' },
+      },
+      {
+        name: 'components',
+        type: 'MarkdownComponents',
+        desc: {
+          zh: '替换节点渲染：heading / paragraph / list / listItem / code / inlineCode / blockquote / hr / table / link / image / strong / em / del',
+          en: 'Override node renderers: heading / paragraph / list / listItem / code / inlineCode / blockquote / hr / table / link / image / strong / em / del',
+        },
+      },
+      {
+        name: 'allowHtml',
+        type: 'boolean',
+        default: 'false',
+        desc: { zh: '是否允许原始 HTML 直接插入，默认按纯文本展示', en: 'Insert raw HTML instead of showing it as plain text' },
+      },
+      {
+        name: 'breaks',
+        type: 'boolean',
+        default: 'false',
+        desc: { zh: '单个换行也渲染成 <br>', en: 'Render single newlines as <br>' },
       },
       { name: 'class', type: 'string', desc: { zh: '附加类名', en: 'Extra class name' } },
     ],

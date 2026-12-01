@@ -267,6 +267,7 @@ You can also import from `ew-solid-ui/locale` directly: `LocaleProvider`, `useLo
 | `StatusBadge` | Semantic badge (`default` / `muted` / `primary` / `success` / `warning` / `danger`) |
 | `Icon` | 120 bundled 24×24 line icons plus 3 brand marks, `currentColor`, zero dependencies |
 | `CodeBlock` | highlight.js-based code block (tsx/css/html/json/bash/md), copy button, token-themed |
+| `Markdown` | marked-based renderer where every node renderer can be replaced (images → `EWImage` preview, code → `CodeBlock` highlighting) |
 | `Select` | Wraps `@ew-color-picker/select`: ARIA listbox, keyboard navigation, teleported dropdown |
 | `Tooltip` | Tooltip built on `@ew-color-picker/tooltip`: auto placement, four triggers, themed popper |
 | `Modal` | Portaled dialog with scroll lock, focus restore, Esc / mask closing |

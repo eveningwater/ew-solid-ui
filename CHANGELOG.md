@@ -17,6 +17,9 @@ All notable changes to this project are documented in this file. Versions follow
   - Media & misc: `play`, `pause`, `volume-x`, `help`, `dots-vertical`
   - Brand marks (filled): `github`, `gitee`, `gitcode`
 - The docs icon wall tags icons added in 0.0.5 with a `0.0.5` version badge
+- `Markdown` component: `marked` only tokenizes the source and Solid renders the nodes, so every node
+  renderer (`image`, `code`, `link`, `heading`…) can be replaced — images can use `EWImage` previews and
+  code blocks `CodeBlock` highlighting
 - Changelog: `CHANGELOG.md`, `CHANGELOG.zh-CN.md` and a Changelog page on the docs site
 
 ### Changed

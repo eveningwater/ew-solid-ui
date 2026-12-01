@@ -36,6 +36,7 @@
 @import '../components/badge/badge.css';
 @import '../components/icon/icon.css';
 @import '../components/code-block/code-block.css';
+@import '../components/markdown/markdown.css';
 @import '../components/select/select.css';
 @import '../components/tooltip/tooltip.css';
 @import '../components/modal/modal.css';

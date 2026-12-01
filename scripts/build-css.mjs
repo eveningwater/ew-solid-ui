@@ -16,6 +16,7 @@ const componentNames = [
   'badge',
   'icon',
   'code-block',
+  'markdown',
   'card',
   'alert',
   'tag',

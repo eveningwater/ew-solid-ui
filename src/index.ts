@@ -14,6 +14,7 @@ export * from './components/chip'
 export * from './components/badge'
 export * from './components/icon'
 export * from './components/code-block'
+export * from './components/markdown'
 
 /* 布局 */
 export * from './components/space'
