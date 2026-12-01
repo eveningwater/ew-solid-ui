@@ -11,7 +11,7 @@
 - 明暗主题 + 5 套预设主题，切换只改一个 `data-theme` 属性
 - 三层架构：纯函数 utils → 无头 hooks → 有样式组件
 - 支持按需引入与 tree-shaking
-- 内置 80 个描边图标（`Icon`），零运行时依赖
+- 内置 123 个图标（`Icon`）：120 个 24×24 描边图标 + GitHub / Gitee / GitCode 品牌图标，零运行时依赖
 - 组件文案内置中文 / 英文，`LocaleProvider` 一行切换
 
 **文档**（`pnpm docs:dev` 启动的本地文档站） · **[Playground](https://eveningwater.github.io/ew-solid-ui/#/zh/playground)** · **[示例页](https://eveningwater.github.io/ew-solid-ui/examples/)** · **[个人网站](https://www.eveningwater.com)**
@@ -21,6 +21,51 @@
 - Playground（在线示例 + 内嵌在线编辑器）：https://eveningwater.github.io/ew-solid-ui/#/zh/playground
 - 示例页：https://eveningwater.github.io/ew-solid-ui/examples/（本地：`pnpm dev` → http://localhost:5180）
 - 个人网站：https://www.eveningwater.com
+
+## 目录
+
+- [扩展包](#扩展包)
+- [环境要求](#环境要求)
+- [安装](#安装)
+- [快速上手](#快速上手)
+- [主题](#主题)
+- [国际化](#国际化)
+- [组件](#组件)
+- [图标](#图标)
+- [AutoImage 长图裁剪](#autoimage-长图裁剪)
+- [代码高亮](#代码高亮)
+- [无头组件（headless）](#无头组件headless)
+- [ProComponents（可选包）](#procomponents可选包)
+- [图表（可选包）](#图表可选包)
+- [动效小品（可选包）](#动效小品可选包)
+- [后台管理方案（可选包）](#后台管理方案可选包)
+- [纯函数工具](#纯函数工具)
+- [按需引入](#按需引入)
+- [样式约定](#样式约定)
+- [目录结构](#目录结构)
+- [本地开发](#本地开发)
+- [发布](#发布)
+- [从 ew-article-system 迁移](#从-ew-article-system-迁移)
+- [已知待办](#已知待办)
+
+## 扩展包
+
+| 包名 | 内容 | peerDependencies |
+| --- | --- | --- |
+| `ew-solid-ui` | 93 个有样式组件、5 套主题、中英文案、无头 hooks、纯函数工具、图标集 | `solid-js` ^1.9 |
+| `ew-solid-pro` | `ProCard` / `ProDescriptions` / `ProTable` / `ProForm` / `ProList` / `ProLayout` / `JsonSchemaForm` | `ew-solid-ui`、`solid-js` |
+| `ew-solid-bits` | 文字特效、Lottie 播放、边框光束与四种动态背景 | `solid-js`（`lottie-web` 可选） |
+| `ew-solid-charts` | ECharts 封装：line / area / bar / pie / donut / scatter | `solid-js`（`echarts` 可选） |
+| `ew-solid-ui-admin` | 后台布局、登录态、CRUD 页面与路由适配 | `ew-solid-ui`、`ew-solid-pro`、`ew-solid-bits`、`ew-solid-charts`、`solid-js`（`@solidjs/router` 可选） |
+| `create-ew-solid-ui` | 一条命令生成后台工程骨架：`pnpm create ew-solid-ui` | — |
+
+`echarts`、`lottie-web`、`@solidjs/router` 都是可选 peer：不装也能用组件库的其它部分，只是对应能力不可用。
+
+## 环境要求
+
+- **Solid.js** `^1.9`（peerDependency，由宿主工程提供）
+- **现代浏览器**：ES2020、CSS 自定义属性、`:focus-visible`；不支持 IE
+- **Node.js 18+**：仅本地开发、文档站与构建需要
 
 ## 安装
 
@@ -196,7 +241,7 @@ const ja: LocaleMessages = {
 | `Checkbox` | 基于 `@ew-color-picker/checkbox`：三态（`indeterminate`）、JSX label、表单属性 |
 | `ChipGroup` | 受控 Chip / Tab 组，支持角标与 `allowEmpty` |
 | `StatusBadge` | 通用语义徽章（`default` / `muted` / `primary` / `success` / `warning` / `danger`） |
-| `Icon` | 内置 80 个 24×24 描边图标，`name` / `size` / `color` / `spin` / `ariaLabel` |
+| `Icon` | 内置 120 个 24×24 描边图标 + 3 个品牌图标，`name` / `size` / `color` / `spin` / `ariaLabel` |
 | `CodeBlock` | 基于 highlight.js 的代码高亮块（tsx/css/html/json/bash/md），内置复制按钮，令牌主题 |
 | `Select` | 基于 `@ew-color-picker/select`：ARIA listbox、键盘导航、可 teleport 的下拉浮层 |
 | `Tooltip` | 基于 `@ew-color-picker/tooltip` 的文字提示：自动定位、四种触发、主题化浮层 |
@@ -235,6 +280,47 @@ const ja: LocaleMessages = {
 `PcMobData` = `DataTable`（宽屏表格）+ `Card`（窄屏卡片）的组合：`hideOnMobile` 的列在卡片中不展示，
 `actionKey`（默认 `action`）列单独渲染到卡片底部，最多展示 `mobileColumnCount`（默认 3）列。
 只想要 PC 表格时直接用 `DataTable`。
+
+## 图标
+
+```tsx
+import { Icon, iconPaths, brandIconPaths } from 'ew-solid-ui'
+
+<Icon name="close" />
+<Icon name="search" size="lg" />
+<Icon name="warning" color="var(--ew-warn)" />
+<Icon name="loading" spin />
+<Icon name="success" ariaLabel="已完成" />
+<Icon name="github" size="lg" color="#181717" />
+
+// 需要原始路径做自定义渲染时
+const paths = iconPaths['chevron-down']
+```
+
+描边图标统一 24×24、1.75 线宽、`currentColor`；品牌图标是单路径实心标志。
+完整图标总览在文档站（`#/zh/basic` → 图标），`iconPaths` 的 key 始终是唯一来源：
+
+```ts
+Object.keys(iconPaths)      // 120 个描边图标
+Object.keys(brandIconPaths) // github、gitee、gitcode
+```
+
+| 分类 | 图标名 |
+| --- | --- |
+| 导航 | `chevron-up/down/left/right`、`arrow-up/down/left/right`、`sort`、`menu` |
+| 操作 | `close`、`check`、`plus`、`minus`、`edit`、`trash`、`copy`、`save`*、`share`*、`undo`*、`redo`*、`refresh`、`upload`、`download`、`search`、`filter`、`pin`、`more`、`dots-vertical`* |
+| 状态反馈 | `loading`、`success`、`warning`、`error`、`info`、`help`*、`bell`、`message`、`volume`、`volume-x`* |
+| 数据报表 | `chart`、`chart-pie`*、`dashboard`*、`activity`*、`trending-up`*、`trending-down`*、`table`*、`grid`、`list`、`layers`、`database` |
+| 用户组织 | `user`、`user-plus`*、`users`*、`building`*、`briefcase`*、`key`*、`log-in`*、`log-out`*、`shield`、`lock`、`settings` |
+| 交易电商 | `credit-card`*、`wallet`*、`money`*、`shopping-cart`*、`package`*、`truck`*、`receipt`*、`gift`*、`tag` |
+| 设备网络 | `phone`*、`mobile`*、`printer`*、`wifi`*、`server`* |
+| 媒体文件 | `play`*、`pause`*、`image`、`file`、`folder`、`inbox`*、`archive`*、`clipboard`*、`qr-code`*、`cloud`、`history`* |
+| 主题配色 | `sun`、`moon`、`palette`、`droplet`、`contrast`、`eyedropper`、`swap` |
+| 品牌（实心） | `github`、`gitee`、`gitcode` |
+
+> `*` 标记的是 **0.0.5** 新增的 40 个图标，其余图标在 0.0.4 及更早版本已提供。
+
+不传 `ariaLabel` 时 SVG 对读屏隐藏；单独承载语义的图标请补上可访问名称。
 
 ## AutoImage 长图裁剪
 
@@ -320,6 +406,62 @@ const chat = createChat({
 await chat.send('你好') // 流式追加到最后一条 assistant 消息
 chat.abort()            // 中止，消息状态置为 done
 ```
+
+## ProComponents（可选包）
+
+Schema 驱动、偏重业务的重型组件独立成包，内部全部复用基础组件：
+
+```bash
+pnpm add ew-solid-pro
+```
+
+```tsx
+import { ProCard, ProForm, ProTable } from 'ew-solid-pro'
+import 'ew-solid-pro/styles.css'
+
+<ProTable
+  title="成员列表"
+  columns={columns}
+  data={rows}
+  rowKey={row => row.id}
+  query={[{ name: 'name', label: '姓名' }]}
+  onSearch={setQuery}
+  pagination={{ page, pageSize: 10, total, onChange: setPage }}
+/>
+```
+
+包含 `ProCard`（头像 / Tabs / 折叠 / 操作区）、`ProDescriptions`（schema + 自定义渲染）、
+`ProForm`（字段 schema、栅格、显隐、内置操作）、`ProTable`（查询区、密度、分页）、
+`ProList`（卡片列表 + 关键字筛选）与 `ProLayout`（侧栏导航 + 面包屑头部）。
+它们组合的是 `ew-solid-ui` 的基础组件（`Button`、`InputField`、`Select`、`DataTable`、`Pagination`、
+`List`、`Layout`、`Menu`、`Breadcrumb`）；安装 `ew-solid-pro` 后也可从 `ew-solid-ui/pro` 引入同一套 API。
+
+### JSON Schema Form
+
+`JsonSchemaForm` 把 JSON Schema 直接变成 ew-solid-ui 表单：控件是库内的 `InputField`、`TextareaField`、
+`NumberInput`、`Select`、`Checkbox`、`Switch`，模板复用 `Button` 与 `Alert`，不引入 rjsf / React 运行时。
+
+```tsx
+import { JsonSchemaForm } from 'ew-solid-pro'
+
+<JsonSchemaForm
+  schema={{
+    type: 'object',
+    required: ['name'],
+    properties: {
+      name: { type: 'string', title: '名称' },
+      role: { type: 'string', title: '角色', enum: ['开发', '设计'] },
+      tags: { type: 'array', title: '标签', items: { type: 'string' } },
+    },
+  }}
+  onSubmit={data => save(data)}
+/>
+```
+
+支持：标量类型 + `enum`、嵌套 `object`（fieldset）、`array`（增删/排序）、`required`、
+`minLength` / `maxLength` / `pattern`、`minimum` / `maximum`、`minItems` / `maxItems`、
+`format: email / date / textarea`、`ui:order`、`ui:widget`、`ui:placeholder`、`ui:help`、
+`ui:options`（`addable` / `removable` / `orderable`）、错误汇总与实时校验。
 
 ## 图表（可选包）
 
@@ -441,6 +583,8 @@ import { Button } from 'ew-solid-ui/components/button'
 - 类名使用 BEM-like：`.ew-{component}`、`.ew-{component}--{modifier}`、`.ew-{component}__{element}`
 - 组件 CSS 中不允许出现硬编码颜色，只能引用 `var(--ew-*)`
 - 组件根节点不依赖全局 reset；需要时可额外引入 `ew-solid-ui/styles/reset.css`
+- 组合组件复用基础组件（`Button`、`Checkbox`、`InputField`、`Icon`、`Modal` 等），不重写原生控件；
+  现有 `Button` 变体接近时优先用它并用 CSS 收敛样式，而不是直接写 `<button>`
 
 > 关于旧类名别名：首版**不内置** `.btn`、`.modal` 等旧类名。迁移期由宿主工程保留自有 CSS
 > （配合下文的过渡层），避免组件库往全局注入可能冲突的选择器。
@@ -461,7 +605,8 @@ packages/
 ├── pro-components/         # ew-solid-pro：ProTable / ProForm / ProLayout 等
 ├── admin/                  # ew-solid-ui-admin：后台布局、登录、CRUD 页面与路由适配
 ├── ew-solid-bits/          # ew-solid-bits：动效与动态背景
-└── ew-solid-charts/        # ew-solid-charts：ECharts 图表
+├── ew-solid-charts/        # ew-solid-charts：ECharts 图表
+└── cli/                    # create-ew-solid-ui：工程脚手架
 examples/                   # 本地示例页（pnpm dev）
 docs/                       # 官方文档站 + 在线 Playground（pnpm docs:dev）
 scripts/                    # build-css.mjs / vendor-color-picker-css.mjs / release.mjs
@@ -473,14 +618,19 @@ scripts/                    # build-css.mjs / vendor-color-picker-css.mjs / rele
 pnpm install
 pnpm dev            # examples 示例页（默认 http://localhost:5180）
 pnpm docs:dev       # 文档站 + Playground（默认 http://localhost:5181）
-pnpm typecheck
-pnpm test           # vitest 跑 utils / 分页纯函数
+pnpm dev:admin      # 后台示例（默认 http://localhost:5186）
+pnpm typecheck      # tsc --noEmit
+pnpm test           # vitest：组件、hooks、纯函数与后台工具
 pnpm build          # tsup 产出 dist + 合并样式
 pnpm docs:build     # 构建静态文档站到 docs-dist/
 ```
 
-文档站支持中 / 英切换、5 套主题实时预览、每个组件的示例与 API 表；Playground 提供可交互示例，
-并通过 `ew-iframe-editor` 内嵌在线编辑器，切换示例时会把对应代码以 Solid TypeScript 注入编辑器。
+提交前的质量门槛：`pnpm typecheck` + `pnpm test`，当前覆盖 117 个测试文件 / 562 条用例，
+包含组件层、无头 hooks、纯函数工具与后台工具。
+
+文档站：https://eveningwater.github.io/ew-solid-ui/ —— 每次 push 到 `main` 由 `Deploy Docs`
+GitHub Actions 工作流自动构建部署。站点支持中 / 英切换、5 套主题实时预览、每个组件的示例与 API 表；
+Playground 提供可交互示例，并通过 `ew-iframe-editor` 内嵌在线编辑器，切换示例时会把对应代码以 Solid TypeScript 注入编辑器。
 
 在线编辑器的 Solid 模板通过 import map 从 npm（esm.sh）加载 `ew-solid-ui` 与各扩展包，
 发版后无需额外部署静态产物。
@@ -543,7 +693,5 @@ export type { ButtonProps } from 'ew-solid-ui'
 
 ## 已知待办
 
-- 视觉回归：当前靠 `examples/` 手工验收，后续可接截图对比
-- 文档站与 Playground 目前只做本地预览与静态构建，未接入 CI 发布
-- 发布流程无 CI，`npm publish` 依赖本地脚本
-- 包名 `ew-solid-ui` 是否可用于 npm 发布需最终确认
+- 视觉回归：当前靠 `examples/` 与文档站手工验收，后续可接截图对比
+- 发布流程无 CI，`npm publish` 依赖本地脚本（文档站已由 `Deploy Docs` 工作流自动部署）

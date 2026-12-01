@@ -8,9 +8,9 @@
 
 **English | [中文](./README.zh-CN.md)**
 
-A complete Solid.js component library driven by plain CSS design tokens — 93 core components, ProComponents (`ProTable` / `ProForm` / `ProLayout` / `JsonSchemaForm`), bits micro-interactions, ECharts charts, 5 a11y-friendly themes, built-in zh/en copy and a headless hook layer. No CSS-in-JS runtime, no business dependencies.
+A complete Solid.js component library driven by plain CSS design tokens — 93 core components, ProComponents (`ProTable` / `ProForm` / `ProLayout` / `JsonSchemaForm`), bits micro-interactions, ECharts charts, 5 a11y-friendly themes, built-in zh/en copy, a headless hook layer and 123 bundled icons. No CSS-in-JS runtime, no business dependencies.
 
-**Documentation** (local Vite + Solid site, `pnpm docs:dev`) · **[Playground](https://eveningwater.github.io/ew-solid-ui/#/en/playground)** · **[Examples](https://eveningwater.github.io/ew-solid-ui/examples/)** · **[Website](https://www.eveningwater.com)**
+**[Documentation](https://eveningwater.github.io/ew-solid-ui/)** · **[Playground](https://eveningwater.github.io/ew-solid-ui/#/en/playground)** · **[Examples](https://eveningwater.github.io/ew-solid-ui/examples/)** · **[Website](https://www.eveningwater.com)**
 
 ```bash
 pnpm add ew-solid-ui solid-js
@@ -22,134 +22,65 @@ pnpm add ew-solid-ui solid-js
 - Examples page: https://eveningwater.github.io/ew-solid-ui/examples/ (local: `pnpm dev` → http://localhost:5180)
 - My website: https://www.eveningwater.com
 
+## Table of contents
+
+- [Features](#features)
+- [Packages](#packages)
+- [Requirements](#requirements)
+- [Install](#install)
+- [Quick start](#quick-start)
+- [Themes](#themes)
+- [Internationalization](#internationalization)
+- [Components](#components)
+- [Icons](#icons)
+- [Code block](#code-block)
+- [AutoImage](#autoimage)
+- [Headless](#headless)
+- [ProComponents (optional package)](#procomponents-optional-package)
+- [Charts (optional package)](#charts-optional-package)
+- [Bits (optional package)](#bits-optional-package)
+- [Admin solution (optional package)](#admin-solution-optional-package)
+- [Utilities](#utilities)
+- [ew-color-picker based components](#ew-color-picker-based-components)
+- [Per-component imports](#per-component-imports)
+- [Documentation & Playground](#documentation--playground)
+- [Development](#development)
+- [Release](#release)
+- [Contributing](#contributing)
+- [License](#license)
+
 ## Features
 
 - **Token-driven theming** — every component CSS rule references `var(--ew-*)`; a theme is just a set of variable values
 - **Complete component set** — 93 core components, plus companion packages: `ew-solid-pro` (ProCard / ProDescriptions / ProTable / ProForm / ProList / ProLayout / JsonSchemaForm), `ew-solid-bits` (effects and animated backgrounds), `ew-solid-charts` (ECharts wrappers) and `ew-solid-ui-admin` (one-stop admin solution)
 - **5 preset themes** — Classic / Ink (dark) / Mint / Sakura / Sky, switched by a single `data-theme` attribute
 - **Built-in i18n** — `zh-CN` and `en-US` dictionaries for tables, pagination, dialogs, date panels, color picker buttons and more
-- **80 bundled icons** — a dependency-free `Icon` component with `size` / `color` / `spin` / `ariaLabel`
+- **123 bundled icons** — 120 dependency-free line icons plus GitHub / Gitee / GitCode brand marks, with `size` / `color` / `spin` / `ariaLabel`
 - **Three layers** — pure utilities → headless hooks (`useSelect`, `useModal`, `useDatePicker`, `createChat`) → styled components
 - **No runtime styling** — plain CSS; import everything or only the components you use
 - **Fully typed** — TypeScript everywhere with shipped declarations
 - **Tree-shakeable** — per-component entry points such as `ew-solid-ui/components/button`
 - **Accessible by default** — keyboard navigation, focus restore, Esc / outside-click dismissal, ARIA wiring
+- **Composable by design** — higher-level components reuse the base ones (`Button`, `InputField`, `Checkbox`, `Icon`, `Modal`…) instead of re-implementing them
 
-## Components
+## Packages
 
-| Component | Description |
-| --- | --- |
-| `Button` | Wraps `@ew-color-picker/button`: variants, sizes, block, renders `<a>` when `href` is provided |
-| `Typography` | `Text` / `Title` / `Paragraph` / `Link` atoms: semantic colors, emphasis, inline code, ellipsis, copy |
-| `Space` | Flex + gap spacing with direction, wrap, alignment and `split` |
-| `Divider` | Horizontal / vertical divider with dashed and labeled variants |
-| `Flex` | Thin `display: flex` wrapper: direction, wrap, gap, align, justify |
-| `Grid` | `Row` / `Col` 12-column grid with gutter and xs–xl breakpoints |
-| `Layout` | `Layout` / `Header` / `Sider` / `Content` / `Footer` shell, collapsible sider |
-| `Alert` | Info / success / warning / error banner with description, close and action |
-| `Tag` | Semantic tones, closable and checkable tags |
-| `Avatar` | Image avatar with text / icon fallback, circle or square |
-| `Empty` | Empty state with built-in line illustration and actions |
-| `Spin` | Standalone spinner or overlay mask when wrapping content |
-| `Skeleton` | Title / avatar / paragraph placeholders with shimmer |
-| `Form` | `createForm` + `Form` / `FormItem`: values, rules, validation, layouts |
-| `Radio` | `Radio` / `RadioGroup` with options or children, horizontal / vertical |
-| `Switch` | `role=switch` toggle with sizes, loading and labels |
-| `Slider` | Native range slider with gradient track and step |
-| `Rate` | Star rating with half stars, clear-on-click and keyboard |
-| `Tabs` | Line / card tabs with four positions and arrow-key navigation |
-| `Menu` | vertical / inline / horizontal menu with submenus |
-| `Dropdown` | Popover-based menu with click / hover trigger and danger items |
-| `Drawer` | Four-direction sliding panel with Esc / mask close |
-| `Popover` | Tooltip-based card overlay with title and enterable content |
-| `Descriptions` | Grid description list with span and bordered mode |
-| `List` | antd-style list: `dataSource` / `renderItem`, `List.Item` + `List.Item.Meta`, header/footer, grid, pagination, loading and empty |
-| `ListItem` | Item container with `actions` and `extra`; `ListItem.Meta` for avatar/title/description |
-| `Statistic` | Number statistic with precision, separators and prefix/suffix |
-| `Progress` | Line / circle progress with status and sizes |
-| `Timeline` | Timeline with colors, icons and alternate layout |
-| `Collapse` | Collapse panels with accordion mode and disabled items |
-| `Upload` | Click / drag upload with custom request, limits and progress |
-| `Tree` | Expandable tree with selection, checkable cascade and indeterminate |
-| `Cascader` | Multi-column cascading select with clear and disabled options |
-| `TreeSelect` | Trigger + dropdown tree; single or checkable multi-select |
-| `Transfer` | Two-panel moving list with search and select-all |
-| `AutoComplete` | Input with filtered suggestions and keyboard navigation |
-| `Bubble` / `BubbleList` | Chat bubbles and list: role alignment, four variants, typing, loading dots, auto scroll |
-| `Sender` | Message input: auto-grow, Enter to send, IME safe, loading switches to stop, optional speech |
-| `Conversations` | Conversation list with grouping, active state and Dropdown actions |
-| `Welcome` / `Prompts` | Chat home welcome block and prompt cards |
-| `Suggestion` | Quick-reply pills with an overflow Popover |
-| `VideoPlayer` | Wraps `ew-video-player-pro`: progress, volume, speed, qualities, fullscreen, custom controls; lazy HLS |
-| `AudioPlayer` | Wraps `ew-audio-player`: playlist, lyrics, cycle / once / random modes |
-| `Segmented` | Radio-group segmented control with an equal-width sliding thumb |
-| `Carousel` | Slide / fade / blinds / 3D transitions with seamless `loop`, autoplay, dragging and four dot positions |
-| `Result` | Result page with semantic status or HTTP code, title, description and actions |
-| `FloatButton` | Fixed viewport action button with optional Tooltip, built on Button |
-| `BackTop` | Back-to-top button appearing past a scroll threshold, built on FloatButton |
-| `Notification` | Top-right notification card stack: types, actions, key dedupe, hover pause |
-| `Splitter` | Two-pane draggable splitter with keyboard-adjustable separator |
-| `Affix` | Pins content past offsetTop while keeping placeholder height |
-| `Calendar` | Month grid with a switchable month view, fullscreen layout and custom cells |
-| `InputOTP` | Segmented code input: auto advance, backspace, paste distribution, mask |
-| `Mentions` | Textarea @-mentions with trigger filtering, keyboard pick and Shift+Enter newline |
-| `Anchor` | Anchor nav: scroll spy, nested items, custom scroll container |
-| `Breadcrumb` | Hierarchy trail with links, click handlers and a custom separator |
-| `Watermark` | Canvas tiled watermark: multi-line text / image, rotation, gap, fullscreen |
-| `Masonry` | CSS multi-column masonry collapsing to one column on narrow screens |
-| `QRCode` | QR codes via lazily loaded qrcode: levels, colors, margin, fallback |
-| `Tour` | Step-by-step tour with spotlight, placement-aware panel and controlled step |
-| `InputField` / `PasswordField` / `TextareaField` | Single-line inputs wrap `@ew-color-picker/input`; textarea stays native for auto-resize; shared shell with prefix/suffix, error and hint |
-| `Checkbox` | Wraps `@ew-color-picker/checkbox`: tri-state (`indeterminate`), JSX label, form attributes |
-| `ChipGroup` | Controlled chip / tab group with counts and `allowEmpty` |
-| `StatusBadge` | Semantic badge (`default` / `muted` / `primary` / `success` / `warning` / `danger`) |
-| `Icon` | 80 bundled 24×24 stroke icons, `currentColor`, zero dependencies |
-| `CodeBlock` | highlight.js-based code block (tsx/css/html/json/bash/md), copy button, token-themed |
-| `Select` | Wraps `@ew-color-picker/select`: ARIA listbox, keyboard navigation, teleported dropdown |
-| `Tooltip` | Tooltip built on `@ew-color-picker/tooltip`: auto placement, four triggers, themed popper |
-| `Modal` | Portaled dialog with scroll lock, focus restore, Esc / mask closing |
-| `ConfirmHost` + `confirmDialog` | Imperative confirm dialog returning `Promise<boolean>` |
-| `Toasts` + `toast` | Imperative toasts powered by `ew-message`: `success / error / info / warning`, click-to-close, auto dismiss |
-| `Card` | Container with header / cover / body / actions; used by PcMobData mobile cards |
-| `DataTable` | Desktop-only generic table with row selection, loading and empty state |
-| `PcMobData` | Composition: DataTable on wide screens, Card list on narrow screens (`hideOnMobile`) |
-| `Pagination` | Collapsing pagination with size changer, quick jumper, custom total and `itemRender` |
-| `DatePicker` / `TimePicker` / `DateTimePicker` | Hand-built calendar and hour/minute panels |
-| `DateRangePicker` | Date range: two-click selection, in-range highlighting, hover preview, year jump and bounds |
-| `TimeRangePicker` | Time range: pick both ends in one panel; reversed values swap automatically |
-| `DateTimeRangePicker` | Date range + time range combined, with optional time |
-| `ColorPicker` | Wraps [ew-color-picker](https://github.com/eveningwater/ew-color-picker), fully re-themed with library tokens |
-| `NumberInput` | Numeric input built on `@ew-color-picker/input-number`: stepping, precision, clamping, variants |
-| `EWImage` | Lazy loading, skeleton, failure fallback, `object-fit`, click-to-preview via `ew-viewer` (zoom / rotate / flip / fullscreen) |
-| `AutoImage` | Long-image cropping with hover zoom via `ew-auto-image` (`scale`, `direction`) |
+| Package | What you get | Peer dependencies |
+| --- | --- | --- |
+| `ew-solid-ui` | 93 styled components, 5 themes, zh/en copy, headless hooks, pure utils, icon set | `solid-js` ^1.9 |
+| `ew-solid-pro` | `ProCard` / `ProDescriptions` / `ProTable` / `ProForm` / `ProList` / `ProLayout` / `JsonSchemaForm` | `ew-solid-ui`, `solid-js` |
+| `ew-solid-bits` | Text effects, Lottie playback, border beam and four animated backgrounds | `solid-js` (`lottie-web` optional) |
+| `ew-solid-charts` | ECharts wrappers: line / area / bar / pie / donut / scatter | `solid-js` (`echarts` optional) |
+| `ew-solid-ui-admin` | Admin layout, auth helpers, CRUD pages and router adapter | `ew-solid-ui`, `ew-solid-pro`, `ew-solid-bits`, `ew-solid-charts`, `solid-js` (`@solidjs/router` optional) |
+| `create-ew-solid-ui` | One-command admin scaffold: `pnpm create ew-solid-ui` | — |
 
-## AutoImage
+`echarts`, `lottie-web` and `@solidjs/router` are optional peers: without them the rest of the library still works, and only the corresponding feature is unavailable.
 
-Long images (chat screenshots, comics, infographics) cropped to a fixed ratio; hovering shows the region under the cursor at full height. Wraps [`ew-auto-image`](https://eveningwater.github.io/ew-viewer/packages/auto-image.html) and re-themes the vendor class names with library tokens.
+## Requirements
 
-```tsx
-import { AutoImage } from 'ew-solid-ui'
-
-// default 16:9 crop
-<AutoImage src="/long.png" alt="长图" />
-
-// taller crop, hover zoom follows the vertical cursor position
-<AutoImage src="/long.png" scale={2} direction="horizontal" />
-```
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `src` | `string` | — | Long image URL (required) |
-| `scale` | `number` | `16 / 9` | Aspect ratio of the crop (not a zoom factor); preview height = width / `scale` |
-| `direction` | `'vertical' \| 'horizontal'` | `'vertical'` | Axis followed by the hover zoom: `vertical` follows the cursor's horizontal position, `horizontal` follows the vertical position |
-| `alt` | `string` | vendor default | Image alt text |
-| `class` | `string` | — | Extra class on the host element |
-
-Notes:
-
-- `ew-auto-image@0.0.1`'s `style.css` is missing the rules for the hover layer (`.ew-auto-image-item-show`), so it would cover the crop by default. The library hides it and lets the vendor toggle it on hover — see `src/components/auto-image/auto-image.css`.
-- Changing `src` / `scale` / `direction` recreates the vendor instance; the wrapper `div` is the mount container, so several instances can share one container.
-- Per-component import: `ew-solid-ui/components/auto-image.css` already includes the vendor styles.
+- **Solid.js** `^1.9` — a peer dependency provided by the host app
+- **Modern browsers** — ES2020, CSS custom properties, `:focus-visible`; no IE support
+- **Node.js 18+** for local development, docs and builds
 
 ## Install
 
@@ -265,22 +196,132 @@ const ja: LocaleMessages = {
 
 You can also import from `ew-solid-ui/locale` directly: `LocaleProvider`, `useLocale`, `zhCN`, `enUS`, `LocaleMessages`.
 
+## Components
+
+| Component | Description |
+| --- | --- |
+| `Button` | Wraps `@ew-color-picker/button`: variants, sizes, block, renders `<a>` when `href` is provided |
+| `Typography` | `Text` / `Title` / `Paragraph` / `Link` atoms: semantic colors, emphasis, inline code, ellipsis, copy |
+| `Space` | Flex + gap spacing with direction, wrap, alignment and `split` |
+| `Divider` | Horizontal / vertical divider with dashed and labeled variants |
+| `Flex` | Thin `display: flex` wrapper: direction, wrap, gap, align, justify |
+| `Grid` | `Row` / `Col` 12-column grid with gutter and xs–xl breakpoints |
+| `Layout` | `Layout` / `Header` / `Sider` / `Content` / `Footer` shell, collapsible sider |
+| `Alert` | Info / success / warning / error banner with description, close and action |
+| `Tag` | Semantic tones, closable and checkable tags |
+| `Avatar` | Image avatar with text / icon fallback, circle or square |
+| `Empty` | Empty state with built-in line illustration and actions |
+| `Spin` | Standalone spinner or overlay mask when wrapping content |
+| `Skeleton` | Title / avatar / paragraph placeholders with shimmer |
+| `Form` | `createForm` + `Form` / `FormItem`: values, rules, validation, layouts |
+| `Radio` | `Radio` / `RadioGroup` with options or children, horizontal / vertical |
+| `Switch` | `role=switch` toggle with sizes, loading and labels |
+| `Slider` | Native range slider with gradient track and step |
+| `Rate` | Star rating with half stars, clear-on-click and keyboard |
+| `Tabs` | Line / card tabs with four positions and arrow-key navigation |
+| `Menu` | vertical / inline / horizontal menu with submenus |
+| `Dropdown` | Popover-based menu with click / hover trigger and danger items |
+| `Drawer` | Four-direction sliding panel with Esc / mask close |
+| `Popover` | Tooltip-based card overlay with title and enterable content |
+| `Descriptions` | Grid description list with span and bordered mode |
+| `List` | antd-style list: `dataSource` / `renderItem`, `List.Item` + `List.Item.Meta`, header/footer, grid, pagination, loading and empty |
+| `ListItem` | Item container with `actions` and `extra`; `ListItem.Meta` for avatar/title/description |
+| `Statistic` | Number statistic with precision, separators and prefix/suffix |
+| `Progress` | Line / circle progress with status and sizes |
+| `Timeline` | Timeline with colors, icons and alternate layout |
+| `Collapse` | Collapse panels with accordion mode and disabled items |
+| `Upload` | Click / drag upload with custom request, limits and progress |
+| `Tree` | Expandable tree with selection, checkable cascade and indeterminate |
+| `Cascader` | Multi-column cascading select with clear and disabled options |
+| `TreeSelect` | Trigger + dropdown tree; single or checkable multi-select |
+| `Transfer` | Two-panel moving list with search and select-all |
+| `AutoComplete` | Input with filtered suggestions and keyboard navigation |
+| `Bubble` / `BubbleList` | Chat bubbles and list: role alignment, four variants, typing, loading dots, auto scroll |
+| `Sender` | Message input: auto-grow, Enter to send, IME safe, loading switches to stop, optional speech |
+| `Conversations` | Conversation list with grouping, active state and Dropdown actions |
+| `Welcome` / `Prompts` | Chat home welcome block and prompt cards |
+| `Suggestion` | Quick-reply pills with an overflow Popover |
+| `VideoPlayer` | Wraps `ew-video-player-pro`: progress, volume, speed, qualities, fullscreen, custom controls; lazy HLS |
+| `AudioPlayer` | Wraps `ew-audio-player`: playlist, lyrics, cycle / once / random modes |
+| `Segmented` | Radio-group segmented control with an equal-width sliding thumb |
+| `Carousel` | Slide / fade / blinds / 3D transitions with seamless `loop`, autoplay, dragging and four dot positions |
+| `Result` | Result page with semantic status or HTTP code, title, description and actions |
+| `FloatButton` | Fixed viewport action button with optional Tooltip, built on Button |
+| `BackTop` | Back-to-top button appearing past a scroll threshold, built on FloatButton |
+| `Notification` | Top-right notification card stack: types, actions, key dedupe, hover pause |
+| `Splitter` | Two-pane draggable splitter with keyboard-adjustable separator |
+| `Affix` | Pins content past offsetTop while keeping placeholder height |
+| `Calendar` | Month grid with a switchable month view, fullscreen layout and custom cells |
+| `InputOTP` | Segmented code input: auto advance, backspace, paste distribution, mask |
+| `Mentions` | Textarea @-mentions with trigger filtering, keyboard pick and Shift+Enter newline |
+| `Anchor` | Anchor nav: scroll spy, nested items, custom scroll container |
+| `Breadcrumb` | Hierarchy trail with links, click handlers and a custom separator |
+| `Watermark` | Canvas tiled watermark: multi-line text / image, rotation, gap, fullscreen |
+| `Masonry` | CSS multi-column masonry collapsing to one column on narrow screens |
+| `QRCode` | QR codes via lazily loaded qrcode: levels, colors, margin, fallback |
+| `Tour` | Step-by-step tour with spotlight, placement-aware panel and controlled step |
+| `InputField` / `PasswordField` / `TextareaField` | Single-line inputs wrap `@ew-color-picker/input`; textarea stays native for auto-resize; shared shell with prefix/suffix, error and hint |
+| `Checkbox` | Wraps `@ew-color-picker/checkbox`: tri-state (`indeterminate`), JSX label, form attributes |
+| `ChipGroup` | Controlled chip / tab group with counts and `allowEmpty` |
+| `StatusBadge` | Semantic badge (`default` / `muted` / `primary` / `success` / `warning` / `danger`) |
+| `Icon` | 120 bundled 24×24 line icons plus 3 brand marks, `currentColor`, zero dependencies |
+| `CodeBlock` | highlight.js-based code block (tsx/css/html/json/bash/md), copy button, token-themed |
+| `Select` | Wraps `@ew-color-picker/select`: ARIA listbox, keyboard navigation, teleported dropdown |
+| `Tooltip` | Tooltip built on `@ew-color-picker/tooltip`: auto placement, four triggers, themed popper |
+| `Modal` | Portaled dialog with scroll lock, focus restore, Esc / mask closing |
+| `ConfirmHost` + `confirmDialog` | Imperative confirm dialog returning `Promise<boolean>` |
+| `Toasts` + `toast` | Imperative toasts powered by `ew-message`: `success / error / info / warning`, click-to-close, auto dismiss |
+| `Card` | Container with header / cover / body / actions; used by PcMobData mobile cards |
+| `DataTable` | Desktop-only generic table with row selection, loading and empty state |
+| `PcMobData` | Composition: DataTable on wide screens, Card list on narrow screens (`hideOnMobile`) |
+| `Pagination` | Collapsing pagination with size changer, quick jumper, custom total and `itemRender` |
+| `DatePicker` / `TimePicker` / `DateTimePicker` | Hand-built calendar and hour/minute panels |
+| `DateRangePicker` | Date range: two-click selection, in-range highlighting, hover preview, year jump and bounds |
+| `TimeRangePicker` | Time range: pick both ends in one panel; reversed values swap automatically |
+| `DateTimeRangePicker` | Date range + time range combined, with optional time |
+| `ColorPicker` | Wraps [ew-color-picker](https://github.com/eveningwater/ew-color-picker), fully re-themed with library tokens |
+| `NumberInput` | Numeric input built on `@ew-color-picker/input-number`: stepping, precision, clamping, variants |
+| `EWImage` | Lazy loading, skeleton, failure fallback, `object-fit`, click-to-preview via `ew-viewer` (zoom / rotate / flip / fullscreen) |
+| `AutoImage` | Long-image cropping with hover zoom via `ew-auto-image` (`scale`, `direction`) |
+
 ## Icons
 
 ```tsx
-import { Icon, iconPaths } from 'ew-solid-ui'
+import { Icon, iconPaths, brandIconPaths } from 'ew-solid-ui'
 
 <Icon name="close" />
 <Icon name="search" size="lg" />
 <Icon name="warning" color="var(--ew-warn)" />
 <Icon name="loading" spin />
 <Icon name="success" ariaLabel="Done" />
+<Icon name="github" size="lg" color="#181717" />
 
-// Need the raw path? iconPaths exposes every icon
+// Raw paths, for custom rendering
 const paths = iconPaths['chevron-down']
 ```
 
-Bundled names: `close`, `check`, `chevron-up/down/left/right`, `arrow-up/down/left/right`, `search`, `calendar`, `clock`, `edit`, `trash`, `plus`, `minus`, `upload`, `download`, `image`, `link`, `external-link`, `refresh`, `copy`, `eye`, `eye-off`, `loading`, `success`, `warning`, `info`, `sun`, `moon`, `menu`.
+All icons are 24×24 line icons stroked at 1.75 with `currentColor`; brand marks are filled single-path logos.
+The full gallery lives in the docs site (`#/en/basic` → Icons), and the keys are always the source of truth:
+
+```ts
+Object.keys(iconPaths)      // 120 line icons
+Object.keys(brandIconPaths) // github, gitee, gitcode
+```
+
+| Group | Names |
+| --- | --- |
+| Navigation | `chevron-up/down/left/right`, `arrow-up/down/left/right`, `sort`, `menu` |
+| Actions | `close`, `check`, `plus`, `minus`, `edit`, `trash`, `copy`, `save`*, `share`*, `undo`*, `redo`*, `refresh`, `upload`, `download`, `search`, `filter`, `pin`, `more`, `dots-vertical`* |
+| Status & feedback | `loading`, `success`, `warning`, `error`, `info`, `help`*, `bell`, `message`, `volume`, `volume-x`* |
+| Data & analytics | `chart`, `chart-pie`*, `dashboard`*, `activity`*, `trending-up`*, `trending-down`*, `table`*, `grid`, `list`, `layers`, `database` |
+| Users & organization | `user`, `user-plus`*, `users`*, `building`*, `briefcase`*, `key`*, `log-in`*, `log-out`*, `shield`, `lock`, `settings` |
+| Commerce | `credit-card`*, `wallet`*, `money`*, `shopping-cart`*, `package`*, `truck`*, `receipt`*, `gift`*, `tag` |
+| Devices & network | `phone`*, `mobile`*, `printer`*, `wifi`*, `server`* |
+| Media & files | `play`*, `pause`*, `image`, `file`, `folder`, `inbox`*, `archive`*, `clipboard`*, `qr-code`*, `cloud`, `history`* |
+| Theme & color | `sun`, `moon`, `palette`, `droplet`, `contrast`, `eyedropper`, `swap` |
+| Brand (filled) | `github`, `gitee`, `gitcode` |
+
+`*` marks the icons added in **0.0.5** (40 icons); everything else shipped in 0.0.4 and earlier.
 
 When `ariaLabel` is omitted the SVG is hidden from assistive technology; provide it for standalone meaningful icons.
 
@@ -301,6 +342,34 @@ import { CodeBlock } from 'ew-solid-ui'
 Languages: `ts/tsx`, `js/jsx`, `css`, `html/vue/svg`, `json`, `bash`, `markdown`; unknown languages fall back to
 escaped plain text. Colors come from `--ew-*`, so all five themes including dark work automatically.
 `collapsible` caps the collapsed height at `maxHeight` (200px by default); the toggle label follows `LocaleProvider`.
+
+## AutoImage
+
+Long images (chat screenshots, comics, infographics) cropped to a fixed ratio; hovering shows the region under the cursor at full height. Wraps [`ew-auto-image`](https://eveningwater.github.io/ew-viewer/packages/auto-image.html) and re-themes the vendor class names with library tokens.
+
+```tsx
+import { AutoImage } from 'ew-solid-ui'
+
+// default 16:9 crop
+<AutoImage src="/long.png" alt="Long image" />
+
+// taller crop, hover zoom follows the vertical cursor position
+<AutoImage src="/long.png" scale={2} direction="horizontal" />
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `src` | `string` | — | Long image URL (required) |
+| `scale` | `number` | `16 / 9` | Aspect ratio of the crop (not a zoom factor); preview height = width / `scale` |
+| `direction` | `'vertical' \| 'horizontal'` | `'vertical'` | Axis followed by the hover zoom: `vertical` follows the cursor's horizontal position, `horizontal` follows the vertical position |
+| `alt` | `string` | vendor default | Image alt text |
+| `class` | `string` | — | Extra class on the host element |
+
+Notes:
+
+- `ew-auto-image@0.0.1`'s `style.css` is missing the rules for the hover layer (`.ew-auto-image-item-show`), so it would cover the crop by default. The library hides it and lets the vendor toggle it on hover — see `src/components/auto-image/auto-image.css`.
+- Changing `src` / `scale` / `direction` recreates the vendor instance; the wrapper `div` is the mount container, so several instances can share one container.
+- Per-component import: `ew-solid-ui/components/auto-image.css` already includes the vendor styles.
 
 ## Headless
 
@@ -342,53 +411,6 @@ const chat = createChat({
 await chat.send('Hello') // chunks append to the last assistant message
 chat.abort()             // abort, message status becomes done
 ```
-
-## Charts (optional package)
-
-Charts ship as a separate package so ECharts stays optional:
-
-```bash
-pnpm add ew-solid-charts echarts
-```
-
-```tsx
-import { Chart } from 'ew-solid-charts'
-import 'ew-solid-charts/styles.css'
-
-<Chart
-  type="line"
-  categories={['Jan', 'Feb', 'Mar']}
-  series={[{ name: 'Visits', data: [820, 932, 901] }]}
-  height={280}
-/>
-```
-
-Six types (`line` / `area` / `bar` / `pie` / `donut` / `scatter`), automatic theming from `--ew-*` tokens,
-`loading` / `empty` states and an `options` escape hatch. `ew-solid-ui/charts` re-exports the same API when
-`ew-solid-charts` is installed.
-
-## Bits (optional package)
-
-Small, dependency-free interaction effects live in their own package:
-
-```bash
-pnpm add ew-solid-bits
-```
-
-```tsx
-import { CountUp, Marquee, ShinyText } from 'ew-solid-bits'
-import 'ew-solid-bits/styles.css'
-
-<ShinyText>ew-solid-ui</ShinyText>
-<CountUp value={1280} prefix="$" />
-<Marquee content={() => <div>...</div>} />
-```
-
-Includes `ShinyText`, `GradientText`, `Marquee`, `SpotlightCard`, `CountUp` and `Typewriter`,
-plus `Lottie` playback, `BorderBeam` and four animated backgrounds: `AuroraBackground`, `DotGridBackground`,
-`GridBeamsBackground` and `ParticleField`. Lottie uses an optional `lottie-web` peer.
-Everything is token-driven and respects `prefers-reduced-motion`; `ew-solid-ui/bits` re-exports the
-same API when `ew-solid-bits` is installed.
 
 ## ProComponents (optional package)
 
@@ -447,6 +469,53 @@ Supported: scalar types + `enum`, nested `object` (fieldset), `array` (add / rem
 `required`, `minLength` / `maxLength` / `pattern`, `minimum` / `maximum`, `minItems` / `maxItems`,
 `format: email / date / textarea`, `ui:order`, `ui:widget`, `ui:placeholder`, `ui:help`,
 `ui:options` (`addable` / `removable` / `orderable`), error summary and live validation.
+
+## Charts (optional package)
+
+Charts ship as a separate package so ECharts stays optional:
+
+```bash
+pnpm add ew-solid-charts echarts
+```
+
+```tsx
+import { Chart } from 'ew-solid-charts'
+import 'ew-solid-charts/styles.css'
+
+<Chart
+  type="line"
+  categories={['Jan', 'Feb', 'Mar']}
+  series={[{ name: 'Visits', data: [820, 932, 901] }]}
+  height={280}
+/>
+```
+
+Six types (`line` / `area` / `bar` / `pie` / `donut` / `scatter`), automatic theming from `--ew-*` tokens,
+`loading` / `empty` states and an `options` escape hatch. `ew-solid-ui/charts` re-exports the same API when
+`ew-solid-charts` is installed.
+
+## Bits (optional package)
+
+Small, dependency-free interaction effects live in their own package:
+
+```bash
+pnpm add ew-solid-bits
+```
+
+```tsx
+import { CountUp, Marquee, ShinyText } from 'ew-solid-bits'
+import 'ew-solid-bits/styles.css'
+
+<ShinyText>ew-solid-ui</ShinyText>
+<CountUp value={1280} prefix="$" />
+<Marquee content={() => <div>...</div>} />
+```
+
+Includes `ShinyText`, `GradientText`, `Marquee`, `SpotlightCard`, `CountUp` and `Typewriter`,
+plus `Lottie` playback, `BorderBeam` and four animated backgrounds: `AuroraBackground`, `DotGridBackground`,
+`GridBeamsBackground` and `ParticleField`. Lottie uses an optional `lottie-web` peer.
+Everything is token-driven and respects `prefers-reduced-motion`; `ew-solid-ui/bits` re-exports the
+same API when `ew-solid-bits` is installed.
 
 ## Admin solution (optional package)
 
@@ -539,7 +608,9 @@ pnpm docs:dev    # docs site with zh/en switch, 5 live themes, Playground (http:
 pnpm docs:build  # static build into docs-dist/
 ```
 
-The site is a small Vite + Solid app that reuses the library itself. The Playground offers interactive samples and embeds the online editor via `ew-iframe-editor`, preloading each sample as Solid TypeScript code.
+- Published site: https://eveningwater.github.io/ew-solid-ui/ (deployed by the `Deploy Docs` GitHub Actions workflow on every push to `main`)
+- The site is a small Vite + Solid app that reuses the library itself: every component page carries live demos, props tables and copyable code
+- The Playground offers interactive samples and embeds the online editor via `ew-iframe-editor`, preloading each sample as Solid TypeScript code
 
 The online editor loads `ew-solid-ui` and the companion packages from npm (via esm.sh) through an import map, so publishing a new version is enough to keep its Solid template up to date.
 
@@ -549,11 +620,15 @@ The online editor loads `ew-solid-ui` and the companion packages from npm (via e
 pnpm install
 pnpm dev            # examples page (http://localhost:5180)
 pnpm docs:dev       # documentation site (http://localhost:5181)
-pnpm typecheck
-pnpm test           # vitest for utils and pagination math
+pnpm dev:admin      # admin demo (http://localhost:5186)
+pnpm typecheck      # tsc --noEmit
+pnpm test           # vitest: components, hooks, utils, admin helpers
 pnpm build          # tsup output + merged styles
 pnpm docs:build     # static docs
 ```
+
+Quality gates before a commit: `pnpm typecheck` and `pnpm test` — 117 test files / 562 cases cover the
+component layer, the headless hooks, the pure utils and the admin helpers.
 
 Build output:
 
@@ -575,6 +650,7 @@ Build output:
 - Class names follow BEM-like `.ew-{component}`, `.ew-{component}--{modifier}`, `.ew-{component}__{element}`
 - Component CSS must not contain hard-coded colors — only `var(--ew-*)`
 - Component roots do not rely on a global reset; import `ew-solid-ui/styles/reset.css` when needed
+- Composite components compose base components (`Button`, `Checkbox`, `InputField`, `Icon`, `Modal`…) instead of re-implementing native controls; when a `Button` variant gets close, override its CSS rather than writing a raw `<button>`
 
 ## Project structure
 
@@ -588,6 +664,12 @@ src/
 ├── utils/                  # cn / color / date pure functions
 └── styles/                 # tokens.css / themes.css / reset.css
     └── vendor/             # ew-color-picker styles (.ewcp- prefix, generated)
+packages/
+├── pro-components/         # ew-solid-pro: ProTable / ProForm / ProLayout …
+├── admin/                  # ew-solid-ui-admin: layout, login, CRUD pages, router adapter
+├── ew-solid-bits/          # ew-solid-bits: effects and animated backgrounds
+├── ew-solid-charts/        # ew-solid-charts: ECharts wrappers
+└── cli/                    # create-ew-solid-ui: project scaffold
 examples/                   # local examples page (pnpm dev)
 docs/                       # documentation site + Playground (pnpm docs:dev)
 scripts/                    # build-css.mjs / vendor-color-picker-css.mjs / release.mjs
