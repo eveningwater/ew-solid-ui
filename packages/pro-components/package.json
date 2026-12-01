@@ -40,6 +40,7 @@
   },
   "devDependencies": {
     "esbuild-plugin-solid": "^0.6.0",
+    "ew-solid-ui": "workspace:*",
     "solid-js": "^1.9.5",
     "tsup": "^8.3.5",
     "typescript": "~5.7.2"
