@@ -65,9 +65,16 @@ jobs:
             version=$(node -p "require('./$dir/package.json').version")
             if npm view "$name@$version" version >/dev/null 2>&1; then
               echo "skip $name@$version (already published)"
-            else
-              echo "publishing $name@$version"
-              (cd "$dir" && pnpm publish --access public --no-git-checks)
+              return
+            fi
+            echo "publishing $name@$version"
+            # 推 tag 与发布 Release 会各触发一次，后到的一次可能 409，确认已发布即视为成功
+            if ! (cd "$dir" && pnpm publish --access public --no-git-checks); then
+              if npm view "$name@$version" version >/dev/null 2>&1; then
+                echo "$name@$version already published by the other run, continue"
+              else
+                exit 1
+              fi
             fi
           }
 
