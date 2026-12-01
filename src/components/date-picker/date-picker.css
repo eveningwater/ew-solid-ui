@@ -22,12 +22,9 @@
   min-width: 0;
 }
 
-.ew-date-picker__trigger--clearable {
-  padding-right: 34px;
-}
-
-.ew-date-picker__trigger,
-.ew-time-picker__trigger {
+/* 触发器现在是 Button（vendor 类 ewcp-button），用双类选择器压过按钮基类 */
+.ew-date-picker__trigger.ewcp-button,
+.ew-time-picker__trigger.ewcp-button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -47,26 +44,41 @@
     box-shadow 0.15s;
 }
 
-.ew-date-picker__trigger:hover:not(:disabled),
-.ew-time-picker__trigger:hover:not(:disabled) {
-  border-color: var(--ew-accent);
+/* 按钮内容槽撑满，让图标靠左、值占满剩余宽度 */
+.ew-date-picker__trigger .ew-btn__content,
+.ew-time-picker__trigger .ew-btn__content {
+  flex: 1;
+  min-width: 0;
+  gap: 8px;
 }
 
-.ew-date-picker__trigger--open,
-.ew-time-picker__trigger--open {
+.ew-date-picker__trigger--clearable.ewcp-button {
+  padding-right: 34px;
+}
+
+.ew-date-picker__trigger.ewcp-button:hover:not(:disabled),
+.ew-time-picker__trigger.ewcp-button:hover:not(:disabled) {
+  border-color: var(--ew-accent);
+  background: var(--ew-card);
+  color: var(--ew-ink);
+}
+
+.ew-date-picker__trigger--open.ewcp-button,
+.ew-time-picker__trigger--open.ewcp-button {
   border-color: var(--ew-accent);
   box-shadow: 0 0 0 2px var(--ew-accent-soft);
 }
 
-.ew-date-picker__trigger:disabled,
-.ew-time-picker__trigger:disabled {
+.ew-date-picker__trigger.ewcp-button:disabled,
+.ew-time-picker__trigger.ewcp-button:disabled {
   opacity: 0.55;
   background: var(--ew-fill);
+  color: var(--ew-muted);
   cursor: not-allowed;
 }
 
-.ew-date-picker__trigger--placeholder,
-.ew-time-picker__trigger--placeholder {
+.ew-date-picker__trigger--placeholder.ewcp-button,
+.ew-time-picker__trigger--placeholder.ewcp-button {
   color: var(--ew-muted);
 }
 

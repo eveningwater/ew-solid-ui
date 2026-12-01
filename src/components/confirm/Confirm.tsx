@@ -1,6 +1,8 @@
 import { Show, createSignal, onCleanup, onMount, type JSX } from 'solid-js'
 import { isString } from '@ew-color-picker/utils'
 import { useLocale } from '../../locale'
+import { devWarn } from '../../utils/logger'
+import { canUseDOM } from '../../utils/dom'
 import { Button } from '../button'
 import { Icon } from '../icon'
 import { Modal } from '../modal'
@@ -46,10 +48,12 @@ function settle(ok: boolean) {
  * 需要在应用根节点挂载一次 <ConfirmHost />。
  */
 export function confirmDialog(input: ConfirmOptions | string): Promise<boolean> {
+  // 服务端没有宿主，直接按「取消」返回，避免 Promise 永远 pending 把渲染挂死
+  if (!canUseDOM) return Promise.resolve(false)
   // 未挂载宿主时直接提示，避免 Promise 永远 pending、调用方无感知
   if (hostCount === 0 && !missingHostWarned) {
     missingHostWarned = true
-    console.warn('[ew-solid-ui] confirmDialog 需要先在应用根节点挂载 <ConfirmHost />')
+    devWarn('confirmDialog requires <ConfirmHost /> to be mounted at the app root')
   }
   // 同一时间只保留一个确认框：新调用会让上一个返回 false
   if (pending) settle(false)

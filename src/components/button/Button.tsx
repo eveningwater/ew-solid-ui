@@ -27,6 +27,8 @@ export interface ButtonProps {
   'aria-selected'?: boolean | 'true' | 'false'
   /** 关联的面板 id，用于 tab / option 等复合控件 */
   'aria-controls'?: string
+  /** 弹出层类型：用于下拉、日期面板等触发器 */
+  'aria-haspopup'?: 'dialog' | 'menu' | 'listbox' | 'grid' | 'tree' | boolean
   /** 元素 id，供 aria-labelledby 等反向关联 */
   id?: string
   /** roving tabindex 场景：标签页、树形开关等只有当前项可聚焦 */

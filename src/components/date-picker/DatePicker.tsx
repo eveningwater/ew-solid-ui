@@ -50,37 +50,23 @@ export function DatePicker(props: DatePickerProps) {
   return (
     <div ref={picker.setRootRef} class={cn('ew-date-picker', local.class)}>
       <div class="ew-date-picker__field">
-        {/* 复合触发器包含图标、值与清空位，不属于基础按钮，保留原生 button */}
-        <button
-          type="button"
-          class="ew-date-picker__trigger"
-          classList={{
+        {/* 触发器由 Button 组合图标、值与清空位，焦点与禁用行为跟基础按钮保持一致 */}
+        <Button
+          class={cn('ew-date-picker__trigger', {
             'ew-date-picker__trigger--open': picker.open(),
             'ew-date-picker__trigger--placeholder': !local.value,
             'ew-date-picker__trigger--clearable': local.clearable && !!local.value,
-          }}
+          })}
           disabled={local.disabled}
           aria-haspopup="dialog"
           aria-expanded={picker.open()}
           onClick={() => (picker.open() ? picker.closePanel() : picker.openPanel())}
         >
-          <svg
-            class="ew-date-picker__icon"
-            viewBox="0 0 24 24"
-            width="16"
-            height="16"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            aria-hidden="true"
-          >
-            <rect x="3" y="5" width="18" height="16" rx="2" />
-            <path d="M16 3v4M8 3v4M3 10h18" />
-          </svg>
+          <Icon name="calendar" size="sm" class="ew-date-picker__icon" />
           <span class="ew-date-picker__value">
             {local.value || local.placeholder || t.datePicker.placeholder}
           </span>
-        </button>
+        </Button>
         <Show when={local.clearable && local.value}>
           <Button
             variant="ghost"
@@ -298,36 +284,22 @@ export function TimePicker(props: TimePickerProps) {
 
   return (
     <div ref={setRootRef} class={cn('ew-time-picker', local.class)}>
-      {/* 复合触发器包含图标与值，不属于基础按钮，保留原生 button */}
-      <button
-        type="button"
-        class="ew-time-picker__trigger"
-        classList={{
+      {/* 触发器由 Button 组合图标与值，焦点与禁用行为跟基础按钮保持一致 */}
+      <Button
+        class={cn('ew-time-picker__trigger', {
           'ew-time-picker__trigger--open': open(),
           'ew-time-picker__trigger--placeholder': !local.value,
-        }}
+        })}
         disabled={local.disabled}
         aria-haspopup="dialog"
         aria-expanded={open()}
         onClick={() => (open() ? setOpen(false) : openPanel())}
       >
-        <svg
-          class="ew-date-picker__icon"
-          viewBox="0 0 24 24"
-          width="16"
-          height="16"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          aria-hidden="true"
-        >
-          <circle cx="12" cy="12" r="9" />
-          <path d="M12 7v5l3 2" />
-        </svg>
+        <Icon name="clock" size="sm" class="ew-date-picker__icon" />
         <span class="ew-date-picker__value">
           {local.value || local.placeholder || t.timePicker.placeholder}
         </span>
-      </button>
+      </Button>
 
       <Show when={open()}>
         <div class="ew-time-picker__panel" data-ew-popover>

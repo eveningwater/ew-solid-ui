@@ -5,6 +5,7 @@ import { Button } from '../button'
 import { Icon, type IconName } from '../icon'
 import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
+import { devWarn } from '../../utils/logger'
 
 export type NotificationType = 'info' | 'success' | 'warning' | 'error'
 
@@ -42,7 +43,7 @@ const remove = (id: string) => setItems(list => list.filter(item => item.id !== 
 export const notification = {
   open(config: NotificationConfig): string {
     if (hostCount === 0 && isBrowser) {
-      console.warn('[ew-solid-ui] <Notifications /> 未挂载，通知不会显示')
+      devWarn('<Notifications /> is not mounted, notifications will be dropped')
     }
     const id = config.key ?? `notification-${++sequence}`
     setItems(list => [...list.filter(item => item.id !== id), { ...config, id }])

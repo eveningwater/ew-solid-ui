@@ -1,4 +1,5 @@
 export { cn, type ClassValue } from './cn'
+export { logger, devWarn } from './logger'
 export { copyText } from './clipboard'
 export {
   normalizeHex,
