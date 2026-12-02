@@ -61,6 +61,9 @@ jobs:
           mkdir -p docs-dist/examples docs-dist/admin
           cp -R examples-dist/. docs-dist/examples/
           cp -R admin-dist/. docs-dist/admin/
+          # GitHub Pages 的深层链接回退：刷新 /admin/xxx 时返回后台入口，交给 history 路由
+          # GitHub Pages deep-link fallback: serve the admin entry on refresh, then let the router take over
+          cp admin-dist/index.html docs-dist/404.html
 
       - uses: actions/configure-pages@v5
 

@@ -59,6 +59,17 @@ import 'ew-solid-bits/styles.css'
 import 'ew-solid-charts/styles.css'
 import 'ew-solid-ui-admin/styles.css'
 
+/**
+ * GitHub Pages 把 docs-dist/404.html 当作所有未知路径的响应，后台入口也复制了一份过去，
+ * 用来兜住 /admin/xxx 的刷新。若当前路径不在后台基路径下，说明是文档站的 404，直接跳回文档站。
+ * GitHub Pages serves docs-dist/404.html for unknown paths (the admin entry is copied there) so
+ * /admin/xxx survives a refresh; paths outside the admin base are docs 404s, so go back to the docs.
+ */
+const ADMIN_BASE = import.meta.env.BASE_URL
+if (typeof window !== 'undefined' && !window.location.pathname.startsWith(ADMIN_BASE)) {
+  window.location.replace(ADMIN_BASE.replace(/admin\/?$/, ''))
+}
+
 type Lang = 'zh' | 'en'
 
 interface User {
