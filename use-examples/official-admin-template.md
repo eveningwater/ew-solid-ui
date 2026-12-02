@@ -7,6 +7,7 @@ author: eveningwater
 authorUrl: https://github.com/eveningwater
 site: https://eveningwater.github.io/ew-solid-ui/admin/
 repo: https://github.com/eveningwater/ew-solid-ui
+screenshot: images/official-admin-template.webp
 tags: [admin, pro, charts]
 components: [ProLayout, ProTable, ProForm, ProDutyRoster]
 date: 2026-12-02

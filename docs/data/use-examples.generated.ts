@@ -35,6 +35,7 @@ export const useExamples: UseExample[] = [
     "authorUrl": "https://github.com/eveningwater",
     "site": "https://eveningwater.github.io/ew-solid-ui/admin/",
     "repo": "https://github.com/eveningwater/ew-solid-ui",
+    "screenshot": "use-examples/images/official-admin-template.webp",
     "tags": [
       "admin",
       "pro",
