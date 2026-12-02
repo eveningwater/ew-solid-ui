@@ -23,18 +23,28 @@ const workDir = mkdtempSync(join(tmpdir(), 'ew-ui-smoke-'))
 const run = (command, args, cwd = workDir) =>
   execFileSync(command, args, { cwd, stdio: 'inherit' })
 
-const sleep = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms)
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 
-/** npm 发布后短时间可能查不到，轮询等待 / the registry may lag right after publish */
-const waitForRegistry = (name, version) => {
-  for (let attempt = 1; attempt <= 30; attempt += 1) {
+/**
+ * npm 现在可能返回“正在处理，几分钟后才可用”，所以要轮询 registry 而不是查一次。
+ * npm may answer "package is being processed"; poll the registry instead of failing fast.
+ */
+const waitForRegistry = async (name, version) => {
+  const url = `https://registry.npmjs.org/${name.replace('/', '%2f')}/${version}`
+  for (let attempt = 1; attempt <= 120; attempt += 1) {
     try {
-      execFileSync('npm', ['view', `${name}@${version}`, 'version'], { stdio: 'pipe' })
-      return
+      const response = await fetch(url, { headers: { 'cache-control': 'no-cache' } })
+      if (response.ok) return
     } catch {
-      if (attempt === 30) throw new Error(`${name}@${version} 在 npm 上不存在 / not found on npm`)
-      sleep(2000)
+      // 网络抖动继续重试 / retry on transient network errors
     }
+    if (attempt === 120) {
+      throw new Error(`${name}@${version} 在 npm 上不存在 / not found on npm after 10 minutes`)
+    }
+    if (attempt % 12 === 0) {
+      console.log(`waiting for ${name}@${version} (${attempt * 5}s, npm may still be processing)`)
+    }
+    await sleep(5000)
   }
 }
 
@@ -63,8 +73,8 @@ try {
     uiSpec = pack(rootDir, uiPkg)
     proSpec = pack(join(rootDir, 'packages/pro-components'), proPkg)
   } else {
-    waitForRegistry(uiPkg.name, uiPkg.version)
-    waitForRegistry(proPkg.name, proPkg.version)
+    await waitForRegistry(uiPkg.name, uiPkg.version)
+    await waitForRegistry(proPkg.name, proPkg.version)
     uiSpec = `${uiPkg.name}@${uiPkg.version}`
     proSpec = `${proPkg.name}@${proPkg.version}`
   }
