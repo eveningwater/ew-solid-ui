@@ -7,7 +7,7 @@ author: your-github-name
 authorUrl: https://github.com/your-github-name
 site: https://your-project.com
 repo: https://github.com/you/your-project
-screenshot: https://your-project.com/cover.png
+screenshot: images/cover.png
 tags: [admin, pro]
 components: [ProTable, ProForm]
 date: 2026-12-02

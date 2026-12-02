@@ -53,11 +53,28 @@ featured: false
 | `author` | ✅ | GitHub 用户名或昵称 |
 | `authorUrl` |  | 作者主页链接 |
 | `site` / `repo` | 至少一个 | 在线地址 / 源码地址，必须是 http(s) |
-| `screenshot` |  | 封面截图，建议 16:9、宽度 ≥ 800px |
+| `screenshot` |  | 封面截图，建议 16:9、宽度 ≥ 800px；可填 http(s) 链接或 `images/` 下的相对路径 |
 | `tags` |  | 标签，用于筛选，写成 `[admin, pro]` 或逗号分隔 |
 | `components` |  | 用到的组件，会展示在详情里 |
 | `date` | ✅ | `YYYY-MM-DD`，用于排序 |
 | `featured` |  | `true` 时置顶 |
+
+## 图片 / Images
+
+图片统一放在 `use-examples/images/`，Markdown 里用相对路径即可：
+
+```yaml
+screenshot: images/cover.png
+```
+
+```md
+![三味书屋](images/sanwei-study.png)
+```
+
+- 支持 `images/x.png`、`./images/x.png`，构建时会复制到 `docs/public/use-examples/images/`
+  并改写成正确的站点相对路径
+- 不要写 `/use-examples/...`，也不要在案例里引用仓库外的本地绝对路径
+- 图片不存在、或 `screenshot` 既不是 http(s) 也不是 `images/` 相对路径时，构建会直接失败
 
 ## 本地校验 / Validate locally
 

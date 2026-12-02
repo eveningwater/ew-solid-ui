@@ -7,13 +7,15 @@
  *   node scripts/build-use-examples.mjs --check  # 只校验，不写文件
  * 输出 / Output: docs/data/use-examples.generated.ts
  */
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { marked } from 'marked'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const examplesDir = join(root, 'use-examples')
+const imagesDir = join(examplesDir, 'images')
+const publicImagesDir = join(root, 'docs/public/use-examples/images')
 const outFile = join(root, 'docs/data/use-examples.generated.ts')
 const checkOnly = process.argv.includes('--check')
 
@@ -21,6 +23,13 @@ const errors = []
 const fail = (file, message) => errors.push(`${file}: ${message}`)
 const escapeHtml = value =>
   String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+/** 允许 images/foo.png、./images/foo.png、/images/foo.png，统一落到 use-examples/images/ 下 */
+const isLocalImage = value => /^\.?\/?images\//.test(String(value))
+const stripImagePrefix = value => String(value).replace(/^\.?\//, '')
+const normalizeLocalImage = value => `use-examples/${stripImagePrefix(value)}`
+const localImagePath = value => join(examplesDir, stripImagePrefix(value))
+const hasLocalImage = value => isLocalImage(value) && existsSync(localImagePath(value))
 
 // 案例来自公开 issue / PR，渲染时禁掉原始 HTML，避免把 onerror 之类的注入带进官网
 // Cases are merged from public issues / PRs; raw HTML is escaped so nothing executable ships.
@@ -31,8 +40,9 @@ renderer.link = token => {
   return `<a href="${escapeHtml(token.href)}" target="_blank" rel="noreferrer"${title}>${token.text}</a>`
 }
 renderer.image = token => {
+  const src = isLocalImage(token.href) ? normalizeLocalImage(token.href) : token.href
   const title = token.title ? ` title="${escapeHtml(token.title)}"` : ''
-  return `<img src="${escapeHtml(token.href)}" alt="${escapeHtml(token.text)}" loading="lazy"${title}>`
+  return `<img src="${escapeHtml(src)}" alt="${escapeHtml(token.text)}" loading="lazy"${title}>`
 }
 
 const isUrl = value => /^https?:\/\/\S+$/i.test(value)
@@ -102,9 +112,23 @@ for (const file of files) {
     if (!meta[key] || typeof meta[key] !== 'string') fail(file, `缺少 ${key}`)
   }
   if (!meta.site && !meta.repo) fail(file, 'site 与 repo 至少填写一个')
-  for (const key of ['site', 'repo', 'screenshot', 'authorUrl']) {
+  for (const key of ['site', 'repo', 'authorUrl']) {
     if (meta[key] && (typeof meta[key] !== 'string' || !isUrl(meta[key]))) {
       fail(file, `${key} 必须是 http(s) 链接`)
+    }
+  }
+  if (meta.screenshot) {
+    if (isLocalImage(meta.screenshot)) {
+      if (!hasLocalImage(meta.screenshot)) {
+        fail(file, `screenshot 指向的图片不存在：${meta.screenshot}`)
+      }
+    } else if (typeof meta.screenshot !== 'string' || !isUrl(meta.screenshot)) {
+      fail(file, 'screenshot 必须是 http(s) 链接，或 images/ 下的相对路径')
+    }
+  }
+  for (const match of body.matchAll(/!\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
+    if (isLocalImage(match[1]) && !hasLocalImage(match[1])) {
+      fail(file, `正文图片不存在：${match[1]}`)
     }
   }
   if (meta.date && (typeof meta.date !== 'string' || !isDate(meta.date))) {
@@ -121,7 +145,9 @@ for (const file of files) {
     authorUrl: typeof meta.authorUrl === 'string' ? meta.authorUrl : undefined,
     site: typeof meta.site === 'string' ? meta.site : undefined,
     repo: typeof meta.repo === 'string' ? meta.repo : undefined,
-    screenshot: typeof meta.screenshot === 'string' ? meta.screenshot : undefined,
+    screenshot: typeof meta.screenshot === 'string'
+      ? (isLocalImage(meta.screenshot) ? normalizeLocalImage(meta.screenshot) : meta.screenshot)
+      : undefined,
     tags: Array.isArray(meta.tags) ? meta.tags : [],
     components: Array.isArray(meta.components) ? meta.components : [],
     date: meta.date ?? '',
@@ -141,6 +167,14 @@ if (errors.length) {
   console.error('use-examples 校验失败：')
   for (const line of errors) console.error(`- ${line}`)
   process.exit(1)
+}
+
+// 图片随文档站一起发布：use-examples/images → docs/public/use-examples/images
+// 生成产物不提交，构建时重新复制 / Generated copy, recreated on every build.
+if (!checkOnly && existsSync(imagesDir)) {
+  rmSync(publicImagesDir, { recursive: true, force: true })
+  mkdirSync(dirname(publicImagesDir), { recursive: true })
+  cpSync(imagesDir, publicImagesDir, { recursive: true })
 }
 
 const output = `/* eslint-disable */
