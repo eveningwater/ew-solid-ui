@@ -1,12 +1,17 @@
 /* ===== Form / FormItem ===== */
 
 .ew-form {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-form-color: var(--ew-ink);
+  --ew-form-font-size: var(--ew-font-size);
+  --ew-form-label-color: var(--ew-ink-soft);
+
   display: flex;
   flex-direction: column;
   gap: var(--ew-space-4);
   font-family: inherit;
-  font-size: var(--ew-font-size);
-  color: var(--ew-ink);
+  font-size: var(--ew-form-font-size);
+  color: var(--ew-form-color);
 }
 
 .ew-form--inline {
@@ -36,8 +41,8 @@
 .ew-form-item__label {
   flex-shrink: 0;
   padding-top: 6px;
-  color: var(--ew-ink-soft);
-  font-size: var(--ew-font-size);
+  color: var(--ew-form-label-color);
+  font-size: var(--ew-form-font-size);
   line-height: 1.4;
   text-align: right;
 }

@@ -7,6 +7,7 @@ import {
   CodeBlock,
   EWImage,
   Icon,
+  InputField,
   Link,
   Markdown,
   Paragraph,
@@ -16,9 +17,11 @@ import {
   Tooltip,
   brandIconPaths,
   iconPaths,
+  illustrationPaths,
   type BadgeTone,
   type ChipOption,
   type IconName,
+  type IllustrationName,
 } from 'ew-solid-ui'
 import type { DocEntry } from '../types'
 import { useDocT } from '../demo-i18n'
@@ -103,9 +106,41 @@ function ButtonDemo() {
   )
 }
 
+function ButtonPlainDemo() {
+  const t = useDocT()
+  const [active, setActive] = createSignal('week')
+  const options = () => [
+    { value: 'day', label: t('Day', '日') },
+    { value: 'week', label: t('Week', '周') },
+    { value: 'month', label: t('Month', '月') },
+  ]
+
+  return (
+    <div class="doc-row">
+      <For each={options()}>
+        {option => (
+          <Button
+            variant="plain"
+            class={`doc-plain-btn${active() === option.value ? ' doc-plain-btn--active' : ''}`}
+            onClick={() => setActive(option.value)}
+          >
+            {option.label}
+          </Button>
+        )}
+      </For>
+    </div>
+  )
+}
+
 /* ---------------- Icon ---------------- */
 
-const ICON_NAMES = [...Object.keys(iconPaths), ...Object.keys(brandIconPaths)] as IconName[]
+/** progress-ring 是 100 网格的图形原语，供 Progress 内部使用，不列入图标总览 */
+const INTERNAL_ICONS = ['progress-ring']
+
+const ICON_NAMES = [
+  ...Object.keys(iconPaths).filter(name => !INTERNAL_ICONS.includes(name)),
+  ...Object.keys(brandIconPaths),
+] as IconName[]
 
 /** 0.0.5 新增的图标：图标墙上打版本角标，新增图标时同步维护 */
 const ICONS_ADDED_IN_005 = new Set<string>([
@@ -159,7 +194,12 @@ function IconDemo() {
   const t = useDocT()
   return (
     <div class="doc-col">
-      <div class="doc-note">{t('Badge 0.0.5 marks icons added in this release.', '带 0.0.5 角标的为本次新增图标。')}</div>
+      <div class="doc-note">
+        {t(
+          'Badge 0.0.5 marks icons added in that release; illustrations (0.0.7) are listed in the Illustration icons example below.',
+          '带 0.0.5 角标的是 0.0.5 新增图标；插画（0.0.7 新增）见下方「插画图标」示例。',
+        )}
+      </div>
       <div class="doc-icon-grid">
         <For each={ICON_NAMES}>
           {name => (
@@ -239,6 +279,33 @@ function IconSpinA11yDemo() {
         {t(
           'spin rotates the icon at a constant speed; ariaLabel becomes the accessible name, without it the icon is hidden from screen readers.',
           'spin 让图标匀速旋转；传 ariaLabel 会作为可访问名称，不传时对读屏隐藏。',
+        )}
+      </div>
+    </div>
+  )
+}
+
+function IconIllustrationDemo() {
+  const t = useDocT()
+  return (
+    <div class="doc-col">
+      <div class="doc-illustration-row">
+        <For each={Object.keys(illustrationPaths) as IllustrationName[]}>
+          {name => (
+            <div class="doc-illustration">
+              <Icon name={name} viewBox="0 0 960 260" style={{ height: '56px', width: 'auto' }} />
+              <div class="doc-illustration__meta">
+                <span class="doc-illustration__badge">0.0.7</span>
+                <code>{name}</code>
+              </div>
+            </div>
+          )}
+        </For>
+      </div>
+      <div class="doc-note">
+        {t(
+          'Illustrations added in 0.0.7 are wide multi-shape graphics with their own viewBox; they live in illustrationPaths and are not part of the 24×24 icon set.',
+          '0.0.7 新增的插画是宽幅多图形，使用独立 viewBox，存放在 illustrationPaths 中，不计入 24×24 图标名。',
         )}
       </div>
     </div>
@@ -666,13 +733,15 @@ function TooltipDelayDemo() {
           <Button variant="ghost">offset</Button>
         </Tooltip>
         <Tooltip content={t('Appears on focus', '聚焦时出现')} trigger="focus">
-          <Button variant="ghost">{t('focus trigger', 'focus 触发')}</Button>
+          <div style={{ width: '180px' }}>
+            <InputField placeholder={t('Focus me', '聚焦我')} />
+          </div>
         </Tooltip>
       </div>
       <div class="doc-note">
         {t(
-          'showAfter / hideAfter control hover delays and offset adjusts the gap between the popper and the trigger.',
-          'showAfter / hideAfter 控制悬停延迟，offset 调整浮层与触发元素的间距。',
+          'showAfter / hideAfter control hover delays and offset adjusts the gap between the popper and the trigger; trigger="focus" works on any focusable child such as an input.',
+          'showAfter / hideAfter 控制悬停延迟，offset 调整浮层与触发元素的间距；trigger="focus" 对输入框等任意可聚焦子元素都生效。',
         )}
       </div>
     </div>
@@ -693,15 +762,53 @@ function TooltipControlledDemo() {
         >
           <Button>{t('Click to trigger', '点击触发')}</Button>
         </Tooltip>
-        <Button variant="ghost" onClick={() => setOpen(!open())}>
-          {open() ? t('Collapse tooltip', '收起提示') : t('Expand tooltip', '展开提示')}
+        <Button variant="ghost" onClick={() => setOpen(true)}>
+          {t('Expand tooltip', '展开提示')}
+        </Button>
+        <Button variant="ghost" onClick={() => setOpen(false)}>
+          {t('Collapse tooltip', '收起提示')}
         </Button>
         <StatusBadge label={open() ? 'open' : 'closed'} tone={open() ? 'success' : 'muted'} />
       </div>
       <div class="doc-note">
         {t(
-          'Passing visible makes it controlled: interaction is only reported through onVisibleChange and the consumer owns the state.',
-          '传入 visible 后进入受控模式，交互只通过 onVisibleChange 通知，显示状态由使用方维护。',
+          'Passing visible makes it controlled: interaction is only reported through onVisibleChange and the consumer owns the state. Keep expand and collapse as separate actions, because clicking outside already emits false before your own click handler runs.',
+          '传入 visible 后进入受控模式，交互只通过 onVisibleChange 通知，显示状态由使用方维护。展开与收起请拆成两个动作：点击浮层外部时厂商会先回调 false，再执行你自己的点击逻辑，用取反会互相抵消。',
+        )}
+      </div>
+    </div>
+  )
+}
+
+function TooltipOptionsDemo() {
+  const t = useDocT()
+  return (
+    <div class="doc-col">
+      <div class="doc-row">
+        <Tooltip
+          content={t(
+            'This popper is capped at 200px through options.popperStyle, so the sentence wraps.',
+            '这个浮层通过 options.popperStyle 限制到 200px，所以文案会换行。',
+          )}
+          options={{ appendTo: 'body', popperStyle: { maxWidth: '200px', padding: '10px 14px' } }}
+        >
+          <Button variant="ghost">{t('Custom popper style', '自定义浮层样式')}</Button>
+        </Tooltip>
+        <Tooltip
+          content={t(
+            'Closes itself 1.5s after opening through options.autoClose',
+            '通过 options.autoClose 在打开 1.5 秒后自动关闭',
+          )}
+          trigger="click"
+          options={{ autoClose: 1500 }}
+        >
+          <Button variant="ghost">{t('Auto close in 1.5s', '1.5 秒自动关闭')}</Button>
+        </Tooltip>
+      </div>
+      <div class="doc-note">
+        {t(
+          'options is forwarded to @ew-color-picker/tooltip, so popperStyle / appendTo / triggerKeys / arrowOffset / autoClose / fallbackPlacements / ariaLabel and friends all work; target, prefix and content stay owned by this component.',
+          'options 原样透传给 @ew-color-picker/tooltip：popperStyle / appendTo / triggerKeys / arrowOffset / autoClose / fallbackPlacements / ariaLabel 等都能用；target、prefix 与 content 仍由本组件接管。',
         )}
       </div>
     </div>
@@ -749,6 +856,100 @@ function CodeBlockCollapsibleDemo() {
           'collapsible 打开后可折叠，maxHeight 决定收起时的高度，defaultExpanded 控制初始展开状态。',
         )}
       </div>
+    </div>
+  )
+}
+
+function CodeBlockBatchDemo() {
+  const t = useDocT()
+  // 每个代码块各自独立，只有顶部按钮才批量写入
+  // Each block keeps its own state; only the header button writes all of them
+  const [openMap, setOpenMap] = createSignal<Record<number, boolean>>({})
+  const snippets = [
+    { en: 'First block', zh: '第一段', code: FOLD_SNIPPET },
+    { en: 'Second block', zh: '第二段', code: FOLD_SNIPPET },
+  ]
+  const allOpen = () => snippets.every((_, index) => openMap()[index] === true)
+  const toggleAll = () => {
+    const next = !allOpen()
+    setOpenMap(Object.fromEntries(snippets.map((_, index) => [index, next])))
+  }
+  return (
+    <div class="doc-col">
+      <div class="doc-row" style={{ 'justify-content': 'flex-end' }}>
+        <Button
+          size="sm"
+          variant="ghost"
+          aria-expanded={allOpen()}
+          onClick={toggleAll}
+        >
+          <Icon name={allOpen() ? 'chevron-up' : 'chevron-down'} size="sm" />
+          {allOpen() ? t('Collapse all', '全部收起') : t('Expand all', '全部展开')}
+        </Button>
+      </div>
+      <For each={snippets}>
+        {(item, index) => (
+          <CodeBlock
+            language="ts"
+            title={t(item.en, item.zh)}
+            code={item.code}
+            collapsible
+            open={openMap()[index()] === true}
+            onOpenChange={value =>
+              setOpenMap(map => ({ ...map, [index()]: value }))
+            }
+          />
+        )}
+      </For>
+      <div class="doc-note">
+        {t(
+          'Each block keeps its own open state, so its own toggle only affects itself; the button above writes every index at once to expand or collapse all of them.',
+          '每个代码块各自维护展开状态，单独点自己的「展开代码」只影响自己；上方按钮一次性写入所有索引，才会全部展开或收起。',
+        )}
+      </div>
+    </div>
+  )
+}
+
+function CodeBlockHideDemo() {
+  const t = useDocT()
+  const [visible, setVisible] = createSignal(true)
+  return (
+    <div class="doc-col">
+      <div class="doc-row" style={{ 'justify-content': 'flex-end' }}>
+        <Button
+          size="sm"
+          variant="ghost"
+          aria-pressed={!visible()}
+          onClick={() => setVisible(value => !value)}
+        >
+          <Icon name={visible() ? 'eye-off' : 'code'} size="sm" />
+          {visible() ? t('Hide code', '隐藏代码') : t('Show code', '显示代码')}
+        </Button>
+      </div>
+      <div class="doc-preview">
+        <div class="doc-preview__label">{t('Preview', '示例')}</div>
+        <Button variant="primary" size="sm">
+          {t('Save', '保存')}
+        </Button>
+      </div>
+      <Show when={visible()}>
+        <CodeBlock
+          language="tsx"
+          title="TSX"
+          code={`import { Button } from 'ew-solid-ui'
+
+<Button variant="primary" size="sm">Save</Button>`}
+        />
+      </Show>
+      <Show when={!visible()}>
+        <div class="doc-note">
+          {t(
+            'The code block is unmounted, not just collapsed — header, copy button and toggle all disappear with no empty placeholder left behind. This is how the Hide code button in the docs header works.',
+            '代码块是整个卸载而不是折叠，连头部、复制按钮一起消失，不会留下空白占位；文档站标题右侧的「隐藏代码」就是这个做法。',
+          )}
+        </div>
+      </Show>
     </div>
   )
 }
@@ -1058,15 +1259,28 @@ const types = ['default', 'secondary', 'success', 'warning', 'danger'] as const
 </Button>
 <Button variant="ghost" block disabled>Guest mode (unavailable)</Button>`,
       },
+      {
+        title: { zh: '极简变体（plain）', en: 'Plain variant' },
+        desc: {
+          zh: 'plain 直出原生 button，不含 vendor 实例、宿主与内容包裹层，外观完全由自定义类接管；日历格、标签、触发器这类高频或高度定制的按钮用它。',
+          en: 'plain renders a bare native button — no vendor instance, host or content wrapper — leaving the look to your own classes. Use it for grid cells, tags and triggers.',
+        },
+        demo: () => <ButtonPlainDemo />,
+        code: `import { Button } from 'ew-solid-ui'
+
+<Button variant="plain" class="my-cell">Day</Button>
+<Button variant="plain" class="my-cell my-cell--active">Week</Button>
+<Button variant="plain" class="my-cell">Month</Button>`,
+      },
     ],
     props: [
       {
         name: 'variant',
-        type: "'default' | 'primary' | 'danger' | 'ghost' | 'link' | 'text'",
+        type: "'default' | 'primary' | 'danger' | 'ghost' | 'link' | 'text' | 'plain'",
         default: "'default'",
         desc: {
-          zh: '视觉变体；text 无边框无背景，用于列表项与内联触发器',
-          en: 'Visual variant; text has no border or background, for list rows and inline triggers',
+          zh: '视觉变体；text 无边框无背景，用于列表项与内联触发器；plain 直出原生元素，只保留基础交互底座',
+          en: 'Visual variant; text has no border or background for list rows and inline triggers; plain renders a bare native element with only the base interaction layer',
         },
       },
       {
@@ -1101,8 +1315,8 @@ const types = ['default', 'secondary', 'success', 'warning', 'danger'] as const
     group: 'basic',
     name: { zh: 'Icon 图标', en: 'Icon' },
     desc: {
-      zh: '内置 24×24 描边图标与 GitHub / Gitee / GitCode 品牌图标，颜色跟随 currentColor，零运行时依赖；带 0.0.5 角标的是本版本新增，可按名字从 iconPaths / brandIconPaths 取路径自定义。',
-      en: 'Bundled 24×24 stroke icons plus GitHub / Gitee / GitCode brand marks. Color follows currentColor with zero runtime deps; icons tagged 0.0.5 are new in this release. iconPaths and brandIconPaths expose raw paths for custom use.',
+      zh: '内置 24×24 描边图标与 GitHub / Gitee / GitCode 品牌图标，颜色跟随 currentColor，零运行时依赖；带 0.0.5 角标的是 0.0.5 新增，插画图标为 0.0.7 新增，可按名字从 iconPaths / brandIconPaths / illustrationPaths 取路径自定义。',
+      en: 'Bundled 24×24 stroke icons plus GitHub / Gitee / GitCode brand marks. Color follows currentColor with zero runtime deps; icons tagged 0.0.5 are new in that release, illustration icons are new in 0.0.7. iconPaths, brandIconPaths and illustrationPaths expose raw paths for custom use.',
     },
     demo: () => <IconDemo />,
     code: `import { Icon, iconPaths, brandIconPaths } from 'ew-solid-ui'
@@ -1155,12 +1369,30 @@ const sizes = ['xs', 'sm', 'md', 'lg'] as const
 <Icon name="chevron-right" strokeWidth={2.5} ariaLabel="Expand" />
 <Icon name="close" size="sm" />`,
       },
+      {
+        title: { zh: '插画图标（0.0.7 新增）', en: 'Illustration icons (new in 0.0.7)' },
+        desc: {
+          zh: '插画是宽幅多图形，用 viewBox 指定原视口，尺寸交给 style / class；它们放在 illustrationPaths 里，不占用 24×24 图标名。',
+          en: 'Illustrations are wide multi-shape graphics: pass viewBox for their native viewport and size them with style / class. They live in illustrationPaths, separate from the 24×24 icon names.',
+        },
+        demo: () => <IconIllustrationDemo />,
+        code: `import { Icon, illustrationPaths } from 'ew-solid-ui'
+
+<Icon
+  name="console-illustration"
+  viewBox="0 0 960 260"
+  style={{ height: '56px', width: 'auto' }}
+/>
+
+// Illustration names are the keys of illustrationPaths
+Object.keys(illustrationPaths)`,
+      },
     ],
     props: [
       {
         name: 'name',
         type: 'IconName',
-        desc: { zh: '图标名，见 iconPaths 与 brandIconPaths 的键', en: 'Icon name, keys of iconPaths / brandIconPaths' },
+        desc: { zh: '图标名，见 iconPaths、brandIconPaths 与 illustrationPaths 的键', en: 'Icon name, keys of iconPaths / brandIconPaths / illustrationPaths' },
       },
       {
         name: 'size',
@@ -1172,6 +1404,27 @@ const sizes = ['xs', 'sm', 'md', 'lg'] as const
         name: 'color',
         type: 'string',
         desc: { zh: '颜色，默认继承 currentColor', en: 'Color, inherits currentColor by default' },
+      },
+      {
+        name: 'spin',
+        type: 'boolean',
+        default: 'false',
+        desc: { zh: '匀速旋转，用于加载态', en: 'Rotates continuously for loading states' },
+      },
+      {
+        name: 'strokeWidth',
+        type: 'number',
+        default: '1.75',
+        desc: { zh: '描边宽度，品牌图标不支持', en: 'Stroke width; not applied to brand icons' },
+      },
+      {
+        name: 'viewBox',
+        type: 'string',
+        default: "'0 0 24 24'",
+        desc: {
+          zh: '0.0.7 新增：覆盖默认视口，用于插画这类非 24×24 图形；尺寸由 style / class 控制',
+          en: 'New in 0.0.7. Overrides the default viewBox for non 24×24 graphics such as illustrations; size them with style / class',
+        },
       },
       {
         name: 'ariaLabel',
@@ -1345,7 +1598,10 @@ const rows = [
 <EWImage src={list[1]} previewImgs={list} previewIndex={1} />
 <EWImage src="/broken.jpg" fallback="/placeholder.png" />
 <EWImage src="/cover.jpg" preview={false} />
-<EWImage width={160} height={100} placeholderText="No image" />`,
+<EWImage width={160} height={100} placeholderText="No image" />
+
+// Plain: a bare <img> — no container, skeleton, fallback or preview
+<EWImage src="/cover.jpg" plain width={160} height={100} onError={event => console.log(event)} />`,
     demos: [
       {
         title: { zh: '填充模式', en: 'object-fit modes' },
@@ -1384,6 +1640,14 @@ const fits = ['cover', 'contain', 'fill', 'none', 'scale-down'] as const
       { name: 'src', type: 'string', desc: { zh: '图片地址', en: 'Image URL' } },
       { name: 'fallback', type: 'string', desc: { zh: '加载失败兜底图', en: 'Fallback URL' } },
       {
+        name: 'onError',
+        type: '(event: Event) => void',
+        desc: {
+          zh: '加载失败回调；极简模式下同样生效，便于业务自己接管兜底',
+          en: 'Fired when loading fails; also works in plain mode so callers can handle the fallback',
+        },
+      },
+      {
         name: 'fit',
         type: "'cover' | 'contain' | 'fill' | 'none' | 'scale-down'",
         default: "'cover'",
@@ -1400,6 +1664,15 @@ const fits = ['cover', 'contain', 'fill', 'none', 'scale-down'] as const
         type: 'boolean',
         default: 'true',
         desc: { zh: '点击打开大图预览，传 false 关闭', en: 'Click to preview; pass false to disable' },
+      },
+      {
+        name: 'plain',
+        type: 'boolean',
+        default: 'false',
+        desc: {
+          zh: '极简形态：直出原生 img，不带容器、骨架、兜底与预览',
+          en: 'Plain mode: renders a bare img without container, skeleton, fallback or preview',
+        },
       },
       {
         name: 'previewSrc',
@@ -1495,6 +1768,10 @@ const ratios = [
       en: 'Powered by @ew-color-picker/tooltip: auto positioning and flipping, four triggers, show/hide delays, themed with library tokens.',
     },
     demo: () => <TooltipDemo />,
+    more: {
+      href: 'https://eveningwater.github.io/ew-color-picker/',
+      label: { zh: '更多 API（@ew-color-picker/tooltip）', en: 'More API (@ew-color-picker/tooltip)' },
+    },
     code: `import { Button, Icon, Tooltip } from 'ew-solid-ui'
 
 <Tooltip content="Top tooltip">
@@ -1517,7 +1794,7 @@ const ratios = [
           en: 'showAfter/hideAfter tune hover delays, effect switches light/dark, offset adjusts spacing and showArrow hides the arrow.',
         },
         demo: () => <TooltipDelayDemo />,
-        code: `import { Button, Tooltip } from 'ew-solid-ui'
+        code: `import { Button, InputField, Tooltip } from 'ew-solid-ui'
 
 <Tooltip content="Appears instantly" showAfter={0}>
   <Button>No delay</Button>
@@ -1532,7 +1809,7 @@ const ratios = [
   <Button variant="ghost">offset</Button>
 </Tooltip>
 <Tooltip content="Appears on focus" trigger="focus">
-  <Button variant="ghost">focus trigger</Button>
+  <InputField placeholder="Focus me" />
 </Tooltip>`,
       },
       {
@@ -1550,15 +1827,44 @@ const [open, setOpen] = createSignal(false)
 <Tooltip content="Controlled tooltip" trigger="click" visible={open()} onVisibleChange={setOpen}>
   <Button>Click to trigger</Button>
 </Tooltip>
-<Button variant="ghost" onClick={() => setOpen(!open())}>
-  {open() ? 'Collapse tooltip' : 'Expand tooltip'}
-</Button>
+
+// Outside clicks also report false, so avoid a toggle that negates the reported state
+<Button variant="ghost" onClick={() => setOpen(true)}>Expand tooltip</Button>
+<Button variant="ghost" onClick={() => setOpen(false)}>Collapse tooltip</Button>
 <StatusBadge label={open() ? 'open' : 'closed'} tone={open() ? 'success' : 'muted'} />`,
+      },
+      {
+        title: { zh: '透传底层选项', en: 'Forward vendor options' },
+        desc: {
+          zh: 'options 会原样透传给 @ew-color-picker/tooltip，popperStyle / appendTo / triggerKeys / arrowOffset / autoClose / fallbackPlacements 等都能直接用；target、prefix 与 content 由组件接管。',
+          en: 'options is forwarded as-is to @ew-color-picker/tooltip, so popperStyle, appendTo, triggerKeys, arrowOffset, autoClose, fallbackPlacements and more just work; target, prefix and content stay owned by this component.',
+        },
+        demo: () => <TooltipOptionsDemo />,
+        code: `import { Button, Tooltip } from 'ew-solid-ui'
+
+<Tooltip
+  content="This popper is capped at 200px through options.popperStyle"
+  options={{ appendTo: 'body', popperStyle: { maxWidth: '200px', padding: '10px 14px' } }}
+>
+  <Button variant="ghost">Custom popper style</Button>
+</Tooltip>
+
+<Tooltip content="Closes itself after 1.5s" trigger="click" options={{ autoClose: 1500 }}>
+  <Button variant="ghost">Auto close in 1.5s</Button>
+</Tooltip>`,
       },
     ],
     props: [
       { name: 'content', type: 'string | number | HTMLElement | JSX.Element | () => JSX.Element', desc: { zh: '提示内容：文本、HTML 字符串、DOM 节点或 JSX', en: 'Tooltip content: text, HTML string, DOM node or JSX' } },
       { name: 'children', type: 'JSX.Element', desc: { zh: '触发元素', en: 'Trigger element' } },
+      {
+        name: 'options',
+        type: 'Partial<TooltipOptions>',
+        desc: {
+          zh: '透传给 @ew-color-picker/tooltip 的其余选项（如 popperStyle / appendTo / teleported / triggerKeys / arrowOffset / autoClose / fallbackPlacements / persistent / ariaLabel / attrs / onShow / onHide），变化时同步到实例',
+          en: 'Extra options forwarded to @ew-color-picker/tooltip (popperStyle, appendTo, teleported, triggerKeys, arrowOffset, autoClose, fallbackPlacements, persistent, ariaLabel, attrs, onShow, onHide…), synced to the instance on change',
+        },
+      },
       {
         name: 'placement',
         type: "'top' | 'bottom' | 'left' | 'right' | ...",
@@ -1575,7 +1881,7 @@ const [open, setOpen] = createSignal(false)
         name: 'trigger',
         type: "'hover' | 'click' | 'focus' | 'contextmenu'",
         default: "'hover'",
-        desc: { zh: '触发方式', en: 'Trigger' },
+        desc: { zh: '触发方式；focus 跟随子元素（输入框、按钮等任意可聚焦节点）的焦点', en: 'Trigger mode; focus follows the focus of any focusable child such as an input or button' },
       },
       {
         name: 'visible',
@@ -1617,8 +1923,8 @@ const [open, setOpen] = createSignal(false)
       {
         title: { zh: '折叠长代码', en: 'Collapsible code' },
         desc: {
-          zh: 'collapsible 打开折叠开关，maxHeight 决定收起时高度，defaultExpanded 控制初始展开状态。',
-          en: 'collapsible enables the fold toggle; maxHeight sets the collapsed height and defaultExpanded the initial state.',
+          zh: 'collapsible 打开折叠开关，maxHeight 决定收起时高度，defaultExpanded 控制初始展开状态；传 open + onOpenChange 可以完全受控（文档站标题右侧的「全部展开 / 全部收起」就是这样实现的）。',
+          en: 'collapsible enables the fold toggle, maxHeight sets the collapsed height and defaultExpanded the initial state; pass open + onOpenChange for full control (this is how the expand-all / collapse-all button next to the page title works).',
         },
         demo: () => <CodeBlockCollapsibleDemo />,
         code: `import { CodeBlock } from 'ew-solid-ui'
@@ -1630,7 +1936,67 @@ const [open, setOpen] = createSignal(false)
   collapsible
   maxHeight={150}
   defaultExpanded={false}
+/>
+
+// Controlled: expand or collapse every block from a single button
+<CodeBlock
+  code={source}
+  collapsible
+  open={open()}
+  onOpenChange={setOpen}
 />`,
+      },
+      {
+        title: { zh: '批量展开与收起', en: 'Expand and collapse in batches' },
+        desc: {
+          zh: '每个代码块用自己的 index 维护展开状态，点它自己的「展开代码」只影响自己；上方按钮一次性写入所有 index，才会全部展开或收起。展开时会先量出真实高度再过渡 max-height，所以是平滑滑动。',
+          en: 'Every block keys its state by index, so its own toggle only affects itself; the button above writes all indexes at once to expand or collapse everything. The real content height is measured before transitioning max-height, so the fold glides.',
+        },
+        demo: () => <CodeBlockBatchDemo />,
+        code: `import { For, createSignal } from 'solid-js'
+import { Button, CodeBlock, Icon } from 'ew-solid-ui'
+
+const [openMap, setOpenMap] = createSignal({})
+const allOpen = () => snippets.every((_, index) => openMap()[index])
+const toggleAll = () =>
+  setOpenMap(Object.fromEntries(snippets.map((_, index) => [index, !allOpen()])))
+
+<Button size="sm" variant="ghost" onClick={toggleAll}>
+  <Icon name={allOpen() ? 'chevron-up' : 'chevron-down'} size="sm" />
+  {allOpen() ? 'Collapse all' : 'Expand all'}
+</Button>
+
+<For each={snippets}>
+  {(item, index) => (
+    <CodeBlock
+      code={item.code}
+      collapsible
+      open={openMap()[index()] === true}
+      onOpenChange={value => setOpenMap(map => ({ ...map, [index()]: value }))}
+    />
+  )}
+</For>`,
+      },
+      {
+        title: { zh: '隐藏 / 显示代码', en: 'Hide and show code' },
+        desc: {
+          zh: '想只看效果不看源码时，用一个信号配合 Show 把代码块整个卸载即可，不会留下空白占位；文档站标题右侧的「隐藏代码」就是这样实现的。',
+          en: 'To read the demo without the source, toggle a signal and let Show unmount the code block entirely — no empty placeholder is left. This is how the Hide code button in the docs header works.',
+        },
+        demo: () => <CodeBlockHideDemo />,
+        code: `import { Show, createSignal } from 'solid-js'
+import { Button, CodeBlock, Icon } from 'ew-solid-ui'
+
+const [visible, setVisible] = createSignal(true)
+
+<Button size="sm" variant="ghost" onClick={() => setVisible(value => !value)}>
+  <Icon name={visible() ? 'eye-off' : 'code'} size="sm" />
+  {visible() ? 'Hide code' : 'Show code'}
+</Button>
+
+<Show when={visible()}>
+  <CodeBlock language="tsx" code={source} />
+</Show>`,
       },
       {
         title: { zh: '按需语言与关闭复制', en: 'Languages and copy toggle' },
@@ -1690,6 +2056,19 @@ const [open, setOpen] = createSignal(false)
         type: 'boolean',
         default: 'false',
         desc: { zh: '折叠状态下是否默认展开', en: 'Whether collapsed mode starts expanded' },
+      },
+      {
+        name: 'open',
+        type: 'boolean',
+        desc: {
+          zh: '受控的展开状态，配合 onOpenChange 可实现「全部展开 / 收起」',
+          en: 'Controlled expanded state; pair with onOpenChange for expand-all / collapse-all',
+        },
+      },
+      {
+        name: 'onOpenChange',
+        type: '(open: boolean) => void',
+        desc: { zh: '展开状态变化回调', en: 'Called whenever the expanded state changes' },
       },
       {
         name: 'maxHeight',

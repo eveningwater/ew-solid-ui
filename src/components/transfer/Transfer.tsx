@@ -25,7 +25,7 @@ export interface TransferProps {
   class?: string
 }
 
-/** 穿梭框：左右列表 + 勾选移动 + 搜索，复选与按钮均复用基础组件 */
+/** 穿梭框：左右列表 + 勾选移动 + 搜索，复选与按钮均复用基础组件 / Transfer: two lists with checkbox-driven moves and search; checkboxes and buttons reuse the base components */
 export function Transfer(props: TransferProps) {
   const t = useLocale()
   const [local] = splitProps(props, [

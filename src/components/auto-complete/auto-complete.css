@@ -1,6 +1,16 @@
-/* ===== AutoComplete ===== */
+/* ===== AutoComplete（自动补全 / AutoComplete） ===== */
 
 .ew-auto-complete {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-auto-complete-panel-padding: 4px;
+  --ew-auto-complete-panel-border: var(--ew-line);
+  --ew-auto-complete-panel-radius: var(--ew-radius-md);
+  --ew-auto-complete-panel-bg: var(--ew-card);
+  --ew-auto-complete-option-color: var(--ew-ink);
+  --ew-auto-complete-option-font-size: var(--ew-font-size);
+  --ew-auto-complete-option-radius: var(--ew-radius-sm);
+  --ew-auto-complete-option-padding-x: 10px;
+
   position: relative;
   width: 100%;
   min-width: 0;
@@ -14,11 +24,11 @@
   left: 0;
   z-index: var(--ew-z-popover);
   max-height: 240px;
-  padding: 4px;
+  padding: var(--ew-auto-complete-panel-padding);
   overflow-y: auto;
-  border: 1px solid var(--ew-line);
-  border-radius: var(--ew-radius-md);
-  background: var(--ew-card);
+  border: 1px solid var(--ew-auto-complete-panel-border);
+  border-radius: var(--ew-auto-complete-panel-radius);
+  background: var(--ew-auto-complete-panel-bg);
   box-shadow: var(--ew-shadow-lg);
 }
 
@@ -29,17 +39,18 @@
 }
 
 /* 候选项复用 Button（variant="text"），这里把按钮外观收敛成整行选项 */
+/* Options reuse Button (variant="text"); here the button look is flattened into a full-width row */
 .ewcp-button.ew-auto-complete__option {
   display: flex;
   justify-content: flex-start;
   width: 100%;
   height: auto;
-  padding: 7px 10px;
+  padding: 7px var(--ew-auto-complete-option-padding-x);
   border: 0;
-  border-radius: var(--ew-radius-sm);
+  border-radius: var(--ew-auto-complete-option-radius);
   background: transparent;
-  color: var(--ew-ink);
-  font-size: var(--ew-font-size);
+  color: var(--ew-auto-complete-option-color);
+  font-size: var(--ew-auto-complete-option-font-size);
   line-height: normal;
   white-space: normal;
   text-align: left;

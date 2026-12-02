@@ -1,8 +1,12 @@
 /* ===== Statistic ===== */
 
 .ew-statistic {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-statistic-color: var(--ew-ink);
+  --ew-statistic-value-font-size: var(--ew-font-size-2xl);
+
   font-family: inherit;
-  color: var(--ew-ink);
+  color: var(--ew-statistic-color);
 }
 
 .ew-statistic__title {
@@ -15,8 +19,8 @@
   display: flex;
   align-items: baseline;
   gap: 2px;
-  color: var(--ew-ink);
-  font-size: var(--ew-font-size-2xl);
+  color: var(--ew-statistic-color);
+  font-size: var(--ew-statistic-value-font-size);
   font-weight: var(--ew-font-weight-semibold);
   line-height: 1.3;
   font-variant-numeric: tabular-nums;

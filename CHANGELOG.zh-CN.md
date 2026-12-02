@@ -3,6 +3,113 @@
 本项目的所有重要变更都记录在这里，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)，
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.0.7] - 2026-12-02
+
+### 新增
+
+- `Masonry` 对齐 antd：`items` / `itemRender`、响应式 `columns` 与 `gutter`（含 `[水平, 垂直]`）、
+  `fresh` 持续测量子项尺寸、`onLayoutChange` 回写列号、`classNames` / `styles` 语义插槽
+- `Tag` 对齐 antd v6：预设色 / 状态色 / 自定义色的 `color`、`variant`（filled / solid / outlined）、
+  `icon`、`href`、`disabled`、对象式 `closable`，以及 `Tag.CheckableTagGroup`
+- `Button` 新增 `plain` 变体：直出原生 `button` / `a`，不引入 vendor 实例与包裹层，
+  外观完全交给业务类，适合日历格、标签、触发器
+- `Anchor` 新增 `linkAs="button"`：复用 `Button` 的 link 变体，跳转逻辑不变
+- `Icon` 支持多图形节点（`rect` / `line` / `circle` / `polyline` / `g`）与 `viewBox`，
+  并注册 `console-illustration` 插画
+- `EWImage` 新增 `plain` 极简形态与 `onError` 回调；`Avatar` 的图片改用极简模式 + 失败兜底
+- `ColorPicker` 新增 `options`，透传 `ew-color-picker` 的其余构造选项（`panelMode` / `panelPlacement` /
+  `hueDirection` / `appendTo` / `boundary` 等），底层支持的选项都可直接用
+- `Select` 新增 `vendorOptions`，`NumberInput` 与 `InputField` 新增 `options`，把
+  `@ew-color-picker/select` / `input-number` / `input` 的其余构造选项原样透传
+  （`clearable` / `tooltip` / `appendTo` / `name` / `formatter` / `parser` / `stringMode` /
+  `onEnter` 等）；受控项与回调仍由组件接管
+- `toast.success / error / info / warning` 与 `pushToast` 新增 `options` 参数，透传 `ew-message`
+  选项（`duration` / `position` / `offset` / `gap` / `maxCount` / `zIndex` / `showClose` /
+  `showTypeIcon` / `html` 等）；`<Toasts options>` 可设置全局默认值，第三参数仍兼容旧的
+  `duration` 数字写法
+- `VideoPlayer` 补 `blobVideoType`（`fetchAsBlob` 时的 MIME 类型），
+  `ew-video-player-pro` 的构造选项至此全部暴露；`AudioPlayer` 的底层选项本来已全覆盖
+- `Tooltip` 新增 `options`，透传 `@ew-color-picker/tooltip` 的其余选项（`popperStyle` / `appendTo` /
+  `teleported` / `triggerKeys` / `arrowOffset` / `autoClose` / `fallbackPlacements` / `ariaLabel` /
+  `onShow` / `onHide` 等），变化时同步到实例
+- headless 新增 `useStorage`（基于 `ew-responsive-store`），从 `ew-solid-ui/headless` 直接引入
+- 新增设计令牌：`--ew-font-size-2xs` / `-md`、`--ew-radius-2xs` / `-xs`、
+  `--ew-duration-fast/base/slow`、`--ew-ease`、`--ew-hover-bg` / `-active-bg` / `-selected-bg` /
+  `-disabled-bg` / `-disabled-color`、语义别名 `--ew-text-color*` / `--ew-surface` /
+  `--ew-border-color`，以及深色媒体面 `--ew-on-dark`
+- 83 个组件的 CSS 在根选择器声明 `--ew-<组件>-<属性>` 局部变量（共 454 个），
+  支持单组件级别的主题覆写
+- `CodeBlock` 新增受控 `open` / `onOpenChange`，可以用一个按钮批量展开或收起多个代码块
+
+### 变更
+
+- 组件 CSS 的字号 / 圆角 / 颜色字面量全部改为引用令牌，视觉结果保持不变；第三方变量
+  （`--btn-*`、`--select-*`、`--checkbox-*` 等）保留原名，仅把值指回令牌
+- `Bubble` 的加载态改用 `Spin variant="dots"`，删除自定义点动画
+- `Tag` 彩色 solid 文案色改为 `--ew-tag-on-color`；`Drawer` / `Tour` 遮罩统一到 `--ew-mask`
+- 组件注释全部补齐英文并保持中英并存（85 个 CSS + 89 个 TSX）
+- `CodeBlock` 折叠改为 `max-height` 过渡 + 渐变遮罩淡出，展开 / 收起不再瞬间跳变，
+  并遵循 `prefers-reduced-motion`
+- `Collapse` 面板改用 `grid-template-rows` 0fr → 1fr 过渡并配合透明度渐显，箭头旋转同步走时长令牌；
+  面板改为常驻 DOM 以播放收起动画，收起时加 `inert` + `aria-hidden`
+
+### 修复
+
+- `ColorPicker` 拖拽点投影、`Progress` 条纹、`Spin` 遮罩等硬编码颜色改为令牌，
+  深色主题下不再出现割裂的高亮
+- `Icon` 传自定义 `viewBox` 时按原始宽高比输出尺寸，宽幅插画不再被当成正方形，
+  首页插画高度恢复到改造前
+- `ColorPicker` 输入区样式误作用在 `.ewcp-select` 外层容器（多出一圈描边背景），
+  改为作用在 `.ewcp-select__trigger`；插值下拉补不透明纸面并在展开时抬高层级，
+  选项悬浮 / 选中态改用状态令牌
+- `Bubble` / `BubbleList` 的 JSX 内容（`content={<Text>…</Text>}`）被当成空字符串丢弃，
+  只渲染出一个空描边气泡，修正为非字符串内容原样渲染
+- `Tooltip` 的 `trigger="focus"` 失效：厂商把 focus / blur 绑在宿主 `span` 上而焦点事件不冒泡，
+  子元素（输入框、按钮）获得焦点时收不到通知；改为用 `focusin` / `focusout` 代理成宿主上的
+  focus / blur，示例也改成输入框演示
+
+### 文档
+
+- `Tooltip` 受控示例拆成「展开提示 / 收起提示」两个独立动作：点击浮层外部时厂商会先回调
+  `onVisibleChange(false)`，原先用取反会让两次写入互相抵消，看起来像按钮点不动
+- `Field` / `Select` / `NumberInput` / `Tooltip` / `Toast` 各补一个「透传底层选项」示例与 `options`
+  （`Select` 为 `vendorOptions`）API 行，并在标题右侧加上「更多 API」跳转到
+  ew-color-picker / ew-message 文档站
+- `Headless` 指南的 `useStorage` 与 `AudioPlayer` / `VideoPlayer` 补「更多 API」跳转
+  （ew-responsive-store / ew-audio-player / ew-video-player-pro）；`useStorage` 的 options
+  已完整转发，无需额外透传
+- 新增「设计变量」页：自动从 CSS 注释块提取 77 个全局令牌与 83 个组件的变量表（454 个），
+  支持按变量名、组件、选择器与说明搜索
+- 组件页标题右侧新增两个按钮：「隐藏 / 显示代码」整体卸载示例代码；「全部展开 / 全部收起」
+  一次控制当前组件所有代码块的展开状态
+- `CodeBlock` 新增「批量展开与收起」示例：每个代码块按 index 独立控制，批量按钮一次性写入所有
+- `CodeBlock` 新增「隐藏 / 显示代码」示例，演示用 `Show` 整体卸载代码块、不留空白占位
+- 新增 `docs/public/llms.txt`：面向 AI 编码助手的索引，包含安装、Solid 写法约定、
+  三层主题覆写、headless、SSR 与全部组件 id 及文档链接
+- 新增 `scripts/build-variables.mjs`，`docs:dev` / `docs:build` 前置生成
+  `docs/data/variables.generated.ts`，避免文档与 CSS 漂移
+- 主题页补充「设计令牌与组件变量」三层覆写示例（全局 / 单组件 / 作用域）
+- `EWImage` 补 `plain` / `onError` 的用法与 API；`Icon` 补 `viewBox` / `strokeWidth` / `spin`
+  与插画用法
+- `Masonry`、`Tag`、`Anchor`、`Button`、`SliderPro` 的示例与 props 同步更新
+- `Tag` 补齐 antd 对应示例：动态添加和删除（数组 + 输入框回车）、不可移除标签（`onClose`
+  里 `preventDefault`）、添加与删除动画（Web Animations API，零依赖，尊重减少动效）
+
+### 验证提示
+
+- 需要人工验证（有可见或行为变化）：
+  - 组件变量化：抽查 `Card` / `Field` / `Tag` / `Table` / `Modal` / `DatePicker` 的间距、字号、
+    圆角与改造前是否一致（设计上应像素级不变）
+  - `Masonry`：响应式列数、`gutter` 双值写法、动态增删与 `onLayoutChange` 回写
+  - `Tag`：filled / solid / outlined × 预设色 / 状态色 / 自定义色，以及 `disabled`、`href`、`closable`
+  - `Button` `plain`、`Anchor` `linkAs`、`SliderPro` 的交互与键盘行为
+  - `Icon` 插画 `viewBox`、`EWImage` `plain` / `onError`、`Avatar` 加载失败兜底
+  - 文档站「设计变量」页的搜索与表格，以及 `docs:dev` / `docs:build` 的生成流程
+- 无需验证（无行为变化）：
+  - 组件注释补齐英文（仅注释改动）
+  - `docs/data/variables.generated.ts`（构建产物，由脚本重新生成）
+  - 本更新日志文件
+
 ## [0.0.6] - 2026-12-02
 
 ### 新增

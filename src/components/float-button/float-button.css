@@ -1,6 +1,11 @@
-/* ===== FloatButton（悬浮按钮） ===== */
+/* ===== FloatButton（悬浮按钮） / Float button ===== */
 
 .ew-float-button {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-float-button-size: 44px;
+  --ew-float-button-radius-circle: var(--ew-radius-full);
+  --ew-float-button-radius-square: var(--ew-radius-md);
+
   position: fixed;
   z-index: var(--ew-z-popover);
   display: inline-flex;
@@ -9,16 +14,16 @@
 
 .ew-float-button__btn--circle,
 .ew-float-button__btn--square {
-  width: 44px;
-  height: 44px;
+  width: var(--ew-float-button-size);
+  height: var(--ew-float-button-size);
   padding: 0;
   box-shadow: var(--ew-shadow-lg);
 }
 
 .ew-float-button__btn--circle {
-  border-radius: var(--ew-radius-full);
+  border-radius: var(--ew-float-button-radius-circle);
 }
 
 .ew-float-button__btn--square {
-  border-radius: var(--ew-radius-md);
+  border-radius: var(--ew-float-button-radius-square);
 }

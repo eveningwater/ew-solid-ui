@@ -5,14 +5,14 @@ export type FormValues = Record<string, unknown>
 
 export interface FormRule {
   required?: boolean
-  /** 数字比较大小；字符串比较长度 */
+  /** 数字比较大小；字符串比较长度 / Numbers compare by value; strings compare by length */
   min?: number
   max?: number
   pattern?: RegExp
   type?: 'string' | 'number' | 'email' | 'url'
   validator?: (value: unknown, values: FormValues) => string | void | Promise<string | void>
   message?: string
-  /** 何时触发该规则，默认 blur */
+  /** 何时触发该规则，默认 blur / When this rule runs; defaults to blur */
   trigger?: 'input' | 'blur' | 'change'
 }
 
@@ -89,7 +89,9 @@ async function runRules(
 
 /**
  * 表单状态与校验：值 / 错误 / 字段绑定 / 整体校验 / 重置 / 提交。
+ * Form state and validation: values, errors, field bindings, whole-form validation, reset and submit.
  * 与 DOM 解耦，可独立测试；Form 组件只负责布局与提交拦截。
+ * Decoupled from the DOM and independently testable; the Form component only handles layout and submit interception.
  */
 export function createForm(config: FormConfig = {}): FormInstance {
   const initialValues: FormValues = { ...(config.initialValues ?? {}) }

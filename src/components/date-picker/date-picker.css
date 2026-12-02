@@ -2,12 +2,21 @@
 
 .ew-date-picker,
 .ew-time-picker {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-date-picker-bg: var(--ew-card);
+  --ew-date-picker-border: var(--ew-line);
+  --ew-date-picker-radius: var(--ew-radius-sm);
+  --ew-date-picker-height: var(--ew-control-md);
+  --ew-date-picker-padding-x: 12px;
+  --ew-date-picker-font-size: var(--ew-font-size);
+  --ew-date-picker-color: var(--ew-ink);
+
   position: relative;
   display: inline-flex;
   width: 100%;
   min-width: 0;
   font-family: inherit;
-  font-size: var(--ew-font-size);
+  font-size: var(--ew-date-picker-font-size);
 }
 
 .ew-date-picker__field {
@@ -22,21 +31,21 @@
   min-width: 0;
 }
 
-/* 触发器现在是 Button（vendor 类 ewcp-button），用双类选择器压过按钮基类 */
+/* 触发器现在是 Button（vendor 类 ewcp-button），用双类选择器压过按钮基类 / Triggers are now Buttons (vendor class ewcp-button); double-class selectors override the button base */
 .ew-date-picker__trigger.ewcp-button,
 .ew-time-picker__trigger.ewcp-button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   width: 100%;
-  height: var(--ew-control-md);
-  padding: 0 12px;
-  border: 1px solid var(--ew-line);
-  border-radius: var(--ew-radius-sm);
-  background: var(--ew-card);
-  color: var(--ew-ink);
+  height: var(--ew-date-picker-height);
+  padding: 0 var(--ew-date-picker-padding-x);
+  border: 1px solid var(--ew-date-picker-border);
+  border-radius: var(--ew-date-picker-radius);
+  background: var(--ew-date-picker-bg);
+  color: var(--ew-date-picker-color);
   font-family: inherit;
-  font-size: var(--ew-font-size);
+  font-size: var(--ew-date-picker-font-size);
   text-align: left;
   cursor: pointer;
   transition:
@@ -44,7 +53,7 @@
     box-shadow 0.15s;
 }
 
-/* 按钮内容槽撑满，让图标靠左、值占满剩余宽度 */
+/* 按钮内容槽撑满，让图标靠左、值占满剩余宽度 / The button content slot fills up so the icon sits left and the value takes the remaining width */
 .ew-date-picker__trigger .ew-btn__content,
 .ew-time-picker__trigger .ew-btn__content {
   flex: 1;
@@ -118,7 +127,7 @@
   color: var(--ew-ink);
 }
 
-/* ---------- 日历面板 ---------- */
+/* ---------- 日历面板 / Calendar panel ---------- */
 
 .ew-date-picker__panel {
   position: absolute;
@@ -184,7 +193,7 @@
 
 .ew-date-picker__back-arrow {
   color: var(--ew-accent);
-  font-size: 16px;
+  font-size: var(--ew-font-size-lg);
   line-height: 1;
 }
 
@@ -199,7 +208,7 @@
   border-radius: 50%;
   background: transparent;
   color: var(--ew-ink);
-  font-size: 16px;
+  font-size: var(--ew-font-size-lg);
   line-height: 1;
   cursor: pointer;
   transition:
@@ -212,7 +221,7 @@
   color: var(--ew-accent-strong);
 }
 
-/* 年份面板 */
+/* 年份面板 / Year panel */
 .ew-date-picker__years {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -227,7 +236,7 @@
   background: transparent;
   color: var(--ew-ink);
   font-family: inherit;
-  font-size: 13px;
+  font-size: var(--ew-font-size-sm);
   cursor: pointer;
   transition:
     background 0.15s,
@@ -249,7 +258,7 @@
   font-weight: 600;
 }
 
-/* 日期网格 */
+/* 日期网格 / Day grid */
 .ew-date-picker__weekdays {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
@@ -260,7 +269,7 @@
 .ew-date-picker__weekdays span {
   padding: 4px 0;
   color: var(--ew-muted);
-  font-size: 12px;
+  font-size: var(--ew-font-size-xs);
   font-weight: 500;
   text-align: center;
 }
@@ -282,7 +291,7 @@
   background: transparent;
   color: var(--ew-ink);
   font-family: inherit;
-  font-size: 13px;
+  font-size: var(--ew-font-size-sm);
   cursor: pointer;
   transition:
     background 0.15s,
@@ -351,7 +360,7 @@
   background: transparent;
   color: var(--ew-ink);
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--ew-font-size-xs);
   cursor: pointer;
   transition:
     background 0.15s,
@@ -374,7 +383,7 @@
   background: var(--ew-accent-strong);
 }
 
-/* ---------- 时间面板 ---------- */
+/* ---------- 时间面板 / Time panel ---------- */
 
 .ew-time-picker__panel {
   position: absolute;
@@ -400,7 +409,7 @@
 .ew-time-picker__col-title {
   padding: 2px 0 4px;
   color: var(--ew-muted);
-  font-size: 12px;
+  font-size: var(--ew-font-size-xs);
   font-weight: 500;
   text-align: center;
 }
@@ -420,7 +429,7 @@
 }
 
 .ew-time-picker__scroller::-webkit-scrollbar-thumb {
-  border-radius: 3px;
+  border-radius: var(--ew-radius-xs);
   background: var(--ew-line-strong);
 }
 
@@ -431,7 +440,7 @@
   background: transparent;
   color: var(--ew-ink);
   font-family: inherit;
-  font-size: 13px;
+  font-size: var(--ew-font-size-sm);
   cursor: pointer;
   transition:
     background 0.15s,
@@ -478,7 +487,7 @@
   font-weight: 700;
 }
 
-/* ---------- DateRangePicker ---------- */
+/* ---------- DateRangePicker（日期范围 / date range） ---------- */
 
 .ew-date-range-picker__panel {
   width: 280px;
@@ -487,7 +496,7 @@
 .ew-date-range-picker__hint {
   align-self: center;
   color: var(--ew-muted);
-  font-size: 12px;
+  font-size: var(--ew-font-size-xs);
 }
 
 .ew-date-picker__cell.ew-date-range-picker__cell--in-range,
@@ -504,7 +513,7 @@
   font-weight: 600;
 }
 
-/* ---------- TimeRangePicker ---------- */
+/* ---------- TimeRangePicker（时间范围 / time range） ---------- */
 
 .ew-time-picker__panel.ew-time-range-picker__panel {
   flex-direction: column;
@@ -528,7 +537,7 @@
 .ew-time-range-picker__caption {
   margin: 0 0 4px;
   color: var(--ew-accent-strong);
-  font-size: 12px;
+  font-size: var(--ew-font-size-xs);
   font-weight: 600;
   text-align: center;
 }
@@ -538,7 +547,7 @@
   gap: 2px;
 }
 
-/* ---------- DateTimeRangePicker ---------- */
+/* ---------- DateTimeRangePicker（日期时间范围 / datetime range） ---------- */
 
 .ew-datetime-range-picker {
   display: flex;

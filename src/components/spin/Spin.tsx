@@ -1,24 +1,59 @@
 import { Show, splitProps, type JSX } from 'solid-js'
+import { isNumber, isString } from '@ew-color-picker/utils'
 import { cn } from '../../utils/cn'
 
+export type SpinVariant = 'spinner' | 'dots'
+
 export interface SpinProps {
-  /** 是否加载中，默认 true；包裹内容时作为遮罩 */
+  /** 是否加载中，默认 true；包裹内容时作为遮罩 / Whether loading, defaults to true; acts as a mask when wrapping content */
   spinning?: boolean
-  size?: 'sm' | 'md' | 'lg'
+  size?: 'sm' | 'md' | 'lg' | number
+  /** 指示器形态：spinner 环形（默认）| dots 三点打字动画 / Indicator form: spinner ring (default) or dots typing animation */
+  variant?: SpinVariant
   tip?: string
+  /** 没有可见文字时提供可访问名称 / Accessible name when no visible text is present */
+  ariaLabel?: string
   class?: string
   children?: JSX.Element
 }
 
-/** 加载中：独立指示器，或包裹内容时的半透明遮罩 */
+/** 加载中：独立指示器，或包裹内容时的半透明遮罩 / Loading: a standalone indicator, or a translucent mask when wrapping content */
 export function Spin(props: SpinProps) {
-  const [local] = splitProps(props, ['spinning', 'size', 'tip', 'class', 'children'])
+  const [local] = splitProps(props, [
+    'spinning',
+    'size',
+    'variant',
+    'tip',
+    'ariaLabel',
+    'class',
+    'children',
+  ])
   const spinning = () => local.spinning !== false
-  const sizeClass = () => (local.size && local.size !== 'md' ? `ew-spin--${local.size}` : undefined)
+  const sizeClass = () =>
+    isString(local.size) && local.size !== 'md' ? `ew-spin--${local.size}` : undefined
+  // 数字尺寸用于开关、徽标等内嵌场景，线宽随尺寸收窄，避免小圆环被边框糊住 / Numeric sizes serve inline cases like switches and badges; the border narrows with size so small rings stay crisp
+  const sizeStyle = () =>
+    isNumber(local.size)
+      ? {
+          width: `${local.size}px`,
+          height: `${local.size}px`,
+          'border-width': `${Math.max(1.5, local.size / 12)}px`,
+        }
+      : undefined
+  const dots = () => local.variant === 'dots'
 
   const indicator = (
-    <div class={cn('ew-spin', sizeClass())} role="status" aria-live="polite">
-      <span class="ew-spin__indicator" />
+    <div
+      class={cn('ew-spin', dots() && 'ew-spin--dots', sizeClass())}
+      role="status"
+      aria-live="polite"
+      aria-label={local.ariaLabel}
+    >
+      <Show when={dots()} fallback={<span class="ew-spin__indicator" style={sizeStyle()} />}>
+        <span class="ew-spin__dot" />
+        <span class="ew-spin__dot" />
+        <span class="ew-spin__dot" />
+      </Show>
       <Show when={local.tip}>
         <span class="ew-spin__tip">{local.tip}</span>
       </Show>

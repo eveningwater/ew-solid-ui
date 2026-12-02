@@ -16,14 +16,16 @@ export interface MenuProps {
   selectedKey?: string
   defaultSelectedKey?: string
   onSelect?: (key: string) => void
-  /** vertical / inline 支持子菜单展开；horizontal 仅渲染顶层 */
+  /** vertical / inline 支持子菜单展开；horizontal 仅渲染顶层 / vertical and inline expand submenus; horizontal renders the top level only */
   mode?: 'vertical' | 'horizontal' | 'inline'
   class?: string
 }
 
 /**
  * 菜单：role=menu / menuitem，vertical / inline 支持子菜单。
+ * Menu: role=menu / menuitem, with submenu support in vertical and inline modes.
  * 菜单项复用 Button（variant="text"），层级缩进通过 --ew-menu-indent 传给样式。
+ * Items reuse Button (variant="text"); nesting indent is passed to CSS via --ew-menu-indent.
  */
 export function Menu(props: MenuProps) {
   const [local] = splitProps(props, [

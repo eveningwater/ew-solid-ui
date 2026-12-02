@@ -1,6 +1,11 @@
 /* ===== Skeleton ===== */
 
 .ew-skeleton {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-skeleton-radius: var(--ew-radius-sm);
+  --ew-skeleton-fill: var(--ew-fill);
+  --ew-skeleton-fill-strong: var(--ew-fill-strong);
+
   display: flex;
   gap: var(--ew-space-3);
   width: 100%;
@@ -14,8 +19,8 @@
 
 .ew-skeleton__block {
   display: block;
-  border-radius: var(--ew-radius-sm);
-  background: linear-gradient(90deg, var(--ew-fill) 25%, var(--ew-fill-strong) 37%, var(--ew-fill) 63%);
+  border-radius: var(--ew-skeleton-radius);
+  background: linear-gradient(90deg, var(--ew-skeleton-fill) 25%, var(--ew-skeleton-fill-strong) 37%, var(--ew-skeleton-fill) 63%);
   background-size: 400% 100%;
 }
 
@@ -46,6 +51,20 @@
   margin-bottom: 0;
 }
 
+/* 单块形态：任意尺寸的矩形占位，与段落骨架共用同一套微光配方 / Single-block form: an arbitrary sized rectangle sharing the paragraph skeleton's shimmer recipe */
+.ew-skeleton--block {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--ew-skeleton-radius);
+  background: linear-gradient(90deg, var(--ew-skeleton-fill) 25%, var(--ew-skeleton-fill-strong) 37%, var(--ew-skeleton-fill) 63%);
+  background-size: 400% 100%;
+}
+
+.ew-skeleton--animated.ew-skeleton--block {
+  animation: ew-skeleton-shimmer 1.4s ease infinite;
+}
+
 @keyframes ew-skeleton-shimmer {
   from {
     background-position: 100% 50%;
@@ -56,7 +75,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ew-skeleton--animated .ew-skeleton__block {
+  .ew-skeleton--animated .ew-skeleton__block,
+  .ew-skeleton--animated.ew-skeleton--block {
     animation: none;
   }
 }

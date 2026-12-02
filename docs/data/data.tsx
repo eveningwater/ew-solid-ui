@@ -1,4 +1,4 @@
-import { For, Show, createMemo, createSignal } from 'solid-js'
+import { For, Show, createMemo, createSignal, onMount } from 'solid-js'
 import {
   Avatar,
   Button,
@@ -652,6 +652,9 @@ function TagDemo() {
           {t('Closable', '可关闭')}
         </Tag>
       </Show>
+      <Tag closable onClose={event => event.preventDefault()}>
+        {t('Unremovable', '不可移除')}
+      </Tag>
       <Tag checkable checked={checked()} onChange={setChecked}>
         {t('Checkable', '可选中')}
       </Tag>
@@ -661,11 +664,19 @@ function TagDemo() {
 
 function TagClosableDemo() {
   const t = useDocT()
-  const [tags, setTags] = createSignal([t('Prose', '散文'), t('Essays', '随笔'), t('Autumn', '秋天')])
+  const [tags, setTags] = createSignal([t('Tag 1', '标签 1'), t('Tag 2', '标签 2'), t('Tag 3', '标签 3')])
+  const [draft, setDraft] = createSignal('')
+
+  const add = () => {
+    const value = draft().trim()
+    if (!value) return
+    setTags(list => [...list, value])
+    setDraft('')
+  }
 
   return (
     <div class="doc-col">
-      <div class="doc-row">
+      <div class="doc-row" style={{ 'flex-wrap': 'wrap' }}>
         <For each={tags()}>
           {tag => (
             <Tag closable onClose={() => setTags(list => list.filter(item => item !== tag))}>
@@ -673,20 +684,114 @@ function TagClosableDemo() {
             </Tag>
           )}
         </For>
-        <Button
+      </div>
+      <div style={{ width: '200px' }}>
+        <InputField
+          full
           size="sm"
-          variant="ghost"
-          onClick={() =>
-            setTags(list => [...list, t('Tag ' + (list.length + 1), '标签 ' + (list.length + 1))])
-          }
-        >
-          {t('Add tag', '新增标签')}
-        </Button>
+          value={draft()}
+          placeholder={t('Type and press Enter', '输入后回车添加')}
+          onInput={setDraft}
+          onKeyDown={event => {
+            if (event.key === 'Enter') {
+              event.preventDefault()
+              add()
+            }
+          }}
+        />
       </div>
       <div class="doc-note">
         {t(
-          'Closing a tag removes the item from the data source and the list updates through the signal.',
-          '关闭标签时从数据源中移除对应项，列表随信号自动更新。',
+          'Tags are generated from an array: closing a tag removes that item, pressing Enter in the input appends a new one.',
+          '标签由数组生成：关闭某个标签即从数组中移除，输入框回车追加新标签。',
+        )}
+      </div>
+    </div>
+  )
+}
+
+/** 尊重 prefers-reduced-motion：系统开启减少动效时直接跳过动画 / Respect prefers-reduced-motion */
+const reduceMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+/** 进出场动画用 Web Animations API 实现，不引入动画依赖 / Enter & exit animations via the Web Animations API, no animation dependency */
+function AnimatedTag(props: { name: string; onRemove: () => void }) {
+  let el: HTMLSpanElement | undefined
+
+  onMount(() => {
+    if (reduceMotion()) return
+    el?.animate(
+      [
+        { opacity: 0, transform: 'scale(0.85)' },
+        { opacity: 1, transform: 'scale(1)' },
+      ],
+      { duration: 180, easing: 'ease-out' },
+    )
+  })
+
+  const remove = () => {
+    if (!el || reduceMotion()) {
+      props.onRemove()
+      return
+    }
+    const animation = el.animate(
+      [
+        { opacity: 1, transform: 'scale(1)' },
+        { opacity: 0, transform: 'scale(0.85)' },
+      ],
+      { duration: 160, easing: 'ease-in' },
+    )
+    // 退场动画播完再改数据，避免标签瞬间消失 / Remove from data after the exit animation finishes
+    animation.onfinish = () => props.onRemove()
+  }
+
+  return (
+    <span ref={el} style={{ display: 'inline-flex' }}>
+      <Tag closable onClose={remove}>
+        {props.name}
+      </Tag>
+    </span>
+  )
+}
+
+function TagMotionDemo() {
+  const t = useDocT()
+  const [tags, setTags] = createSignal([t('Tag 1', '标签 1'), t('Tag 2', '标签 2'), t('Tag 3', '标签 3')])
+  const [draft, setDraft] = createSignal('')
+
+  const add = () => {
+    const value = draft().trim()
+    if (!value) return
+    setTags(list => [...list, value])
+    setDraft('')
+  }
+
+  return (
+    <div class="doc-col">
+      <div class="doc-row" style={{ 'flex-wrap': 'wrap' }}>
+        <For each={tags()}>
+          {tag => <AnimatedTag name={tag} onRemove={() => setTags(list => list.filter(item => item !== tag))} />}
+        </For>
+      </div>
+      <div style={{ width: '200px' }}>
+        <InputField
+          full
+          size="sm"
+          value={draft()}
+          placeholder={t('Type and press Enter', '输入后回车添加')}
+          onInput={setDraft}
+          onKeyDown={event => {
+            if (event.key === 'Enter') {
+              event.preventDefault()
+              add()
+            }
+          }}
+        />
+      </div>
+      <div class="doc-note">
+        {t(
+          'Enter animates in, the close icon fades out before the item leaves the array. Uses the Web Animations API, so no animation library is required; users with prefers-reduced-motion skip it.',
+          '新增时淡入，关闭时先播退场再移除数据。使用 Web Animations API，无需任何动画库；系统开启「减少动效」时自动跳过。',
         )}
       </div>
     </div>
@@ -724,6 +829,122 @@ function TagCheckableDemo() {
       <Text type="secondary">
         {t('Selected: ', '已选：')}
         {checked().join(', ') || t('None', '无')}
+      </Text>
+    </div>
+  )
+}
+
+function TagColorfulDemo() {
+  const presets = [
+    'magenta',
+    'red',
+    'volcano',
+    'orange',
+    'gold',
+    'lime',
+    'green',
+    'cyan',
+    'blue',
+    'geekblue',
+    'purple',
+  ] as const
+  const statuses = ['success', 'processing', 'error', 'default', 'warning'] as const
+  const variants = ['filled', 'solid', 'outlined'] as const
+  return (
+    <div class="doc-col">
+      <For each={variants}>
+        {variant => (
+          <div class="doc-row">
+            <For each={presets}>
+              {color => (
+                <Tag color={color} variant={variant}>
+                  {color}
+                </Tag>
+              )}
+            </For>
+          </div>
+        )}
+      </For>
+      <div class="doc-row">
+        <For each={statuses}>{status => <Tag color={status}>{status}</Tag>}</For>
+      </div>
+      <div class="doc-row">
+        <Tag color="#f50">#f50</Tag>
+        <Tag color="#2db7f5" variant="outlined">
+          #2db7f5
+        </Tag>
+        <Tag color="#87d068" variant="solid">
+          #87d068
+        </Tag>
+      </div>
+    </div>
+  )
+}
+
+function TagAffordanceDemo() {
+  const t = useDocT()
+  const [visible, setVisible] = createSignal(true)
+  return (
+    <div class="doc-col">
+      <div class="doc-row">
+        <Tag icon={<Icon name="star" size="xs" />} color="gold">
+          {t('Featured', '精选')}
+        </Tag>
+        <Tag href="https://ant.design" target="_blank" color="blue">
+          ant.design
+        </Tag>
+        <Tag disabled color="green">
+          {t('Disabled', '禁用')}
+        </Tag>
+        <Tag disabled closable>
+          {t('Disabled closable', '禁用可关闭')}
+        </Tag>
+      </div>
+      <div class="doc-row">
+        <Show when={visible()}>
+          <Tag closable onClose={() => setVisible(false)}>
+            {t('Click to close', '点击关闭')}
+          </Tag>
+        </Show>
+        <Tag
+          closable={{ closeIcon: <Icon name="close" size="xs" />, 'aria-label': t('Close tag', '关闭标记') }}
+          onClose={event => event.preventDefault()}
+          color="purple"
+        >
+          {t('Prevent close', '阻止关闭')}
+        </Tag>
+      </div>
+    </div>
+  )
+}
+
+function TagCheckableGroupDemo() {
+  const t = useDocT()
+  const [single, setSingle] = createSignal<string | number | null>('Books')
+  const [multiple, setMultiple] = createSignal<Array<string | number>>(['Movies', 'Music'])
+  const options = ['Movies', 'Books', 'Music', 'Sports']
+  return (
+    <div class="doc-col">
+      <div class="doc-row">
+        <Tag.CheckableTagGroup
+          options={options}
+          value={single()}
+          onChange={value => setSingle(value as string | number | null)}
+        />
+      </div>
+      <div class="doc-row">
+        <Tag.CheckableTagGroup
+          multiple
+          options={options}
+          value={multiple()}
+          onChange={value => setMultiple(value as Array<string | number>)}
+        />
+      </div>
+      <Text type="secondary">
+        {t(
+          `Single: ${single() ?? 'none'}; multiple: ${multiple().join(', ') || 'none'}`,
+          `单选：${single() ?? '无'}；多选：${multiple().join(', ') || '无'}`,
+        )}
       </Text>
     </div>
   )
@@ -2937,28 +3158,38 @@ const items = [
     group: 'data',
     name: { zh: 'Tag 标签', en: 'Tag' },
     desc: {
-      zh: '语义色、尺寸、可关闭与可选中（键盘 Enter / Space 切换）。',
-      en: 'Semantic tones, sizes, closable and checkable (Enter / Space).',
+      zh: '对齐 antd v6：预设色 / 状态色、filled / solid / outlined 变体、图标、链接、禁用与可关闭，附带 CheckableTag 与 CheckableTagGroup。',
+      en: 'Aligned with antd v6: preset/status colors, filled/solid/outlined variants, icon, link, disabled and closable, plus CheckableTag and CheckableTagGroup.',
     },
     demo: () => <TagDemo />,
     code: `import { Tag } from 'ew-solid-ui'
 
 <Tag>Default</Tag>
-<Tag tone="success" size="sm">success</Tag>
-<Tag closable onClose={() => setVisible(false)}>Closable</Tag>
-<Tag checkable checked={checked()} onChange={setChecked}>Checkable</Tag>`,
+<Tag color="blue">blue</Tag>
+<Tag color="#f50" variant="solid">#f50</Tag>
+<Tag closable onClose={(e) => {}}>Closable</Tag>
+<Tag closable onClose={(e) => e.preventDefault()}>Unremovable</Tag>
+<Tag.CheckableTag checked={checked()} onChange={setChecked}>Checkable</Tag>`,
     demos: [
       {
-        title: { zh: '动态关闭标签', en: 'Closable tag list' },
+        title: { zh: '动态添加和删除', en: 'Add and remove dynamically' },
         desc: {
-          zh: '把标签放在 For 里渲染，onClose 时从数据源移除，即可实现可维护的标签列表。',
-          en: 'Render tags in a For and remove the item in onClose to maintain an editable tag list.',
+          zh: '用数组生成一组标签：点 × 从数组移除，输入框回车追加，和 antd 的同名示例一致。',
+          en: 'Generate tags from an array: the close icon removes an item, pressing Enter in the input appends one — same behavior as the antd demo.',
         },
         demo: () => <TagClosableDemo />,
         code: `import { For, createSignal } from 'solid-js'
-import { Button, Tag } from 'ew-solid-ui'
+import { InputField, Tag } from 'ew-solid-ui'
 
-const [tags, setTags] = createSignal(['Prose', 'Essays', 'Autumn'])
+const [tags, setTags] = createSignal(['Tag 1', 'Tag 2'])
+const [draft, setDraft] = createSignal('')
+
+const add = () => {
+  const value = draft().trim()
+  if (!value) return
+  setTags(list => [...list, value])
+  setDraft('')
+}
 
 <div class="doc-row">
   <For each={tags()}>
@@ -2968,10 +3199,55 @@ const [tags, setTags] = createSignal(['Prose', 'Essays', 'Autumn'])
       </Tag>
     )}
   </For>
-  <Button size="sm" variant="ghost" onClick={() => setTags(list => [...list, 'Tag ' + (list.length + 1)])}>
-    Add tag
-  </Button>
-</div>`,
+</div>
+
+<InputField
+  value={draft()}
+  onInput={setDraft}
+  onKeyDown={event => event.key === 'Enter' && (event.preventDefault(), add())}
+/>`,
+      },
+      {
+        title: { zh: '添加与删除动画', en: 'Add and remove animation' },
+        desc: {
+          zh: '用 Web Animations API 给标签加入场动画，关闭时先播退场再改数据，因此不需要引入任何动画依赖；系统开启「减少动效」时自动跳过。',
+          en: 'Animate tags with the Web Animations API: play the enter animation on mount and the exit animation before removing the item, so no animation library is needed. Skipped when prefers-reduced-motion is on.',
+        },
+        demo: () => <TagMotionDemo />,
+        code: `import { For, createSignal, onMount } from 'solid-js'
+import { Tag } from 'ew-solid-ui'
+
+function AnimatedTag(props: { name: string; onRemove: () => void }) {
+  let el!: HTMLSpanElement
+
+  onMount(() => {
+    el.animate(
+      [{ opacity: 0, transform: 'scale(0.85)' }, { opacity: 1, transform: 'scale(1)' }],
+      { duration: 180, easing: 'ease-out' },
+    )
+  })
+
+  const remove = () => {
+    const animation = el.animate(
+      [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(0.85)' }],
+      { duration: 160, easing: 'ease-in' },
+    )
+    animation.onfinish = () => props.onRemove()
+  }
+
+  return (
+    <span ref={el} style={{ display: 'inline-flex' }}>
+      <Tag closable onClose={remove}>{props.name}</Tag>
+    </span>
+  )
+}
+
+<For each={tags()}>
+  {tag => <AnimatedTag name={tag} onRemove={() => setTags(list => list.filter(item => item !== tag))} />}
+</For>
+
+// Prefer a declarative API? solid-transition-group's <TransitionGroup> works too,
+// but it is an extra dependency; the snippet above needs none.`,
       },
       {
         title: { zh: '多选标签', en: 'Checkable tags' },
@@ -2999,12 +3275,72 @@ const toggle = (value: string, next: boolean) =>
 
 <Text type="secondary">Selected: {checked().join(', ') || 'None'}</Text>`,
       },
+      {
+        title: { zh: '多彩与变体', en: 'Colorful and variants' },
+        desc: {
+          zh: 'color 支持 11 个预设色、5 个状态色与任意 CSS 颜色；variant 切换 filled / solid / outlined。',
+          en: 'color accepts the 11 presets, 5 status colors or any CSS color; variant switches filled / solid / outlined.',
+        },
+        demo: () => <TagColorfulDemo />,
+        code: `import { For } from 'solid-js'
+import { Tag } from 'ew-solid-ui'
+
+const presets = ['magenta', 'red', 'volcano', 'orange', 'gold', 'lime', 'green', 'cyan', 'blue', 'geekblue', 'purple']
+
+<For each={presets}>{color => <Tag color={color}>{color}</Tag>}</For>
+<Tag color="success">success</Tag>
+<Tag color="#f50">#f50</Tag>
+<Tag color="#2db7f5" variant="outlined">#2db7f5</Tag>
+<Tag color="#87d068" variant="solid">#87d068</Tag>`,
+      },
+      {
+        title: { zh: '图标、链接、禁用与关闭', en: 'Icon, link, disabled and close' },
+        desc: {
+          zh: 'icon 增加前置图标，href 渲染成链接，disabled 只读；closable 支持对象配置与 preventDefault 阻止关闭。',
+          en: 'icon prepends an icon, href renders a link, disabled makes it read-only; closable accepts options and onClose can preventDefault.',
+        },
+        demo: () => <TagAffordanceDemo />,
+        code: `import { Icon, Tag } from 'ew-solid-ui'
+
+<Tag icon={<Icon name="star" size="xs" />} color="gold">Featured</Tag>
+<Tag href="https://ant.design" target="_blank" color="blue">ant.design</Tag>
+<Tag disabled color="green">Disabled</Tag>
+<Tag closable={{ closeIcon: <Icon name="close" size="xs" />, 'aria-label': 'Close tag' }}>Tag</Tag>
+<Tag closable onClose={event => event.preventDefault()}>Prevent close</Tag>`,
+      },
+      {
+        title: { zh: '可选中标签组', en: 'Checkable tag group' },
+        desc: {
+          zh: 'Tag.CheckableTagGroup 支持单选 / 多选与 options，value 受控、defaultValue 非受控。',
+          en: 'Tag.CheckableTagGroup supports single or multiple selection with options, controlled value and uncontrolled defaultValue.',
+        },
+        demo: () => <TagCheckableGroupDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { Tag } from 'ew-solid-ui'
+
+const [single, setSingle] = createSignal<string | number | null>('Books')
+const [multiple, setMultiple] = createSignal<Array<string | number>>(['Movies', 'Music'])
+const options = ['Movies', 'Books', 'Music', 'Sports']
+
+<Tag.CheckableTagGroup options={options} value={single()} onChange={setSingle} />
+<Tag.CheckableTagGroup multiple options={options} value={multiple()} onChange={setMultiple} />`,
+      },
     ],
     props: [
-      { name: 'tone', type: "'default' | 'primary' | 'success' | 'warning' | 'danger'", default: "'default'", desc: { zh: '语义色', en: 'Tone' } },
+      { name: 'color', type: "'magenta' | ... | 'success' | 'processing' | 'error' | 'default' | 'warning' | string", desc: { zh: '预设色 / 状态色 / 自定义 CSS 颜色', en: 'Preset / status / custom CSS color' } },
+      { name: 'variant', type: "'filled' | 'solid' | 'outlined'", default: "'filled'", desc: { zh: '标签变体', en: 'Tag variant' } },
+      { name: 'icon', type: 'JSX.Element', desc: { zh: '前置图标', en: 'Leading icon' } },
+      { name: 'href / target', type: 'string / string', desc: { zh: '渲染为链接，disabled 时移除 href', en: 'Renders an anchor; href is removed when disabled' } },
+      { name: 'disabled', type: 'boolean', default: 'false', desc: { zh: '禁用标签', en: 'Disabled tag' } },
+      { name: 'closable', type: 'boolean | { closeIcon?, aria-label? }', default: 'false', desc: { zh: '可关闭，对象形式可配置图标与 aria 文案', en: 'Closable; object form configures icon and aria label' } },
+      { name: 'closeIcon', type: 'JSX.Element | boolean | null', desc: { zh: '自定义关闭图标；true 用默认图标，false / null 隐藏', en: 'Custom close icon; true shows the default icon, false / null hides it' } },
+      { name: 'onClose', type: '(event: MouseEvent) => void', desc: { zh: '关闭回调；调用 event.preventDefault() 可阻止关闭，用于「不可移除」标签', en: 'Close callback; call event.preventDefault() to keep the tag open (unremovable tag)' } },
+      { name: 'closeIcon / onClose', type: 'JSX.Element | boolean | null / (event: MouseEvent) => void', desc: { zh: '关闭图标；onClose 可 preventDefault 阻止关闭', en: 'Close icon; onClose can preventDefault to keep the tag' } },
+      { name: 'tone', type: "'default' | 'primary' | 'success' | 'warning' | 'danger'", default: "'default'", desc: { zh: '语义色（本库扩展，设置 color 时不生效）', en: 'Semantic tone (local extension, ignored when color is set)' } },
       { name: 'size', type: "'sm' | 'md'", default: "'md'", desc: { zh: '尺寸', en: 'Size' } },
-      { name: 'closable', type: 'boolean', default: 'false', desc: { zh: '可关闭', en: 'Closable' } },
-      { name: 'checkable / checked / onChange', type: 'boolean / boolean / (v: boolean) => void', desc: { zh: '可选中标签', en: 'Checkable tag' } },
+      { name: 'checkable / checked / onChange', type: 'boolean / boolean / (v: boolean) => void', desc: { zh: '内置可选中标签，等价于 CheckableTag', en: 'Built-in checkable tag, same as CheckableTag' } },
+      { name: 'classNames / styles', type: 'Record<root | icon | content | close, ...>', desc: { zh: '语义化插槽样式', en: 'Semantic slot classes and styles' } },
+      { name: 'Tag.CheckableTagGroup', type: '{ options, value, defaultValue, multiple, disabled, onChange }', desc: { zh: '可选中标签组，支持单选 / 多选', en: 'Checkable tag group with single or multiple selection' } },
     ],
   },
   {

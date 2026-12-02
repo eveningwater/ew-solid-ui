@@ -1,6 +1,7 @@
-/* ===== AudioPlayer（包装 ew-audio-player） ===== */
+/* ===== AudioPlayer（包装 ew-audio-player / wraps ew-audio-player） ===== */
 
 .ew-audio-player-host {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
   --ew-media-bg: var(--ew-card);
   --ew-media-bar: var(--ew-fill);
   --ew-media-bar-active: var(--ew-accent);
@@ -10,7 +11,7 @@
   color: var(--ew-media-text);
 }
 
-/* 宽度交给容器，去掉厂商的 520px 居中限制 */
+/* 宽度交给容器，去掉厂商的 520px 居中限制 / Width is delegated to the container; drops the vendor 520px centering cap */
 .ew-audio-player-host .ew-audio-player {
   max-width: none;
   margin: 0;

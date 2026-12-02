@@ -9,7 +9,7 @@ export interface TabItem {
   label: JSX.Element | string
   children?: JSX.Element
   disabled?: boolean
-  /** 单独控制该标签是否可关闭，优先于 Tabs 的 closable */
+  /** 单独控制该标签是否可关闭，优先于 Tabs 的 closable / Per-tab close switch that takes precedence over the Tabs closable prop */
   closable?: boolean
 }
 
@@ -20,7 +20,7 @@ export interface TabsProps {
   onChange?: (key: string) => void
   position?: 'top' | 'bottom' | 'left' | 'right'
   type?: 'line' | 'card'
-  /** 全部标签可关闭（tab 自身 closable=false 时不渲染关闭按钮） */
+  /** 全部标签可关闭（tab 自身 closable=false 时不渲染关闭按钮） / Make every tab closable (no close button is rendered when a tab sets closable=false) */
   closable?: boolean
   onClose?: (key: string) => void
   class?: string
@@ -28,7 +28,9 @@ export interface TabsProps {
 
 /**
  * 标签页：role=tablist / tab / tabpanel，方向键切换。
+ * Tabs: role=tablist / tab / tabpanel with arrow-key navigation.
  * 标签与关闭位复用 Button，roving tabindex 交给 tabindex 属性。
+ * The tab and close slot reuse Button, while the roving tabindex is handled by the tabindex attribute.
  */
 export function Tabs(props: TabsProps) {
   const t = useLocale()

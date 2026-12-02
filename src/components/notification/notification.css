@@ -1,4 +1,4 @@
-/* ===== Notification（通知卡片） ===== */
+/* ===== Notification（通知卡片） / Notification (toast card) ===== */
 
 .ew-notifications {
   position: fixed;
@@ -13,18 +13,27 @@
 }
 
 .ew-notification {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-notification-bg: var(--ew-card); /* 卡片底色 / Card background */
+  --ew-notification-border: var(--ew-line); /* 卡片描边 / Card border color */
+  --ew-notification-radius: var(--ew-radius-md); /* 卡片圆角 / Card radius */
+  --ew-notification-color: var(--ew-ink); /* 卡片文字色 / Card text color */
+  --ew-notification-font-size: var(--ew-font-size); /* 卡片字号 / Card font size */
+  --ew-notification-padding-x: var(--ew-space-4); /* 横向内边距 / Horizontal padding */
+  --ew-notification-padding-y: var(--ew-space-3); /* 纵向内边距 / Vertical padding */
+
   display: flex;
   align-items: flex-start;
   gap: var(--ew-space-3);
   box-sizing: border-box;
-  padding: var(--ew-space-3) var(--ew-space-4);
-  border: 1px solid var(--ew-line);
-  border-radius: var(--ew-radius-md);
-  background: var(--ew-card);
+  padding: var(--ew-notification-padding-y) var(--ew-notification-padding-x);
+  border: 1px solid var(--ew-notification-border);
+  border-radius: var(--ew-notification-radius);
+  background: var(--ew-notification-bg);
   box-shadow: var(--ew-shadow-lg);
-  color: var(--ew-ink);
+  color: var(--ew-notification-color);
   font-family: inherit;
-  font-size: var(--ew-font-size);
+  font-size: var(--ew-notification-font-size);
   line-height: var(--ew-line-height);
   pointer-events: auto;
   animation: ew-notification-in 0.22s ease;

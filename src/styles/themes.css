@@ -1,10 +1,15 @@
 /* ==========================================================================
  * ew-solid-ui · 预设主题
+ * Preset themes.
  * 主题 = 一组 CSS 变量值；只覆写变量，不覆写任何组件选择器。
+ * A theme is a set of CSS variable values; it only overrides variables and
+ * never overrides component selectors.
  * 切换方式：document.documentElement.setAttribute('data-theme', '<id>')
+ * Switch with: document.documentElement.setAttribute('data-theme', '<id>')
  * ========================================================================== */
 
-/* 纸韵（默认，等价于 :root，显式声明便于切换回默认主题） */
+/* 纸韵（默认，等价于 :root，显式声明便于切换回默认主题）
+ * Paper (default; equivalent to :root, declared explicitly so it can be switched back to) */
 [data-theme='classic'] {
   color-scheme: light;
   --ew-ink: #26221e;
@@ -33,7 +38,7 @@
   --ew-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
-/* 墨夜（深色） */
+/* 墨夜（深色） / Ink (dark) */
 [data-theme='ink'] {
   color-scheme: dark;
   --ew-ink: #e8e4dd;
@@ -62,7 +67,7 @@
   --ew-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.55);
 }
 
-/* 薄荷 */
+/* 薄荷 / Mint */
 [data-theme='mint'] {
   color-scheme: light;
   --ew-ink: #1d3027;
@@ -91,7 +96,7 @@
   --ew-shadow-lg: 0 8px 24px rgba(16, 44, 34, 0.13);
 }
 
-/* 樱粉 */
+/* 樱粉 / Sakura */
 [data-theme='sakura'] {
   color-scheme: light;
   --ew-ink: #3a2b33;
@@ -120,7 +125,7 @@
   --ew-shadow-lg: 0 8px 24px rgba(58, 43, 51, 0.13);
 }
 
-/* 晴空 */
+/* 晴空 / Sky */
 [data-theme='sky'] {
   color-scheme: light;
   --ew-ink: #1e2b3a;

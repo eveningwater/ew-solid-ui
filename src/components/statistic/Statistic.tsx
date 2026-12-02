@@ -6,7 +6,7 @@ import { cn } from '../../utils/cn'
 export interface StatisticProps {
   title?: JSX.Element | string
   value: number | string
-  /** 小数位数（仅数值生效） */
+  /** 小数位数（仅数值生效） / Decimal places, numeric values only */
   precision?: number
   prefix?: JSX.Element | string
   suffix?: JSX.Element | string
@@ -16,7 +16,7 @@ export interface StatisticProps {
   class?: string
 }
 
-/** 数值统计：千分位、精度、前后缀与加载骨架 */
+/** 数值统计：千分位、精度、前后缀与加载骨架 / Statistic: thousands grouping, precision, affixes and a loading skeleton */
 export function Statistic(props: StatisticProps) {
   const [local] = splitProps(props, [
     'title',

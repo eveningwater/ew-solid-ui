@@ -4,7 +4,7 @@
 
 夕水前端组件库：**Solid.js + TypeScript + 原生 CSS（CSS 变量驱动主题）**，一套完整的组件体系。
 
-- 84 个基础组件，覆盖表单、数据展示、导航、反馈、AI 对话与媒体
+- 85 个基础组件，覆盖表单、数据展示、导航、反馈、AI 对话与媒体
 - 配套扩展包：`ew-solid-pro`（ProTable / ProForm / ProLayout / JsonSchemaForm 等）、`ew-solid-bits`（动效与动态背景）、`ew-solid-charts`（ECharts 图表）、`ew-solid-ui-admin`（一站式后台方案）
 - 零业务依赖，可独立发布到 npm
 - 统一设计令牌、统一 `ew-` 类命名空间
@@ -54,7 +54,7 @@
 
 | 包名 | 内容 | peerDependencies |
 | --- | --- | --- |
-| `ew-solid-ui` | 84 个有样式组件、5 套主题、中英文案、无头 hooks、纯函数工具、图标集 | `solid-js` ^1.9 |
+| `ew-solid-ui` | 85 个有样式组件、5 套主题、中英文案、无头 hooks、纯函数工具、图标集 | `solid-js` ^1.9 |
 | `ew-solid-pro` | `ProCard` / `ProDescriptions` / `ProTable` / `ProForm` / `ProList` / `ProLayout` / `JsonSchemaForm` | `ew-solid-ui`、`solid-js` |
 | `ew-solid-bits` | 文字特效、Lottie 播放、边框光束与四种动态背景 | `solid-js`（`lottie-web` 可选） |
 | `ew-solid-charts` | ECharts 封装：line / area / bar / pie / donut / scatter | `solid-js`（`echarts` 可选） |
@@ -205,6 +205,7 @@ const ja: LocaleMessages = {
 | `Radio` | `Radio` / `RadioGroup`，支持选项数组或子元素、横向/纵向 |
 | `Switch` | `role=switch` 开关，支持尺寸、加载态与文案 |
 | `Slider` | 原生 range 滑块，渐变轨道与步长 |
+| `SliderPro` | antd 风格自定义滑块：双滑块、刻度、Tooltip、垂直与键盘 |
 | `Rate` | 星级评分，支持半星、再次点击清零与键盘操作 |
 | `Tabs` | line / card 标签页，四向位置与方向键切换 |
 | `Menu` | vertical / inline / horizontal 菜单，支持子菜单 |
@@ -245,7 +246,7 @@ const ja: LocaleMessages = {
 | `Anchor` | 锚点导航：滚动高亮、嵌套子项、自定义滚动容器 |
 | `Breadcrumb` | 面包屑：层级路径，支持链接、点击回调与自定义分隔符 |
 | `Watermark` | Canvas 平铺水印：多行文字 / 图片、角度、间距、全屏 |
-| `Masonry` | CSS 多列瀑布流，窄屏自动单列 |
+| `Masonry` | JS 测量列高的瀑布流：最短列优先、固定列 / 高度、响应式列数与间距、itemRender 与 onLayoutChange |
 | `QRCode` | 二维码：qrcode 动态加载，纠错级别、配色、静区、失败降级 |
 | `Tour` | 分步引导：聚光灯高亮、placement 定位、受控步数 |
 | `InputField` / `PasswordField` / `TextareaField` | 单行输入基于 `@ew-color-picker/input`，多行保留原生 textarea 以支持自动增高；共用字段外壳、前后缀、错误与提示 |
@@ -326,7 +327,7 @@ Object.keys(brandIconPaths) // github、gitee、gitcode
 | 用户组织 | `user`、`user-plus`*、`users`*、`building`*、`briefcase`*、`key`*、`log-in`*、`log-out`*、`shield`、`lock`、`settings` |
 | 交易电商 | `credit-card`*、`wallet`*、`money`*、`shopping-cart`*、`package`*、`truck`*、`receipt`*、`gift`*、`tag` |
 | 设备网络 | `phone`*、`mobile`*、`printer`*、`wifi`*、`server`* |
-| 媒体文件 | `play`*、`pause`*、`image`、`file`、`folder`、`inbox`*、`archive`*、`clipboard`*、`qr-code`*、`cloud`、`history`* |
+| 媒体文件 | `play`*、`pause`*、`image`、`empty`、`file`、`folder`、`inbox`*、`archive`*、`clipboard`*、`qr-code`*、`cloud`、`history`* |
 | 主题配色 | `sun`、`moon`、`palette`、`droplet`、`contrast`、`eyedropper`、`swap` |
 | 品牌（实心） | `github`*、`gitee`*、`gitcode`* |
 
@@ -402,6 +403,18 @@ const select = useSelect({
 
 `Modal` / `DatePicker` 等有样式组件本身就是这些 hooks 的封装；`Select` 的交互改由 `@ew-color-picker/select` 提供，
 `useSelect` 仍保留给需要完全自绘下拉的场景。
+
+需要跨刷新保留的状态用 `useStorage`，它封装了 `ew-responsive-store` 并一并导出其低层 API：
+
+```tsx
+import { useStorage, StoreType } from 'ew-solid-ui/headless'
+
+const { value, setValue, remove } = useStorage('demo-theme', 'light', { storage: StoreType.LOCAL })
+
+setValue(prev => (prev === 'light' ? 'dark' : 'light'))
+```
+
+同 key 的实例共享一个管理器，组件之间与多标签页都会自动同步；SSR 与隐私模式下自动降级到内存。
 
 对话场景的状态机同样在 headless 层：
 

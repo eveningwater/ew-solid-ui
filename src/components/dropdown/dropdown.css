@@ -13,27 +13,37 @@
 }
 
 .ew-dropdown {
-  min-width: 160px;
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-dropdown-bg: var(--ew-card);
+  --ew-dropdown-border: var(--ew-line);
+  --ew-dropdown-radius: var(--ew-radius-md);
+  --ew-dropdown-color: var(--ew-ink);
+  --ew-dropdown-font-size: var(--ew-font-size);
+  --ew-dropdown-min-width: 160px;
+  --ew-dropdown-padding: 4px;
+  --ew-dropdown-item-radius: var(--ew-radius-sm);
+
+  min-width: var(--ew-dropdown-min-width);
   margin: 0;
-  padding: 4px;
-  border: 1px solid var(--ew-line);
-  border-radius: var(--ew-radius-md);
-  background: var(--ew-card);
+  padding: var(--ew-dropdown-padding);
+  border: 1px solid var(--ew-dropdown-border);
+  border-radius: var(--ew-dropdown-radius);
+  background: var(--ew-dropdown-bg);
   list-style: none;
   box-shadow: var(--ew-shadow-lg);
 }
 
-/* 菜单项复用 Button（variant="text"），这里把按钮外观收敛成整行条目 */
+/* 菜单项复用 Button（variant="text"），这里把按钮外观收敛成整行条目 / Items reuse Button (variant="text"); the button look is flattened into a full-width row */
 .ewcp-button.ew-dropdown__item {
   display: flex;
   width: 100%;
   height: auto;
   padding: 0;
   border: 0;
-  border-radius: var(--ew-radius-sm);
+  border-radius: var(--ew-dropdown-item-radius);
   background: transparent;
-  color: var(--ew-ink);
-  font-size: var(--ew-font-size);
+  color: var(--ew-dropdown-color);
+  font-size: var(--ew-dropdown-font-size);
   line-height: 1.4;
   text-align: left;
   transition: background 0.15s;

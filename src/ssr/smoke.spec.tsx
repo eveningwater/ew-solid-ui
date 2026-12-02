@@ -7,6 +7,7 @@ import { List } from '../components/list'
 import { NumberInput } from '../components/number-input'
 import { Select } from '../components/select'
 import { DataTable } from '../components/table'
+import { useStorage } from '../headless'
 
 /**
  * SSR 基线：任何组件都不许在服务端抛错，
@@ -53,5 +54,14 @@ describe('SSR 冒烟', () => {
     expect(html).toContain('ewcp-input-number')
     expect(html).toContain('value="12"')
     expect(html).not.toContain('class="ew-button')
+  })
+
+  it('headless useStorage 在服务端回落初始值', () => {
+    const html = renderToString(() => {
+      const { value } = useStorage('ew-ssr-storage', 'fallback')
+      return <span>{value()}</span>
+    })
+
+    expect(html).toContain('fallback')
   })
 })

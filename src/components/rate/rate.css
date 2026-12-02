@@ -1,6 +1,14 @@
 /* ===== Rate ===== */
 
 .ew-rate {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  /* 星星尺寸 / Star size */
+  --ew-rate-size: 22px;
+  /* 星星按钮底色 / Star button background */
+  --ew-rate-item-bg: transparent;
+  /* 星星按钮内边距 / Star button padding */
+  --ew-rate-item-padding: 2px;
+
   display: inline-flex;
   align-items: center;
   gap: 2px;
@@ -11,10 +19,10 @@
 .ew-rate__item {
   position: relative;
   display: inline-flex;
-  padding: 2px;
+  padding: var(--ew-rate-item-padding);
   border: 0;
-  background: transparent;
-  font-size: 22px;
+  background: var(--ew-rate-item-bg);
+  font-size: var(--ew-rate-size);
   line-height: 1;
   cursor: pointer;
 }

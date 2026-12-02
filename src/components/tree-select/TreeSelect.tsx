@@ -8,19 +8,19 @@ import { cn } from '../../utils/cn'
 
 export interface TreeSelectProps {
   data: TreeNode[]
-  /** 受控选中 key（单选数组，checkable 时为多选） */
+  /** 受控选中 key（单选数组，checkable 时为多选） / Controlled selected keys (single value in an array, multiple when checkable) */
   value?: string[]
   onChange?: (keys: string[]) => void
   placeholder?: string
   disabled?: boolean
   clearable?: boolean
-  /** 复选模式：面板内多选并直接回写 */
+  /** 复选模式：面板内多选并直接回写 / Check mode: multi-select inside the panel, written back immediately */
   checkable?: boolean
   defaultExpandedKeys?: string[]
   class?: string
 }
 
-/** 树选择：触发器 + 下拉树，单选选中即关闭，复选实时回写 */
+/** 树选择：触发器 + 下拉树，单选选中即关闭，复选实时回写 / Tree select: trigger plus dropdown tree; a single pick closes the panel, checking writes back live */
 export function TreeSelect(props: TreeSelectProps) {
   const t = useLocale()
   const [local] = splitProps(props, [
@@ -78,15 +78,14 @@ export function TreeSelect(props: TreeSelectProps) {
   return (
     <div ref={setRootRef} class={cn('ew-tree-select', local.class)}>
       <div class="ew-tree-select__field">
-        {/* 复合触发器（文案 + 箭头 + 清空位），不属于基础按钮，保留原生 button */}
-        <button
-          type="button"
-          class="ew-tree-select__trigger"
-          classList={{
+        {/* 触发器是输入框外观的复合控件，用 plain 变体接管外观，语义与禁用行为交给 Button / The trigger looks like an input but is a composite control: the plain variant owns the look, Button keeps the semantics and disabled behavior */}
+        <Button
+          variant="plain"
+          class={cn('ew-tree-select__trigger', {
             'ew-tree-select__trigger--open': open(),
             'ew-tree-select__trigger--placeholder': value().length === 0,
             'ew-tree-select__trigger--clearable': !!local.clearable && value().length > 0,
-          }}
+          })}
           disabled={local.disabled}
           aria-haspopup="tree"
           aria-expanded={open()}
@@ -100,7 +99,7 @@ export function TreeSelect(props: TreeSelectProps) {
             </Show>
           </span>
           <Icon name="chevron-right" size="sm" class="ew-tree-select__arrow" />
-        </button>
+        </Button>
         <Show when={local.clearable && value().length > 0}>
           <Button
             variant="ghost"

@@ -1,10 +1,18 @@
 /* ===== Card ===== */
 
 .ew-card {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-card-bg: var(--ew-card);
+  --ew-card-border: var(--ew-line);
+  --ew-card-radius: var(--ew-radius-lg);
+  --ew-card-padding-x: 16px; /* 头部 / 内容 / 底部横向内边距 / Inline padding of header, body and actions */
+  --ew-card-font-size: var(--ew-font-size);
+  --ew-card-color: var(--ew-ink);
+
   overflow: hidden;
-  border: 1px solid var(--ew-line);
-  border-radius: var(--ew-radius-lg);
-  background: var(--ew-card);
+  border: 1px solid var(--ew-card-border);
+  border-radius: var(--ew-card-radius);
+  background: var(--ew-card-bg);
 }
 
 .ew-card--borderless {
@@ -39,28 +47,28 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 16px;
+  padding: 12px var(--ew-card-padding-x);
   border-bottom: 1px solid var(--ew-line);
 }
 
 .ew-card__title {
   min-width: 0;
-  font-size: var(--ew-font-size);
+  font-size: var(--ew-card-font-size);
   font-weight: 600;
-  color: var(--ew-ink);
+  color: var(--ew-card-color);
 }
 
 .ew-card__extra {
   flex-shrink: 0;
   color: var(--ew-muted);
-  font-size: var(--ew-font-size);
+  font-size: var(--ew-card-font-size);
 }
 
 .ew-card__body {
-  padding: 16px;
-  font-size: var(--ew-font-size);
+  padding: 16px var(--ew-card-padding-x);
+  font-size: var(--ew-card-font-size);
   line-height: 1.7;
-  color: var(--ew-ink);
+  color: var(--ew-card-color);
 }
 
 .ew-card--sm .ew-card__body {
@@ -71,7 +79,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  padding: 10px 16px;
+  padding: 10px var(--ew-card-padding-x);
   border-top: 1px solid var(--ew-line);
 }
 

@@ -1,9 +1,19 @@
 /* ===== Typography ===== */
 
 .ew-typography {
-  color: var(--ew-ink);
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-typography-color: var(--ew-ink);
+  --ew-typography-font-size: var(--ew-font-size);
+  --ew-typography-code-bg: var(--ew-fill);
+  --ew-typography-code-color: var(--ew-ink);
+  --ew-typography-code-radius: var(--ew-radius-sm);
+  --ew-typography-mark-bg: var(--ew-warn-soft);
+  --ew-typography-mark-radius: var(--ew-radius-2xs);
+  --ew-typography-link-color: var(--ew-link);
+
+  color: var(--ew-typography-color);
   font-family: inherit;
-  font-size: var(--ew-font-size);
+  font-size: var(--ew-typography-font-size);
   line-height: var(--ew-line-height);
 }
 
@@ -43,7 +53,7 @@
   text-decoration: underline line-through;
 }
 
-/* ---------- 标题 ---------- */
+/* ---------- 标题 / Headings ---------- */
 
 .ew-typography--title-1 {
   margin: 0;
@@ -80,7 +90,7 @@
   line-height: 1.5;
 }
 
-/* ---------- 段落 ---------- */
+/* ---------- 段落 / Paragraph ---------- */
 
 .ew-typography--paragraph {
   margin: 0 0 12px;
@@ -91,7 +101,7 @@
   margin-bottom: 0;
 }
 
-/* ---------- 省略 ---------- */
+/* ---------- 省略 / Ellipsis ---------- */
 
 .ew-typography--ellipsis {
   display: inline-block;
@@ -113,25 +123,25 @@
   -webkit-line-clamp: var(--ew-typography-rows, 2);
 }
 
-/* ---------- 行内代码与高亮 ---------- */
+/* ---------- 行内代码与高亮 / Inline code and highlight ---------- */
 
 .ew-typography__code {
   padding: 1px 5px;
-  border-radius: var(--ew-radius-sm);
-  background: var(--ew-fill);
-  color: var(--ew-ink);
+  border-radius: var(--ew-typography-code-radius);
+  background: var(--ew-typography-code-bg);
+  color: var(--ew-typography-code-color);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.92em;
 }
 
 .ew-typography__mark {
   padding: 0 2px;
-  border-radius: 2px;
-  background: var(--ew-warn-soft);
+  border-radius: var(--ew-typography-mark-radius);
+  background: var(--ew-typography-mark-bg);
   color: inherit;
 }
 
-/* ---------- 链接（Button link 变体） ---------- */
+/* ---------- 链接（Button link 变体） / Link (Button link variant) ---------- */
 
 .ew-typography--link.ewcp-button {
   display: inline;
@@ -139,7 +149,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--ew-link);
+  color: var(--ew-typography-link-color);
   font-size: inherit;
   font-weight: inherit;
   line-height: inherit;
@@ -162,7 +172,7 @@
   gap: 0;
 }
 
-/* ---------- 复制按钮 ---------- */
+/* ---------- 复制按钮 / Copy button ---------- */
 
 .ew-typography__copy.ewcp-button {
   display: inline-flex;

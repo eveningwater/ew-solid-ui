@@ -11,7 +11,7 @@ export interface CheckboxProps {
   label?: JSX.Element
   disabled?: boolean
   ariaLabel?: string
-  /** 半选态（如表格全选框） */
+  /** 半选态（如表格全选框） / Indeterminate state (e.g. a table select-all box) */
   indeterminate?: boolean
   class?: string
 }
@@ -19,6 +19,9 @@ export interface CheckboxProps {
 /**
  * 复选框：三态、label 节点、表单属性全部由 @ew-color-picker/checkbox 提供，
  * 本组件负责把 Solid 的 JSX label 渲染成节点并同步受控状态。
+ * Checkbox: the tri-state behavior, label node and form attributes all come from
+ * @ew-color-picker/checkbox; this component renders the Solid JSX label into a node
+ * and keeps the controlled state in sync.
  */
 export function Checkbox(props: CheckboxProps) {
   const [local] = splitProps(props, [
@@ -40,7 +43,7 @@ export function Checkbox(props: CheckboxProps) {
 
   onMount(() => {
     if (!hostEl) return
-    // 清掉 SSR 静态标记，避免与 vendor 实例重复渲染
+    // 清掉 SSR 静态标记，避免与 vendor 实例重复渲染 / Clear the SSR static markup so it does not duplicate the vendor instance
     hostEl.innerHTML = ''
     labelEl = document.createElement('span')
     labelEl.className = 'ew-checkbox__label-content'
@@ -78,7 +81,7 @@ export function Checkbox(props: CheckboxProps) {
     labelEl = undefined
   })
 
-  // 服务端：输出静态复选框，label 仅支持纯文本
+  // 服务端：输出静态复选框，label 仅支持纯文本 / Server side: emit a static checkbox, the label only supports plain text
   if (isServer) {
     return (
       <span

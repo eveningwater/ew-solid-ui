@@ -18,19 +18,19 @@ export const useFormContext = () => useContext(FormContext)
 
 export interface FormProps {
   form: FormInstance
-  /** 布局，默认 horizontal */
+  /** 布局，默认 horizontal / Layout; defaults to horizontal */
   layout?: FormLayout
-  /** 标签宽度（horizontal / inline 生效） */
+  /** 标签宽度（horizontal / inline 生效） / Label width (applies to horizontal and inline layouts) */
   labelWidth?: string
-  /** 标签后是否加冒号，默认 true */
+  /** 标签后是否加冒号，默认 true / Whether to append a colon after the label; defaults to true */
   colon?: boolean
-  /** 统一禁用子控件（通过 useFormContext 读取） */
+  /** 统一禁用子控件（通过 useFormContext 读取） / Disable child controls globally (read through useFormContext) */
   disabled?: boolean
   class?: string
   children: JSX.Element
 }
 
-/** 表单容器：提供布局上下文、拦截原生提交并统一触发校验 */
+/** 表单容器：提供布局上下文、拦截原生提交并统一触发校验 / Form container: provides the layout context, intercepts native submit and triggers validation uniformly */
 export function Form(props: FormProps) {
   const [local] = splitProps(props, [
     'form',

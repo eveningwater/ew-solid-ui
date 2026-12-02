@@ -9,7 +9,7 @@ import { cn } from '../../utils/cn'
 export interface MentionItem {
   key: string
   label?: JSX.Element | string
-  /** 插入文本与过滤关键字，缺省用 label */
+  /** 插入文本与过滤关键字，缺省用 label / Text inserted and used as the filter keyword; falls back to label */
   value?: string
   disabled?: boolean
 }
@@ -18,7 +18,7 @@ export interface MentionsProps {
   value: string
   onChange?: (value: string) => void
   items: MentionItem[]
-  /** 触发字符，默认 @ */
+  /** 触发字符，默认 @ / Trigger character, defaults to @ */
   trigger?: string
   placeholder?: string
   rows?: number
@@ -30,7 +30,7 @@ export interface MentionsProps {
 const textOf = (item: MentionItem) =>
   item.value ?? (isString(item.label) ? item.label : item.key)
 
-/** 提及输入：TextareaField + 触发字符下拉，键盘上下 / Enter 选择 */
+/** 提及输入：TextareaField + 触发字符下拉，键盘上下 / Enter 选择 / Mention input: TextareaField plus a trigger dropdown, with arrow keys and Enter to pick */
 export function Mentions(props: MentionsProps) {
   const t = useLocale()
   const [local] = splitProps(props, [
@@ -65,7 +65,7 @@ export function Mentions(props: MentionsProps) {
     return local.items.filter(item => textOf(item).toLowerCase().includes(keyword))
   })
 
-  /** 从光标位置向前找触发字符；触发符前必须是行首或空白，避免邮箱等误触发 */
+  /** 从光标位置向前找触发字符；触发符前必须是行首或空白，避免邮箱等误触发 / Scan backwards from the caret for the trigger character; it must sit at the line start or after whitespace so emails do not trigger it */
   const detect = (el: HTMLTextAreaElement) => {
     const caret = el.selectionStart ?? 0
     const before = el.value.slice(0, caret)

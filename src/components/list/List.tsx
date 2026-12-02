@@ -8,28 +8,30 @@ import { cn } from '../../utils/cn'
 import { devWarn } from '../../utils/logger'
 
 export interface ListGrid {
-  /** 列间距（px），默认 16 */
+  /** 列间距（px），默认 16 / Column gap in px; defaults to 16 */
   gutter?: number
-  /** 列数，默认 3 */
+  /** 列数，默认 3 / Column count; defaults to 3 */
   column?: number
 }
 
 export interface ListVirtual {
-  /** 滚动容器高度（px） */
+  /** 滚动容器高度（px） / Scroll container height in px */
   height: number
   /**
    * 单条高度（px）：行高一致传数字；
+   * Item height in px: pass a number when all rows share one height;
    * 行高不一致传 (index) => number，内部用前缀和定位窗口
+   * pass (index) => number when heights differ, and a prefix sum locates the window internally.
    */
   itemHeight: number | ((index: number) => number)
-  /** 窗口上下额外渲染的条数，默认 3 */
+  /** 窗口上下额外渲染的条数，默认 3 / Extra items rendered above and below the window; defaults to 3 */
   overscan?: number
 }
 
 export interface ListPagination {
-  /** 每页条数，默认 10 */
+  /** 每页条数，默认 10 / Items per page; defaults to 10 */
   pageSize?: number
-  /** 受控当前页 */
+  /** 受控当前页 / Controlled current page */
   current?: number
   onChange?: (page: number, pageSize: number) => void
 }
@@ -40,32 +42,34 @@ export interface ListProps<T> {
   header?: JSX.Element | string
   footer?: JSX.Element | string
   bordered?: boolean
-  /** 是否显示分隔线，默认 true */
+  /** 是否显示分隔线，默认 true / Whether to show separator lines; defaults to true */
   split?: boolean
   size?: 'sm' | 'md' | 'lg'
-  /** horizontal：操作在右侧；vertical：操作在内容下方 */
+  /** horizontal：操作在右侧；vertical：操作在内容下方 / horizontal: actions on the right; vertical: actions below the content */
   itemLayout?: 'horizontal' | 'vertical'
-  /** 栅格布局 */
+  /** 栅格布局 / Grid layout */
   grid?: ListGrid
   loading?: boolean
-  /** 空状态内容，默认内置 Empty */
+  /** 空状态内容，默认内置 Empty / Empty-state content; defaults to the built-in Empty */
   empty?: JSX.Element | string
-  /** 底部分页，传 false 关闭 */
+  /** 底部分页，传 false 关闭 / Bottom pagination; pass false to disable */
   pagination?: false | ListPagination
   /**
    * 固定行高虚拟滚动：只渲染窗口内的条目。
+   * Fixed-height virtual scrolling: renders only the items inside the window.
    * 与 children / grid / pagination 互斥，同时使用会被忽略并给出开发环境告警。
+   * Mutually exclusive with children / grid / pagination; when combined it is ignored and a dev warning is emitted.
    */
   virtual?: ListVirtual
   class?: string
-  /** 手动组合 ListItem 时使用，与 dataSource 二选一 */
+  /** 手动组合 ListItem 时使用，与 dataSource 二选一 / Use when composing ListItem manually; mutually exclusive with dataSource */
   children?: JSX.Element
 }
 
 export interface ListItemProps {
-  /** 操作组，渲染在条目右侧（vertical 布局时在内容下方） */
+  /** 操作组，渲染在条目右侧（vertical 布局时在内容下方） / Action group rendered on the item's right (below the content in vertical layout) */
   actions?: JSX.Element[]
-  /** 附加内容，固定在条目最右侧 */
+  /** 附加内容，固定在条目最右侧 / Extra content pinned to the item's far right */
   extra?: JSX.Element
   class?: string
   children?: JSX.Element
@@ -80,6 +84,7 @@ export interface ListItemMetaProps {
 
 /**
  * 列表条目：语义上用 li，套 Button/div 会破坏 ul > li 结构，因此保留原生标签。
+ * List item: uses li semantically; wrapping it in Button/div would break the ul > li structure, so the native tag is kept.
  */
 function ListItemRoot(props: ListItemProps) {
   const [local] = splitProps(props, ['actions', 'extra', 'class', 'children'])
@@ -98,7 +103,7 @@ function ListItemRoot(props: ListItemProps) {
   )
 }
 
-/** 条目元信息：头像 + 标题 + 描述 */
+/** 条目元信息：头像 + 标题 + 描述 / Item meta: avatar + title + description */
 function ListItemMetaRoot(props: ListItemMetaProps) {
   const [local] = splitProps(props, ['avatar', 'title', 'description', 'class'])
   return (
@@ -150,7 +155,7 @@ function ListRoot<T>(props: ListProps<T>) {
   })
 
   let warnedVirtual = false
-  /** 虚拟滚动配置；与 children / grid / pagination 冲突时返回 undefined */
+  /** 虚拟滚动配置；与 children / grid / pagination 冲突时返回 undefined / Virtual scrolling config; returns undefined when it conflicts with children / grid / pagination */
   const virtualConfig = createMemo(() => {
     const config = local.virtual
     if (!config) return undefined

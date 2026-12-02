@@ -1,19 +1,20 @@
 import { Show, splitProps, type JSX } from 'solid-js'
+import { Icon } from '../icon'
 import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
 
 export interface EmptyProps {
-  /** 描述文案，默认取 locale */
+  /** 描述文案，默认取 locale / Description text; defaults to the locale value */
   description?: JSX.Element | string
-  /** 自定义插图 */
+  /** 自定义插图 / Custom illustration */
   image?: JSX.Element
   size?: 'sm' | 'md'
   class?: string
-  /** 底部操作区 */
+  /** 底部操作区 / Bottom action area */
   children?: JSX.Element
 }
 
-/** 空状态：默认内置线性插图，支持自定义插图与操作区 */
+/** 空状态：默认内置线性插图，支持自定义插图与操作区 / Empty state: ships a built-in line illustration and supports custom illustrations and actions */
 export function Empty(props: EmptyProps) {
   const t = useLocale()
   const [local] = splitProps(props, ['description', 'image', 'size', 'class', 'children'])
@@ -23,13 +24,7 @@ export function Empty(props: EmptyProps) {
       <div class="ew-empty__image">
         <Show
           when={local.image}
-          fallback={
-            <svg viewBox="0 0 64 48" fill="none" aria-hidden="true">
-              <rect x="8" y="8" width="48" height="32" rx="4" stroke="currentColor" stroke-width="2" />
-              <path d="M8 32l12-10 9 7 9-9 18 14" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
-              <circle cx="22" cy="18" r="3" fill="currentColor" opacity="0.5" />
-            </svg>
-          }
+          fallback={<Icon name="empty" size={local.size === 'sm' ? 44 : 64} strokeWidth={1.25} />}
         >
           {local.image}
         </Show>

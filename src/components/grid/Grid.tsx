@@ -7,18 +7,18 @@ export type GridAlign = 'top' | 'middle' | 'bottom'
 export type GridJustify = 'start' | 'center' | 'end' | 'space-between' | 'space-around'
 
 export interface RowProps {
-  /** 栅格间距：[水平, 垂直] */
+  /** 栅格间距：[水平, 垂直] / Gutter: [horizontal, vertical] */
   gutter?: number | [number, number]
   align?: GridAlign
   justify?: GridJustify
-  /** 是否换行，默认 true */
+  /** 是否换行，默认 true / Whether to wrap; defaults to true */
   wrap?: boolean
   class?: string
   children?: JSX.Element
 }
 
 export interface ColProps {
-  /** 0-24 栅格占位，默认 12（共 12 栅格） */
+  /** 0-24 栅格占位，默认 12（共 12 栅格） / 0-24 grid span; defaults to 12 out of 12 columns */
   span?: number
   offset?: number
   xs?: GridSpan
@@ -41,7 +41,7 @@ const JUSTIFY: Record<GridJustify, string> = {
 
 const BREAKPOINTS = ['xs', 'sm', 'md', 'lg', 'xl'] as const
 
-/** 栅格行：12 栅格 + gutter 负边距，断点 640 / 768 / 1024 / 1280 */
+/** 栅格行：12 栅格 + gutter 负边距，断点 640 / 768 / 1024 / 1280 / Grid row: 12 columns plus negative gutter margins, with breakpoints at 640 / 768 / 1024 / 1280 */
 export function Row(props: RowProps) {
   const [local] = splitProps(props, ['gutter', 'align', 'justify', 'wrap', 'class', 'children'])
 
@@ -68,7 +68,7 @@ export function Row(props: RowProps) {
   )
 }
 
-/** 栅格列：断点属性通过 CSS 变量 + data-* 切换，无需 JS 监听 */
+/** 栅格列：断点属性通过 CSS 变量 + data-* 切换，无需 JS 监听 / Grid column: breakpoint props switch via CSS variables and data-* attributes, with no JS listeners */
 export function Col(props: ColProps) {
   const [local] = splitProps(props, [
     'span',

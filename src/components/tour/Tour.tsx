@@ -11,7 +11,7 @@ import { clamp } from '../../utils/number'
 export type TourPlacement = 'top' | 'bottom' | 'left' | 'right'
 
 export interface TourStep {
-  /** 目标元素：CSS 选择器或返回元素的函数；缺省时面板居中 */
+  /** 目标元素：CSS 选择器或返回元素的函数；缺省时面板居中 / Target element: a CSS selector or a function returning the element; the panel is centered when omitted */
   target?: string | (() => HTMLElement | null | undefined)
   title: JSX.Element | string
   description?: JSX.Element | string
@@ -22,12 +22,12 @@ export interface TourStep {
 export interface TourProps {
   open: boolean
   steps: TourStep[]
-  /** 受控当前步 */
+  /** 受控当前步 / Controlled current step */
   current?: number
   onChange?: (current: number) => void
   onClose?: () => void
   onFinish?: () => void
-  /** 点击遮罩是否关闭，默认 true */
+  /** 点击遮罩是否关闭，默认 true / Whether clicking the mask closes the tour, defaults to true */
   maskClosable?: boolean
   class?: string
 }
@@ -47,7 +47,7 @@ const resolveTarget = (target: TourStep['target']) => {
   return resolveElement(target)
 }
 
-/** 引导：聚光灯高亮目标 + 跟随定位的面板，Esc 关闭 */
+/** 引导：聚光灯高亮目标 + 跟随定位的面板，Esc 关闭 / Tour: a spotlight highlights the target and a panel follows it; Esc closes */
 export function Tour(props: TourProps) {
   const t = useLocale()
   const [local] = splitProps(props, [
@@ -101,7 +101,7 @@ export function Tour(props: TourProps) {
     const el = resolveTarget(step()?.target)
     el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
     syncRect()
-    // 等平滑滚动结束后再校正一次位置
+    // 等平滑滚动结束后再校正一次位置 / Re-measure once after the smooth scroll settles
     const timer = window.setTimeout(syncRect, 260)
     queueMicrotask(() => panelEl?.focus())
     onCleanup(() => window.clearTimeout(timer))
@@ -114,7 +114,7 @@ export function Tour(props: TourProps) {
     const onKeyDown = (event: KeyboardEvent) => {
       if (local.open && event.key === 'Escape') local.onClose?.()
     }
-    // capture 阶段监听，覆盖内部滚动容器
+    // capture 阶段监听，覆盖内部滚动容器 / Listen in the capture phase so inner scroll containers are covered
     window.addEventListener('scroll', onScroll, true)
     window.addEventListener('resize', onScroll)
     document.addEventListener('keydown', onKeyDown)

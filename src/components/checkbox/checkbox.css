@@ -1,4 +1,4 @@
-/* ===== Checkbox（包装 @ew-color-picker/checkbox） ===== */
+/* ===== Checkbox（包装 @ew-color-picker/checkbox / wraps @ew-color-picker/checkbox） ===== */
 
 .ew-checkbox-host {
   display: contents;
@@ -11,11 +11,14 @@
 }
 
 .ewcp-checkbox {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-checkbox-color: var(--ew-ink-soft);
+
   --checkbox-box-size: 16px;
   --checkbox-box-radius: var(--ew-radius-sm);
   --checkbox-gap: 8px;
-  --checkbox-font-size: 13px;
-  color: var(--ew-ink-soft);
+  --checkbox-font-size: var(--ew-font-size-sm);
+  color: var(--ew-checkbox-color);
 }
 
 .ewcp-checkbox__input:focus-visible + .ewcp-checkbox__box {

@@ -4,6 +4,126 @@ All notable changes to this project are documented in this file. Versions follow
 [Semantic Versioning](https://semver.org/) and the format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.0.7] - 2026-12-02
+
+### Added
+
+- `Masonry` aligned with antd: `items` / `itemRender`, responsive `columns` and `gutter` (including
+  `[horizontal, vertical]`), `fresh` for continuous measurement, `onLayoutChange` to write columns
+  back, plus `classNames` / `styles` semantic slots
+- `Tag` aligned with antd v6: preset / status / custom `color`, `variant` (filled / solid / outlined),
+  `icon`, `href`, `disabled`, object form `closable`, and `Tag.CheckableTagGroup`
+- `Button` gains a `plain` variant: renders the native `button` / `a` with no vendor instance or
+  wrapper, leaving the look entirely to your classes (calendar cells, tags, triggers)
+- `Anchor` gains `linkAs="button"`, reusing the `Button` link variant while keeping the jump logic
+- `Icon` accepts multi-part nodes (`rect` / `line` / `circle` / `polyline` / `g`) and a `viewBox`;
+  the `console-illustration` artwork is registered
+- `EWImage` gains `plain` (bare `<img>`) and an `onError` callback; `Avatar` now renders its image
+  through plain mode with the same failure fallback
+- `ColorPicker` gains `options` to forward the remaining `ew-color-picker` constructor options
+  (`panelMode` / `panelPlacement` / `hueDirection` / `appendTo` / `boundary` and more)
+- `Select` gains `vendorOptions`, while `NumberInput` and `InputField` gain `options`, forwarding the
+  remaining `@ew-color-picker/select` / `input-number` / `input` constructor options as-is
+  (`clearable` / `tooltip` / `appendTo` / `name` / `formatter` / `parser` / `stringMode` /
+  `onEnter`…); controlled values and callbacks stay owned by the components
+- `toast.success / error / info / warning` and `pushToast` accept an `options` argument forwarding
+  `ew-message` options (`duration` / `position` / `offset` / `gap` / `maxCount` / `zIndex` /
+  `showClose` / `showTypeIcon` / `html`…); `<Toasts options>` sets global defaults and the old
+  numeric `duration` form still works
+- `VideoPlayer` gains `blobVideoType` (the MIME type used with `fetchAsBlob`), completing the
+  `ew-video-player-pro` constructor options; `AudioPlayer` already exposed every vendor option
+- `Tooltip` gains `options` to forward the remaining `@ew-color-picker/tooltip` options
+  (`popperStyle` / `appendTo` / `teleported` / `triggerKeys` / `arrowOffset` / `autoClose` /
+  `fallbackPlacements` / `ariaLabel` / `onShow` / `onHide`…), synced to the instance on change
+- Headless `useStorage` (backed by `ew-responsive-store`) is exported from `ew-solid-ui/headless`
+- New design tokens: `--ew-font-size-2xs` / `-md`, `--ew-radius-2xs` / `-xs`,
+  `--ew-duration-fast/base/slow`, `--ew-ease`, `--ew-hover-bg` / `-active-bg` / `-selected-bg` /
+  `-disabled-bg` / `-disabled-color`, the aliases `--ew-text-color*` / `--ew-surface` /
+  `--ew-border-color`, and `--ew-on-dark` for media surfaces
+- 83 component stylesheets now declare `--ew-<component>-<property>` variables at their root
+  selector (454 in total), enabling per-component theming
+- `CodeBlock` gains controlled `open` / `onOpenChange`, so a single button can expand or collapse
+  many code blocks at once
+
+### Changed
+
+- Hard-coded font sizes, radii and colors in component CSS now reference tokens with no visual
+  change; vendor variables (`--btn-*`, `--select-*`, `--checkbox-*`…) keep their names and only
+  point back to tokens
+- `Bubble` loading state now uses `Spin variant="dots"`, dropping the bespoke dot animation
+- Colored solid `Tag` text uses `--ew-tag-on-color`; `Drawer` / `Tour` masks use `--ew-mask`
+- Every component comment now carries an English counterpart alongside the Chinese one
+  (85 CSS + 89 TSX files)
+- `CodeBlock` folding now transitions `max-height` and fades the mask instead of jumping, and
+  respects `prefers-reduced-motion`
+- `Collapse` panels now animate a `grid-template-rows` 0fr → 1fr transition with a fade, and the
+  arrow uses the shared duration tokens; panels stay mounted so the exit animation can play and are
+  marked `inert` + `aria-hidden` while closed
+
+### Fixed
+
+- Hard-coded colors on the `ColorPicker` handle shadow, `Progress` stripes and `Spin` mask now use
+  tokens, so dark themes no longer show mismatched highlights
+- `Icon` now sizes itself by the `viewBox` aspect ratio when one is provided, so wide illustrations
+  are no longer rendered as squares and the home illustration keeps its original height
+- `ColorPicker` input styles were applied to the `.ewcp-select` wrapper instead of
+  `.ewcp-select__trigger`; the trigger is now targeted directly, the interpolation dropdown got an
+  opaque surface with a raised stacking level, and option hover / selected states use the state
+  tokens
+- JSX content on `Bubble` / `BubbleList` (`content={<Text>…</Text>}`) was dropped as an empty
+  string, leaving only a hollow outlined pill; non-string content is now rendered as-is
+- `Tooltip` `trigger="focus"` never fired: the vendor binds focus / blur on the host `span`, and
+  focus events do not bubble, so a focused input or button never notified it; focusin / focusout
+  are now proxied into focus / blur on the host, and the demo uses an input
+
+### Docs
+
+- The controlled `Tooltip` demo now splits into separate expand / collapse actions: clicking outside
+  first reports `onVisibleChange(false)`, so the previous negating toggle cancelled itself out and
+  the button looked dead
+- `Field` / `Select` / `NumberInput` / `Tooltip` / `Toast` each gained a “Forward vendor options” demo plus an
+  `options` (or `vendorOptions` for `Select`) API row, along with a “More API” link to the
+  ew-color-picker / ew-message docs
+- The headless guide's `useStorage` and `AudioPlayer` / `VideoPlayer` now link to
+  ew-responsive-store / ew-audio-player / ew-video-player-pro; `useStorage` already forwards its
+  options untouched, so no extra passthrough was needed
+- Added a “Design variables” page that extracts 77 global tokens and the variable tables of 83
+  components (454 entries) straight from CSS comment blocks, searchable by name, component,
+  selector or description
+- Added `docs/public/llms.txt`, an AI coding assistant index covering install, Solid conventions,
+  the three theming layers, headless hooks, SSR and every component id with doc links
+- Component pages now show two buttons next to the title: Hide code / Show code unmounts every
+  demo's code block, and Expand all / Collapse all controls their folded state
+- Added an “Expand and collapse in batches” CodeBlock demo: each block keeps its own state by index
+  while the batch button writes all indexes at once
+- Added a “Hide and show code” CodeBlock demo showing how `Show` unmounts a block without leaving a
+  placeholder
+- Added `scripts/build-variables.mjs`, run before `docs:dev` / `docs:build`, which emits
+  `docs/data/variables.generated.ts` so the docs can never drift from the CSS
+- The theme page now shows the three override layers (global / component / scoped)
+- Documented `EWImage` `plain` / `onError`, and `Icon` `viewBox` / `strokeWidth` / `spin` with an
+  illustration example
+- Refreshed the demos and props of `Masonry`, `Tag`, `Anchor`, `Button` and `SliderPro`
+- `Tag` demos now match antd: dynamic add/remove (array + Enter in an input), unremovable tags
+  (`preventDefault` in `onClose`) and add/remove animation (Web Animations API, zero dependency,
+  respects reduced motion)
+
+### Verification notes
+
+- Manual verification needed (visible or behavioral changes):
+  - Tokenization: spot-check spacing, font size and radius in `Card` / `Field` / `Tag` / `Table` /
+    `Modal` / `DatePicker` against the previous build (pixel-identical by design)
+  - `Masonry`: responsive columns, two-value `gutter`, dynamic add/remove and `onLayoutChange`
+  - `Tag`: filled / solid / outlined across presets, status and custom colors, plus `disabled`,
+    `href` and `closable`
+  - `Button` `plain`, `Anchor` `linkAs` and `SliderPro` interactions and keyboard behavior
+  - `Icon` illustration `viewBox`, `EWImage` `plain` / `onError`, `Avatar` failure fallback
+  - The “Design variables” page search/tables and the `docs:dev` / `docs:build` generation step
+- No verification needed (no behavior change):
+  - English comments added to components (comment-only diff)
+  - `docs/data/variables.generated.ts` (build artifact, regenerated by the script)
+  - This changelog itself
+
 ## [0.0.6] - 2026-12-02
 
 ### Added

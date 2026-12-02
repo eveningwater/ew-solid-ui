@@ -1,12 +1,15 @@
 /* ==========================================================================
  * ew-solid-ui · 样式总入口（源码侧，examples 页直接引用）
+ * Style entry (source side; the examples pages import it directly).
  * 发布产物为 dist/styles.css，由 scripts/build-css.mjs 合并生成。
+ * The published artifact is dist/styles.css, merged by scripts/build-css.mjs.
  * ========================================================================== */
 
 @import './tokens.css';
 @import './themes.css';
 
-/* ew-color-picker 的 vendor 样式（.ewcp- 前缀），见 scripts/vendor-color-picker-css.mjs */
+/* ew-color-picker 的 vendor 样式（.ewcp- 前缀），见 scripts/vendor-color-picker-css.mjs
+ * Vendor styles from ew-color-picker (.ewcp- prefix), see scripts/vendor-color-picker-css.mjs */
 @import './vendor/ew-color-picker.css';
 @import './vendor/ew-color-picker-input.css';
 @import './vendor/ew-color-picker-tooltip.css';
@@ -20,7 +23,8 @@
 @import './vendor/ew-viewer.css';
 @import './vendor/ew-auto-image.css';
 
-/* vendor 主题变量 → 本库 --ew-* 令牌，必须在 vendor 之后 */
+/* vendor 主题变量 → 本库 --ew-* 令牌，必须在 vendor 之后
+ * Vendor theme variables → library --ew-* tokens; must come after the vendor styles */
 @import './vendor/ew-color-picker-tokens.css';
 
 @import '../components/button/button.css';
@@ -53,6 +57,7 @@
 @import '../components/radio/radio.css';
 @import '../components/switch/switch.css';
 @import '../components/slider/slider.css';
+@import '../components/slider-pro/slider-pro.css';
 @import '../components/rate/rate.css';
 @import '../components/tabs/tabs.css';
 @import '../components/menu/menu.css';

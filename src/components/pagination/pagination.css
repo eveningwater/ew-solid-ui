@@ -1,14 +1,21 @@
 /* ===== Pagination ===== */
 
 .ew-pagination {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-pagination-font-size: var(--ew-font-size-sm); /* 根字号 / Root font size */
+  --ew-pagination-padding-x: 4px; /* 根横向内边距 / Root horizontal padding */
+  --ew-pagination-btn-size: 32px; /* 页码按钮方形尺寸 / Page button square size */
+  --ew-pagination-btn-font-size: var(--ew-font-size-sm); /* 页码按钮字号 / Page button font size */
+  --ew-pagination-btn-padding-x: 8px; /* 页码按钮横向内边距 / Page button horizontal padding */
+
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
-  padding: 14px 4px 2px;
+  padding: 14px var(--ew-pagination-padding-x) 2px;
   font-family: inherit;
-  font-size: 13px;
+  font-size: var(--ew-pagination-font-size);
 }
 
 .ew-pagination__info {
@@ -16,12 +23,12 @@
   color: var(--ew-muted);
 }
 
-/* 基于 Button（.ew-btn）组合，这里只覆盖分页需要的方形尺寸 */
+/* 基于 Button（.ew-btn）组合，这里只覆盖分页需要的方形尺寸 / Composed from Button (.ew-btn); only the square size pagination needs is overridden */
 .ew-pagination__btn {
-  min-width: 32px;
-  height: 32px;
-  padding: 0 8px;
-  font-size: 13px;
+  min-width: var(--ew-pagination-btn-size);
+  height: var(--ew-pagination-btn-size);
+  padding: 0 var(--ew-pagination-btn-padding-x);
+  font-size: var(--ew-pagination-btn-font-size);
 }
 
 .ew-pagination__ellipsis {
@@ -30,13 +37,13 @@
   color: var(--ew-muted);
 }
 
-/* 每页条数切换器 */
+/* 每页条数切换器 / Page-size switcher */
 .ew-pagination__size {
   width: 108px;
   flex: none;
 }
 
-/* 快速跳页 */
+/* 快速跳页 / Quick jumper */
 .ew-pagination__jumper {
   display: inline-flex;
   align-items: center;

@@ -1,15 +1,23 @@
-/* ===== StatusBadge ===== */
+/* ===== StatusBadge（状态徽标 / Status badge） ===== */
 
 .ew-badge {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-badge-height: 22px;
+  --ew-badge-padding-x: 8px;
+  --ew-badge-radius: var(--ew-radius-full);
+  --ew-badge-bg: var(--ew-accent-soft);
+  --ew-badge-color: var(--ew-accent-strong);
+  --ew-badge-font-size: var(--ew-font-size-xs);
+
   display: inline-flex;
   align-items: center;
-  height: 22px;
-  padding: 0 8px;
-  border-radius: var(--ew-radius-full);
-  background: var(--ew-accent-soft);
-  color: var(--ew-accent-strong);
+  height: var(--ew-badge-height);
+  padding: 0 var(--ew-badge-padding-x);
+  border-radius: var(--ew-badge-radius);
+  background: var(--ew-badge-bg);
+  color: var(--ew-badge-color);
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--ew-badge-font-size);
   line-height: 1;
   white-space: nowrap;
 }

@@ -14,12 +14,12 @@ export interface TimelineItem {
 
 export interface TimelineProps {
   items: TimelineItem[]
-  /** left：时间在内容上方；alternate：左右交替 */
+  /** left：时间在内容上方；alternate：左右交替 / left: time sits above the content; alternate: sides alternate */
   mode?: 'left' | 'alternate'
   class?: string
 }
 
-/** 时间轴：左侧节点 + 内容，支持语义色、图标与交替布局 */
+/** 时间轴：左侧节点 + 内容，支持语义色、图标与交替布局 / Timeline: axis node plus content, supporting semantic colors, icons and alternating layout */
 export function Timeline(props: TimelineProps) {
   const [local] = splitProps(props, ['items', 'mode', 'class'])
 

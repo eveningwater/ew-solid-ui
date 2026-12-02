@@ -392,6 +392,10 @@ export const mediaEntries: DocEntry[] = [
       en: 'Wraps ew-video-player-pro: progress, volume, speed, qualities, fullscreen and custom controls; HLS is lazy-loaded.',
     },
     demo: () => <VideoDemo />,
+    more: {
+      href: 'https://www.npmjs.com/package/ew-video-player-pro',
+      label: { zh: '更多 API（ew-video-player-pro）', en: 'More API (ew-video-player-pro)' },
+    },
     code: `import { VideoPlayer } from 'ew-solid-ui'
 
 <VideoPlayer
@@ -481,6 +485,7 @@ const [lastAction, setLastAction] = createSignal('No actions yet')
       { name: 'qualities', type: 'PlayerQuality[]', desc: { zh: '清晰度档位', en: 'Quality presets' } },
       { name: 'customControls', type: 'PlayerControl[]', desc: { zh: '扩展按钮，变化时增量同步', en: 'Extra controls synced in place' } },
       { name: 'protected / fetchAsBlob', type: 'boolean', default: 'false', desc: { zh: '弱保护：隐藏 src、阻止右键与下载', en: 'Weak protection: hide src, block context menu and download' } },
+      { name: 'blobVideoType', type: 'string', default: "'video/mp4'", desc: { zh: 'fetchAsBlob 时的 Blob MIME 类型', en: 'Blob MIME type used with fetchAsBlob' } },
       { name: 'seekStep / seekStepLarge', type: 'number', default: '5 / 15', desc: { zh: '方向键快进秒数', en: 'Arrow-key seek seconds' } },
       { name: 'theme', type: 'string', default: "'blue'", desc: { zh: '厂商主题类名', en: 'Vendor theme class' } },
       { name: 'onReady / onTimeUpdate / onError', type: 'Callback', desc: { zh: '实例、进度与异常回调', en: 'Instance, progress and error callbacks' } },
@@ -495,6 +500,10 @@ const [lastAction, setLastAction] = createSignal('No actions yet')
       en: 'Wraps ew-audio-player: playlist, lyrics, volume and cycle/once/random modes are rendered by the vendor. The demo uses a CC0 song with line-synced lyrics.',
     },
     demo: () => <AudioDemo />,
+    more: {
+      href: 'https://www.npmjs.com/package/ew-audio-player',
+      label: { zh: '更多 API（ew-audio-player）', en: 'More API (ew-audio-player)' },
+    },
     code: `import { AudioPlayer } from 'ew-solid-ui'
 
 <AudioPlayer

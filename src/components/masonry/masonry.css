@@ -1,17 +1,31 @@
-/* ===== Masonry（瀑布流） ===== */
+/* ===== Masonry（瀑布流） / Masonry (waterfall layout) ===== */
 
 .ew-masonry {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  /* 条目位移动效 / Item movement transition */
+  --ew-masonry-duration: 0.3s;
+  --ew-masonry-ease: cubic-bezier(0.215, 0.61, 0.355, 1);
+
+  position: relative;
+  box-sizing: border-box;
   width: 100%;
 }
 
-@media (max-width: 767px) {
-  .ew-masonry {
-    column-count: 1 !important;
-  }
+.ew-masonry__item {
+  position: absolute;
+  box-sizing: border-box;
+  inset-inline-start: 0;
+  transition:
+    top var(--ew-masonry-duration) var(--ew-masonry-ease),
+    inset-inline-start var(--ew-masonry-duration) var(--ew-masonry-ease);
 }
 
-.ew-masonry__item {
-  break-inside: avoid;
-  -webkit-column-break-inside: avoid;
-  page-break-inside: avoid;
+.ew-masonry__item > * {
+  box-sizing: border-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ew-masonry__item {
+    transition: none;
+  }
 }

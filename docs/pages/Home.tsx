@@ -25,7 +25,6 @@ import { entries, navGroups } from '../registry'
 import { LIB_LINKS } from '../libLinks'
 import { GitHubLink } from '../components/GitHubLink'
 
-import { ConsoleIllustration } from '../components/ConsoleIllustration'
 import { DocSearch } from '../components/DocSearch'
 import { pick, type Lang } from '../types'
 import { COMPONENT_COUNT, VERSION } from '../version'
@@ -280,7 +279,7 @@ export function Home(props: { lang: Lang }) {
         </section>
 
         <section class="landing__illustration" aria-hidden="true">
-          <ConsoleIllustration />
+          <Icon name="console-illustration" viewBox="0 0 960 260" class="doc-illu" />
         </section>
 
         <section class="landing__section">

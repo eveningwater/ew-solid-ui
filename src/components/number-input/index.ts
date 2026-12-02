@@ -1,6 +1,7 @@
 export {
   NumberInput,
   type NumberInputProps,
+  type NumberInputRawOptions,
   type InputNumberChangeInfo,
   type InputNumberChangeType,
   type InputNumberSize,

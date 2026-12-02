@@ -1,10 +1,21 @@
-/* ===== DataTable（纯 PC 表格） ===== */
+/* ===== DataTable（纯 PC 表格） / DataTable (desktop-only table) ===== */
 
 .ew-table {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-table-color: var(--ew-ink);
+  --ew-table-font-size: var(--ew-font-size);
+  --ew-table-border: var(--ew-line);
+  --ew-table-head-bg: var(--ew-fill);
+  --ew-table-head-color: var(--ew-muted);
+  --ew-table-head-font-size: var(--ew-font-size-xs);
+  --ew-table-head-padding-y: 10px;
+  --ew-table-head-padding-x: 12px;
+  --ew-table-cell-padding: 12px;
+
   width: 100%;
   font-family: inherit;
-  font-size: var(--ew-font-size);
-  color: var(--ew-ink);
+  font-size: var(--ew-table-font-size);
+  color: var(--ew-table-color);
 }
 
 .ew-table__scroll {
@@ -19,18 +30,18 @@
 }
 
 .ew-table__th {
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--ew-line);
-  background: var(--ew-fill);
-  color: var(--ew-muted);
-  font-size: 12px;
+  padding: var(--ew-table-head-padding-y) var(--ew-table-head-padding-x);
+  border-bottom: 1px solid var(--ew-table-border);
+  background: var(--ew-table-head-bg);
+  color: var(--ew-table-head-color);
+  font-size: var(--ew-table-head-font-size);
   font-weight: 600;
   white-space: nowrap;
 }
 
 .ew-table__td {
-  padding: 12px;
-  border-bottom: 1px solid var(--ew-line);
+  padding: var(--ew-table-cell-padding);
+  border-bottom: 1px solid var(--ew-table-border);
   vertical-align: middle;
 }
 
@@ -47,7 +58,7 @@
   vertical-align: middle;
 }
 
-/* 排序表头：按钮自带内边距，这里收窄单元格上下留白 */
+/* 排序表头：按钮自带内边距，这里收窄单元格上下留白 / Sortable header: the button already has padding, so trim the cell's vertical padding */
 .ew-table__th--sortable {
   padding-top: 4px;
   padding-bottom: 4px;
@@ -69,7 +80,7 @@
   flex: none;
 }
 
-/* 树形展开 */
+/* 树形展开 / Tree expansion */
 .ew-table__tree {
   display: flex;
   align-items: center;
@@ -102,7 +113,7 @@
   transform: rotate(90deg);
 }
 
-/* 行编辑 */
+/* 行编辑 / Inline row editing */
 .ew-table__actions {
   white-space: nowrap;
 }
@@ -113,7 +124,7 @@
   gap: 4px;
 }
 
-/* 虚拟滚动：表头吸顶，占位行不画边框 */
+/* 虚拟滚动：表头吸顶，占位行不画边框 / Virtual scrolling: sticky header, spacer rows carry no borders */
 .ew-table__table--virtual .ew-table__th {
   position: sticky;
   top: 0;

@@ -1,8 +1,40 @@
 /**
- * 内置图标：24×24 描边图标，只用 path 描述，零运行时依赖。
+ * 内置图标：24×24 描边图标，主要用 path 描述，零运行时依赖。
+ * Built-in icons: 24×24 stroked icons described mostly by paths, with zero runtime dependencies.
  * 需要新增图标时在这里补一条，Icon 组件会自动支持；
+ * To add an icon, add an entry here and the Icon component picks it up automatically.
  * 同时按分组注释标注新增版本（如「0.0.5 新增」），并在 README 图标表同步标记。
+ * Also mark the release in the group comment (e.g. "added in 0.0.5") and update the README icon table.
  */
+/** 单条路径（兼容旧写法，可带 class 与 pathLength） / A single path (legacy form, optionally with class and pathLength) */
+export interface IconPathPart {
+  d: string
+  className?: string
+  pathLength?: number
+}
+
+/** 图标内的一个节点：字符串路径、旧版路径对象，或带 tag 的图形 / 分组 / One node inside an icon: a path string, a legacy path object, or a tagged shape or group */
+export type IconPart =
+  | string
+  | IconPathPart
+  | { tag: 'path'; d: string; className?: string; pathLength?: number }
+  | {
+      tag: 'rect'
+      x: number
+      y: number
+      width: number
+      height: number
+      rx?: number
+      className?: string
+    }
+  | { tag: 'line'; x1: number; y1: number; x2: number; y2: number; className?: string }
+  | { tag: 'circle'; cx: number; cy: number; r: number; className?: string }
+  | { tag: 'polyline'; points: string; className?: string }
+  | { tag: 'g'; className?: string; children: readonly IconPart[] }
+
+/** 环形进度的整圆路径：从 3 点钟方向顺时针闭合，与 SVG circle 的起点和方向一致 / Full-circle path for ring progress: starts at 3 o'clock and closes clockwise, matching the SVG circle's origin and direction */
+const progressRingPath = 'M96 50a46 46 0 1 1-92 0a46 46 0 1 1 92 0'
+
 export const iconPaths = {
   close: ['M6 6l12 12', 'M18 6L6 18'],
   check: ['M5 13l4 4L19 7'],
@@ -49,6 +81,12 @@ export const iconPaths = {
     'M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z',
     'M4 16l4.5-4.5a2 2 0 0 1 2.8 0L20 20',
     'M14.5 10.5a1.5 1.5 0 1 0 0-3a1.5 1.5 0 0 0 0 3',
+  ],
+  /** 空状态插图：图片占位，Empty 组件的默认插图 / Empty-state illustration: an image placeholder used as Empty's default illustration */
+  empty: [
+    'M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z',
+    'M3 16.5l4-3.5 3 2.5 3.5-3.5 7.5 6',
+    'M9 9.5a1.5 1.5 0 1 0 0-3a1.5 1.5 0 0 0 0 3',
   ],
   link: [
     'M9.5 14.5l5-5',
@@ -126,7 +164,7 @@ export const iconPaths = {
   ],
   chart: ['M4 20h16', 'M7.5 17v-5', 'M12 17V7', 'M16.5 17v-8'],
 
-  /* ---------- 取色 / 调色（覆盖 ew-color-picker 的交互语义） ---------- */
+  /* ---------- 取色 / 调色（覆盖 ew-color-picker 的交互语义） / Color picking (mirrors ew-color-picker's interaction semantics) ---------- */
   eyedropper: [
     'M15.5 3.5a2.8 2.8 0 0 1 4 4L9 18l-4 1 1-4z',
     'M13.5 5.5l5 5',
@@ -142,7 +180,7 @@ export const iconPaths = {
   contrast: ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18', 'M12 3v18'],
   swap: ['M4 8h13', 'M14 5l3 3-3 3', 'M20 16H7', 'M10 13l-3 3 3 3'],
 
-  /* ---------- 反馈 / 消息（覆盖 ew-message 的提示语义） ---------- */
+  /* ---------- 反馈 / 消息（覆盖 ew-message 的提示语义） / Feedback & messaging (mirrors ew-message's hint semantics) ---------- */
   bell: [
     'M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z',
     'M9.5 18.5a2.5 2.5 0 0 0 5 0',
@@ -156,7 +194,7 @@ export const iconPaths = {
     'M17.5 7a7 7 0 0 1 0 10',
   ],
 
-  /* ---------- 常用操作 ---------- */
+  /* ---------- 常用操作 / Common actions ---------- */
   home: [
     'M4 10.5L12 4l8 6.5',
     'M6 9.5V19a1 1 0 0 0 1 1h3v-5h4v5h3a1 1 0 0 0 1-1V9.5',
@@ -263,7 +301,7 @@ export const iconPaths = {
     'M12 12v6',
   ],
 
-  /* ---------- 数据 / 报表（0.0.5 新增） ---------- */
+  /* ---------- 数据 / 报表（0.0.5 新增） / Data & reports (added in 0.0.5) ---------- */
   dashboard: [
     'M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13A1.5 1.5 0 0 1 18.5 20h-13A1.5 1.5 0 0 1 4 18.5z',
     'M11 4v16',
@@ -282,7 +320,7 @@ export const iconPaths = {
     'M9.5 9.5V20',
   ],
 
-  /* ---------- 组织 / 账号（0.0.5 新增） ---------- */
+  /* ---------- 组织 / 账号（0.0.5 新增） / Organization & accounts (added in 0.0.5) ---------- */
   users: [
     'M9 11a3.2 3.2 0 1 0 0-6.4a3.2 3.2 0 1 0 0 6.4',
     'M3 19.5c0-2.9 2.7-4.8 6-4.8s6 1.9 6 4.8',
@@ -325,7 +363,7 @@ export const iconPaths = {
     'M12 20h2',
   ],
 
-  /* ---------- 交易 / 电商（0.0.5 新增） ---------- */
+  /* ---------- 交易 / 电商（0.0.5 新增） / Commerce & shopping (added in 0.0.5) ---------- */
   'credit-card': [
     'M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
     'M3 10.5h18',
@@ -371,7 +409,7 @@ export const iconPaths = {
     'M12 8.5S13.5 4 15.8 4a2.2 2.2 0 0 1 0 4.5',
   ],
 
-  /* ---------- 设备 / 通讯（0.0.5 新增） ---------- */
+  /* ---------- 设备 / 通讯（0.0.5 新增） / Devices & communication (added in 0.0.5) ---------- */
   phone: [
     'M21.5 16.9v2.6a1.9 1.9 0 0 1-2.1 1.9a18.6 18.6 0 0 1-8.1-2.9a18.3 18.3 0 0 1-5.6-5.6A18.6 18.6 0 0 1 2.8 4.8A1.9 1.9 0 0 1 4.7 2.7h2.6a1.9 1.9 0 0 1 1.9 1.6a12 12 0 0 0 .7 2.6a1.9 1.9 0 0 1-.4 2L8.3 10.1a15 15 0 0 0 5.6 5.6l1.2-1.2a1.9 1.9 0 0 1 2-.4a12 12 0 0 0 2.6.7a1.9 1.9 0 0 1 1.8 2.1z',
   ],
@@ -392,7 +430,7 @@ export const iconPaths = {
     'M7 16h.01',
   ],
 
-  /* ---------- 编辑 / 文件（0.0.5 新增） ---------- */
+  /* ---------- 编辑 / 文件（0.0.5 新增） / Editing & files (added in 0.0.5) ---------- */
   save: [
     'M5 4.5A1.5 1.5 0 0 1 6.5 3h9L21 8.5v10A1.5 1.5 0 0 1 19.5 20h-13A1.5 1.5 0 0 1 5 18.5z',
     'M8 3v5h7V3',
@@ -437,7 +475,7 @@ export const iconPaths = {
     'M18 18h2v2h-2z',
   ],
 
-  /* ---------- 播放 / 帮助 / 其它（0.0.5 新增） ---------- */
+  /* ---------- 播放 / 帮助 / 其它（0.0.5 新增） / Playback, help & misc (added in 0.0.5) ---------- */
   play: ['M8 5.5l11 6.5-11 6.5z'],
   pause: ['M9 5v14', 'M15 5v14'],
   'volume-x': ['M4 10v4h3l4 3.5v-11L7 10z', 'M16 10l4 4', 'M20 10l-4 4'],
@@ -447,11 +485,18 @@ export const iconPaths = {
     'M12 17h.01',
   ],
   'dots-vertical': ['M12 5.5h.01', 'M12 12h.01', 'M12 18.5h.01'],
-} as const
+// 环形进度（0.1.x 新增）：轨道 + 填充两条弧，pathLength 归一到 100，便于按百分比算 dash / Ring progress (added in 0.1.x): track and fill arcs with pathLength normalized to 100 for percentage-based dashes
+  'progress-ring': [
+    { d: progressRingPath, className: 'ew-icon-progress-ring__track' },
+    { d: progressRingPath, className: 'ew-icon-progress-ring__fill', pathLength: 100 },
+  ],
+} as const satisfies Record<string, readonly IconPart[]>
 
 /**
  * 品牌图标（0.0.5 新增）：官方实心标志（Simple Icons，CC0），统一 24×24、单条路径，
+ * Brand icons (added in 0.0.5): official solid marks (Simple Icons, CC0), all 24×24 single paths.
  * 渲染时 fill=currentColor、不描边。与描边图标分开放，避免混进线性图标总览。
+ * Rendered with fill=currentColor and no stroke; kept apart from stroked icons so they stay out of the line-icon overview.
  */
 export const brandIconPaths = {
   github: [
@@ -463,7 +508,76 @@ export const brandIconPaths = {
   gitcode: [
     'm15.585 4.586l.486-.274q.032.17.06.303c.032.158.06.289.072.418c.103 1.118.665 1.941 1.462 2.127c1.165.27 2.264-.177 2.856-1.164c.711-1.184.403-2.634-.808-3.507C16.346.061 12.647-.609 8.663.56C.072 3.095-2.867 13.65 3.23 20.122c2.608 2.769 5.92 3.964 9.68 3.873c4.817-.113 8.285-2.513 10.5-6.674c1.57-2.952-.137-6.178-3.405-6.849a21 21 0 0 0-5.675-.362a4.8 4.8 0 0 0-1.805.548c-.625.325-.805.998-.735 1.666c.065.608.531.972 1.086 1.064c1.118.175 2.25.277 3.378.37c.327.027.657.03.986.033c.473.005.944.01 1.405.086c1.314.217 1.766 1.284 1.09 2.425a4.7 4.7 0 0 1-.577.766a6.55 6.55 0 0 1-3.318 1.964c-2.333.57-4.669.603-6.99-.13c-2.645-.835-4.221-2.777-4.277-5.392A9.1 9.1 0 0 1 5.76 8.907c.36-.654.558-1.327.503-2.067a26 26 0 0 1-.05-.972l-.025-.565q.401.084.792.212c1.011.406 2.007.592 3.102.294a5.6 5.6 0 0 1 1.902-.122a4.76 4.76 0 0 0 2.921-.714c.218-.128.439-.251.681-.387',
   ],
-} as const
+} as const satisfies Record<string, readonly IconPart[]>
+
+/**
+ * 装饰插画（0.0.7 新增）：首页控制台的虚线描边画。
+ * Decorative illustrations (added in 0.0.7): dashed-stroke drawings for the home dashboard.
+ * 与 iconPaths 分开放，不计入图标总数；使用时通过 viewBox 覆盖视口，
+ * Stored separately from iconPaths and excluded from the icon count; override the viewBox when using them.
+ * 分组颜色由 icon.css 里的 ew-icon-illustration__* 类映射到主题令牌。
+ * Group colors are mapped to theme tokens by the ew-icon-illustration__* classes in icon.css.
+ */
+export const illustrationPaths = {
+  'console-illustration': [
+    {
+      tag: 'g',
+      className: 'ew-icon-illustration__accent',
+      children: [
+        { tag: 'rect', x: 346, y: 26, width: 268, height: 168, rx: 14 },
+        { tag: 'line', x1: 346, y1: 64, x2: 614, y2: 64 },
+        { tag: 'circle', cx: 366, cy: 45, r: 3.5 },
+        { tag: 'circle', cx: 380, cy: 45, r: 3.5 },
+        { tag: 'circle', cx: 394, cy: 45, r: 3.5 },
+        { tag: 'rect', x: 372, y: 138, width: 22, height: 40, rx: 6 },
+        { tag: 'rect', x: 404, y: 120, width: 22, height: 58, rx: 6 },
+        { tag: 'rect', x: 436, y: 144, width: 22, height: 34, rx: 6 },
+        { tag: 'rect', x: 468, y: 106, width: 22, height: 72, rx: 6 },
+        { tag: 'line', x1: 512, y1: 112, x2: 592, y2: 112 },
+        { tag: 'line', x1: 512, y1: 130, x2: 564, y2: 130 },
+        { tag: 'line', x1: 512, y1: 148, x2: 578, y2: 148 },
+        { tag: 'rect', x: 512, y: 162, width: 76, height: 20, rx: 6 },
+      ],
+    },
+    {
+      tag: 'g',
+      className: 'ew-icon-illustration__ok',
+      children: [
+        { tag: 'rect', x: 56, y: 50, width: 140, height: 46, rx: 12 },
+        { tag: 'line', x1: 76, y1: 73, x2: 148, y2: 73 },
+        { tag: 'rect', x: 36, y: 116, width: 176, height: 46, rx: 12 },
+        { tag: 'line', x1: 56, y1: 139, x2: 176, y2: 139 },
+        { tag: 'rect', x: 76, y: 182, width: 120, height: 46, rx: 12 },
+        { tag: 'line', x1: 96, y1: 205, x2: 166, y2: 205 },
+      ],
+    },
+    {
+      tag: 'g',
+      className: 'ew-icon-illustration__warn',
+      children: [
+        { tag: 'polyline', points: '692,186 728,146 764,164 800,108 836,136 878,82' },
+        { tag: 'circle', cx: 728, cy: 146, r: 3 },
+        { tag: 'circle', cx: 800, cy: 108, r: 3 },
+        { tag: 'circle', cx: 878, cy: 82, r: 3 },
+      ],
+    },
+    {
+      tag: 'g',
+      className: 'ew-icon-illustration__muted',
+      children: [
+        { tag: 'line', x1: 676, y1: 204, x2: 676, y2: 74 },
+        { tag: 'line', x1: 676, y1: 204, x2: 904, y2: 204 },
+        { tag: 'circle', cx: 872, cy: 44, r: 20 },
+        { tag: 'line', x1: 292, y1: 26, x2: 304, y2: 26 },
+        { tag: 'line', x1: 298, y1: 20, x2: 298, y2: 32 },
+        { tag: 'circle', cx: 322, cy: 208, r: 3 },
+        { tag: 'circle', cx: 640, cy: 214, r: 3 },
+        { tag: 'line', x1: 56, y1: 240, x2: 904, y2: 240 },
+      ],
+    },
+  ],
+} as const satisfies Record<string, readonly IconPart[]>
 
 export type BrandIconName = keyof typeof brandIconPaths
-export type IconName = keyof typeof iconPaths | BrandIconName
+export type IllustrationName = keyof typeof illustrationPaths
+export type IconName = keyof typeof iconPaths | BrandIconName | IllustrationName

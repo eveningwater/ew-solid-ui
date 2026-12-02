@@ -10,20 +10,20 @@ export interface DrawerProps {
   open: boolean
   title?: string
   placement?: 'right' | 'left' | 'top' | 'bottom'
-  /** 面板宽度（left/right）或高度（top/bottom），默认 360px */
+  /** 面板宽度（left/right）或高度（top/bottom），默认 360px / Panel width (left/right) or height (top/bottom); defaults to 360px */
   size?: string
   onClose: () => void
   footer?: JSX.Element
-  /** 点击遮罩关闭，默认 true */
+  /** 点击遮罩关闭，默认 true / Close on mask click; defaults to true */
   closeOnMask?: boolean
-  /** Esc 关闭，默认 true */
+  /** Esc 关闭，默认 true / Close on Esc; defaults to true */
   closeOnEsc?: boolean
   showClose?: boolean
   class?: string
   children: JSX.Element
 }
 
-/** 抽屉：复用 useModal 的 Esc / 遮罩 / 滚动锁定与焦点还原，四向滑入 */
+/** 抽屉：复用 useModal 的 Esc / 遮罩 / 滚动锁定与焦点还原，四向滑入 / Drawer: reuses useModal for Esc, mask, scroll lock and focus restore, sliding in from four directions */
 export function Drawer(props: DrawerProps) {
   const t = useLocale()
   const [local] = splitProps(props, [

@@ -2,6 +2,7 @@ import { Show, createEffect, createSignal, onCleanup, splitProps, type JSX } fro
 import { isString } from '@ew-color-picker/utils'
 import { Button } from '../button'
 import { Icon } from '../icon'
+import { Spin } from '../spin'
 import { useCopy } from '../../headless/useCopy'
 import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
@@ -13,16 +14,16 @@ export type BubbleVariant = 'filled' | 'outlined' | 'shadow' | 'borderless'
 export type BubbleShape = 'default' | 'round' | 'corner'
 
 export interface BubbleTypingConfig {
-  /** 每次追加的字符数，默认 1 */
+  /** 每次追加的字符数，默认 1 / Number of characters appended per tick, defaults to 1 */
   step?: number
-  /** 追加间隔（毫秒），默认 30 */
+  /** 追加间隔（毫秒），默认 30 / Interval between ticks in milliseconds, defaults to 30 */
   interval?: number
 }
 
 export interface BubbleProps {
-  /** 消息内容，loading 时可省略 */
+  /** 消息内容，loading 时可省略 / Message content; optional while loading */
   content?: string | JSX.Element
-  /** 消息角色，user 默认右对齐，其余左对齐 */
+  /** 消息角色，user 默认右对齐，其余左对齐 / Message role; user aligns right by default, others align left */
   role?: BubbleRole
   placement?: BubblePlacement
   variant?: BubbleVariant
@@ -30,19 +31,19 @@ export interface BubbleProps {
   avatar?: JSX.Element
   header?: JSX.Element
   footer?: JSX.Element
-  /** 生成中：渲染三点动画并隐藏内容 */
+  /** 生成中：渲染三点动画并隐藏内容 / Generating: renders the three-dot animation and hides the content */
   loading?: boolean
-  /** 逐字输出，仅对字符串内容生效 */
+  /** 逐字输出，仅对字符串内容生效 / Typewriter output, only effective for string content */
   typing?: boolean | BubbleTypingConfig
-  /** 自定义字符串内容的渲染（如 Markdown / 代码高亮） */
+  /** 自定义字符串内容的渲染（如 Markdown / 代码高亮） / Custom renderer for string content (e.g. Markdown / syntax highlighting) */
   contentRender?: (content: string) => JSX.Element
-  /** 悬停显示复制按钮 */
+  /** 悬停显示复制按钮 / Shows the copy button on hover */
   copyable?: boolean
   onCopy?: (text: string) => void
   class?: string
 }
 
-/** 对话气泡：头像 + 头部 + 内容 + 底部操作 */
+/** 对话气泡：头像 + 头部 + 内容 + 底部操作 / Chat bubble: avatar + header + content + footer actions */
 export function Bubble(props: BubbleProps) {
   const t = useLocale()
   const [local] = splitProps(props, [
@@ -73,6 +74,7 @@ export function Bubble(props: BubbleProps) {
   const placement = () => local.placement ?? (local.role === 'user' ? 'end' : 'start')
 
   // 逐字输出：偏好减少动效时直接展示全文
+  // Typewriter output: show the full text at once when reduced motion is preferred
   createEffect(() => {
     const typing = local.typing
     const value = text()
@@ -101,6 +103,8 @@ export function Bubble(props: BubbleProps) {
   }
 
   const shownText = () => {
+    // JSX 内容不参与逐字输出，直接原样渲染 / JSX content bypasses the typewriter effect and renders as-is
+    if (!isText()) return local.content
     const value = text()
     const slice = local.typing ? value.slice(0, visible()) : value
     return local.contentRender ? local.contentRender(slice) : slice
@@ -133,10 +137,8 @@ export function Bubble(props: BubbleProps) {
             </div>
           }
         >
-          <div class="ew-bubble__content ew-bubble__loading" role="status" aria-label={t.bubble.loading}>
-            <span class="ew-bubble__dot" />
-            <span class="ew-bubble__dot" />
-            <span class="ew-bubble__dot" />
+          <div class="ew-bubble__content ew-bubble__loading">
+            <Spin variant="dots" ariaLabel={t.bubble.loading} />
           </div>
         </Show>
         <Show when={local.footer || local.copyable}>

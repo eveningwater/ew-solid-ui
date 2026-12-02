@@ -19,14 +19,14 @@ export interface UploadFileItem {
 }
 
 export interface UploadProps {
-  /** 受控文件列表 */
+  /** 受控文件列表 / Controlled file list */
   files?: UploadFileItem[]
   defaultFiles?: UploadFileItem[]
   accept?: string
   multiple?: boolean
   disabled?: boolean
   maxCount?: number
-  /** 自定义上传；不传则仅在列表回填，不发请求 */
+  /** 自定义上传；不传则仅在列表回填，不发请求 / Custom upload; when omitted the list is only filled locally and no request is sent */
   customRequest?: (file: UploadFileItem) => Promise<string | void> | void
   beforeUpload?: (file: File) => boolean | Promise<boolean>
   drag?: boolean
@@ -44,7 +44,7 @@ const STATUS_TEXT: Record<UploadStatus, string> = {
   error: '上传失败',
 }
 
-/** 上传：隐藏 file input + 拖拽区 + 文件列表（进度走 Progress） */
+/** 上传：隐藏 file input + 拖拽区 + 文件列表（进度走 Progress） / Upload: a hidden file input, a drag area and a file list (progress rendered by Progress) */
 export function Upload(props: UploadProps) {
   const t = useLocale()
   const [local] = splitProps(props, [

@@ -14,12 +14,24 @@
 }
 
 .ew-modal {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-modal-bg: var(--ew-card); /* 弹窗底色 / Dialog background */
+  --ew-modal-color: var(--ew-ink); /* 弹窗文字色 / Dialog text color */
+  --ew-modal-border: var(--ew-line); /* 头尾分隔线颜色 / Header and footer divider color */
+  --ew-modal-radius: var(--ew-radius-lg); /* 弹窗圆角 / Dialog radius */
+  --ew-modal-title-font-size: var(--ew-font-size-lg); /* 标题字号 / Title font size */
+  --ew-modal-padding-x: 18px; /* 头/体/尾横向内边距 / Horizontal padding of header, body and footer */
+  --ew-modal-close-size: 28px; /* 关闭按钮尺寸 / Close button size */
+  --ew-modal-close-radius: var(--ew-radius-sm); /* 关闭按钮圆角 / Close button radius */
+  --ew-modal-close-bg: transparent; /* 关闭按钮底色 / Close button background */
+  --ew-modal-close-color: var(--ew-muted); /* 关闭按钮图标色 / Close button icon color */
+
   width: 100%;
   max-width: 520px;
-  border-radius: var(--ew-radius-lg);
-  background: var(--ew-card);
+  border-radius: var(--ew-modal-radius);
+  background: var(--ew-modal-bg);
   box-shadow: var(--ew-shadow-lg);
-  color: var(--ew-ink);
+  color: var(--ew-modal-color);
   font-family: inherit;
   overflow: hidden;
   outline: none;
@@ -35,26 +47,26 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 16px 18px;
-  border-bottom: 1px solid var(--ew-line);
+  padding: 16px var(--ew-modal-padding-x);
+  border-bottom: 1px solid var(--ew-modal-border);
 }
 
 .ew-modal__title {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--ew-modal-title-font-size);
   font-weight: 600;
   line-height: 1.4;
 }
 
 .ew-modal__close.ewcp-button {
   flex: 0 0 auto;
-  width: 28px;
-  height: 28px;
+  width: var(--ew-modal-close-size);
+  height: var(--ew-modal-close-size);
   padding: 0;
   border: none;
-  border-radius: var(--ew-radius-sm);
-  background: transparent;
-  color: var(--ew-muted);
+  border-radius: var(--ew-modal-close-radius);
+  background: var(--ew-modal-close-bg);
+  color: var(--ew-modal-close-color);
 }
 
 .ew-modal__close.ewcp-button:hover {
@@ -65,7 +77,7 @@
 
 .ew-modal__body {
   max-height: 66vh;
-  padding: 18px;
+  padding: var(--ew-modal-padding-x);
   overflow-y: auto;
 }
 
@@ -73,8 +85,8 @@
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-  padding: 14px 18px;
-  border-top: 1px solid var(--ew-line);
+  padding: 14px var(--ew-modal-padding-x);
+  border-top: 1px solid var(--ew-modal-border);
   background: var(--ew-fill);
 }
 

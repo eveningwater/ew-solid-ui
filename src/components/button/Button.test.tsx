@@ -96,4 +96,51 @@ describe('Button', () => {
     const { getByRole } = render(() => <Button variant="text">Text</Button>)
     expect(getByRole('button').classList.contains('ewcp-button--text')).toBe(true)
   })
+
+  it('variant="plain" 直出原生 button，不引入宿主与内容包裹层', () => {
+    const onClick = vi.fn()
+    const { getByRole, container } = render(() => (
+      <Button variant="plain" class="custom-cell" onClick={onClick}>
+        Cell
+      </Button>
+    ))
+    const button = getByRole('button', { name: 'Cell' }) as HTMLButtonElement
+
+    expect(button.classList.contains('ew-btn-plain')).toBe(true)
+    expect(button.classList.contains('custom-cell')).toBe(true)
+    expect(button.getAttribute('type')).toBe('button')
+    expect(container.querySelector('.ew-btn-host')).toBeNull()
+    expect(container.querySelector('.ew-btn__content')).toBeNull()
+
+    fireEvent.click(button)
+    expect(onClick).toHaveBeenCalledTimes(1)
+  })
+
+  it('variant="plain" 保留禁用、aria 与图标语义', () => {
+    const onClick = vi.fn()
+    const { getByRole } = render(() => (
+      <Button variant="plain" disabled aria-label="关闭" onClick={onClick}>
+        ×
+      </Button>
+    ))
+    const button = getByRole('button', { name: '关闭' }) as HTMLButtonElement
+
+    expect(button.disabled).toBe(true)
+    fireEvent.click(button)
+    expect(onClick).not.toHaveBeenCalled()
+  })
+
+  it('variant="plain" 传 href 时直出原生链接', () => {
+    const { getByRole, container } = render(() => (
+      <Button variant="plain" href="/plain" target="_blank">
+        Plain link
+      </Button>
+    ))
+    const link = getByRole('link', { name: 'Plain link' })
+
+    expect(link.getAttribute('href')).toBe('/plain')
+    expect(link.getAttribute('target')).toBe('_blank')
+    expect(link.classList.contains('ew-btn-plain')).toBe(true)
+    expect(container.querySelector('.ew-btn-host')).toBeNull()
+  })
 })

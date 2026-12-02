@@ -1,7 +1,10 @@
-/* ===== BackTop（回到顶部） ===== */
+/* ===== BackTop（回到顶部 / Back to top） ===== */
 
 .ew-float-button.ew-back-top {
-  animation: ew-back-top-in 0.2s ease;
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-back-top-duration: 0.2s;
+
+  animation: ew-back-top-in var(--ew-back-top-duration) ease;
 }
 
 @keyframes ew-back-top-in {

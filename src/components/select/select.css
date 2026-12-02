@@ -1,6 +1,14 @@
-/* ===== Select（包装 @ew-color-picker/select） ===== */
+/* ===== Select（包装 @ew-color-picker/select） / Select (wraps @ew-color-picker/select) ===== */
 
 .ew-select-host {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-select-bg: var(--ew-card);
+  --ew-select-border: var(--ew-line);
+  --ew-select-radius: var(--ew-radius-sm);
+  --ew-select-font-size: var(--ew-font-size);
+  --ew-select-height: var(--ew-control-md);
+  --ew-select-padding-x: var(--ew-space-3);
+
   display: contents;
 }
 
@@ -11,17 +19,17 @@
 }
 
 .ewcp-select {
-  --select-height: var(--ew-control-md);
-  --select-radius: var(--ew-radius-sm);
-  --select-font-size: var(--ew-font-size);
-  --select-padding: 0 12px;
+  --select-height: var(--ew-select-height);
+  --select-radius: var(--ew-select-radius);
+  --select-font-size: var(--ew-select-font-size);
+  --select-padding: 0 var(--ew-select-padding-x);
   --select-border-width: 1px;
   min-width: 0;
 }
 
 .ewcp-select--small {
   --select-height: var(--ew-control-sm);
-  --select-font-size: 13px;
+  --select-font-size: var(--ew-font-size-sm);
 }
 
 .ewcp-select--large {
@@ -47,9 +55,9 @@
 .ewcp-select__dropdown {
   z-index: var(--ew-z-popover);
   padding: 4px;
-  border: 1px solid var(--ew-line);
+  border: 1px solid var(--ew-select-border);
   border-radius: var(--ew-radius-md);
-  background: var(--ew-card);
+  background: var(--ew-select-bg);
   box-shadow: var(--ew-shadow-lg);
 }
 
@@ -78,7 +86,7 @@
 .ewcp-select__empty,
 .ewcp-select__loading {
   color: var(--ew-muted);
-  font-size: 13px;
+  font-size: var(--ew-font-size-sm);
 }
 
 .ewcp-select__clear:hover {

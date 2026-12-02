@@ -1,6 +1,9 @@
 /* ===== Space ===== */
 
 .ew-space {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-space-split-color: var(--ew-line-strong);
+
   display: inline-flex;
   flex-wrap: nowrap;
   max-width: 100%;
@@ -28,5 +31,5 @@
 .ew-space__split {
   display: inline-flex;
   align-items: center;
-  color: var(--ew-line-strong);
+  color: var(--ew-space-split-color);
 }

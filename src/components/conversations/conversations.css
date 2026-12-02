@@ -1,14 +1,18 @@
-/* ===== Conversations（会话列表） ===== */
+/* ===== Conversations（会话列表 / conversation list） ===== */
 
 .ew-conversations {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-conversations-font-size: var(--ew-font-size);
+  --ew-conversations-color: var(--ew-ink);
+
   display: flex;
   flex-direction: column;
   gap: var(--ew-space-3);
   box-sizing: border-box;
   min-width: 0;
   font-family: inherit;
-  font-size: var(--ew-font-size);
-  color: var(--ew-ink);
+  font-size: var(--ew-conversations-font-size);
+  color: var(--ew-conversations-color);
 }
 
 .ew-conversations__group {
@@ -45,7 +49,7 @@
   min-width: 0;
   border-color: transparent;
   color: var(--ew-ink-soft);
-  font-size: var(--ew-font-size);
+  font-size: var(--ew-conversations-font-size);
   text-align: left;
 }
 

@@ -307,6 +307,14 @@ pre {
   gap: 10px;
 }
 
+/* 标题右侧的批量操作 / Bulk actions on the right of the page title */
+.doc-page__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
 .doc-badge {
   padding: 2px 8px;
   border: 1px solid var(--ew-accent);
@@ -873,6 +881,27 @@ pre {
   gap: 12px;
 }
 
+/* Button variant="plain" 的示例：外观全部由业务类接管 */
+.doc-plain-btn {
+  padding: 6px 16px;
+  border-radius: var(--ew-radius-full);
+  background: var(--ew-fill);
+  color: var(--ew-ink-soft);
+  font-size: 13px;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.doc-plain-btn:hover {
+  color: var(--ew-ink);
+}
+
+.doc-plain-btn--active {
+  background: var(--ew-accent);
+  color: var(--ew-on-accent);
+}
+
 .doc-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -952,6 +981,58 @@ pre {
 
 .doc-table .doc-type {
   color: var(--ew-ink-soft);
+}
+
+/* ---------- 设计变量页 / Design variables page ---------- */
+
+.doc-vars-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0 8px;
+}
+
+.doc-vars-toolbar > .doc-vars-search {
+  flex: 1 1 260px;
+  min-width: 220px;
+}
+
+.doc-vars-toolbar > .doc-note {
+  white-space: nowrap;
+}
+
+.doc-vars-section {
+  margin: 24px 0 6px;
+}
+
+.doc-vars-section + .doc-vars-section {
+  padding-top: 20px;
+  border-top: 1px solid var(--ew-line);
+}
+
+.doc-vars-section h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  color: var(--ew-ink);
+  font-size: var(--ew-font-size-lg);
+  font-weight: var(--ew-font-weight-semibold);
+}
+
+.doc-vars-component {
+  padding: 1px 7px;
+  border-radius: var(--ew-radius-full);
+  background: var(--ew-accent-soft);
+  color: var(--ew-accent-strong);
+  font-size: var(--ew-font-size-xs);
+  font-weight: var(--ew-font-weight-medium);
+}
+
+.doc-vars-section .doc-table-wrap + .doc-table-wrap {
+  margin-top: 10px;
 }
 
 /* ---------- 主题页 ---------- */
@@ -1042,6 +1123,42 @@ pre {
   font-size: 9px;
   line-height: 14px;
   letter-spacing: 0.2px;
+}
+
+/* 插画：宽幅图形，按高度缩放以保持紧凑 / Illustrations: wide graphics sized by height to stay compact */
+.doc-illustration-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.doc-illustration {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--ew-line);
+  border-radius: var(--ew-radius-md);
+  background: var(--ew-card);
+}
+
+.doc-illustration__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--ew-muted);
+  font-size: var(--ew-font-size-xs);
+}
+
+.doc-illustration__badge {
+  align-self: flex-start;
+  padding: 0 6px;
+  border-radius: var(--ew-radius-full);
+  background: var(--ew-accent-soft);
+  color: var(--ew-accent-strong);
+  font-size: 10px;
+  line-height: 16px;
 }
 
 /* ---------- 更新日志页 ---------- */
@@ -1527,22 +1644,6 @@ pre {
   stroke-linejoin: round;
   stroke-dasharray: 7 6;
   animation: doc-illu-flow 2.6s linear infinite;
-}
-
-.doc-illu__accent {
-  stroke: var(--ew-accent);
-}
-
-.doc-illu__ok {
-  stroke: var(--ew-ok);
-}
-
-.doc-illu__warn {
-  stroke: var(--ew-warn);
-}
-
-.doc-illu__muted {
-  stroke: var(--ew-line-strong);
 }
 
 @keyframes doc-illu-flow {

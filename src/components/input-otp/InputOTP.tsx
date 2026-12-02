@@ -6,24 +6,30 @@ import { clamp } from '../../utils/number'
 export interface InputOTPProps {
   value: string
   onChange?: (value: string) => void
-  /** 位数，默认 6 */
+  /** 位数，默认 6 / Number of digits; defaults to 6 */
   length?: number
-  /** 只允许数字，默认 true */
+  /** 只允许数字，默认 true / Allow digits only; defaults to true */
   numeric?: boolean
-  /** 密文展示 */
+  /** 密文展示 / Render as masked text */
   mask?: boolean
   disabled?: boolean
   size?: 'sm' | 'md' | 'lg'
   autoFocus?: boolean
-  /** 校验失败等异常态 */
+  /** 校验失败等异常态 / Invalid state, e.g. failed validation */
   invalid?: boolean
   class?: string
   onComplete?: (value: string) => void
 }
 
 /**
- * 验证码输入：每位一个原生 input（每格需要独立聚焦、方向键与粘贴分发，
- * 外层 Field 会引入多余 label / 焦点环，因此这里直接用原生 input + 统一类名）。
+ * 验证码输入：每位一个原生 input。
+ * One-time-code input: one native input per character.
+ * 每格都要独立聚焦、方向键移动与粘贴分发，而 InputField 底层是 vendor 命令式实例，
+ * Each cell needs independent focus, arrow-key navigation and paste distribution, while InputField wraps an imperative vendor instance
+ * 不暴露原生 ref / onPaste（节点在 onMount 之后才存在），且会带 label 与焦点环样式，
+ * that exposes no native ref or onPaste (the node only exists after onMount) and adds label and focus-ring styles.
+ * 因此这里直接用原生 input + 统一类名（与 ul/li、tr/td 同类的结构/行为容器例外）。
+ * So a native input with a shared class name is used here (an exception like the ul/li and tr/td structural containers).
  */
 export function InputOTP(props: InputOTPProps) {
   const t = useLocale()

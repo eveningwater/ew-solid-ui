@@ -1,30 +1,39 @@
 /* ===== List ===== */
 
 .ew-list {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-list-color: var(--ew-ink);
+  --ew-list-font-size: var(--ew-font-size);
+  --ew-list-border: var(--ew-line);
+  --ew-list-radius: var(--ew-radius-md);
+  --ew-list-fill: var(--ew-fill);
+  --ew-list-padding-y: 12px;
+  --ew-list-padding-x: 16px;
+
   font-family: inherit;
-  font-size: var(--ew-font-size);
-  color: var(--ew-ink);
+  font-size: var(--ew-list-font-size);
+  color: var(--ew-list-color);
 }
 
 .ew-list--bordered {
   overflow: hidden;
-  border: 1px solid var(--ew-line);
-  border-radius: var(--ew-radius-md);
+  border: 1px solid var(--ew-list-border);
+  border-radius: var(--ew-list-radius);
 }
 
 .ew-list__header,
 .ew-list__footer {
-  padding: 12px 16px;
-  background: var(--ew-fill);
+  padding: var(--ew-list-padding-y) var(--ew-list-padding-x);
+  background: var(--ew-list-fill);
   font-weight: var(--ew-font-weight-medium);
 }
 
 .ew-list__header {
-  border-bottom: 1px solid var(--ew-line);
+  border-bottom: 1px solid var(--ew-list-border);
 }
 
 .ew-list__footer {
-  border-top: 1px solid var(--ew-line);
+  border-top: 1px solid var(--ew-list-border);
   color: var(--ew-muted);
   font-weight: 400;
 }
@@ -39,7 +48,7 @@
   display: flex;
   align-items: flex-start;
   gap: var(--ew-space-3);
-  padding: 12px 16px;
+  padding: var(--ew-list-padding-y) var(--ew-list-padding-x);
 }
 
 .ew-list--sm .ew-list__item {
@@ -51,7 +60,7 @@
 }
 
 .ew-list__item + .ew-list__item {
-  border-top: 1px solid var(--ew-line);
+  border-top: 1px solid var(--ew-list-border);
 }
 
 .ew-list--no-split .ew-list__item + .ew-list__item {
@@ -63,7 +72,7 @@
   min-width: 0;
 }
 
-/* 头像 + 标题 + 描述 */
+/* 头像 + 标题 + 描述 / Avatar + title + description */
 .ew-list__meta {
   display: flex;
   align-items: flex-start;
@@ -113,7 +122,7 @@
   display: inline-flex;
 }
 
-/* 竖向布局：操作组换到内容下方并右对齐 */
+/* 竖向布局：操作组换到内容下方并右对齐 / Vertical layout: the action group moves below the content and aligns right */
 .ew-list--vertical .ew-list__item {
   flex-wrap: wrap;
 }
@@ -124,7 +133,7 @@
   margin-top: var(--ew-space-2);
 }
 
-/* 栅格布局：条目变成卡片格，取消分隔线 */
+/* 栅格布局：条目变成卡片格，取消分隔线 / Grid layout: items become card cells and separator lines are removed */
 .ew-list--grid .ew-list__items {
   display: grid;
   grid-template-columns: repeat(var(--ew-list-columns, 3), minmax(0, 1fr));
@@ -145,7 +154,7 @@
   margin-top: var(--ew-space-3);
 }
 
-/* 虚拟滚动：固定高度容器，只渲染窗口内的条目 */
+/* 虚拟滚动：固定高度容器，只渲染窗口内的条目 / Virtual scrolling: a fixed-height container that renders only the items in the window */
 .ew-list__viewport {
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -169,9 +178,9 @@
 .ew-list__pagination {
   display: flex;
   justify-content: flex-end;
-  padding: 12px 16px;
+  padding: var(--ew-list-padding-y) var(--ew-list-padding-x);
 }
 
 .ew-list--bordered .ew-list__pagination {
-  border-top: 1px solid var(--ew-line);
+  border-top: 1px solid var(--ew-list-border);
 }

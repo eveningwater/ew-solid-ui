@@ -11,13 +11,13 @@ import { cn } from '../../utils/cn'
 export type TypographyType = 'default' | 'secondary' | 'success' | 'warning' | 'danger'
 
 export interface EllipsisConfig {
-  /** 最多显示几行，默认 1 */
+  /** 最多显示几行，默认 1 / Maximum number of visible rows, defaults to 1 */
   rows?: number
 }
 
 interface TypographyBaseProps {
   type?: TypographyType
-  /** 单行或多行省略 */
+  /** 单行或多行省略 / Single-line or multi-line ellipsis */
   ellipsis?: boolean | EllipsisConfig
   class?: string
   children?: JSX.Element
@@ -28,16 +28,16 @@ export interface TextProps extends TypographyBaseProps {
   italic?: boolean
   underline?: boolean
   delete?: boolean
-  /** 行内代码样式 */
+  /** 行内代码样式 / Inline code style */
   code?: boolean
-  /** 高亮样式 */
+  /** 高亮样式 / Highlight style */
   mark?: boolean
-  /** 追加复制按钮，仅对纯文本内容生效 */
+  /** 追加复制按钮，仅对纯文本内容生效 / Append a copy button; only takes effect for plain text content */
   copyable?: boolean
 }
 
 export interface TitleProps extends TypographyBaseProps {
-  /** 标题级别，默认 1 */
+  /** 标题级别，默认 1 / Heading level, defaults to 1 */
   level?: 1 | 2 | 3 | 4 | 5
 }
 
@@ -67,7 +67,7 @@ const ellipsisStyle = (ellipsis?: boolean | EllipsisConfig): JSX.CSSProperties |
   return { '--ew-typography-rows': String(ellipsis.rows) } as JSX.CSSProperties
 }
 
-/** 复制按钮：文本内容复制到剪贴板并给出轻提示 */
+/** 复制按钮：文本内容复制到剪贴板并给出轻提示 / Copy button: copies the text to the clipboard and shows a light toast */
 function CopyButton(props: { text: string }) {
   const t = useLocale()
   const { copied, copy } = useCopy({ onCopied: () => toast.success(t.typography.copied) })
@@ -89,7 +89,7 @@ function CopyButton(props: { text: string }) {
   )
 }
 
-/** 正文文本：类型色、加粗/斜体/下划线/删除线、行内代码与高亮、省略、复制 */
+/** 正文文本：类型色、加粗 / 斜体 / 下划线 / 删除线、行内代码与高亮、省略、复制 / Body text: type colors, bold / italic / underline / strikethrough, inline code and highlight, ellipsis and copy */
 export function Text(props: TextProps) {
   const [local, rest] = splitProps(props, [
     'type',
@@ -140,7 +140,7 @@ export function Text(props: TextProps) {
   )
 }
 
-/** 标题：h1 - h5，字号走 --ew-font-size-* 令牌 */
+/** 标题：h1 - h5，字号走 --ew-font-size-* 令牌 / Heading: h1 - h5, with font sizes taken from the --ew-font-size-* tokens */
 export function Title(props: TitleProps) {
   const [local, rest] = splitProps(props, ['level', 'type', 'ellipsis', 'class', 'children'])
   const tag = () => `h${local.level ?? 1}` as 'h1'
@@ -163,7 +163,7 @@ export function Title(props: TitleProps) {
   )
 }
 
-/** 段落：默认 1.8 行高，其余能力与 Text 一致 */
+/** 段落：默认 1.8 行高，其余能力与 Text 一致 / Paragraph: 1.8 line height by default, otherwise the same capabilities as Text */
 export function Paragraph(props: ParagraphProps) {
   const [local, rest] = splitProps(props, [
     'type',
@@ -208,7 +208,7 @@ export function Paragraph(props: ParagraphProps) {
   )
 }
 
-/** 链接：基于 Button 的 link 变体，支持 href / disabled / 下划线开关 */
+/** 链接：基于 Button 的 link 变体，支持 href、disabled 与下划线开关 / Link: built on the Button link variant, supporting href, disabled and an underline switch */
 export function Link(props: LinkProps) {
   const [local, rest] = splitProps(props, [
     'href',
@@ -245,5 +245,5 @@ export function Link(props: LinkProps) {
   )
 }
 
-/** 命名空间形式：Typography.Text / Title / Paragraph / Link */
+/** 命名空间形式：Typography.Text / Title / Paragraph / Link / Namespace form: Typography.Text / Title / Paragraph / Link */
 export const Typography = { Text, Title, Paragraph, Link }

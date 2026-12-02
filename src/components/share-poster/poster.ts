@@ -1,7 +1,7 @@
 import { isFunction } from '@ew-color-picker/utils'
 import { canUseDOM } from '../../utils/dom'
 
-/** 海报配色，缺省时从 CSS 变量（--ew-*）读取，读不到用内置纸韵色 */
+/** 海报配色，缺省时从 CSS 变量（--ew-*）读取，读不到用内置纸韵色 / Poster palette; read from --ew-* CSS variables and falls back to the built-in paper tones */
 export interface PosterColors {
   ink: string
   inkSoft: string
@@ -13,7 +13,7 @@ export interface PosterColors {
   accentSoft: string
 }
 
-/** 海报内置文案（二维码卡），由组件按当前语言注入 */
+/** 海报内置文案（二维码卡），由组件按当前语言注入 / Built-in poster copy for the QR card, injected by the component in the active locale */
 export interface SharePosterLabels {
   scan?: string
   scanHint?: string
@@ -26,17 +26,17 @@ export interface SharePosterOptions {
   tags?: string[]
   meta?: string
   brand?: string
-  /** 品牌方标，默认取 brand 首字 */
+  /** 品牌方标，默认取 brand 首字 / Brand mark; defaults to the first character of brand */
   brandMark?: string
   footer?: string
   copyright?: string
-  /** 有值时绘制二维码卡 */
+  /** 有值时绘制二维码卡 / Draws the QR card when provided */
   url?: string
-  /** 画布宽度，默认 1080 */
+  /** 画布宽度，默认 1080 / Canvas width, defaults to 1080 */
   width?: number
-  /** 画布高度，默认 1440 */
+  /** 画布高度，默认 1440 / Canvas height, defaults to 1440 */
   height?: number
-  /** 覆盖配色，不传则读 CSS 变量 */
+  /** 覆盖配色，不传则读 CSS 变量 / Color overrides; CSS variables are used when omitted */
   colors?: Partial<PosterColors>
   fontFamily?: string
   labels?: SharePosterLabels
@@ -66,7 +66,7 @@ const SANS_FALLBACK = "'PingFang SC', 'Microsoft YaHei', sans-serif"
 const SERIF_FALLBACK = "'Songti SC', 'Noto Serif SC', Georgia, serif"
 const MONO_FALLBACK = "'SF Mono', Menlo, Consolas, monospace"
 
-/** 读取 CSS 变量，非浏览器环境或变量为空时回退 */
+/** 读取 CSS 变量，非浏览器环境或变量为空时回退 / Read a CSS variable, falling back outside the browser or when the value is empty */
 const cssVar = (name: string, fallback: string): string => {
   if (!canUseDOM) return fallback
   const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
@@ -101,7 +101,7 @@ const roundRect = (
   ctx.closePath()
 }
 
-/** 按字符换行，超出 maxLines 时最后一行补省略号 */
+/** 按字符换行，超出 maxLines 时最后一行补省略号 / Wrap text per character and ellipsize the last line beyond maxLines */
 const wrapText = (
   ctx: CanvasRenderingContext2D,
   text: string,
@@ -143,7 +143,7 @@ const ellipsize = (ctx: CanvasRenderingContext2D, text: string, maxWidth: number
   return `${out}…`
 }
 
-/** 给分享链接加来源参数，解析失败时原样返回 */
+/** 给分享链接加来源参数，解析失败时原样返回 / Append source parameters to the share link; returns it untouched when parsing fails */
 export function buildPosterLink(url: string): string {
   try {
     const parsed = new URL(url)
@@ -157,7 +157,7 @@ export function buildPosterLink(url: string): string {
   }
 }
 
-/** 由标题生成下载文件名：去掉非法字符，可选品牌前缀 */
+/** 由标题生成下载文件名：去掉非法字符，可选品牌前缀 / Build the download filename from the title: strip illegal characters, optional brand prefix */
 export function posterFileName(title: string, prefix?: string): string {
   const safe = title.trim().replace(/[\\/:*?"<>|\s]+/g, '').slice(0, 40)
   if (!safe) return 'poster.png'
@@ -165,7 +165,7 @@ export function posterFileName(title: string, prefix?: string): string {
   return lead ? `${lead}-${safe}.png` : `${safe}.png`
 }
 
-/** 二维码：同步模块 + 异步 import，绘制失败时退回占位区块 */
+/** 二维码：同步模块 + 异步 import，绘制失败时退回占位区块 / QR code: sync module with async import, falling back to a placeholder block on failure */
 const drawQrCode = async (
   ctx: CanvasRenderingContext2D,
   text: string,
@@ -216,7 +216,9 @@ const drawQrCode = async (
 
 /**
  * 生成分享海报画布：纸张底色 + 主题色晕染、页眉品牌、标题 / 副标题 / 摘要、
+ * Generate the share-poster canvas: paper tint with accent washes, brand header, title, subtitle and summary,
  * 标签 chips、元信息、二维码卡与页脚。非浏览器环境直接 reject。
+ * tag chips, meta info, QR card and footer. Rejects outside the browser.
  */
 export async function createPosterCanvas(options: SharePosterOptions): Promise<HTMLCanvasElement> {
   if (!canUseDOM) throw new Error('createPosterCanvas requires a browser environment')
@@ -242,7 +244,7 @@ export async function createPosterCanvas(options: SharePosterOptions): Promise<H
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('Canvas 2D context is unavailable')
 
-  /* ---------- 底色与晕染 ---------- */
+  /* ---------- 底色与晕染 / Base tint and accent washes ---------- */
   ctx.fillStyle = colors.paper
   ctx.fillRect(0, 0, width, height)
   ctx.save()
@@ -256,13 +258,13 @@ export async function createPosterCanvas(options: SharePosterOptions): Promise<H
   ctx.fill()
   ctx.restore()
 
-  /* ---------- 细边框 ---------- */
+  /* ---------- 细边框 / Hairline border ---------- */
   const inset = Math.round((40 * width) / DEFAULT_WIDTH) + 0.5
   ctx.strokeStyle = colors.line
   ctx.lineWidth = 1
   ctx.strokeRect(inset, inset, width - inset * 2, height - inset * 2)
 
-  /* ---------- 页眉：方标 + 品牌 ---------- */
+  /* ---------- 页眉：方标 + 品牌 / Header: mark square and brand ---------- */
   const brand = options.brand ?? ''
   const mark = options.brandMark ?? (brand ? Array.from(brand)[0] : '')
   let headerOffset = 0
@@ -285,7 +287,7 @@ export async function createPosterCanvas(options: SharePosterOptions): Promise<H
     ctx.fillText(brand, padding + headerOffset, padding + 38)
   }
 
-  /* ---------- 标题 ---------- */
+  /* ---------- 标题 / Title ---------- */
   const titleSize = Math.round((62 * width) / DEFAULT_WIDTH)
   const titleStep = Math.round(titleSize * 1.35)
   ctx.fillStyle = colors.ink
@@ -299,7 +301,7 @@ export async function createPosterCanvas(options: SharePosterOptions): Promise<H
 
   let cursor = baseline - titleStep + Math.round(titleStep * 0.55)
 
-  /* ---------- 副标题 ---------- */
+  /* ---------- 副标题 / Subtitle ---------- */
   if (options.subtitle) {
     ctx.fillStyle = colors.muted
     ctx.font = `24px ${sans}`
@@ -310,12 +312,12 @@ export async function createPosterCanvas(options: SharePosterOptions): Promise<H
     cursor += 8
   }
 
-  /* ---------- 分隔线 ---------- */
+  /* ---------- 分隔线 / Divider ---------- */
   ctx.fillStyle = colors.accent
   ctx.fillRect(padding, cursor, 64, 3)
   cursor += 52
 
-  /* ---------- 摘要 ---------- */
+  /* ---------- 摘要 / Summary ---------- */
   if (options.description) {
     ctx.fillStyle = colors.inkSoft
     ctx.font = `27px ${serif}`
@@ -326,7 +328,7 @@ export async function createPosterCanvas(options: SharePosterOptions): Promise<H
     cursor += 20
   }
 
-  /* ---------- 标签 ---------- */
+  /* ---------- 标签 / Tags ---------- */
   const tags = (options.tags ?? []).slice(0, 4)
   if (tags.length) {
     ctx.font = `16px ${sans}`
@@ -348,14 +350,14 @@ export async function createPosterCanvas(options: SharePosterOptions): Promise<H
     cursor += 46
   }
 
-  /* ---------- 元信息 ---------- */
+  /* ---------- 元信息 / Meta info ---------- */
   if (options.meta) {
     ctx.fillStyle = colors.muted
     ctx.font = `17px ${sans}`
     ctx.fillText(ellipsize(ctx, options.meta, contentWidth), padding, cursor)
   }
 
-  /* ---------- 二维码卡 ---------- */
+  /* ---------- 二维码卡 / QR card ---------- */
   if (options.url) {
     const cardHeight = Math.round((250 * width) / DEFAULT_WIDTH)
     const cardY = height - padding - 160 - cardHeight
@@ -385,7 +387,7 @@ export async function createPosterCanvas(options: SharePosterOptions): Promise<H
     ctx.fillText(ellipsize(ctx, link, textWidth), textX, cardY + 206)
   }
 
-  /* ---------- 页脚 ---------- */
+  /* ---------- 页脚 / Footer ---------- */
   const footerY = height - padding + 18
   ctx.fillStyle = colors.muted
   ctx.font = `14px ${sans}`
@@ -399,7 +401,7 @@ export async function createPosterCanvas(options: SharePosterOptions): Promise<H
   return canvas
 }
 
-/** 触发浏览器下载：优先 toBlob，缺失时退回 dataURL */
+/** 触发浏览器下载：优先 toBlob，缺失时退回 dataURL / Trigger a browser download via toBlob, falling back to a data URL */
 export function downloadPoster(canvas: HTMLCanvasElement, filename: string): void {
   if (!canUseDOM) return
 

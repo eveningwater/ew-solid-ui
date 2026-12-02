@@ -13,10 +13,10 @@ export interface NotificationConfig {
   title: JSX.Element | string
   description?: JSX.Element | string
   type?: NotificationType
-  /** 自动关闭毫秒数，0 表示只能手动关闭，默认 4500 */
+  /** 自动关闭毫秒数，0 表示只能手动关闭，默认 4500 / Auto-close delay in ms; 0 means manual close only, defaults to 4500 */
   duration?: number
   actions?: JSX.Element
-  /** 业务 key，重复 key 覆盖旧通知 */
+  /** 业务 key，重复 key 覆盖旧通知 / Business key; a repeated key replaces the previous notification */
   key?: string
 }
 
@@ -39,7 +39,7 @@ let hostCount = 0
 
 const remove = (id: string) => setItems(list => list.filter(item => item.id !== id))
 
-/** 命令式通知 API，需在应用根节点挂载一次 <Notifications /> */
+/** 命令式通知 API，需在应用根节点挂载一次 <Notifications /> / Imperative notification API; mount <Notifications /> once at the app root */
 export const notification = {
   open(config: NotificationConfig): string {
     if (hostCount === 0 && isBrowser) {
@@ -111,7 +111,7 @@ export interface NotificationsProps {
   class?: string
 }
 
-/** 通知宿主：右上角卡片堆叠，重复 key 覆盖 */
+/** 通知宿主：右上角卡片堆叠，重复 key 覆盖 / Notification host: stacked cards in the top-right corner, repeated keys replace earlier ones */
 export function Notifications(props: NotificationsProps) {
   onMount(() => {
     hostCount += 1

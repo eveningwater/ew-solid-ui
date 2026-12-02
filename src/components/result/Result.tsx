@@ -8,12 +8,12 @@ export interface ResultProps {
   status?: ResultStatus
   title?: JSX.Element | string
   subTitle?: JSX.Element | string
-  /** 操作区，例如「返回首页」按钮 */
+  /** 操作区，例如「返回首页」按钮 / Action area, e.g. a "back to home" button */
   extra?: JSX.Element
-  /** 自定义图标，优先级高于 status */
+  /** 自定义图标，优先级高于 status / Custom icon; takes precedence over status */
   icon?: JSX.Element
   class?: string
-  /** 下方补充内容 */
+  /** 下方补充内容 / Supplementary content rendered below */
   children?: JSX.Element
 }
 
@@ -24,7 +24,7 @@ const STATUS_ICONS: Record<string, IconName> = {
   warning: 'warning',
 }
 
-/** 结果页：语义图标或状态码 + 标题 / 描述 / 操作区 */
+/** 结果页：语义图标或状态码 + 标题 / 描述 / 操作区 / Result page: semantic icon or status code with title, description and actions */
 export function Result(props: ResultProps) {
   const [local] = splitProps(props, [
     'status',

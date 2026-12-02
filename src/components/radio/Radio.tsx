@@ -13,7 +13,7 @@ interface RadioGroupContextValue {
 const RadioGroupContext = createContext<RadioGroupContextValue>()
 
 export interface RadioProps {
-  /** 该选项的值（配合 RadioGroup 使用） */
+  /** 该选项的值（配合 RadioGroup 使用） / Value of this option (used together with RadioGroup) */
   value?: RadioValue
   checked?: boolean
   disabled?: boolean
@@ -22,7 +22,7 @@ export interface RadioProps {
   children?: JSX.Element
 }
 
-/** 单选框：原生 radio + 自定义圆点，配合 RadioGroup 时由上下文托管选中态 */
+/** 单选框：原生 radio + 自定义圆点，配合 RadioGroup 时由上下文托管选中态 / Radio: native radio input plus a custom dot; RadioGroup manages the checked state through context */
 export function Radio(props: RadioProps) {
   const [local] = splitProps(props, ['value', 'checked', 'disabled', 'onChange', 'class', 'children'])
   const group = useContext(RadioGroupContext)
@@ -67,7 +67,7 @@ export interface RadioOption {
 }
 
 export interface RadioGroupProps {
-  /** 选项列表；也可直接写 Radio 子元素 */
+  /** 选项列表；也可直接写 Radio 子元素 / Option list; Radio children can also be passed directly */
   options?: (RadioOption | RadioValue)[]
   value?: RadioValue
   onChange?: (value: RadioValue) => void
@@ -78,7 +78,7 @@ export interface RadioGroupProps {
   children?: JSX.Element
 }
 
-/** 单选组：统一 name、选中值与禁用态 */
+/** 单选组：统一 name、选中值与禁用态 / Radio group: shares the name, checked value and disabled state */
 export function RadioGroup(props: RadioGroupProps) {
   const [local] = splitProps(props, [
     'options',

@@ -1,4 +1,5 @@
 import { Show, splitProps } from 'solid-js'
+import { Icon } from '../icon'
 import { cn } from '../../utils/cn'
 
 export type ProgressStatus = 'normal' | 'active' | 'success' | 'error'
@@ -10,12 +11,12 @@ export interface ProgressProps {
   status?: ProgressStatus
   size?: 'sm' | 'md' | 'lg'
   showInfo?: boolean
-  /** 自定义文案 */
+  /** 自定义文案 / Custom label */
   format?: (percent: number) => string
   class?: string
 }
 
-/** 进度条：线性 / 环形，状态色走令牌 */
+/** 进度条：线性 / 环形，状态色走令牌 / Progress bar: line or circle, with status colors taken from tokens */
 export function Progress(props: ProgressProps) {
   const [local] = splitProps(props, ['percent', 'type', 'status', 'size', 'showInfo', 'format', 'class'])
   const percent = () => Math.min(100, Math.max(0, local.percent))
@@ -49,17 +50,13 @@ export function Progress(props: ProgressProps) {
         }
       >
         <div class="ew-progress__circle">
-          <svg viewBox="0 0 100 100" aria-hidden="true">
-            <circle class="ew-progress__circle-track" cx="50" cy="50" r="46" pathLength="100" />
-            <circle
-              class="ew-progress__circle-fill"
-              cx="50"
-              cy="50"
-              r="46"
-              pathLength="100"
-              stroke-dasharray={`${percent()} 100`}
-            />
-          </svg>
+          {/* 环形进度是 progress-ring 图标：轨道与填充两条弧，填充量通过 CSS 变量传入 / The circle uses the progress-ring icon: track and fill arcs, with the fill amount passed through a CSS variable */}
+          <Icon
+            name="progress-ring"
+            viewBox="0 0 100 100"
+            class="ew-progress__ring"
+            style={{ '--ew-progress-value': `${percent()}` }}
+          />
           <Show when={local.showInfo !== false}>
             <span class="ew-progress__circle-info">{label()}</span>
           </Show>

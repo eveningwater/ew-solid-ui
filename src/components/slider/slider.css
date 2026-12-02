@@ -1,6 +1,12 @@
 /* ===== Slider ===== */
 
 .ew-slider {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-slider-height: 4px;
+  --ew-slider-radius: var(--ew-radius-full);
+  --ew-slider-fill: var(--ew-accent);
+  --ew-slider-track: var(--ew-line-strong);
+
   display: flex;
   align-items: center;
   gap: var(--ew-space-3);
@@ -11,15 +17,15 @@
 .ew-slider__input {
   flex: 1;
   min-width: 0;
-  height: 4px;
+  height: var(--ew-slider-height);
   margin: 0;
-  border-radius: 999px;
+  border-radius: var(--ew-slider-radius);
   background: linear-gradient(
     to right,
-    var(--ew-accent) 0%,
-    var(--ew-accent) var(--ew-slider-percent, 0%),
-    var(--ew-line-strong) var(--ew-slider-percent, 0%),
-    var(--ew-line-strong) 100%
+    var(--ew-slider-fill) 0%,
+    var(--ew-slider-fill) var(--ew-slider-percent, 0%),
+    var(--ew-slider-track) var(--ew-slider-percent, 0%),
+    var(--ew-slider-track) 100%
   );
   appearance: none;
   cursor: pointer;

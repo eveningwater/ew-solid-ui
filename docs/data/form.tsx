@@ -23,6 +23,7 @@ import {
   Select,
   Slider,
   SliderCaptcha,
+  SliderPro,
   Switch,
   Text,
   TextareaField,
@@ -132,6 +133,32 @@ function FieldStateDemo() {
 }
 
 /* ---------------- Checkbox ---------------- */
+
+function FieldVendorOptionsDemo() {
+  const t = useDocT()
+  const [value, setValue] = createSignal('')
+  const [submitted, setSubmitted] = createSignal('')
+  return (
+    <div class="doc-col" style={{ 'max-width': '320px' }}>
+      <InputField
+        label={t('Clearable, Enter to submit', '可清空，回车提交')}
+        placeholder={t('Type then press Enter', '输入后按回车')}
+        value={value()}
+        onInput={setValue}
+        onChange={setValue}
+        options={{ clearable: true, onEnter: text => setSubmitted(text) }}
+      />
+      <div class="doc-note">
+        {submitted()
+          ? t(`Submitted: ${submitted()}`, `已提交：${submitted()}`)
+          : t(
+              'options is forwarded to @ew-color-picker/input; clearable and onEnter come straight from it.',
+              'options 原样透传给 @ew-color-picker/input，clearable 与 onEnter 都直接来自底层。',
+            )}
+      </div>
+    </div>
+  )
+}
 
 function CheckboxGroupDemo() {
   const t = useDocT()
@@ -339,6 +366,39 @@ function SelectDemo() {
       <Select value={value()} options={options()} onSelect={setValue} />
       <Select value="" options={options()} onSelect={() => {}} size="sm" />
       <Select value="login" options={options()} onSelect={() => {}} disabled />
+    </div>
+  )
+}
+
+function SelectVendorOptionsDemo() {
+  const t = useDocT()
+  const [value, setValue] = createSignal('public')
+  const [open, setOpen] = createSignal(false)
+  const options = (): SelectOption[] => [
+    { label: t('Public', '公开'), value: 'public' },
+    { label: t('Visible to signed-in users', '登录可见'), value: 'login' },
+    { label: t('Visible to selected users', '指定可见'), value: 'custom' },
+  ]
+  return (
+    <div class="doc-col" style={{ 'max-width': '320px' }}>
+      <Select
+        value={value()}
+        options={options()}
+        onSelect={setValue}
+        vendorOptions={{
+          name: 'visibility',
+          required: true,
+          onOpenChange: next => setOpen(next),
+        }}
+      />
+      <div class="doc-note">
+        {open()
+          ? t('Dropdown is open (onOpenChange fired)', '下拉已展开（onOpenChange 已触发）')
+          : t(
+              'vendorOptions is forwarded to @ew-color-picker/select: name and required land on the hidden input, onOpenChange is a vendor callback.',
+              'vendorOptions 原样透传给 @ew-color-picker/select：name、required 落到隐藏输入框，onOpenChange 是底层回调。',
+            )}
+      </div>
     </div>
   )
 }
@@ -596,6 +656,27 @@ function DateDemo() {
 
 /* ---------------- ColorPicker ---------------- */
 
+function ColorOptionsDemo() {
+  const t = useDocT()
+  const [color, setColor] = createSignal('#2e6fb4')
+  return (
+    <div class="doc-col">
+      <ColorPicker
+        label={t('Mini panel + horizontal hue', '迷你面板 + 横向色相')}
+        value={color()}
+        onChange={setColor}
+        options={{ panelMode: 'mini', hueDirection: 'horizontal', alphaDirection: 'horizontal' }}
+      />
+      <div class="doc-note">
+        {t(
+          'options is forwarded straight to ew-color-picker and read once at mount; panel-level options such as panelMode, hueDirection or alphaDirection all work.',
+          'options 直接透传给 ew-color-picker，挂载时读取一次；panelMode、hueDirection、alphaDirection 这类面板级选项都能用。',
+        )}
+      </div>
+    </div>
+  )
+}
+
 function ColorUnsetDemo() {
   const t = useDocT()
   const [color, setColor] = createSignal('')
@@ -708,6 +789,34 @@ function ColorGradientDemo() {
   )
 }
 
+
+function NumberVendorOptionsDemo() {
+  const t = useDocT()
+  const [amount, setAmount] = createSignal(1234567)
+  const withComma = (value: number | string) => String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+  return (
+    <div class="doc-col">
+      <div class="doc-grid">
+        <NumberInput
+          value={amount()}
+          min={0}
+          step={1000}
+          options={{
+            formatter: value => withComma(value),
+            parser: display => Number(display.replace(/,/g, '')),
+          }}
+          onChange={value => setAmount(value ?? 0)}
+        />
+      </div>
+      <div class="doc-note">
+        {t(
+          `options is forwarded to @ew-color-picker/input-number; formatter / parser add thousand separators. Current value: ${amount()}`,
+          `options 原样透传给 @ew-color-picker/input-number，formatter / parser 实现了千分位展示。当前值：${amount()}`,
+        )}
+      </div>
+    </div>
+  )
+}
 
 /* ---------------- NumberInput ---------------- */
 
@@ -1193,6 +1302,132 @@ function SliderDemo() {
       <Slider value={value()} onChange={setValue} showValue />
       <Slider value={value()} onChange={setValue} showValue min={0} max={10} step={0.5} />
       <Slider value={30} disabled />
+    </div>
+  )
+}
+
+function SliderProDemo() {
+  const t = useDocT()
+  const [value, setValue] = createSignal(40)
+  const [range, setRange] = createSignal<number[]>([20, 60])
+  return (
+    <div class="doc-col" style={{ 'max-width': '360px' }}>
+      <SliderPro value={value()} onChange={next => setValue(next as number)} />
+      <SliderPro range value={range()} onChange={next => setRange(next as number[])} />
+      <Text type="secondary">
+        {t(`Single: ${value()}; range: ${range().join(' ~ ')}`, `单值：${value()}；区间：${range().join(' ~ ')}`)}
+      </Text>
+    </div>
+  )
+}
+
+function SliderProMarksDemo() {
+  const t = useDocT()
+  const [value, setValue] = createSignal(30)
+  const [fixed, setFixed] = createSignal(37)
+  const marks = { 0: '0°C', 26: '26°C', 37: '37°C', 100: '100°C' }
+  return (
+    <div class="doc-col" style={{ 'max-width': '360px' }}>
+      <SliderPro
+        value={value()}
+        step={10}
+        dots
+        marks={marks}
+        onChange={next => setValue(next as number)}
+      />
+      <SliderPro
+        value={fixed()}
+        step={null}
+        marks={marks}
+        onChange={next => setFixed(next as number)}
+      />
+      <Text type="secondary">
+        {t(
+          'step=null only allows marks, min and max (keyboard jumps between them).',
+          'step=null 时仅能取 marks、min、max（键盘在刻度间跳转）。',
+        )}
+      </Text>
+    </div>
+  )
+}
+
+function SliderProTooltipDemo() {
+  const [value, setValue] = createSignal(30)
+  return (
+    <div class="doc-col" style={{ 'max-width': '360px' }}>
+      <SliderPro
+        value={value()}
+        tooltip={{ formatter: current => `${current}%` }}
+        onChange={next => setValue(next as number)}
+      />
+      <SliderPro
+        value={value()}
+        tooltip={{ open: false }}
+        onChange={next => setValue(next as number)}
+      />
+      <SliderPro
+        range
+        defaultValue={[20, 60]}
+        tooltip={{ open: true, formatter: current => `¥${current}` }}
+      />
+    </div>
+  )
+}
+
+function SliderProVerticalDemo() {
+  const t = useDocT()
+  const [range, setRange] = createSignal<number[]>([20, 70])
+  const [single, setSingle] = createSignal(40)
+  return (
+    <div class="doc-col">
+      <div style={{ display: 'flex', gap: '48px', height: '180px' }}>
+        <SliderPro
+          orientation="vertical"
+          range
+          value={range()}
+          onChange={next => setRange(next as number[])}
+        />
+        <SliderPro
+          orientation="vertical"
+          reverse
+          value={single()}
+          onChange={next => setSingle(next as number)}
+        />
+      </div>
+      <Text type="secondary">
+        {t(
+          `Vertical range: ${range().join(' ~ ')}; reversed: ${single()}`,
+          `垂直区间：${range().join(' ~ ')}；反向：${single()}`,
+        )}
+      </Text>
+    </div>
+  )
+}
+
+function SliderProTrackDemo() {
+  const t = useDocT()
+  const [draggable, setDraggable] = createSignal<number[]>([25, 55])
+  return (
+    <div class="doc-col" style={{ 'max-width': '360px' }}>
+      <SliderPro
+        range={{ draggableTrack: true }}
+        value={draggable()}
+        marks={{ 0: '0', 25: '25', 55: '55', 100: '100' }}
+        onChange={next => setDraggable(next as number[])}
+      />
+      <SliderPro
+        range={{ draggableTrack: true }}
+        included={false}
+        value={draggable()}
+        marks={{ 0: '0', 25: '25', 55: '55', 100: '100' }}
+        onChange={next => setDraggable(next as number[])}
+      />
+      <Text type="secondary">
+        {t(
+          'draggableTrack moves the whole selected interval; included={false} keeps marks in parallel.',
+          'draggableTrack 可整段拖动区间；included={false} 时刻度为并列关系。',
+        )}
+      </Text>
     </div>
   )
 }
@@ -2708,6 +2943,88 @@ const [temp, setTemp] = createSignal(24)
     ],
   },
   {
+    id: 'slider-pro',
+    group: 'form',
+    name: { zh: 'SliderPro 滑动输入条', en: 'SliderPro' },
+    desc: {
+      zh: '按 antd Slider 的结构自定义实现：双滑块、多节点、刻度、Tooltip、垂直与键盘操作。',
+      en: 'Custom slider built like antd Slider: range, multiple handles, marks, tooltip, vertical and keyboard.',
+    },
+    demo: () => <SliderProDemo />,
+    code: `import { SliderPro } from 'ew-solid-ui'
+
+<SliderPro value={value()} onChange={setValue} />
+<SliderPro range value={range()} onChange={setRange} />
+<SliderPro range={{ draggableTrack: true }} value={range()} marks={{ 0: '0', 50: '50', 100: '100' }} />`,
+    demos: [
+      {
+        title: { zh: '刻度与可选值', en: 'Marks and allowed values' },
+        desc: {
+          zh: 'marks 标注刻度，dots 按 step 显示圆点；step=null 时可选值只有 marks、min 与 max。',
+          en: 'marks label the scale and dots renders step points; step=null restricts values to marks, min and max.',
+        },
+        demo: () => <SliderProMarksDemo />,
+        code: `import { SliderPro } from 'ew-solid-ui'
+
+const marks = { 0: '0°C', 26: '26°C', 37: '37°C', 100: '100°C' }
+
+<SliderPro value={value()} step={10} dots marks={marks} onChange={setValue} />
+<SliderPro value={fixed()} step={null} marks={marks} onChange={setFixed} />`,
+      },
+      {
+        title: { zh: '自定义 Tooltip', en: 'Custom tooltip' },
+        desc: {
+          zh: 'tooltip.formatter 决定浮层内容，open 控制常显 / 常隐，formatter 返回 null 直接隐藏。',
+          en: 'tooltip.formatter formats the bubble, open forces it on or off, returning null hides it.',
+        },
+        demo: () => <SliderProTooltipDemo />,
+        code: `import { SliderPro } from 'ew-solid-ui'
+
+<SliderPro value={value()} tooltip={{ formatter: current => \`\${current}%\` }} onChange={setValue} />
+<SliderPro value={value()} tooltip={{ open: false }} onChange={setValue} />
+<SliderPro range defaultValue={[20, 60]} tooltip={{ open: true, formatter: current => \`¥\${current}\` }} />`,
+      },
+      {
+        title: { zh: '垂直与反向', en: 'Vertical and reverse' },
+        desc: {
+          zh: 'orientation="vertical" 开启垂直模式（需要外层给定高度），reverse 反转坐标轴。',
+          en: 'orientation="vertical" enables the vertical axis (give the parent a height), reverse flips the axis.',
+        },
+        demo: () => <SliderProVerticalDemo />,
+        code: `import { SliderPro } from 'ew-solid-ui'
+
+<div style={{ display: 'flex', gap: '48px', height: '180px' }}>
+  <SliderPro orientation="vertical" range value={range()} onChange={setRange} />
+  <SliderPro orientation="vertical" reverse value={single()} onChange={setSingle} />
+</div>`,
+      },
+      {
+        title: { zh: '区间整体拖动', en: 'Draggable track' },
+        desc: {
+          zh: 'range.draggableTrack 让已选区整体平移；included={false} 表示刻度之间为并列关系。',
+          en: 'range.draggableTrack moves the selected interval as a whole; included={false} keeps marks in parallel.',
+        },
+        demo: () => <SliderProTrackDemo />,
+        code: `import { SliderPro } from 'ew-solid-ui'
+
+<SliderPro range={{ draggableTrack: true }} value={range()} marks={marks} onChange={setRange} />
+<SliderPro range={{ draggableTrack: true }} included={false} value={range()} marks={marks} />`,
+      },
+    ],
+    props: [
+      { name: 'value / defaultValue', type: 'number | number[]', default: 'min | [min, min]', desc: { zh: '受控 / 初始值，range 模式使用数组', en: 'Controlled / initial value, array in range mode' } },
+      { name: 'min / max / step', type: 'number / number / number | null', default: '0 / 100 / 1', desc: { zh: '范围与步长，step=null 时只取 marks、min、max', en: 'Range and step; null restricts values to marks, min and max' } },
+      { name: 'range', type: 'boolean | { draggableTrack }', default: 'false', desc: { zh: '双滑块 / 多节点模式，可整段拖动', en: 'Range or multi-handle mode, optionally draggable as a whole' } },
+      { name: 'orientation / vertical', type: "'horizontal' | 'vertical' / boolean", default: "'horizontal'", desc: { zh: '排列方向，orientation 优先于 vertical', en: 'Axis direction; orientation wins over vertical' } },
+      { name: 'reverse / included / dots', type: 'boolean', default: 'false / true / false', desc: { zh: '反向坐标轴 / 包含区间 / 步长圆点', en: 'Reversed axis / included interval / step dots' } },
+      { name: 'marks', type: 'Record<number, JSX.Element | string | { label, style }>', desc: { zh: '刻度标记，键需落在 [min, max]', en: 'Scale marks, keys must be within [min, max]' } },
+      { name: 'tooltip', type: '{ open?, placement?, formatter? }', desc: { zh: '浮层常显 / 位置 / 内容格式化，formatter 返回 null 隐藏', en: 'Tooltip open state / placement / formatter; null hides it' } },
+      { name: 'disabled / keyboard', type: 'boolean', default: 'false / true', desc: { zh: '禁用 / 键盘操作', en: 'Disabled / keyboard support' } },
+      { name: 'classNames / styles', type: 'Record<Slot, string | CSSProperties> | (info) => Record<Slot, ...>', desc: { zh: '语义化结构（root / rail / track / tracks / handle）样式', en: 'Semantic slot (root / rail / track / tracks / handle) classes and styles' } },
+      { name: 'onChange / onChangeComplete', type: '(value: number | number[]) => void', desc: { zh: '值变化 / 拖动、按键结束', en: 'Value change / drag or key end' } },
+    ],
+  },
+  {
     id: 'rate',
     group: 'form',
     name: { zh: 'Rate 评分', en: 'Rate' },
@@ -2769,6 +3086,10 @@ const [score, setScore] = createSignal(7)
       en: 'InputField / PasswordField / TextareaField, sharing label, hint, error and sizing.',
     },
     demo: () => <FieldDemo />,
+    more: {
+      href: 'https://eveningwater.github.io/ew-color-picker/',
+      label: { zh: '更多 API（@ew-color-picker/input）', en: 'More API (@ew-color-picker/input)' },
+    },
     code: `import { InputField, PasswordField, TextareaField } from 'ew-solid-ui'
 
 <InputField label="Title" placeholder="Enter a title" value={title()} onInput={setTitle} />
@@ -2807,10 +3128,38 @@ const [score, setScore] = createSignal(7)
 <InputField label="Disabled" disabled value="Disabled state" />
 <TextareaField label="Summary" rows={3} maxRows={5} maxLength={50} value={summary()} onInput={setSummary} />`,
       },
+      {
+        title: { zh: '透传底层选项', en: 'Forward vendor options' },
+        desc: {
+          zh: 'options 会原样透传给 @ew-color-picker/input：clearable 打开清空按钮，onEnter 接管回车，只在挂载时读取一次。',
+          en: 'options is forwarded as-is to @ew-color-picker/input: clearable adds the clear button and onEnter handles Enter; they are read once at mount.',
+        },
+        demo: () => <FieldVendorOptionsDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { InputField } from 'ew-solid-ui'
+
+const [value, setValue] = createSignal('')
+
+<InputField
+  label="Clearable, Enter to submit"
+  value={value()}
+  onInput={setValue}
+  onChange={setValue}
+  options={{ clearable: true, onEnter: text => console.log(text) }}
+/>`,
+      },
     ],
     props: [
       { name: 'label', type: 'string', desc: { zh: '字段标题', en: 'Field label' } },
       { name: 'value', type: 'string', desc: { zh: '受控值', en: 'Controlled value' } },
+      {
+        name: 'options',
+        type: 'Partial<InputComponentOptions>',
+        desc: {
+          zh: '透传给 @ew-color-picker/input 的其余选项（如 clearable / required / minLength / prefix / onEnter），挂载时读取一次；受控项与回调由组件接管',
+          en: 'Extra options forwarded to @ew-color-picker/input (clearable, required, minLength, prefix, onEnter…), read once at mount; controlled values and callbacks stay owned by this component',
+        },
+      },
       {
         name: 'onInput',
         type: '(value: string) => void',
@@ -2918,6 +3267,10 @@ const [checked, setChecked] = createSignal(true)
       en: 'Lightweight custom select: keyboard navigation, outside click and Esc to close, disabled options, plus search filtering and empty / loading copy.',
     },
     demo: () => <SelectDemo />,
+    more: {
+      href: 'https://eveningwater.github.io/ew-color-picker/',
+      label: { zh: '更多 API（@ew-color-picker/select）', en: 'More API (@ew-color-picker/select)' },
+    },
     code: `import { Select } from 'ew-solid-ui'
 
 const options = [
@@ -3004,10 +3357,38 @@ const [value, setValue] = createSignal('md')
 <Select value="" options={[]} emptyText="No scopes available" onSelect={() => {}} />
 <Select value="" options={[]} loading loadingText="Loading scopes…" onSelect={() => {}} />`,
       },
+      {
+        title: { zh: '透传底层选项', en: 'Forward vendor options' },
+        desc: {
+          zh: 'vendorOptions 会原样透传给 @ew-color-picker/select，用来补齐 name / required / appendTo / popperClass / filterMethod / onOpenChange 这类选项；options 这个属性已被选项列表占用，所以单独命名。',
+          en: 'vendorOptions is forwarded as-is to @ew-color-picker/select for name, required, appendTo, popperClass, filterMethod, onOpenChange and friends; it is named separately because options already holds the item list.',
+        },
+        demo: () => <SelectVendorOptionsDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { Select } from 'ew-solid-ui'
+
+const [value, setValue] = createSignal('public')
+const [open, setOpen] = createSignal(false)
+
+<Select
+  value={value()}
+  options={options}
+  onSelect={setValue}
+  vendorOptions={{ name: 'visibility', required: true, onOpenChange: setOpen }}
+/>`,
+      },
     ],
     props: [
       { name: 'value', type: 'string', desc: { zh: '当前值', en: 'Current value' } },
       { name: 'options', type: 'SelectOption[]', desc: { zh: '选项列表', en: 'Options' } },
+      {
+        name: 'vendorOptions',
+        type: 'Partial<SelectOptions>',
+        desc: {
+          zh: '透传给 @ew-color-picker/select 的其余选项（如 clearable / tooltip / appendTo / popperClass / name / filterMethod / onOpenChange），可序列化项变化时重建实例，函数需重新挂载才生效',
+          en: 'Extra options forwarded to @ew-color-picker/select (clearable, tooltip, appendTo, popperClass, name, filterMethod, onOpenChange…); the instance is rebuilt when serializable ones change, while functions take effect on the next mount',
+        },
+      },
       {
         name: 'onSelect',
         type: '(value: string) => void',
@@ -3353,12 +3734,34 @@ const [range, setRange] = createSignal<DateTimeRangeValue>([
       en: 'Wraps ew-color-picker; the panel is fully themed with this library’s tokens across all 5 themes and dark mode. Pass gradient for the gradient panel.',
     },
     demo: () => <ColorDemo />,
+    more: {
+      href: 'https://eveningwater.github.io/ew-color-picker/',
+      label: { zh: '更多 API（ew-color-picker）', en: 'More API (ew-color-picker)' },
+    },
     code: `import { ColorPicker } from 'ew-solid-ui'
 
 const presets = ['#9a5b33', '#2d8f73', '#c96286', '#2e6fb4']
 
 <ColorPicker label="Theme color" value={color()} onChange={setColor} presets={presets} />`,
     demos: [
+      {
+        title: { zh: '透传底层选项', en: 'Forward vendor options' },
+        desc: {
+          zh: 'options 会原样透传给 ew-color-picker，panelMode / panelPlacement / hueDirection / isClickOutside 这类面板级选项都可以用，只在挂载时读取一次。',
+          en: 'options is forwarded as-is to ew-color-picker, so panel-level options such as panelMode, panelPlacement, hueDirection or isClickOutside all work; they are read once at mount.',
+        },
+        demo: () => <ColorOptionsDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { ColorPicker } from 'ew-solid-ui'
+
+const [color, setColor] = createSignal('#2e6fb4')
+
+<ColorPicker
+  value={color()}
+  onChange={setColor}
+  options={{ panelMode: 'mini', hueDirection: 'horizontal', alphaDirection: 'horizontal' }}
+/>`,
+      },
       {
         title: { zh: '未设置与清空', en: 'Unset value and clearing' },
         desc: {
@@ -3426,6 +3829,15 @@ const [gradient, setGradient] = createSignal('linear-gradient(90deg, #9a5b33, #2
       },
       { name: 'label', type: 'string', desc: { zh: '字段标题', en: 'Field label' } },
       { name: 'disabled', type: 'boolean', default: 'false', desc: { zh: '禁用', en: 'Disabled' } },
+      {
+        name: 'options',
+        type: 'Partial<ewColorPickerOptions>',
+        desc: {
+          zh: '透传 ew-color-picker 的其余构造选项，挂载时读取一次：panelMode（mini / medium）、panelPlacement、autoPanelPosition、hueDirection、alphaDirection、appendTo、boundary、isClickOutside、togglePickerAnimation、pickerAnimationTime、clearText、sureText、showGradient 等，底层支持的选项都可以用。value / presets / disabled 请用上面的专用属性，它们需要运行时同步；el、prefix 与 changeColor / sure / clear 由组件接管，事件统一走 onChange。',
+          en: 'Forwards the remaining ew-color-picker constructor options, read once at mount: panelMode (mini / medium), panelPlacement, autoPanelPosition, hueDirection, alphaDirection, appendTo, boundary, isClickOutside, togglePickerAnimation, pickerAnimationTime, clearText, sureText, showGradient and more. Prefer the dedicated props above for value / presets / disabled because they sync at runtime; el, prefix and changeColor / sure / clear are owned by this component, with events delivered through onChange.',
+        },
+      },
+      { name: 'class', type: 'string', desc: { zh: '附加类名', en: 'Extra class name' } },
     ],
   },
   {
@@ -3437,6 +3849,13 @@ const [gradient, setGradient] = createSignal('linear-gradient(90deg, #9a5b33, #2
       en: 'Powered by @ew-color-picker/input-number: stepping, precision, clamping, clear, horizontal controls, statuses and variants, fully token-themed.',
     },
     demo: () => <NumberInputDemo />,
+    more: {
+      href: 'https://eveningwater.github.io/ew-color-picker/',
+      label: {
+        zh: '更多 API（@ew-color-picker/input-number）',
+        en: 'More API (@ew-color-picker/input-number)',
+      },
+    },
     code: `import { NumberInput } from 'ew-solid-ui'
 
 <NumberInput value={count()} min={0} max={10} onChange={value => setCount(value ?? 0)} />
@@ -3482,6 +3901,29 @@ const [count, setCount] = createSignal(5)
 <NumberInput value={count()} min={1} max={10} readOnly />
 <NumberInput value={99} min={1} max={10} status="warning" controlsPosition="horizontal" />`,
       },
+      {
+        title: { zh: '透传底层选项', en: 'Forward vendor options' },
+        desc: {
+          zh: 'options 会原样透传给 @ew-color-picker/input-number，formatter / parser 可实现千分位、货币等展示；value / min / max 等受控项仍走专用属性。',
+          en: 'options is forwarded as-is to @ew-color-picker/input-number, so formatter / parser can add thousand separators or currency display; controlled values still use the dedicated props.',
+        },
+        demo: () => <NumberVendorOptionsDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { NumberInput } from 'ew-solid-ui'
+
+const [amount, setAmount] = createSignal(1234567)
+
+<NumberInput
+  value={amount()}
+  min={0}
+  step={1000}
+  options={{
+    formatter: value => String(value).replace(/\\B(?=(\\d{3})+(?!\\d))/g, ','),
+    parser: display => Number(display.replace(/,/g, '')),
+  }}
+  onChange={value => setAmount(value ?? 0)}
+/>`,
+      },
     ],
     props: [
       {
@@ -3522,6 +3964,14 @@ const [count, setCount] = createSignal(5)
       },
       { name: 'allowClear', type: 'boolean', default: 'false', desc: { zh: '允许清空', en: 'Allow clearing' } },
       { name: 'disabled / readOnly', type: 'boolean', default: 'false', desc: { zh: '禁用 / 只读', en: 'Disabled / read-only' } },
+      {
+        name: 'options',
+        type: 'Partial<InputNumberOptions>',
+        desc: {
+          zh: '透传给 @ew-color-picker/input-number 的其余选项（如 formatter / parser / decimalSeparator / stringMode / mode / classNames / attrs / onStep / onClear），可序列化项变化时重建实例',
+          en: 'Extra options forwarded to @ew-color-picker/input-number (formatter, parser, decimalSeparator, stringMode, mode, classNames, attrs, onStep, onClear…); the instance is rebuilt when serializable ones change',
+        },
+      },
     ],
   },
   {

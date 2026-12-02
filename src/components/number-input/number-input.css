@@ -1,15 +1,21 @@
-/* ===== NumberInput（包装 @ew-color-picker/input-number） ===== */
+/* ===== NumberInput（包装 @ew-color-picker/input-number） / NumberInput (wraps @ew-color-picker/input-number) ===== */
 
 .ew-number-field {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-number-input-bg: var(--ew-card); /* 输入框底色 / Input background */
+  --ew-number-input-border: var(--ew-line); /* 输入框描边 / Input border color */
+  --ew-number-input-color: var(--ew-ink); /* 输入框文字色 / Input text color */
+  --ew-number-input-font-size: var(--ew-font-size); /* 输入框字号 / Input font size */
+
   display: flex;
   width: 100%;
   min-width: 0;
   font-family: inherit;
-  font-size: var(--ew-font-size);
-  color: var(--ew-ink);
+  font-size: var(--ew-number-input-font-size);
+  color: var(--ew-number-input-color);
 }
 
-/* 把 vendor 的私有变量接到组件库令牌 */
+/* 把 vendor 的私有变量接到组件库令牌 / Map the vendor's private variables onto library tokens */
 .ew-number-field .ewcp-input-number {
   --input-number-border-width: 1px;
   --input-number-radius: var(--ew-radius-sm);
@@ -17,13 +23,13 @@
   --input-number-height-sm: var(--ew-control-sm);
   --input-number-height-lg: var(--ew-control-lg);
   --input-number-input-padding: 0 10px;
-  --input-number-input-font-size: 13px;
+  --input-number-input-font-size: var(--ew-font-size-sm);
   --input-number-buttons-width: 26px;
   --input-number-icon-size: 9px;
 
-  border-color: var(--ew-line);
-  background: var(--ew-card);
-  color: var(--ew-ink);
+  border-color: var(--ew-number-input-border);
+  background: var(--ew-number-input-bg);
+  color: var(--ew-number-input-color);
   transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
 }
 
@@ -37,7 +43,7 @@
 }
 
 .ew-number-field .ewcp-input-number__input {
-  color: var(--ew-ink);
+  color: var(--ew-number-input-color);
   font-family: inherit;
 }
 
@@ -47,7 +53,7 @@
 
 .ew-number-field .ewcp-input-number__buttons {
   border-left-color: var(--ew-line);
-  background: var(--ew-card);
+  background: var(--ew-number-input-bg);
 }
 
 .ew-number-field .ewcp-input-number__button {
@@ -73,7 +79,7 @@
   background: transparent;
 }
 
-/* 横向步进 */
+/* 横向步进 / Horizontal steppers */
 .ew-number-field .ewcp-input-number--horizontal {
   border-radius: var(--ew-radius-sm);
 }
@@ -98,24 +104,24 @@
   border-bottom: none;
 }
 
-/* 前后缀 */
+/* 前后缀 / Prefix and suffix */
 .ew-number-field .ewcp-input-number__prefix,
 .ew-number-field .ewcp-input-number__suffix {
   color: var(--ew-muted);
-  font-size: 13px;
+  font-size: var(--ew-font-size-sm);
 }
 
 .ew-number-field .ewcp-input-number__addon {
   background: var(--ew-fill);
   color: var(--ew-ink-soft);
-  font-size: 13px;
+  font-size: var(--ew-font-size-sm);
 }
 
 .ew-number-field .ewcp-input-number__addon--before {
   border-right-color: var(--ew-line);
 }
 
-/* 清除按钮 */
+/* 清除按钮 / Clear button */
 .ew-number-field .ewcp-input-number__clear {
   background: var(--ew-line-strong);
   color: var(--ew-card);
@@ -125,7 +131,7 @@
   background: var(--ew-muted);
 }
 
-/* 变体 */
+/* 变体 / Variants */
 .ew-number-field .ewcp-input-number--filled {
   background: var(--ew-fill);
   border-color: transparent;
@@ -152,7 +158,7 @@
   border-radius: 0;
 }
 
-/* 状态 */
+/* 状态 / Status */
 .ew-number-field .ewcp-input-number--error,
 .ew-number-field .ewcp-input-number--error:focus-within {
   border-color: var(--ew-danger);
@@ -165,7 +171,7 @@
   box-shadow: 0 0 0 2px var(--ew-warn-soft);
 }
 
-/* 只读 / 禁用 */
+/* 只读 / 禁用 / Read-only and disabled */
 .ew-number-field .ewcp-input-number--readonly,
 .ew-number-field .ewcp-input-number--disabled {
   background: var(--ew-fill-strong);
@@ -178,7 +184,7 @@
   cursor: not-allowed;
 }
 
-/* 拨轮模式 */
+/* 拨轮模式 / Spinner mode */
 .ew-number-field .ewcp-input-number--spinner {
   border: none;
   background: transparent;
@@ -186,7 +192,7 @@
 
 .ew-number-field .ewcp-input-number__spinner-item {
   color: var(--ew-muted);
-  font-size: 13px;
+  font-size: var(--ew-font-size-sm);
 }
 
 .ew-number-field .ewcp-input-number__spinner-item:hover {

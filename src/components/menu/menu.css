@@ -1,9 +1,19 @@
 /* ===== Menu ===== */
 
 .ew-menu {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-menu-color: var(--ew-ink); /* 根文字色 / Root text color */
+  --ew-menu-font-size: var(--ew-font-size); /* 根字号 / Root font size */
+  --ew-menu-item-bg: transparent; /* 菜单项底色 / Item background */
+  --ew-menu-item-color: var(--ew-ink); /* 菜单项文字色 / Item text color */
+  --ew-menu-item-font-size: var(--ew-font-size); /* 菜单项字号 / Item font size */
+  --ew-menu-item-radius: var(--ew-radius-sm); /* 菜单项圆角 / Item radius */
+  --ew-menu-item-padding-x: 12px; /* 菜单项横向内边距 / Item horizontal padding */
+  --ew-menu-item-padding-y: 8px; /* 菜单项纵向内边距 / Item vertical padding */
+
   font-family: inherit;
-  font-size: var(--ew-font-size);
-  color: var(--ew-ink);
+  font-size: var(--ew-menu-font-size);
+  color: var(--ew-menu-color);
 }
 
 .ew-menu__list {
@@ -25,17 +35,17 @@
   margin-top: 2px;
 }
 
-/* 菜单项复用 Button（variant="text"），这里把按钮外观收敛成整行条目 */
+/* 菜单项复用 Button（variant="text"），这里把按钮外观收敛成整行条目 / Items reuse Button (variant="text"); the button look is flattened into a full-width row */
 .ewcp-button.ew-menu__item {
   display: flex;
   width: 100%;
   height: auto;
   padding: 0;
   border: 0;
-  border-radius: var(--ew-radius-sm);
-  background: transparent;
-  color: var(--ew-ink);
-  font-size: var(--ew-font-size);
+  border-radius: var(--ew-menu-item-radius);
+  background: var(--ew-menu-item-bg);
+  color: var(--ew-menu-item-color);
+  font-size: var(--ew-menu-item-font-size);
   line-height: 1.4;
   text-align: left;
   transition:
@@ -49,7 +59,8 @@
   gap: var(--ew-space-2);
   width: 100%;
   min-width: 0;
-  padding: 8px 12px 8px var(--ew-menu-indent, 12px);
+  padding: var(--ew-menu-item-padding-y) var(--ew-menu-item-padding-x)
+    var(--ew-menu-item-padding-y) var(--ew-menu-indent, 12px);
 }
 
 .ewcp-button.ew-menu__item:hover:not(:disabled) {

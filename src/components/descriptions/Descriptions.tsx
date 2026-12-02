@@ -5,13 +5,13 @@ export interface DescriptionItem {
   key?: string
   label: JSX.Element | string
   value?: JSX.Element | string
-  /** 跨列数，默认 1 */
+  /** 跨列数，默认 1 / Number of spanned columns, defaults to 1 */
   span?: number
 }
 
 export interface DescriptionsProps {
   items: DescriptionItem[]
-  /** 每行列数，默认 3 */
+  /** 每行列数，默认 3 / Columns per row, defaults to 3 */
   column?: number
   bordered?: boolean
   size?: 'sm' | 'md'
@@ -20,7 +20,7 @@ export interface DescriptionsProps {
   class?: string
 }
 
-/** 描述列表：grid 布局，支持跨列、边框表格形态与标题区 */
+/** 描述列表：grid 布局，支持跨列、边框表格形态与标题区 / Description list: grid layout supporting column spans, a bordered table look and a header area */
 export function Descriptions(props: DescriptionsProps) {
   const [local] = splitProps(props, ['items', 'column', 'bordered', 'size', 'title', 'extra', 'class'])
 

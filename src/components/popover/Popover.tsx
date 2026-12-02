@@ -4,12 +4,12 @@ import type { TooltipPlacement, TooltipTrigger } from '@ew-color-picker/tooltip'
 import { cn } from '../../utils/cn'
 
 export interface PopoverProps {
-  /** 浮层内容（JSX 或文本） */
+  /** 浮层内容（JSX 或文本） / Popup content (JSX or text) */
   content: JSX.Element | string
   title?: JSX.Element | string
   trigger?: TooltipTrigger | TooltipTrigger[]
   placement?: TooltipPlacement
-  /** 受控显示 */
+  /** 受控显示 / Controlled visibility */
   open?: boolean
   onOpenChange?: (open: boolean) => void
   disabled?: boolean
@@ -19,7 +19,7 @@ export interface PopoverProps {
   children: JSX.Element
 }
 
-/** 气泡卡片：复用 Tooltip（@ew-color-picker/tooltip）的定位与显示逻辑，内容换成卡片 */
+/** 气泡卡片：复用 Tooltip（@ew-color-picker/tooltip）的定位与显示逻辑，内容换成卡片 / Popover card: reuses Tooltip (@ew-color-picker/tooltip) positioning and visibility logic, with a card as the content */
 export function Popover(props: PopoverProps) {
   const [local] = splitProps(props, [
     'content',

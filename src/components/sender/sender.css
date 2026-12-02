@@ -1,6 +1,9 @@
-/* ===== Sender（消息输入框） ===== */
+/* ===== Sender（消息输入框） / Sender (message composer) ===== */
 
 .ew-sender {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-sender-radius: var(--ew-radius-lg);
+  --ew-sender-padding-x: var(--ew-space-3);
   --ew-chat-sender-bg: var(--ew-card);
   --ew-chat-sender-border: var(--ew-line);
   --ew-chat-sender-focus: var(--ew-accent);
@@ -8,9 +11,9 @@
   flex-direction: column;
   gap: var(--ew-space-2);
   box-sizing: border-box;
-  padding: var(--ew-space-2) var(--ew-space-3);
+  padding: var(--ew-space-2) var(--ew-sender-padding-x);
   border: 1px solid var(--ew-chat-sender-border);
-  border-radius: var(--ew-radius-lg);
+  border-radius: var(--ew-sender-radius);
   background: var(--ew-chat-sender-bg);
   font-family: inherit;
   transition:
@@ -33,7 +36,7 @@
   font-size: var(--ew-font-size-xs);
 }
 
-/* 输入区去掉 Field 自带的边框、内边距与焦点环，由外层统一承载 */
+/* 输入区去掉 Field 自带的边框、内边距与焦点环，由外层统一承载 / Strip the Field's own border, padding and focus ring; the wrapper owns them */
 .ew-sender .ew-field__control,
 .ew-sender .ew-field__control:focus-within {
   height: auto;

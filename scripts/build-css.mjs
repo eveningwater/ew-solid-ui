@@ -28,6 +28,7 @@ const componentNames = [
   'radio',
   'switch',
   'slider',
+  'slider-pro',
   'rate',
   'tabs',
   'menu',

@@ -8,7 +8,7 @@
 
 **English | [中文](./README.zh-CN.md)**
 
-A complete Solid.js component library driven by plain CSS design tokens — 84 core components, ProComponents (`ProTable` / `ProForm` / `ProLayout` / `JsonSchemaForm`), bits micro-interactions, ECharts charts, 5 a11y-friendly themes, built-in zh/en copy, a headless hook layer and 123 bundled icons. No CSS-in-JS runtime, no business dependencies.
+A complete Solid.js component library driven by plain CSS design tokens — 85 core components, ProComponents (`ProTable` / `ProForm` / `ProLayout` / `JsonSchemaForm`), bits micro-interactions, ECharts charts, 5 a11y-friendly themes, built-in zh/en copy, a headless hook layer and 123 bundled icons. No CSS-in-JS runtime, no business dependencies.
 
 **[Documentation](https://eveningwater.github.io/ew-solid-ui/)** · **[Playground](https://eveningwater.github.io/ew-solid-ui/#/en/playground)** · **[Examples](https://eveningwater.github.io/ew-solid-ui/examples/)** · **[Website](https://www.eveningwater.com)**
 
@@ -54,11 +54,11 @@ pnpm add ew-solid-ui solid-js
 ## Features
 
 - **Token-driven theming** — every component CSS rule references `var(--ew-*)`; a theme is just a set of variable values
-- **Complete component set** — 84 core components, plus companion packages: `ew-solid-pro` (ProCard / ProDescriptions / ProTable / ProForm / ProList / ProLayout / JsonSchemaForm), `ew-solid-bits` (effects and animated backgrounds), `ew-solid-charts` (ECharts wrappers) and `ew-solid-ui-admin` (one-stop admin solution)
+- **Complete component set** — 85 core components, plus companion packages: `ew-solid-pro` (ProCard / ProDescriptions / ProTable / ProForm / ProList / ProLayout / JsonSchemaForm), `ew-solid-bits` (effects and animated backgrounds), `ew-solid-charts` (ECharts wrappers) and `ew-solid-ui-admin` (one-stop admin solution)
 - **5 preset themes** — Classic / Ink (dark) / Mint / Sakura / Sky, switched by a single `data-theme` attribute
 - **Built-in i18n** — `zh-CN` and `en-US` dictionaries for tables, pagination, dialogs, date panels, color picker buttons and more
 - **123 bundled icons** — 120 dependency-free line icons plus GitHub / Gitee / GitCode brand marks, with `size` / `color` / `spin` / `ariaLabel`
-- **Three layers** — pure utilities → headless hooks (`useSelect`, `useModal`, `useDatePicker`, `createChat`) → styled components
+- **Three layers** — pure utilities → headless hooks (`useSelect`, `useModal`, `useDatePicker`, `useStorage`, `createChat`) → styled components
 - **No runtime styling** — plain CSS; import everything or only the components you use
 - **Fully typed** — TypeScript everywhere with shipped declarations
 - **Tree-shakeable** — per-component entry points such as `ew-solid-ui/components/button`
@@ -69,7 +69,7 @@ pnpm add ew-solid-ui solid-js
 
 | Package | What you get | Peer dependencies |
 | --- | --- | --- |
-| `ew-solid-ui` | 84 styled components, 5 themes, zh/en copy, headless hooks, pure utils, icon set | `solid-js` ^1.9 |
+| `ew-solid-ui` | 85 styled components, 5 themes, zh/en copy, headless hooks, pure utils, icon set | `solid-js` ^1.9 |
 | `ew-solid-pro` | `ProCard` / `ProDescriptions` / `ProTable` / `ProForm` / `ProList` / `ProLayout` / `JsonSchemaForm` | `ew-solid-ui`, `solid-js` |
 | `ew-solid-bits` | Text effects, Lottie playback, border beam and four animated backgrounds | `solid-js` (`lottie-web` optional) |
 | `ew-solid-charts` | ECharts wrappers: line / area / bar / pie / donut / scatter | `solid-js` (`echarts` optional) |
@@ -228,6 +228,7 @@ You can also import from `ew-solid-ui/locale` directly: `LocaleProvider`, `useLo
 | `Radio` | `Radio` / `RadioGroup` with options or children, horizontal / vertical |
 | `Switch` | `role=switch` toggle with sizes, loading and labels |
 | `Slider` | Native range slider with gradient track and step |
+| `SliderPro` | antd-style custom slider: range, marks, tooltip, vertical and keyboard |
 | `Rate` | Star rating with half stars, clear-on-click and keyboard |
 | `Tabs` | Line / card tabs with four positions and arrow-key navigation |
 | `Menu` | vertical / inline / horizontal menu with submenus |
@@ -268,7 +269,7 @@ You can also import from `ew-solid-ui/locale` directly: `LocaleProvider`, `useLo
 | `Anchor` | Anchor nav: scroll spy, nested items, custom scroll container |
 | `Breadcrumb` | Hierarchy trail with links, click handlers and a custom separator |
 | `Watermark` | Canvas tiled watermark: multi-line text / image, rotation, gap, fullscreen |
-| `Masonry` | CSS multi-column masonry collapsing to one column on narrow screens |
+| `Masonry` | Measured masonry: shortest-column placement, fixed column / height, responsive columns & gutter, itemRender and onLayoutChange |
 | `QRCode` | QR codes via lazily loaded qrcode: levels, colors, margin, fallback |
 | `Tour` | Step-by-step tour with spotlight, placement-aware panel and controlled step |
 | `InputField` / `PasswordField` / `TextareaField` | Single-line inputs wrap `@ew-color-picker/input`; textarea stays native for auto-resize; shared shell with prefix/suffix, error and hint |
@@ -329,7 +330,7 @@ Object.keys(brandIconPaths) // github, gitee, gitcode
 | Users & organization | `user`, `user-plus`*, `users`*, `building`*, `briefcase`*, `key`*, `log-in`*, `log-out`*, `shield`, `lock`, `settings` |
 | Commerce | `credit-card`*, `wallet`*, `money`*, `shopping-cart`*, `package`*, `truck`*, `receipt`*, `gift`*, `tag` |
 | Devices & network | `phone`*, `mobile`*, `printer`*, `wifi`*, `server`* |
-| Media & files | `play`*, `pause`*, `image`, `file`, `folder`, `inbox`*, `archive`*, `clipboard`*, `qr-code`*, `cloud`, `history`* |
+| Media & files | `play`*, `pause`*, `image`, `empty`, `file`, `folder`, `inbox`*, `archive`*, `clipboard`*, `qr-code`*, `cloud`, `history`* |
 | Theme & color | `sun`, `moon`, `palette`, `droplet`, `contrast`, `eyedropper`, `swap` |
 | Brand (filled) | `github`*, `gitee`*, `gitcode`* |
 
@@ -407,6 +408,19 @@ const select = useSelect({
 
 The styled `Modal` / `DatePicker` are thin wrappers around these hooks; `Select` now delegates behavior to
 `@ew-color-picker/select`, and `useSelect` remains available for fully custom dropdowns.
+
+State that survives reloads is one hook away — `useStorage` wraps `ew-responsive-store` and re-exports its helpers:
+
+```tsx
+import { useStorage, StoreType } from 'ew-solid-ui/headless'
+
+const { value, setValue, remove } = useStorage('demo-theme', 'light', { storage: StoreType.LOCAL })
+
+setValue(prev => (prev === 'light' ? 'dark' : 'light'))
+```
+
+Same-key instances share one manager, so values sync across components and browser tabs; SSR and private mode
+fall back to memory automatically.
 
 Chat state lives in the headless layer too:
 

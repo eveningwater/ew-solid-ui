@@ -1,16 +1,24 @@
-/* ===== Alert ===== */
+/* ===== Alert（提示条 / Alert） ===== */
 
 .ew-alert {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-alert-color: var(--ew-ink);
+  --ew-alert-bg: var(--ew-card);
+  --ew-alert-border: var(--ew-line);
+  --ew-alert-radius: var(--ew-radius-md);
+  --ew-alert-font-size: var(--ew-font-size);
+  --ew-alert-padding-x: 12px;
+
   display: flex;
   align-items: flex-start;
   gap: var(--ew-space-2);
-  padding: 10px 12px;
-  border: 1px solid var(--ew-line);
-  border-radius: var(--ew-radius-md);
-  background: var(--ew-card);
-  color: var(--ew-ink);
+  padding: 10px var(--ew-alert-padding-x);
+  border: 1px solid var(--ew-alert-border);
+  border-radius: var(--ew-alert-radius);
+  background: var(--ew-alert-bg);
+  color: var(--ew-alert-color);
   font-family: inherit;
-  font-size: var(--ew-font-size);
+  font-size: var(--ew-alert-font-size);
   line-height: 1.6;
 }
 

@@ -4,15 +4,15 @@ import { cn } from '../../utils/cn'
 export type BadgeTone = 'default' | 'muted' | 'primary' | 'danger' | 'success' | 'warning'
 
 export interface StatusBadgeProps {
-  /** 徽章文案 */
+  /** 徽章文案 / Badge text */
   label?: string
-  /** 语义色调 */
+  /** 语义色调 / Semantic tone */
   tone?: BadgeTone
   class?: string
   children?: JSX.Element
 }
 
-/** 通用状态徽章：只表达色调语义，不绑定任何业务状态值 */
+/** 通用状态徽章：只表达色调语义，不绑定任何业务状态值 / Generic status badge: expresses tone semantics only and binds no business status value */
 export function StatusBadge(props: StatusBadgeProps) {
   const content = () => props.label ?? props.children
 
@@ -25,6 +25,6 @@ export function StatusBadge(props: StatusBadgeProps) {
   )
 }
 
-/** StatusBadge 的短别名 */
+/** StatusBadge 的短别名 / Short alias for StatusBadge */
 export const Badge = StatusBadge
 export type BadgeProps = StatusBadgeProps

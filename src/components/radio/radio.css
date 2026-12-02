@@ -1,14 +1,23 @@
 /* ===== Radio / RadioGroup ===== */
 
 .ew-radio {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-radio-color: var(--ew-ink); /* 文字色 / Text color */
+  --ew-radio-font-size: var(--ew-font-size); /* 字号 / Font size */
+  --ew-radio-min-height: 22px; /* 最小高度 / Min height */
+  --ew-radio-dot-size: 16px; /* 圆点尺寸 / Dot size */
+  --ew-radio-dot-bg: var(--ew-card); /* 圆点底色 / Dot background */
+  --ew-radio-dot-border: var(--ew-line-strong); /* 圆点描边 / Dot border color */
+  --ew-radio-dot-radius: 50%; /* 圆点圆角 / Dot radius */
+
   position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--ew-space-2);
-  min-height: 22px;
-  color: var(--ew-ink);
+  min-height: var(--ew-radio-min-height);
+  color: var(--ew-radio-color);
   font-family: inherit;
-  font-size: var(--ew-font-size);
+  font-size: var(--ew-radio-font-size);
   line-height: 1.4;
   cursor: pointer;
   user-select: none;
@@ -34,11 +43,11 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 16px;
-  height: 16px;
-  border: 1px solid var(--ew-line-strong);
-  border-radius: 50%;
-  background: var(--ew-card);
+  width: var(--ew-radio-dot-size);
+  height: var(--ew-radio-dot-size);
+  border: 1px solid var(--ew-radio-dot-border);
+  border-radius: var(--ew-radio-dot-radius);
+  background: var(--ew-radio-dot-bg);
   transition:
     border-color 0.15s,
     background 0.15s;

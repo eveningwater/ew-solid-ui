@@ -21,30 +21,30 @@ export type FieldSize = 'sm' | 'md' | 'lg'
 export type FieldVariant = 'default' | 'ghost'
 
 export interface FieldCommonProps {
-  /** 标签，显示在输入框上方 */
+  /** 标签，显示在输入框上方 / Label displayed above the input */
   label?: string
   placeholder?: string
   disabled?: boolean
   readonly?: boolean
-  /** 校验错误信息，传入后显示红色边框 + 错误文案 */
+  /** 校验错误信息，传入后显示红色边框 + 错误文案 / Validation error; when set, shows a red border and the error text */
   error?: string
-  /** 帮助说明，错误时自动隐藏 */
+  /** 帮助说明，错误时自动隐藏 / Help text, hidden automatically while an error is shown */
   hint?: string
-  /** 左侧前缀 */
+  /** 左侧前缀 / Left prefix */
   prefix?: JSX.Element
-  /** 右侧后缀 */
+  /** 右侧后缀 / Right suffix */
   suffix?: JSX.Element
   size?: FieldSize
   variant?: FieldVariant
-  /** 外层 class */
+  /** 外层 class / Class for the outer wrapper */
   class?: string
-  /** 原生控件 class */
+  /** 原生控件 class / Class for the native control */
   inputClass?: string
-  /** 受控值 */
+  /** 受控值 / Controlled value */
   value?: string | number
-  /** 是否占满父容器宽度 */
+  /** 是否占满父容器宽度 / Whether to fill the parent's width */
   full?: boolean
-  /** 同时作为 label 的 for 与控件 id（不传时自动生成） */
+  /** 同时作为 label 的 for 与控件 id（不传时自动生成） / Used as both the label's for and the control id (auto-generated when omitted) */
   name?: string
   autocomplete?: string
   maxLength?: number
@@ -52,7 +52,36 @@ export interface FieldCommonProps {
   [key: `aria-${string}`]: string | undefined
 }
 
+/** 透传给 @ew-color-picker/input 的其余选项，挂载时读取一次 / Extra options forwarded to @ew-color-picker/input, read once at mount */
+export type FieldRawOptions = Omit<
+  InputComponentOptions,
+  | 'value'
+  | 'placeholder'
+  | 'disabled'
+  | 'readonly'
+  | 'size'
+  | 'type'
+  | 'name'
+  | 'autocomplete'
+  | 'maxLength'
+  | 'pattern'
+  | 'className'
+  | 'attrs'
+  | 'onInput'
+  | 'onChange'
+  | 'onFocus'
+  | 'onBlur'
+>
+
 export interface InputFieldProps extends FieldCommonProps {
+  /**
+   * 透传给 @ew-color-picker/input 的其余选项，挂载时读取一次。
+   * 例如 clearable / required / minLength / prefix / onEnter。
+   * value / placeholder / disabled 等受控项请用上面的专用属性，它们会在运行时同步。
+   * Extra options forwarded to @ew-color-picker/input, read once at mount.
+   * Use the dedicated props above for controlled values because they sync at runtime.
+   */
+  options?: FieldRawOptions
   type?: 'text' | 'password' | 'search' | 'url' | 'tel' | 'email' | 'number' | 'date' | 'time'
   onInput?: (value: string, event: Event) => void
   onChange?: (value: string, event: Event) => void
@@ -86,7 +115,7 @@ const fieldClassName = (local: {
     local.class,
   )
 
-/** 通用单行输入框 */
+/** 通用单行输入框 / Generic single-line input */
 export function InputField(props: InputFieldProps) {
   const [local, rest] = splitProps(props, [
     'label',
@@ -107,6 +136,7 @@ export function InputField(props: InputFieldProps) {
     'autocomplete',
     'maxLength',
     'type',
+    'options',
     'onInput',
     'onChange',
     'onFocus',
@@ -130,7 +160,7 @@ export function InputField(props: InputFieldProps) {
   const rawSize = () =>
     local.size === 'sm' ? 'small' : local.size === 'lg' ? 'large' : 'default'
 
-  /** vendor 只内建 4 种 type，其余类型在挂载后直接写回 DOM */
+  /** vendor 只内建 4 种 type，其余类型在挂载后直接写回 DOM / The vendor only builds in 4 types; others are written back to the DOM after mount */
   const vendorType = () =>
     local.type === 'password' || local.type === 'number' || local.type === 'search'
       ? local.type
@@ -152,9 +182,12 @@ export function InputField(props: InputFieldProps) {
 
   onMount(() => {
     if (!hostEl) return
-    // 清掉 SSR 静态输入框，避免与 vendor 实例重复渲染
+    // 清掉 SSR 静态输入框，避免与 vendor 实例重复渲染 / Remove the SSR static input so it is not rendered twice alongside the vendor instance
     hostEl.innerHTML = ''
     instance = new RawInput({
+      // 使用方传入的底层选项优先，受控项与回调仍由本组件接管
+      // Caller options win, while controlled values and callbacks stay owned by this component
+      ...(local.options ?? {}),
       value: String(local.value ?? ''),
       placeholder: local.placeholder,
       disabled: local.disabled ?? false,
@@ -190,7 +223,7 @@ export function InputField(props: InputFieldProps) {
     if (lastDisabled !== disabled) {
       lastDisabled = disabled
       instance.setDisabled(disabled)
-      // vendor 会把 false 写成 disabled="false"，仍被浏览器视为禁用
+      // vendor 会把 false 写成 disabled="false"，仍被浏览器视为禁用 / The vendor writes false as disabled="false", which browsers still treat as disabled
       if (!disabled) inputEl?.removeAttribute('disabled')
     }
     instance.setAttrs(buildAttrs())
@@ -229,23 +262,16 @@ export function InputField(props: InputFieldProps) {
             hostEl = el
           }}
         >
-          {/* 服务端：原生 input 兜底，样式与 vendor 实例一致（都用 .ew-field__input） */}
+          {/* 服务端：原生 input 兜底，属性与 vendor 实例共用 buildAttrs，避免两处漂移 / Server side: a native input fallback sharing buildAttrs with the vendor instance so the two cannot drift */}
           <Show when={isServer}>
             <input
+              {...(buildAttrs() as Omit<JSX.HTMLAttributes<HTMLInputElement>, 'ref'>)}
               class={cn('ew-field__input', local.inputClass)}
-              id={controlId()}
               type={local.type ?? 'text'}
               value={local.value ?? ''}
               placeholder={local.placeholder}
               disabled={local.disabled}
               readOnly={local.readonly}
-              autocomplete={local.autocomplete}
-              maxlength={local.maxLength}
-              pattern={local.pattern}
-              inputmode={local.inputMode}
-              step={local.step}
-              min={local.min}
-              max={local.max}
             />
           </Show>
         </span>
@@ -263,7 +289,7 @@ export function InputField(props: InputFieldProps) {
   )
 }
 
-/** 密码强度：0-4 级 */
+/** 密码强度：0-4 级 / Password strength: levels 0-4 */
 export function getPasswordStrength(value: string | undefined): number {
   if (!value) return 0
   let score = 0
@@ -275,13 +301,13 @@ export function getPasswordStrength(value: string | undefined): number {
 }
 
 export interface PasswordFieldProps extends Omit<InputFieldProps, 'type'> {
-  /** 是否显示明/暗切换按钮，默认 true */
+  /** 是否显示明/暗切换按钮，默认 true / Whether to show the visibility toggle; defaults to true */
   showToggle?: boolean
-  /** 是否显示强度提示，默认 false */
+  /** 是否显示强度提示，默认 false / Whether to show the strength hint; defaults to false */
   showStrength?: boolean
 }
 
-/** 密码输入框：明/暗切换 + 可选强度提示 */
+/** 密码输入框：明/暗切换 + 可选强度提示 / Password input: visibility toggle with an optional strength hint */
 export function PasswordField(props: PasswordFieldProps) {
   const t = useLocale()
   const [local, rest] = splitProps(props, ['showToggle', 'showStrength', 'value'])
@@ -334,7 +360,7 @@ export interface TextareaFieldProps extends FieldCommonProps {
   rows?: number
   minRows?: number
   maxRows?: number
-  /** 内容变化时自动增高，默认 true */
+  /** 内容变化时自动增高，默认 true / Auto-grow as content changes; defaults to true */
   autoResize?: boolean
   onInput?: (value: string, event: Event) => void
   onChange?: (value: string, event: Event) => void
@@ -343,7 +369,7 @@ export interface TextareaFieldProps extends FieldCommonProps {
   onKeyDown?: (event: KeyboardEvent) => void
 }
 
-/** 多行输入框：默认自动增高，受 maxRows 约束 */
+/** 多行输入框：默认自动增高，受 maxRows 约束 / Multi-line input: auto-grows by default, bounded by maxRows */
 export function TextareaField(props: TextareaFieldProps) {
   const [local, rest] = splitProps(props, [
     'label',
@@ -400,7 +426,7 @@ export function TextareaField(props: TextareaFieldProps) {
   }
 
   createEffect(() => {
-    // 受控值变化后重新计算高度
+    // 受控值变化后重新计算高度 / Recompute the height after the controlled value changes
     void local.value
     resize()
   })
@@ -423,7 +449,7 @@ export function TextareaField(props: TextareaFieldProps) {
         </label>
       </Show>
       <div class="ew-field__control">
-        {/* vendor 没有 textarea 组件，多行输入保留原生 textarea */}
+        {/* vendor 没有 textarea 组件，多行输入保留原生 textarea / The vendor has no textarea component, so the multi-line input keeps a native textarea */}
         <textarea
           {...(rest as Record<string, unknown>)}
           ref={el => {

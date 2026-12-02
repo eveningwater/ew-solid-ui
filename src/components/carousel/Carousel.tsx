@@ -20,14 +20,14 @@ export type CarouselEffect = 'slide' | 'fade' | 'blinds' | '3d'
 
 export interface CarouselProps {
   items: JSX.Element[]
-  /** 切换效果：滑动 / 渐隐 / 百叶窗 / 3D，默认 slide */
+  /** 切换效果：滑动 / 渐隐 / 百叶窗 / 3D，默认 slide / Transition effect: slide, fade, blinds or 3D; defaults to slide */
   effect?: CarouselEffect
-  /** 无缝循环，默认 false */
+  /** 无缝循环，默认 false / Seamless looping, defaults to false */
   loop?: boolean
-  /** 切换动画时长（毫秒），默认 450 */
+  /** 切换动画时长（毫秒），默认 450 / Transition duration in milliseconds, defaults to 450 */
   duration?: number
   autoplay?: boolean
-  /** 自动播放间隔（毫秒），默认 4000 */
+  /** 自动播放间隔（毫秒），默认 4000 / Autoplay interval in milliseconds, defaults to 4000 */
   interval?: number
   initialIndex?: number
   dotPosition?: 'bottom' | 'top' | 'left' | 'right'
@@ -43,7 +43,7 @@ const clampIndex = (value: number, count: number) =>
 
 const mod = (value: number, count: number) => ((value % count) + count) % count
 
-/** 轮播：支持滑动、渐隐、百叶窗、3D 四种效果，loop 开启后首尾无缝衔接 */
+/** 轮播：支持滑动、渐隐、百叶窗、3D 四种效果，loop 开启后首尾无缝衔接 / Carousel with slide, fade, blinds and 3D effects; seamless wrap-around when loop is on */
 export function Carousel(props: CarouselProps) {
   const t = useLocale()
   const [local] = splitProps(props, [
@@ -69,13 +69,13 @@ export function Carousel(props: CarouselProps) {
   const [hovered, setHovered] = createSignal(false)
   const [drag, setDrag] = createSignal(0)
   const [dragging, setDragging] = createSignal(false)
-  /** 上一次导航的方向：1 向后翻，-1 向前翻，用于偶数项时确定首尾方向 */
+  /** 上一次导航的方向：1 向后翻，-1 向前翻，用于偶数项时确定首尾方向 / Direction of the last navigation: 1 forward, -1 backward; used with an even item count to decide the wrap side */
   const [direction, setDirection] = createSignal(1)
-  /** 正在离场的索引：只有离场页与目标页参与过渡，其余页瞬间就位避免横穿 */
+  /** 正在离场的索引：只有离场页与目标页参与过渡，其余页瞬间就位避免横穿 / Index of the leaving slide: only it and the target slide transition, the rest snap into place to avoid crossing over */
   const [leaving, setLeaving] = createSignal<number | null>(null)
   const slideEls: (HTMLDivElement | undefined)[] = []
 
-  /** 相对当前页的环形距离：-1 上一页、0 当前、1 下一页 */
+  /** 相对当前页的环形距离：-1 上一页、0 当前、1 下一页 / Circular distance from the active slide: -1 previous, 0 current, 1 next */
   const deltaOf = (index: number) => {
     const total = count()
     if (total <= 1) return 0
@@ -83,7 +83,7 @@ export function Carousel(props: CarouselProps) {
     let value = index - active()
     if (value > total / 2) value -= total
     if (value < -total / 2) value += total
-    // 偶数项时「正对面」的页左右皆可：离场页退向后方，其余页保持在入场侧
+    // 偶数项时「正对面」的页左右皆可：离场页退向后方，其余页保持在入场侧 / With an even count the opposite slide can go either way: the leaving slide retreats backward while the others stay on the entering side
     if (total % 2 === 0 && Math.abs(value) === total / 2) {
       const side = index === leaving() ? -direction() : direction()
       value = side * (total / 2)
@@ -114,7 +114,7 @@ export function Carousel(props: CarouselProps) {
       setLeaving(from)
       setActive(target)
     })
-    // 过渡结束后撤掉离场标记：n=2 时离场页在屏外瞬间换到入场侧，为下一次翻页做准备
+    // 过渡结束后撤掉离场标记：n=2 时离场页在屏外瞬间换到入场侧，为下一次翻页做准备 / Clear the leaving flag after the transition: with n=2 the leaving slide jumps to the entering side off-screen, ready for the next move
     settleTimer = window.setTimeout(() => setLeaving(null), duration())
     local.onChange?.(target)
   }
@@ -124,13 +124,13 @@ export function Carousel(props: CarouselProps) {
 
   onCleanup(() => window.clearTimeout(settleTimer))
 
-  // 列表变化后把索引收敛到合法范围
+  // 列表变化后把索引收敛到合法范围 / Clamp the index into the valid range when the list changes
   createEffect(() => {
     const total = count()
     if (total > 0 && active() > total - 1) setActive(total - 1)
   })
 
-  // 自动播放：未开启 loop 时到最后一页停止
+  // 自动播放：未开启 loop 时到最后一页停止 / Autoplay: stops at the last slide when loop is off
   createEffect(() => {
     if (!local.autoplay) return
     const timer = window.setInterval(() => {
@@ -141,7 +141,7 @@ export function Carousel(props: CarouselProps) {
     onCleanup(() => window.clearInterval(timer))
   })
 
-  /* ---------------- 百叶窗：逐条揭开当前页 ---------------- */
+  /* ---------------- 百叶窗：逐条揭开当前页 / Blinds: reveal the current slide strip by strip ---------------- */
 
   const blindsFrames = () => {
     const frames: Keyframe[] = []
@@ -186,7 +186,7 @@ export function Carousel(props: CarouselProps) {
     return current
   })
 
-  // 离开百叶窗效果时清理内联 clip-path，避免影响其他效果
+  // 离开百叶窗效果时清理内联 clip-path，避免影响其他效果 / Clear inline clip-path when leaving the blinds effect so other effects are unaffected
   createEffect(() => {
     if (effect() === 'blinds') return
     for (const el of slideEls) {
@@ -196,7 +196,7 @@ export function Carousel(props: CarouselProps) {
     }
   })
 
-  /* ---------------- 滑动效果：指针拖拽 ---------------- */
+  /* ---------------- 滑动效果：指针拖拽 / Slide effect: pointer dragging ---------------- */
 
   let dragStartX = 0
   let dragPointerId: number | null = null
@@ -228,14 +228,14 @@ export function Carousel(props: CarouselProps) {
   }
 
   onMount(() => {
-    // 初始索引越界时回落到最后一页
+    // 初始索引越界时回落到最后一页 / Fall back to the last slide when the initial index is out of range
     setActive(value => clampIndex(value, count()))
   })
 
   const slideStyle = (index: number) => {
     const type = effect()
     if (type !== 'slide' && type !== '3d') return undefined
-    // 只有离场页与当前页参与过渡；其余页瞬间就位，避免从一侧横穿到另一侧
+    // 只有离场页与当前页参与过渡；其余页瞬间就位，避免从一侧横穿到另一侧 / Only the leaving and active slides transition; the rest snap into place to avoid crossing from one side to the other
     const gated = index === active() || index === leaving() ? undefined : 'transition: none'
     if (type === '3d') return gated
 
@@ -326,7 +326,7 @@ export function Carousel(props: CarouselProps) {
 
       <Show when={count() > 1}>
         <div class="ew-carousel__dots" role="tablist">
-          {/* 指示点复用 Button，尺寸与配色由 carousel.css 收敛 */}
+          {/* 指示点复用 Button，尺寸与配色由 carousel.css 收敛 / Dots reuse Button; size and colors are collapsed in carousel.css */}
           <For each={local.items}>
             {(_, index) => (
               <Button

@@ -1,13 +1,14 @@
 import { For, createSignal, splitProps } from 'solid-js'
+import { Button } from '../button'
 import { cn } from '../../utils/cn'
 
 export interface RateProps {
   value?: number
-  /** 星星数量，默认 5 */
+  /** 星星数量，默认 5 / Number of stars, defaults to 5 */
   count?: number
-  /** 允许半星 */
+  /** 允许半星 / Allow half stars */
   allowHalf?: boolean
-  /** 再次点击当前分值可清零，默认 true */
+  /** 再次点击当前分值可清零，默认 true / Clicking the current value clears it, defaults to true */
   allowClear?: boolean
   disabled?: boolean
   onChange?: (value: number) => void
@@ -16,6 +17,8 @@ export interface RateProps {
 
 /**
  * 评分：固定数量的星星按钮，交互与视觉差异较大，使用原生 button 承载（带 aria-label）。
+ * Rating: a fixed number of star buttons; because interaction and visuals differ a lot,
+ * native buttons are used (with aria-label).
  */
 export function Rate(props: RateProps) {
   const [local] = splitProps(props, ['value', 'count', 'allowHalf', 'allowClear', 'disabled', 'onChange', 'class'])
@@ -54,8 +57,8 @@ export function Rate(props: RateProps) {
             return '0%'
           }
           return (
-            <button
-              type="button"
+            <Button
+              variant="plain"
               class="ew-rate__item"
               disabled={local.disabled}
               aria-label={`${index() + 1}`}
@@ -78,7 +81,7 @@ export function Rate(props: RateProps) {
               >
                 ★
               </span>
-            </button>
+            </Button>
           )
         }}
       </For>

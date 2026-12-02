@@ -320,6 +320,52 @@ function ToastManualDemo() {
   )
 }
 
+function ToastOptionsDemo() {
+  const t = useDocT()
+  return (
+    <div class="doc-col">
+      <div class="doc-row">
+        <Button
+          variant="ghost"
+          onClick={() =>
+            toast.info(t('Bottom right corner', '右下角提示'), {
+              position: 'bottom-right',
+              offset: 24,
+            })
+          }
+        >
+          {t('Bottom right', '右下角')}
+        </Button>
+        <Button
+          variant="ghost"
+          onClick={() =>
+            toast.warning(t('Stays for 6s, closable', '停留 6 秒，可手动关闭'), {
+              duration: 6000,
+              showClose: true,
+            })
+          }
+        >
+          {t('Long + close button', '长停留 + 关闭按钮')}
+        </Button>
+        <Button
+          variant="ghost"
+          onClick={() =>
+            toast.success(t('No type icon', '不显示类型图标'), { showTypeIcon: false, gap: 4 })
+          }
+        >
+          {t('No icon', '无图标')}
+        </Button>
+      </div>
+      <div class="doc-note">
+        {t(
+          'The second argument of toast.* is forwarded to ew-message, so position / offset / duration / showClose / showTypeIcon / gap all work per toast; <Toasts options> sets global defaults.',
+          'toast.* 的第二个参数会原样透传给 ew-message，position / offset / duration / showClose / showTypeIcon / gap 都可以逐条覆盖；<Toasts options> 用于设置全局默认值。',
+        )}
+      </div>
+    </div>
+  )
+}
+
 function ToastFlowDemo() {
   const t = useDocT()
   const [busy, setBusy] = createSignal(false)
@@ -513,6 +559,17 @@ function SpinSizeDemo() {
   )
 }
 
+function SpinDotsDemo() {
+  const t = useDocT()
+
+  return (
+    <div class="doc-row">
+      <Spin variant="dots" ariaLabel={t('Typing…', '正在输入')} />
+      <Text>{t('Typing indicator used by chat bubbles.', '对话气泡使用的打字指示器。')}</Text>
+    </div>
+  )
+}
+
 function SkeletonDemo() {
   const t = useDocT()
   const [loading, setLoading] = createSignal(true)
@@ -524,6 +581,25 @@ function SkeletonDemo() {
       <Button size="sm" onClick={() => setLoading(value => !value)}>
         {t('Toggle skeleton', '切换骨架')}
       </Button>
+    </div>
+  )
+}
+
+function SkeletonBlockDemo() {
+  const t = useDocT()
+  return (
+    <div class="doc-col">
+      <div class="doc-row">
+        <Skeleton block width={160} height={90} radius="var(--ew-radius-md)" />
+        <Skeleton block width={160} height={90} radius="var(--ew-radius-full)" />
+        <Skeleton block width={90} height={90} radius="var(--ew-radius-sm)" animated={false} />
+      </div>
+      <div class="doc-note">
+        {t(
+          'block renders a single rectangle with width / height / radius, used by image and QR loading layers.',
+          'block 渲染单块矩形，尺寸由 width / height / radius 控制，图片与二维码的加载层就用它。',
+        )}
+      </div>
     </div>
   )
 }
@@ -1494,11 +1570,24 @@ const [size, setSize] = createSignal<'sm' | 'md' | 'lg'>('sm')
 <Button size="sm" onClick={() => setSize('lg')}>lg</Button>
 <Spin size={size()} tip="Loading…" />`,
       },
+      {
+        title: { zh: '三点动画', en: 'Dots variant' },
+        desc: {
+          zh: 'variant="dots" 渲染三点跳动，颜色跟随上下文，适合「正在输入」这类对话场景。',
+          en: 'variant="dots" renders bouncing dots that inherit the surrounding color — handy for typing indicators.',
+        },
+        demo: () => <SpinDotsDemo />,
+        code: `import { Spin } from 'ew-solid-ui'
+
+<Spin variant="dots" ariaLabel="Typing…" />`,
+      },
     ],
     props: [
       { name: 'spinning', type: 'boolean', default: 'true', desc: { zh: '是否加载中', en: 'Loading state' } },
       { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", desc: { zh: '尺寸', en: 'Size' } },
+      { name: 'variant', type: "'spinner' | 'dots'", default: "'spinner'", desc: { zh: '指示器形态', en: 'Indicator variant' } },
       { name: 'tip', type: 'string', desc: { zh: '提示文案', en: 'Tip text' } },
+      { name: 'ariaLabel', type: 'string', desc: { zh: '无可视文案时的可访问名称', en: 'Accessible name when no visible text' } },
       { name: 'children', type: 'JSX.Element', desc: { zh: '包裹内容（显示遮罩）', en: 'Wrapped content (mask)' } },
     ],
   },
@@ -1544,6 +1633,17 @@ const [size, setSize] = createSignal<'sm' | 'md' | 'lg'>('sm')
 </Card>
 <Button size="sm" onClick={() => setLoading(value => !value)}>Toggle</Button>`,
       },
+      {
+        title: { zh: '单块占位', en: 'Block placeholder' },
+        desc: {
+          zh: 'block 渲染任意尺寸的矩形，图片与二维码的加载层用的就是这个形态。',
+          en: 'block renders a single rectangle; image and QR loading layers use it.',
+        },
+        demo: () => <SkeletonBlockDemo />,
+        code: `import { Skeleton } from 'ew-solid-ui'
+
+<Skeleton block width={160} height={90} radius="var(--ew-radius-md)" />`,
+      },
     ],
     props: [
       { name: 'loading', type: 'boolean', default: 'true', desc: { zh: '是否展示骨架', en: 'Show skeleton' } },
@@ -1551,6 +1651,25 @@ const [size, setSize] = createSignal<'sm' | 'md' | 'lg'>('sm')
       { name: 'avatar', type: 'boolean', default: 'false', desc: { zh: '头像占位', en: 'Avatar placeholder' } },
       { name: 'title', type: 'boolean', default: 'true', desc: { zh: '标题占位', en: 'Title placeholder' } },
       { name: 'animated', type: 'boolean', default: 'true', desc: { zh: '微光动画', en: 'Shimmer animation' } },
+      {
+        name: 'block',
+        type: 'boolean',
+        default: 'false',
+        desc: { zh: '单块矩形形态，替代段落骨架', en: 'Render a single rectangle instead of paragraph rows' },
+      },
+      {
+        name: 'width',
+        type: 'string | number',
+        default: '-',
+        desc: { zh: '单块宽度，数字按 px', en: 'Block width; numbers are px' },
+      },
+      {
+        name: 'height',
+        type: 'string | number',
+        default: '-',
+        desc: { zh: '单块高度，数字按 px', en: 'Block height; numbers are px' },
+      },
+      { name: 'radius', type: 'string', default: '-', desc: { zh: '单块圆角', en: 'Block corner radius' } },
     ],
   },
   {
@@ -1706,6 +1825,10 @@ confirmDialog({
       en: 'Imperative global toasts powered by ew-message: click-to-close, pause on hover, max 5; mount <Toasts /> once.',
     },
     demo: () => <ToastDemo />,
+    more: {
+      href: 'https://eveningwater.github.io/ew-message/',
+      label: { zh: '更多 API（ew-message）', en: 'More API (ew-message)' },
+    },
     code: `import { Toasts, toast } from 'ew-solid-ui'
 
 // Mount once at the app root
@@ -1751,6 +1874,48 @@ toast.clear()`,
 <Button variant="primary" disabled={busy()} onClick={submit}>
   {busy() ? 'Submitting…' : 'Simulate submit'}
 </Button>`,
+      },
+      {
+        title: { zh: '透传底层选项', en: 'Forward vendor options' },
+        desc: {
+          zh: 'toast.* 的第二个参数会原样透传给 ew-message，可逐条覆盖 position / offset / duration / showClose / showTypeIcon / gap 等；<Toasts options> 设置全局默认值。',
+          en: 'The second argument of toast.* is forwarded as-is to ew-message and overrides position, offset, duration, showClose, showTypeIcon, gap… per toast; <Toasts options> sets global defaults.',
+        },
+        demo: () => <ToastOptionsDemo />,
+        code: `import { Toasts, toast } from 'ew-solid-ui'
+
+// Global defaults for every toast
+<Toasts options={{ position: 'top', gap: 10, maxCount: 5 }} />
+
+toast.info('Bottom right corner', { position: 'bottom-right', offset: 24 })
+toast.warning('Stays for 6s, closable', { duration: 6000, showClose: true })
+toast.success('No type icon', { showTypeIcon: false, gap: 4 })`,
+      },
+    ],
+    props: [
+      {
+        name: 'toast.success / error / info / warning(text, options?)',
+        type: '(text: string, options?: ToastRawOptions) => number',
+        desc: {
+          zh: '命令式调用，返回 id；第二参数透传给 ew-message（duration / position / offset / gap / maxCount / zIndex / html / center / showClose / showTypeIcon / typeIcon / closeIcon / maxDuration / clickToClose / pauseOnHover / startClassName / removeClassName / onShow）',
+          en: 'Imperative call returning an id; the second argument is forwarded to ew-message (duration, position, offset, gap, maxCount, zIndex, html, center, showClose, showTypeIcon, typeIcon, closeIcon, maxDuration, clickToClose, pauseOnHover, startClassName, removeClassName, onShow)',
+        },
+      },
+      {
+        name: 'pushToast(type, text, options?)',
+        type: '(type: ToastType, text: string, options?: ToastRawOptions | number) => number',
+        desc: {
+          zh: '自定义类型的推入方式，第三参数同样透传 ew-message，兼容旧的 duration 数字写法',
+          en: 'Push a custom type; the third argument is forwarded to ew-message and still accepts a numeric duration',
+        },
+      },
+      {
+        name: 'Toasts options',
+        type: 'ToastRawOptions',
+        desc: {
+          zh: '宿主上的全局默认选项，逐条调用时传入的选项优先；content / type / container / prefix / onClose 由组件接管',
+          en: 'Global defaults on the host; per-toast options win. content, type, container, prefix and onClose are managed by this component',
+        },
       },
     ],
   },

@@ -12,7 +12,7 @@ export interface AudioPlayerProps {
   volume?: number
   autoplay?: boolean
   mode?: PlayMode
-  /** 全局 LRC 歌词，track.lrc 优先 */
+  /** 全局 LRC 歌词，track.lrc 优先 / Global LRC lyrics; track.lrc takes precedence */
   lrc?: string
   class?: string
   onReady?: (player: AudioPlayerInstance | null) => void
@@ -26,6 +26,10 @@ export interface AudioPlayerProps {
  * 音频播放器：宿主容器 + ew-audio-player 实例。
  * 歌词、播放列表与模式切换由厂商渲染；tracks / autoplay / lrc 变化时重建，
  * volume 与 mode 走实例能力，避免打断播放。
+ * Audio player: a host container plus an ew-audio-player instance.
+ * Lyrics, playlist and mode switching are rendered by the vendor; changes to
+ * tracks / autoplay / lrc rebuild the instance, while volume and mode go through
+ * the instance API so playback is not interrupted.
  */
 export function AudioPlayer(props: AudioPlayerProps) {
   const [local] = splitProps(props, [
@@ -88,6 +92,7 @@ export function AudioPlayer(props: AudioPlayerProps) {
       tracks: local.tracks,
       lrc: local.lrc,
       // 厂商直接用 options.volume 赋值 audio.volume，undefined 会抛非有限数错误
+      // The vendor assigns audio.volume from options.volume directly, so undefined throws a non-finite error
       volume: local.volume ?? 0.7,
       autoplay: local.autoplay,
       mode: local.mode,

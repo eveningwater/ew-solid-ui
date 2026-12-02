@@ -6,34 +6,37 @@ import { Checkbox } from '../checkbox'
 import { DataTable, type TableColumn } from '../table'
 
 export interface PcMobDataColumn<T> extends TableColumn<T> {
-  /** 移动端卡片里隐藏该列 */
+  /** 移动端卡片里隐藏该列 / Hide this column in the mobile card */
   hideOnMobile?: boolean
 }
 
 export interface PcMobDataProps<T> {
   columns: PcMobDataColumn<T>[]
   data: T[]
-  /** 行唯一标识 */
+  /** 行唯一标识 / Unique row key */
   rowKey: (row: T) => string
   loading?: boolean
   emptyText?: string
-  /** 是否开启行选择 */
+  /** 是否开启行选择 / Enable row selection */
   selectable?: boolean
   selectedKeys?: string[]
   onSelect?: (key: string, checked: boolean) => void
   onSelectAll?: (checked: boolean) => void
   allChecked?: boolean
   someChecked?: boolean
-  /** 操作列 key，该列在移动端卡片底部单独渲染，默认 action */
+  /** 操作列 key，该列在移动端卡片底部单独渲染，默认 action / Action column key; rendered separately at the bottom of the mobile card, defaults to action */
   actionKey?: string
-  /** 移动端卡片最多展示几列，默认 3 */
+  /** 移动端卡片最多展示几列，默认 3 / Max columns shown in the mobile card, defaults to 3 */
   mobileColumnCount?: number
   class?: string
 }
 
 /**
  * PC / 移动端响应式数据组合：宽屏渲染 DataTable，窄屏（<=768px）渲染 Card 列表。
+ * Responsive PC / mobile data combo: DataTable on wide screens, Card list below 768px.
  * 表格能力全部委托给 DataTable，卡片能力委托给 Card，本组件只负责断点切换与列裁剪。
+ * Table behaviour is delegated to DataTable and card behaviour to Card; this component
+ * only handles breakpoint switching and column trimming.
  */
 export function PcMobData<T>(props: PcMobDataProps<T>) {
   const t = useLocale()

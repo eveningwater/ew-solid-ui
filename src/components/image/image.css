@@ -1,37 +1,36 @@
 /* ===== EWImage ===== */
 
 .ew-image {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-image-bg: var(--ew-fill);
+  --ew-image-color: var(--ew-muted);
+  --ew-image-border: var(--ew-line-strong);
+  --ew-image-radius: var(--ew-radius-sm);
+  /* 空态 / 回退态文字字号 / Empty and fallback text size */
+  --ew-image-fallback-size: 18px;
+
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border-radius: var(--ew-radius-sm);
-  background: var(--ew-fill);
-  color: var(--ew-muted);
+  border-radius: var(--ew-image-radius);
+  background: var(--ew-image-bg);
+  color: var(--ew-image-color);
   vertical-align: middle;
 }
 
 .ew-image--empty {
-  border: 1px dashed var(--ew-line-strong);
+  border: 1px dashed var(--ew-image-border);
   font-family: inherit;
-  font-size: 18px;
+  font-size: var(--ew-image-fallback-size);
   font-weight: 600;
 }
 
+/* 加载层只负责覆盖定位，微光视觉由 Skeleton 的 block 形态提供 / The loading layer only handles overlay positioning; Skeleton's block form provides the shimmer */
 .ew-image__skeleton {
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(90deg, transparent 0%, var(--ew-line) 50%, transparent 100%),
-    var(--ew-paper);
-  background-size:
-    200% 100%,
-    100% 100%;
-  background-position:
-    100% 0,
-    0 0;
-  animation: ew-image-shimmer 1.4s infinite linear;
 }
 
 .ew-image__img {
@@ -42,16 +41,22 @@
   transition: opacity 0.2s ease;
 }
 
-.ew-image__fallback {
-  font-family: inherit;
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--ew-muted);
+/* 极简形态：直出 img，不自带容器与骨架，尺寸由使用方或外层选择器控制 / Plain form: renders a raw img with no container or skeleton; sizing is left to the caller */
+.ew-image--plain {
+  display: block;
+  max-width: 100%;
 }
 
-/* ---------- 点击预览 ---------- */
+.ew-image__fallback {
+  font-family: inherit;
+  font-size: var(--ew-image-fallback-size);
+  font-weight: 600;
+  color: var(--ew-image-color);
+}
 
-/* 预览触发器：复用 Button，重置为无内边距/无边框/透明，铺满图片容器 */
+/* ---------- 点击预览 / Click to preview ---------- */
+
+/* 预览触发器：复用 Button，重置为无内边距/无边框/透明，铺满图片容器 / Preview trigger: reuses Button, reset to zero padding, no border and transparent, filling the image box */
 .ew-image__trigger.ewcp-button {
   display: block;
   width: 100%;
@@ -86,20 +91,7 @@
   border-radius: inherit;
 }
 
-/* 预览层由 ew-viewer 渲染，遮罩色跟随主题令牌 */
+/* 预览层由 ew-viewer 渲染，遮罩色跟随主题令牌 / The preview layer is rendered by ew-viewer; the mask color follows theme tokens */
 .ew-viewer .ew-viewer-mask {
   background-color: var(--ew-mask);
-}
-
-@keyframes ew-image-shimmer {
-  0% {
-    background-position:
-      100% 0,
-      0 0;
-  }
-  100% {
-    background-position:
-      -100% 0,
-      0 0;
-  }
 }

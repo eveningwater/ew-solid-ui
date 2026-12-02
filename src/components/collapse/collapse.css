@@ -1,13 +1,20 @@
 /* ===== Collapse ===== */
 
 .ew-collapse {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-collapse-bg: var(--ew-card);
+  --ew-collapse-border: var(--ew-line);
+  --ew-collapse-radius: var(--ew-radius-md);
+  --ew-collapse-font-size: var(--ew-font-size);
+  --ew-collapse-color: var(--ew-ink);
+
   overflow: hidden;
-  border: 1px solid var(--ew-line);
-  border-radius: var(--ew-radius-md);
-  background: var(--ew-card);
+  border: 1px solid var(--ew-collapse-border);
+  border-radius: var(--ew-collapse-radius);
+  background: var(--ew-collapse-bg);
   font-family: inherit;
-  font-size: var(--ew-font-size);
-  color: var(--ew-ink);
+  font-size: var(--ew-collapse-font-size);
+  color: var(--ew-collapse-color);
 }
 
 .ew-collapse--borderless {
@@ -24,7 +31,7 @@
   border-top: 0;
 }
 
-/* header 复用 Button（variant="text"），这里把按钮外观收敛成整行标题 */
+/* header 复用 Button（variant="text"），这里把按钮外观收敛成整行标题 / Headers reuse Button (variant="text"); the button look is collapsed into a full-width row title */
 .ewcp-button.ew-collapse__header {
   display: flex;
   width: 100%;
@@ -33,8 +40,8 @@
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: var(--ew-ink);
-  font-size: var(--ew-font-size);
+  color: var(--ew-collapse-color);
+  font-size: var(--ew-collapse-font-size);
   line-height: 1.5;
   white-space: normal;
   text-align: left;
@@ -70,7 +77,7 @@
 .ew-collapse__arrow {
   display: inline-flex;
   color: var(--ew-muted);
-  transition: transform 0.18s ease;
+  transition: transform var(--ew-duration-base) var(--ew-ease);
 }
 
 .ew-collapse__item--open .ew-collapse__arrow {
@@ -88,12 +95,39 @@
   font-size: var(--ew-font-size-sm);
 }
 
+/* 面板高度用 grid 行高过渡，0fr → 1fr 无需测量内容高度 / Animate panel height with a 0fr → 1fr grid row, no measuring needed */
+.ew-collapse__panel-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--ew-duration-base) var(--ew-ease);
+}
+
+.ew-collapse__panel-wrap.is-open {
+  grid-template-rows: 1fr;
+}
+
 .ew-collapse__panel {
+  min-height: 0;
+  overflow: hidden;
   padding: 0 14px 12px 34px;
   color: var(--ew-ink-soft);
   line-height: 1.7;
+  opacity: 0;
+  transition: opacity var(--ew-duration-base) var(--ew-ease);
+}
+
+.ew-collapse__panel-wrap.is-open .ew-collapse__panel {
+  opacity: 1;
 }
 
 .ew-collapse--borderless .ew-collapse__panel {
   padding-left: 34px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ew-collapse__panel-wrap,
+  .ew-collapse__panel,
+  .ew-collapse__arrow {
+    transition: none;
+  }
 }

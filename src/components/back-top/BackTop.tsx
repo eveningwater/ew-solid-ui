@@ -7,20 +7,20 @@ import { cn } from '../../utils/cn'
 import { bindScroll, prefersReducedMotion, resolveElement } from '../../utils/dom'
 
 export interface BackTopProps {
-  /** 滚动超过该距离后显示，默认 400 */
+  /** 滚动超过该距离后显示，默认 400 / Shows up after scrolling past this distance, defaults to 400 */
   visibilityHeight?: number
   bottom?: number
   offset?: number
-  /** 平滑滚动，默认 true；同时尊重系统的减少动效设置 */
+  /** 平滑滚动，默认 true；同时尊重系统的减少动效设置 / Smooth scrolling, defaults to true; also respects the system reduced-motion setting */
   smooth?: boolean
-  /** 滚动容器，默认 window */
+  /** 滚动容器，默认 window / Scroll container, defaults to window */
   target?: HTMLElement | (() => HTMLElement | undefined)
   onClick?: () => void
   class?: string
   children?: JSX.Element
 }
 
-/** 回到顶部：复用 FloatButton，滚动超过阈值后出现 */
+/** 回到顶部：复用 FloatButton，滚动超过阈值后出现 / Back to top: reuses FloatButton and appears once scrolling passes the threshold */
 export function BackTop(props: BackTopProps) {
   const t = useLocale()
   const [local] = splitProps(props, [

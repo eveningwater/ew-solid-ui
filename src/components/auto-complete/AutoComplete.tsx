@@ -18,12 +18,12 @@ export interface AutoCompleteProps {
   onSelect?: (option: AutoCompleteOption) => void
   placeholder?: string
   disabled?: boolean
-  /** 自定义过滤，默认按 value 包含匹配（忽略大小写） */
+  /** 自定义过滤，默认按 value 包含匹配（忽略大小写） / Custom filter; defaults to a case-insensitive "contains" match on value */
   filter?: (input: string, option: AutoCompleteOption) => boolean
   class?: string
 }
 
-/** 自动完成：输入框 + 下拉候选，支持键盘上下选择与 Enter 确认 */
+/** 自动完成：输入框 + 下拉候选，支持键盘上下选择与 Enter 确认 / AutoComplete: an input with a dropdown of options, supporting arrow-key navigation and Enter to confirm */
 export function AutoComplete(props: AutoCompleteProps) {
   const t = useLocale()
   const [local] = splitProps(props, [

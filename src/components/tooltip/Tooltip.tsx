@@ -10,52 +10,86 @@ import type {
 import { isBoolean, isFunction, isHTMLElement, isNumber, isString, isUndefined } from '@ew-color-picker/utils'
 import { cn } from '../../utils/cn'
 
-/** 与 scripts/vendor-color-picker-css.mjs 的 PREFIX 保持一致 */
+/** 与 scripts/vendor-color-picker-css.mjs 的 PREFIX 保持一致 / Kept in sync with PREFIX in scripts/vendor-color-picker-css.mjs */
 const PREFIX = 'ewcp-'
 
-/** 文本 / HTML 字符串 / DOM 节点 / JSX（含响应式 accessor） */
+/** 文本、HTML 字符串、DOM 节点或 JSX（含响应式 accessor） / Text, HTML string, DOM node or JSX (including a reactive accessor) */
 export type TooltipContent = string | number | HTMLElement | JSX.Element | (() => JSX.Element)
 
+/** 透传给 @ew-color-picker/tooltip 的其余选项 / Extra options forwarded to @ew-color-picker/tooltip */
+export type TooltipRawOptions = Omit<
+  TooltipOptions,
+  | 'prefix'
+  | 'target'
+  | 'content'
+  | 'effect'
+  | 'placement'
+  | 'visible'
+  | 'disabled'
+  | 'offset'
+  | 'showArrow'
+  | 'showAfter'
+  | 'hideAfter'
+  | 'popperClass'
+  | 'enterable'
+  | 'trigger'
+  | 'rawContent'
+  | 'onVisibleChange'
+>
+
 export interface TooltipProps {
-  /** 提示内容：文本、HTML 字符串（配合 rawContent）、DOM 节点或 JSX */
+  /** 提示内容：文本、HTML 字符串（配合 rawContent）、DOM 节点或 JSX / Tooltip content: text, HTML string (with rawContent), DOM node or JSX */
   content?: TooltipContent
-  /** 触发元素 */
+  /** 触发元素 / Trigger element */
   children: JSX.Element
   placement?: TooltipPlacement
   effect?: TooltipEffect
   trigger?: TooltipTrigger | TooltipTrigger[]
-  /** 受控显示状态；提供后由外部控制 */
+  /** 受控显示状态；提供后由外部控制 / Controlled visibility; once provided, the parent owns the state */
   visible?: boolean
   disabled?: boolean
-  /** 显示/隐藏延迟（毫秒） */
+  /** 显示 / 隐藏延迟（毫秒） / Show / hide delays in milliseconds */
   showAfter?: number
   hideAfter?: number
   offset?: number
   showArrow?: boolean
-  /** 允许字符串 content 作为 HTML 渲染 */
+  /** 允许字符串 content 作为 HTML 渲染 / Allow a string content to be rendered as HTML */
   rawContent?: boolean
-  /** 允许鼠标移入浮层（Popover 场景） */
+  /** 允许鼠标移入浮层（Popover 场景） / Allow the pointer to move into the popup (Popover usage) */
   enterable?: boolean
   class?: string
-  /** 追加到浮层根节点的类名 */
+  /**
+   * 透传给 @ew-color-picker/tooltip 的其余选项，变化时同步到实例。
+   * 例如 popperStyle / appendTo / teleported / triggerKeys / arrowOffset / autoClose /
+   * fallbackPlacements / persistent / transition / ariaLabel / attrs / container /
+   * onBeforeShow / onShow / onBeforeHide / onHide。
+   * content / target / prefix 与上面的专用属性由本组件接管。
+   * Extra options forwarded to @ew-color-picker/tooltip, synced to the instance on change.
+   * content, target, prefix and the dedicated props above stay owned by this component.
+   */
+  options?: TooltipRawOptions
+  /** 追加到浮层根节点的类名 / Class names appended to the popup root */
   popperClass?: string
   onVisibleChange?: (visible: boolean) => void
 }
 
-/** 去掉 undefined，避免覆盖 ew-color-picker 的默认值 */
+/** 去掉 undefined，避免覆盖 ew-color-picker 的默认值 / Strip undefined values so the ew-color-picker defaults are not overridden */
 const defined = (options: Record<string, unknown>) =>
   Object.fromEntries(Object.entries(options).filter(([, value]) => !isUndefined(value)))
 
 const isText = (value: unknown): value is string | number => isString(value) || isNumber(value)
 
-const isHoverTrigger = (trigger?: TooltipTrigger | TooltipTrigger[]) => {
-  const list = Array.isArray(trigger) ? trigger : [trigger ?? 'hover']
-  return list.includes('hover')
-}
+const triggerList = (trigger?: TooltipTrigger | TooltipTrigger[]) =>
+  Array.isArray(trigger) ? trigger : [trigger ?? 'hover']
+
+const hasTrigger = (trigger: TooltipTrigger | TooltipTrigger[] | undefined, name: string) =>
+  triggerList(trigger).includes(name as TooltipTrigger)
 
 /**
  * 文字提示：行为、定位与浮层由 @ew-color-picker/tooltip 负责，
+ * Tooltip: behavior, positioning and the popup come from @ew-color-picker/tooltip,
  * 本组件只处理 Solid 生命周期、受控同步、JSX 内容渲染与主题化。
+ * while this component only handles the Solid lifecycle, controlled sync, JSX content rendering and theming.
  */
 export function Tooltip(props: TooltipProps) {
   const [local] = splitProps(props, [
@@ -73,18 +107,19 @@ export function Tooltip(props: TooltipProps) {
     'rawContent',
     'enterable',
     'class',
+    'options',
     'popperClass',
     'onVisibleChange',
   ])
 
   let hostEl: HTMLSpanElement | undefined
   let tooltip: RawTooltip | undefined
-  // JSX 内容先渲染到游离节点，再整体交给 vendor 的 content
+  // JSX 内容先渲染到游离节点，再整体交给 vendor 的 content / JSX content is rendered into a detached node first, then handed to the vendor content as a whole
   let contentEl: HTMLDivElement | undefined
   let disposeContent: (() => void) | undefined
   let renderedSource: TooltipContent | undefined
 
-  /** vendor 只接受 string | HTMLElement，JSX 统一渲染进同一个容器复用 */
+  /** vendor 只接受 string | HTMLElement，JSX 统一渲染进同一个容器复用 / The vendor only accepts string | HTMLElement, so JSX is always rendered into one reused container */
   const ensureContentElement = () => {
     contentEl ??= document.createElement('div')
     const source = local.content
@@ -108,6 +143,9 @@ export function Tooltip(props: TooltipProps) {
 
   const buildOptions = (): Partial<TooltipOptions> => {
     const options: Record<string, unknown> = {
+      // 使用方传入的底层选项优先，target / prefix / content 与专用属性仍由本组件接管
+      // Caller options win, while target, prefix, content and the dedicated props stay owned here
+      ...(local.options ?? {}),
       prefix: PREFIX,
       target: hostEl,
       content: resolveContent(),
@@ -124,22 +162,40 @@ export function Tooltip(props: TooltipProps) {
       popperClass: cn('ew-tooltip-popper', local.popperClass),
       onVisibleChange: (visible: boolean) => local.onVisibleChange?.(visible),
     }
-    // 只有显式布尔值才进入受控模式
+    // 只有显式布尔值才进入受控模式 / Only an explicit boolean enables controlled mode
     if (isBoolean(local.visible)) options.visible = local.visible
     return defined(options) as Partial<TooltipOptions>
+  }
+
+  // vendor 把 focus / blur 绑在 target（也就是宿主 span）上，而 focus 不冒泡，
+  // 子元素（按钮、输入框）获得焦点时宿主收不到，这里用 focusin / focusout 代理成宿主上的 focus / blur。
+  // The vendor binds focus / blur on the target span, but focus does not bubble, so a focused
+  // child never reaches it; proxy focusin / focusout into synthetic focus / blur on the host.
+  const proxyFocusIn = () => {
+    hostEl?.dispatchEvent(new FocusEvent('focus'))
+  }
+
+  const proxyFocusOut = (event: FocusEvent) => {
+    const next = event.relatedTarget as Node | null
+    // 焦点仍在宿主内部（如从输入框移到内部按钮）时不关闭 / Keep it open while focus stays inside the host
+    if (next && hostEl?.contains(next)) return
+    hostEl?.dispatchEvent(new FocusEvent('blur', { relatedTarget: next }))
   }
 
   onMount(() => {
     if (!hostEl) return
     tooltip = new RawTooltip(buildOptions())
-    // 厂商 tooltip 会无条件给浮层绑定 mouseleave → requestHide，
-    // 点击等非 hover 触发时不该因为鼠标离开浮层就关闭（关闭交给外部点击 / Esc / 选中项）
-    if (!isHoverTrigger(local.trigger)) {
+    hostEl.addEventListener('focusin', proxyFocusIn)
+    hostEl.addEventListener('focusout', proxyFocusOut)
+    // 厂商 tooltip 会无条件给浮层绑定 mouseleave → requestHide， / The vendor tooltip always binds mouseleave on the popper to requestHide,
+    // click / contextmenu 这类完全由外部控制的触发方式不该因为鼠标离开浮层就关闭； / so click / contextmenu triggers, whose visibility is owned outside, must not close on mouse leave;
+    // hover 与 focus 依赖 requestHide（失焦关闭），必须保留。 / hover and focus rely on requestHide for blur, so keep it.
+    if (!hasTrigger(local.trigger, 'hover') && !hasTrigger(local.trigger, 'focus')) {
       ;(tooltip as unknown as { requestHide: () => void }).requestHide = () => {}
     }
   })
 
-  // 文案 / 位置 / 受控状态等变化时同步给浮层
+  // 文案 / 位置 / 受控状态等变化时同步给浮层 / Push content, placement and controlled state changes down to the popper
   createEffect(() => {
     const options = buildOptions()
     if (!tooltip) return
@@ -147,6 +203,8 @@ export function Tooltip(props: TooltipProps) {
   })
 
   onCleanup(() => {
+    hostEl?.removeEventListener('focusin', proxyFocusIn)
+    hostEl?.removeEventListener('focusout', proxyFocusOut)
     tooltip?.destroy()
     tooltip = undefined
     disposeContent?.()

@@ -7,22 +7,22 @@ import { cn } from '../../utils/cn'
 export interface SuggestionItem {
   key: string
   label: JSX.Element | string
-  /** 选中后填入输入框的值，不传时使用 label */
+  /** 选中后填入输入框的值，不传时使用 label / Value written into the input on select; falls back to label */
   value?: string
   disabled?: boolean
 }
 
 export interface SuggestionProps {
   items: SuggestionItem[]
-  /** 平铺展示的最大条数，超出部分收进「更多」浮层 */
+  /** 平铺展示的最大条数，超出部分收进「更多」浮层 / Maximum inline items; the rest move into the "more" popover */
   maxVisible?: number
-  /** 允许换行，默认单行横向滚动 */
+  /** 允许换行，默认单行横向滚动 / Allow wrapping; defaults to a single scrolling row */
   wrap?: boolean
   onSelect?: (item: SuggestionItem) => void
   class?: string
 }
 
-/** 快捷回复建议：平铺 Chip，超出部分复用 Popover 收纳 */
+/** 快捷回复建议：平铺 Chip，超出部分复用 Popover 收纳 / Quick-reply suggestions: inline chips with the overflow collected in a Popover */
 export function Suggestion(props: SuggestionProps) {
   const t = useLocale()
   const [local] = splitProps(props, ['items', 'maxVisible', 'wrap', 'onSelect', 'class'])

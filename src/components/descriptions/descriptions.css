@@ -1,9 +1,14 @@
 /* ===== Descriptions ===== */
 
 .ew-descriptions {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-descriptions-bg: var(--ew-card);
+  --ew-descriptions-font-size: var(--ew-font-size);
+  --ew-descriptions-color: var(--ew-ink);
+
   font-family: inherit;
-  font-size: var(--ew-font-size);
-  color: var(--ew-ink);
+  font-size: var(--ew-descriptions-font-size);
+  color: var(--ew-descriptions-color);
 }
 
 .ew-descriptions__header {
@@ -44,11 +49,11 @@
 .ew-descriptions__value {
   flex: 1;
   min-width: 0;
-  color: var(--ew-ink);
+  color: var(--ew-descriptions-color);
   word-break: break-word;
 }
 
-/* ---------- 带边框 ---------- */
+/* ---------- 带边框 / Bordered ---------- */
 
 .ew-descriptions--bordered .ew-descriptions__grid {
   gap: 1px;
@@ -60,7 +65,7 @@
 
 .ew-descriptions--bordered .ew-descriptions__item {
   padding: 10px 12px;
-  background: var(--ew-card);
+  background: var(--ew-descriptions-bg);
 }
 
 .ew-descriptions--sm.ew-descriptions--bordered .ew-descriptions__item {

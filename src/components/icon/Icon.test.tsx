@@ -27,6 +27,19 @@ describe('Icon', () => {
     expect(preset.querySelector('svg')?.getAttribute('width')).toBe('24')
   })
 
+  it('装饰插画支持分组与多种图形节点', () => {
+    const { container } = render(() => (
+      <Icon name="console-illustration" viewBox="0 0 960 260" />
+    ))
+    const svg = container.querySelector('svg')
+    expect(svg?.getAttribute('viewBox')).toBe('0 0 960 260')
+    expect(svg?.querySelectorAll('g').length).toBe(4)
+    expect(svg?.querySelectorAll('rect').length).toBeGreaterThan(0)
+    expect(svg?.querySelectorAll('line').length).toBeGreaterThan(0)
+    expect(svg?.querySelectorAll('polyline').length).toBe(1)
+    expect(svg?.querySelector('.ew-icon-illustration__accent')).toBeTruthy()
+  })
+
   it('品牌图标按实心填充渲染，不描边', () => {
     const { container } = render(() => <Icon name="github" />)
     const svg = container.querySelector('svg')

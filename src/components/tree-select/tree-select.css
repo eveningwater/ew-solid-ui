@@ -1,12 +1,29 @@
 /* ===== TreeSelect ===== */
 
 .ew-tree-select {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-tree-select-color: var(--ew-ink);
+  --ew-tree-select-font-size: var(--ew-font-size);
+  --ew-tree-select-height: var(--ew-control-md);
+  --ew-tree-select-bg: var(--ew-card);
+  --ew-tree-select-border: var(--ew-line);
+  --ew-tree-select-radius: var(--ew-radius-sm);
+  --ew-tree-select-padding: 0 30px 0 12px;
+  --ew-tree-select-placeholder-color: var(--ew-muted);
+  --ew-tree-select-arrow-color: var(--ew-muted);
+  --ew-tree-select-clear-bg: var(--ew-fill);
+  --ew-tree-select-clear-color: var(--ew-muted);
+  --ew-tree-select-panel-bg: var(--ew-card);
+  --ew-tree-select-panel-border: var(--ew-line);
+  --ew-tree-select-panel-radius: var(--ew-radius-md);
+  --ew-tree-select-panel-padding: 6px;
+
   position: relative;
   display: inline-flex;
   width: 100%;
   min-width: 0;
   font-family: inherit;
-  font-size: var(--ew-font-size);
+  font-size: var(--ew-tree-select-font-size);
 }
 
 .ew-tree-select__field {
@@ -23,14 +40,14 @@
   gap: var(--ew-space-2);
   width: 100%;
   min-width: 0;
-  height: var(--ew-control-md);
-  padding: 0 30px 0 12px;
-  border: 1px solid var(--ew-line);
-  border-radius: var(--ew-radius-sm);
-  background: var(--ew-card);
-  color: var(--ew-ink);
+  height: var(--ew-tree-select-height);
+  padding: var(--ew-tree-select-padding);
+  border: 1px solid var(--ew-tree-select-border);
+  border-radius: var(--ew-tree-select-radius);
+  background: var(--ew-tree-select-bg);
+  color: var(--ew-tree-select-color);
   font-family: inherit;
-  font-size: var(--ew-font-size);
+  font-size: var(--ew-tree-select-font-size);
   text-align: left;
   cursor: pointer;
   transition:
@@ -54,7 +71,7 @@
 }
 
 .ew-tree-select__trigger--placeholder {
-  color: var(--ew-muted);
+  color: var(--ew-tree-select-placeholder-color);
 }
 
 .ew-tree-select__value {
@@ -69,7 +86,7 @@
   position: absolute;
   top: 50%;
   right: 10px;
-  color: var(--ew-muted);
+  color: var(--ew-tree-select-arrow-color);
   transform: translateY(-50%) rotate(90deg);
   transition: transform 0.15s;
 }
@@ -90,8 +107,8 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--ew-fill);
-  color: var(--ew-muted);
+  background: var(--ew-tree-select-clear-bg);
+  color: var(--ew-tree-select-clear-color);
   transform: translateY(-50%);
 }
 
@@ -108,10 +125,10 @@
   z-index: var(--ew-z-popover);
   min-width: 100%;
   max-height: 280px;
-  padding: 6px;
+  padding: var(--ew-tree-select-panel-padding);
   overflow-y: auto;
-  border: 1px solid var(--ew-line);
-  border-radius: var(--ew-radius-md);
-  background: var(--ew-card);
+  border: 1px solid var(--ew-tree-select-panel-border);
+  border-radius: var(--ew-tree-select-panel-radius);
+  background: var(--ew-tree-select-panel-bg);
   box-shadow: var(--ew-shadow-lg);
 }

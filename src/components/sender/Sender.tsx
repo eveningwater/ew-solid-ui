@@ -9,21 +9,21 @@ import { cn } from '../../utils/cn'
 export interface SenderProps {
   value: string
   onChange: (value: string) => void
-  /** Enter 或点击发送时触发，值为去除首尾空白后的内容 */
+  /** Enter 或点击发送时触发，值为去除首尾空白后的内容 / Fired on Enter or send click with the trimmed value */
   onSubmit?: (value: string) => void
-  /** loading 时点击停止按钮触发 */
+  /** loading 时点击停止按钮触发 / Fired when the stop button is clicked while loading */
   onCancel?: () => void
   loading?: boolean
   disabled?: boolean
   placeholder?: string
-  /** 浏览器支持 Web Speech API 时才渲染麦克风按钮 */
+  /** 浏览器支持 Web Speech API 时才渲染麦克风按钮 / Render the mic button only when the browser supports the Web Speech API */
   allowSpeech?: boolean
   autoSize?: boolean | { minRows?: number; maxRows?: number }
   header?: JSX.Element
-  /** 工具条左侧内容，例如附件、模型选择 */
+  /** 工具条左侧内容，例如附件、模型选择 / Content on the left of the toolbar, e.g. attachments or model picker */
   prefix?: JSX.Element
   attachments?: JSX.Element
-  /** 发送按钮左侧的额外操作 */
+  /** 发送按钮左侧的额外操作 / Extra actions placed before the send button */
   actions?: JSX.Element | ((info: { loading: boolean }) => JSX.Element)
   class?: string
 }
@@ -54,7 +54,7 @@ const getSpeechCtor = (): SpeechRecognitionCtor | undefined => {
   return host.SpeechRecognition ?? host.webkitSpeechRecognition
 }
 
-/** 消息输入框：自动增高、Enter 发送、loading 时切换为停止 */
+/** 消息输入框：自动增高、Enter 发送、loading 时切换为停止 / Message input: auto-grow, Enter to send, stop button while loading */
 export function Sender(props: SenderProps) {
   const t = useLocale()
   const [local] = splitProps(props, [
@@ -88,7 +88,7 @@ export function Sender(props: SenderProps) {
 
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key !== 'Enter' || event.shiftKey) return
-    // 输入法组合输入中的 Enter 用于选词，不触发发送
+    // 输入法组合输入中的 Enter 用于选词，不触发发送 / Enter during IME composition selects a candidate and must not send
     if (event.isComposing || event.keyCode === 229) return
     event.preventDefault()
     submit()

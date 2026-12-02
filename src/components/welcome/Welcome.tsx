@@ -11,7 +11,7 @@ export interface WelcomeProps {
   class?: string
 }
 
-/** 欢迎区：对话首页的图标 + 标题 + 描述 + 扩展区 */
+/** 欢迎区：对话首页的图标 + 标题 + 描述 + 扩展区 / Welcome area: icon, title, description and an extra slot for the chat landing page */
 export function Welcome(props: WelcomeProps) {
   const t = useLocale()
   const [local] = splitProps(props, ['icon', 'title', 'description', 'extra', 'class'])

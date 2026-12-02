@@ -3,20 +3,20 @@ import { Dynamic } from 'solid-js/web'
 import { lexer, type Token, type Tokens } from 'marked'
 import { cn } from '../../utils/cn'
 
-/** 可被替换的渲染器集合：入参是已经解析好的纯数据，返回任意 JSX */
+/** 可被替换的渲染器集合：入参是已经解析好的纯数据，返回任意 JSX / Replaceable renderer set: props are already-parsed plain data and any JSX may be returned */
 export interface MarkdownComponents {
   heading?: (props: { depth: number; children: JSX.Element }) => JSX.Element
   paragraph?: (props: { children: JSX.Element }) => JSX.Element
   list?: (props: { ordered: boolean; start: number; children: JSX.Element }) => JSX.Element
   listItem?: (props: { children: JSX.Element; task: boolean; checked: boolean }) => JSX.Element
-  /** 围栏代码块：可换成 CodeBlock 做高亮 */
+  /** 围栏代码块：可换成 CodeBlock 做高亮 / Fenced code block: replace with CodeBlock for highlighting */
   code?: (props: { code: string; lang?: string }) => JSX.Element
   inlineCode?: (props: { code: string }) => JSX.Element
   blockquote?: (props: { children: JSX.Element }) => JSX.Element
   hr?: () => JSX.Element
   table?: (props: { header: JSX.Element; body: JSX.Element }) => JSX.Element
   link?: (props: { href: string; title?: string; children: JSX.Element }) => JSX.Element
-  /** 图片：可换成 EWImage 接入大图预览 / 画廊 */
+  /** 图片：可换成 EWImage 接入大图预览 / 画廊 / Image: replace with EWImage to get full-size preview and gallery support */
   image?: (props: { src: string; alt?: string; title?: string }) => JSX.Element
   strong?: (props: { children: JSX.Element }) => JSX.Element
   em?: (props: { children: JSX.Element }) => JSX.Element
@@ -24,13 +24,13 @@ export interface MarkdownComponents {
 }
 
 export interface MarkdownProps {
-  /** Markdown 源文本 */
+  /** Markdown 源文本 / Markdown source text */
   content: string
-  /** 覆盖默认渲染，例如图片换成 EWImage、代码块换成 CodeBlock */
+  /** 覆盖默认渲染，例如图片换成 EWImage、代码块换成 CodeBlock / Override default rendering, e.g. EWImage for images or CodeBlock for code blocks */
   components?: MarkdownComponents
-  /** 允许原始 HTML 直接插入（默认按纯文本展示） */
+  /** 允许原始 HTML 直接插入（默认按纯文本展示） / Allow raw HTML to be inserted (shown as plain text by default) */
   allowHtml?: boolean
-  /** 单个换行也渲染成 <br> */
+  /** 单个换行也渲染成 <br> / Render a single newline as <br> */
   breaks?: boolean
   class?: string
 }
@@ -40,7 +40,9 @@ const toStyle = (align?: 'left' | 'center' | 'right' | null): JSX.CSSProperties 
 
 /**
  * Markdown 渲染：marked 只做词法分析，节点交给 Solid 渲染，
+ * Markdown rendering: marked only tokenizes, and Solid renders the nodes,
  * 因此每种节点都能通过 components 换成自定义组件（图片预览、代码高亮等）。
+ * so every node type can be swapped for a custom component via components (image preview, code highlighting, etc.).
  */
 export function Markdown(props: MarkdownProps) {
   const [local] = splitProps(props, ['content', 'components', 'allowHtml', 'breaks', 'class'])

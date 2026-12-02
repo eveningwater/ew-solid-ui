@@ -14,7 +14,7 @@ export interface CascaderOption {
 
 export interface CascaderProps {
   options: CascaderOption[]
-  /** 受控值：从根到叶子的 value 路径 */
+  /** 受控值：从根到叶子的 value 路径 / Controlled value: the value path from root to leaf */
   value?: string[]
   onChange?: (value: string[]) => void
   placeholder?: string
@@ -23,7 +23,7 @@ export interface CascaderProps {
   class?: string
 }
 
-/** 级联选择：多列面板逐级展开，选中叶子后提交 */
+/** 级联选择：多列面板逐级展开，选中叶子后提交 / Cascader: columns expand level by level and the value is committed once a leaf is picked */
 export function Cascader(props: CascaderProps) {
   const t = useLocale()
   const [local] = splitProps(props, [
@@ -103,15 +103,14 @@ export function Cascader(props: CascaderProps) {
   return (
     <div ref={setRootRef} class={cn('ew-cascader', local.class)}>
       <div class="ew-cascader__field">
-        {/* 复合触发器包含图标、文案与清空位，不属于基础按钮，保留原生 button */}
-        <button
-          type="button"
-          class="ew-cascader__trigger"
-          classList={{
+        {/* 触发器是输入框外观的复合控件，用 plain 变体接管外观，语义与禁用行为交给 Button / The trigger looks like an input but is a composite control: the plain variant owns the visuals while semantics and disabled behavior come from Button */}
+        <Button
+          variant="plain"
+          class={cn('ew-cascader__trigger', {
             'ew-cascader__trigger--open': open(),
             'ew-cascader__trigger--placeholder': value().length === 0,
             'ew-cascader__trigger--clearable': !!local.clearable && value().length > 0,
-          }}
+          })}
           disabled={local.disabled}
           aria-haspopup="listbox"
           aria-expanded={open()}
@@ -132,7 +131,7 @@ export function Cascader(props: CascaderProps) {
             </Show>
           </span>
           <Icon name="chevron-right" size="sm" class="ew-cascader__arrow" />
-        </button>
+        </Button>
         <Show when={local.clearable && value().length > 0}>
           <Button
             variant="ghost"

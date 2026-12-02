@@ -1,15 +1,25 @@
-/* ===== Welcome（欢迎区） ===== */
+/* ===== Welcome（欢迎区） / Welcome ===== */
 
 .ew-welcome {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-welcome-color: var(--ew-ink);
+  --ew-welcome-padding: var(--ew-space-6) var(--ew-space-4);
+  --ew-welcome-icon-bg: var(--ew-accent-soft);
+  --ew-welcome-icon-color: var(--ew-accent-strong);
+  --ew-welcome-icon-radius: var(--ew-radius-full);
+  --ew-welcome-title-font-size: var(--ew-font-size-xl);
+  --ew-welcome-description-color: var(--ew-muted);
+  --ew-welcome-description-font-size: var(--ew-font-size);
+
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--ew-space-2);
   box-sizing: border-box;
-  padding: var(--ew-space-6) var(--ew-space-4);
+  padding: var(--ew-welcome-padding);
   text-align: center;
   font-family: inherit;
-  color: var(--ew-ink);
+  color: var(--ew-welcome-color);
 }
 
 .ew-welcome__icon {
@@ -19,21 +29,21 @@
   width: 56px;
   height: 56px;
   margin-bottom: var(--ew-space-1);
-  border-radius: var(--ew-radius-full);
-  background: var(--ew-accent-soft);
-  color: var(--ew-accent-strong);
+  border-radius: var(--ew-welcome-icon-radius);
+  background: var(--ew-welcome-icon-bg);
+  color: var(--ew-welcome-icon-color);
 }
 
 .ew-welcome__title {
-  font-size: var(--ew-font-size-xl);
+  font-size: var(--ew-welcome-title-font-size);
   font-weight: var(--ew-font-weight-semibold);
   line-height: 1.4;
 }
 
 .ew-welcome__description {
   max-width: 520px;
-  color: var(--ew-muted);
-  font-size: var(--ew-font-size);
+  color: var(--ew-welcome-description-color);
+  font-size: var(--ew-welcome-description-font-size);
   line-height: var(--ew-line-height);
 }
 

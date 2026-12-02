@@ -21,14 +21,18 @@ describe('Collapse', () => {
 
   it('点击标题展开并收起面板，同时回调 onChange', () => {
     const onChange = vi.fn()
-    const { getByRole, queryByText } = render(() => (
+    const { getByRole } = render(() => (
       <Collapse items={items} defaultActiveKeys={['a']} onChange={onChange} />
     ))
 
-    fireEvent.click(getByRole('button', { name: '面板 A' }))
+    const header = getByRole('button', { name: '面板 A' })
+    fireEvent.click(header)
     expect(onChange).toHaveBeenLastCalledWith([])
-    expect(getByRole('button', { name: '面板 A' }).getAttribute('aria-expanded')).toBe('false')
-    expect(queryByText('内容 A')).toBeNull()
+    expect(header.getAttribute('aria-expanded')).toBe('false')
+    // 面板保留在 DOM 中以播放收起动画，收起后对辅助技术隐藏
+    // The panel stays mounted for the collapse animation but is hidden from assistive tech
+    const panel = document.getElementById(header.getAttribute('aria-controls')!)
+    expect(panel?.getAttribute('aria-hidden')).toBe('true')
 
     fireEvent.click(getByRole('button', { name: '面板 B' }))
     expect(onChange).toHaveBeenLastCalledWith(['b'])
@@ -47,7 +51,7 @@ describe('Collapse', () => {
 
   it('禁用面板不可点击展开', () => {
     const onChange = vi.fn()
-    const { getByRole, queryByText } = render(() => (
+    const { getByRole } = render(() => (
       <Collapse items={items} onChange={onChange} />
     ))
 
@@ -55,6 +59,7 @@ describe('Collapse', () => {
     expect(header.disabled).toBe(true)
     fireEvent.click(header)
     expect(onChange).not.toHaveBeenCalled()
-    expect(queryByText('内容 C')).toBeNull()
+    const panel = document.getElementById(header.getAttribute('aria-controls')!)
+    expect(panel?.getAttribute('aria-hidden')).toBe('true')
   })
 })

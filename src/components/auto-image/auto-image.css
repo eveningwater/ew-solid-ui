@@ -1,25 +1,30 @@
-/* ===== AutoImage（长图裁剪 + 悬停平移） ===== */
+/* ===== AutoImage（长图裁剪 + 悬停平移 / Long image crop with hover pan） ===== */
 
 .ew-auto-image {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-auto-image-radius: var(--ew-radius-md);
+  --ew-auto-image-bg: var(--ew-fill);
+
   position: relative;
   width: 100%;
-  border-radius: var(--ew-radius-md);
+  border-radius: var(--ew-auto-image-radius);
   overflow: hidden;
-  background: var(--ew-fill);
+  background: var(--ew-auto-image-bg);
 }
 
 /* 厂商节点补上圆角与主题色 */
+/* Vendor nodes inherit the radius and theme surface */
 .ew-auto-image .ew-auto-image-item {
   border-radius: inherit;
-  background: var(--ew-fill);
+  background: var(--ew-auto-image-bg);
 }
 
-/* 悬停层（含平移图与底部进度条）显隐完全交给厂商 JS，这里只避免它拦截鼠标事件 */
+/* 悬停层（含平移图与底部进度条）显隐完全交给厂商 JS，这里只避免它拦截鼠标事件 / Visibility of the hover layer (pan image and bottom progress) is driven by vendor JS; here we only keep it from capturing the mouse */
 .ew-auto-image .ew-auto-image-item-show {
   pointer-events: none;
 }
 
-/* 进度条：轨道用分隔线色，指示位置用主题色 */
+/* 进度条：轨道用分隔线色，指示位置用主题色 / Progress bar: divider color for the track, accent color for the indicator */
 .ew-auto-image .ew-auto-image-item-full-long-progress::before {
   background: var(--ew-line);
 }

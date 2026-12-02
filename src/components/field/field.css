@@ -1,13 +1,22 @@
 /* ===== Field（InputField / PasswordField / TextareaField） ===== */
 
 .ew-field {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-field-bg: var(--ew-card);
+  --ew-field-color: var(--ew-ink);
+  --ew-field-border: var(--ew-line);
+  --ew-field-radius: var(--ew-radius-sm);
+  --ew-field-font-size: var(--ew-font-size);
+  --ew-field-height: var(--ew-control-md);
+  --ew-field-padding-x: 12px;
+
   display: flex;
   flex-direction: column;
   gap: 6px;
   min-width: 0;
   font-family: inherit;
-  font-size: var(--ew-font-size);
-  color: var(--ew-ink);
+  font-size: var(--ew-field-font-size);
+  color: var(--ew-field-color);
 }
 
 .ew-field--full {
@@ -15,7 +24,7 @@
 }
 
 .ew-field__label {
-  font-size: 13px;
+  font-size: var(--ew-font-size-sm);
   font-weight: 500;
   color: var(--ew-ink-soft);
 }
@@ -31,10 +40,10 @@
 .ew-field__control {
   display: flex;
   align-items: stretch;
-  height: var(--ew-control-md);
-  border: 1px solid var(--ew-line);
-  border-radius: var(--ew-radius-sm);
-  background: var(--ew-card);
+  height: var(--ew-field-height);
+  border: 1px solid var(--ew-field-border);
+  border-radius: var(--ew-field-radius);
+  background: var(--ew-field-bg);
   transition:
     border-color 0.15s,
     box-shadow 0.15s;
@@ -64,11 +73,11 @@
   flex: 1;
   min-width: 0;
   height: 100%;
-  padding: 0 12px;
+  padding: 0 var(--ew-field-padding-x);
   border: none;
   outline: none;
   background: transparent;
-  color: var(--ew-ink);
+  color: var(--ew-field-color);
   font-family: inherit;
   font-size: inherit;
   line-height: 1.4;
@@ -82,7 +91,7 @@
   cursor: not-allowed;
 }
 
-/* vendor Input 的宿主：让内部 input 填满字段外壳 */
+/* vendor Input 的宿主：让内部 input 填满字段外壳 / Host for the vendor Input: lets the inner input fill the field shell */
 .ew-field__vendor-input {
   display: flex;
   flex: 1;
@@ -94,7 +103,7 @@
   width: 100%;
 }
 
-/* 焦点环由 .ew-field__control:focus-within 统一提供，去掉 vendor 的蓝色光晕 */
+/* 焦点环由 .ew-field__control:focus-within 统一提供，去掉 vendor 的蓝色光晕 / The focus ring comes from .ew-field__control:focus-within; drop the vendor's blue glow */
 .ew-field__vendor-input .ew-field__input:focus,
 .ew-field__vendor-input .ew-field__input:hover {
   border: none;
@@ -112,18 +121,18 @@
   display: flex;
   align-items: center;
   padding: 0 10px;
-  font-size: 12px;
+  font-size: var(--ew-font-size-xs);
   color: var(--ew-muted);
   background: var(--ew-fill);
-  border-left: 1px solid var(--ew-line);
+  border-left: 1px solid var(--ew-field-border);
 }
 
 .ew-field__prefix {
   border-left: none;
-  border-right: 1px solid var(--ew-line);
+  border-right: 1px solid var(--ew-field-border);
 }
 
-/* ---------- 尺寸 ---------- */
+/* ---------- 尺寸 / Sizes ---------- */
 
 .ew-field--sm .ew-field__control {
   height: var(--ew-control-sm);
@@ -131,11 +140,11 @@
 
 .ew-field--sm .ew-field__input {
   padding: 0 10px;
-  font-size: 12px;
+  font-size: var(--ew-font-size-xs);
 }
 
 .ew-field--sm .ew-field__label {
-  font-size: 12px;
+  font-size: var(--ew-font-size-xs);
 }
 
 .ew-field--lg .ew-field__control {
@@ -144,15 +153,15 @@
 
 .ew-field--lg .ew-field__input {
   padding: 0 14px;
-  font-size: 15px;
+  font-size: var(--ew-font-size-md);
 }
 
-/* ---------- ghost 变体：只保留下划线 ---------- */
+/* ---------- ghost 变体：只保留下划线 / ghost variant: keep only the underline ---------- */
 
 .ew-field--ghost .ew-field__control {
   height: auto;
   border: none;
-  border-bottom: 1px solid var(--ew-line);
+  border-bottom: 1px solid var(--ew-field-border);
   border-radius: 0;
   background: transparent;
   overflow: visible;
@@ -192,10 +201,10 @@
 
 .ew-field__textarea::-webkit-scrollbar-thumb {
   background: var(--ew-line-strong);
-  border-radius: 3px;
+  border-radius: var(--ew-radius-xs);
 }
 
-/* ---------- 反馈 ---------- */
+/* ---------- 反馈 / Feedback ---------- */
 
 .ew-field__feedback {
   display: flex;
@@ -203,7 +212,7 @@
   justify-content: space-between;
   gap: 8px;
   min-height: 16px;
-  font-size: 12px;
+  font-size: var(--ew-font-size-xs);
 }
 
 .ew-field__feedback--error {
@@ -220,7 +229,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- 密码 ---------- */
+/* ---------- 密码 / Password ---------- */
 
 .ew-password {
   display: flex;
@@ -230,7 +239,7 @@
   width: 100%;
 }
 
-/* 密码框内部仍复用 InputField，撑满后与普通输入框宽度一致 */
+/* 密码框内部仍复用 InputField，撑满后与普通输入框宽度一致 / The password field reuses InputField inside so it matches a normal input's width when stretched */
 .ew-password .ew-field {
   width: 100%;
 }
@@ -241,11 +250,11 @@
   height: 100%;
   padding: 0 10px;
   border: none;
-  border-left: 1px solid var(--ew-line);
+  border-left: 1px solid var(--ew-field-border);
   border-radius: 0;
   background: transparent;
   color: var(--ew-muted);
-  font-size: 14px;
+  font-size: var(--ew-font-size);
 }
 
 .ew-field__password-toggle.ewcp-button:hover {
@@ -258,14 +267,14 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 11px;
+  font-size: var(--ew-font-size-2xs);
   color: var(--ew-muted);
 }
 
 .ew-field__strength-bar {
   width: 28px;
   height: 4px;
-  border-radius: 2px;
+  border-radius: var(--ew-radius-2xs);
   background: var(--ew-line);
   transition: background 0.15s;
 }

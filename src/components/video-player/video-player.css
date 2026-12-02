@@ -1,19 +1,23 @@
-/* ===== VideoPlayer（包装 ew-video-player-pro） ===== */
+/* ===== VideoPlayer（包装 ew-video-player-pro） / VideoPlayer (wraps ew-video-player-pro) ===== */
 
 .ew-video-player-host {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  /* 播放器固定使用深色媒体面板，与页面主题无关 / Always-dark media surface, independent of page theme */
   --ew-media-bg: #111;
-  --ew-media-bar: rgba(255, 255, 255, 0.28);
+  --ew-media-bar: color-mix(in srgb, var(--ew-on-dark) 28%, transparent);
   --ew-media-bar-active: var(--ew-accent);
-  --ew-media-text: var(--ew-on-accent);
+  --ew-media-text: var(--ew-on-dark);
+  --ew-media-radius: var(--ew-radius-md);
+
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: var(--ew-radius-md);
+  border-radius: var(--ew-media-radius);
   background: var(--ew-media-bg);
 }
 
-/* 厂商根节点绝对定位铺满容器，去掉默认灰色描边 */
+/* 厂商根节点绝对定位铺满容器，去掉默认灰色描边 / The vendor root fills the container absolutely, so its default grey border is removed */
 .ew-video-player-host > .ew-video-player {
   border: 0;
   background-color: var(--ew-media-bg);
@@ -23,13 +27,13 @@
   color: var(--ew-media-text);
 }
 
-/* 进度 / 音量轨道 */
+/* 进度 / 音量轨道 / Seek and volume tracks */
 .ew-video-player-host .ew-video-player .ew-video-player-controls .ew-video-player-seek,
 .ew-video-player-host .ew-video-player .ew-video-player-controls .ew-video-player-audio-box {
   background-color: var(--ew-media-bar);
 }
 
-/* 已播放 / 已加载音量（带 [class] 提高优先级，压过厂商的 .blue 主题色） */
+/* 已播放 / 已加载音量（带 [class] 提高优先级，压过厂商的 .blue 主题色） / Played and loaded level (the [class] suffix raises specificity so it beats the vendor's .blue theme color) */
 .ew-video-player-host .ew-video-player .ew-video-player-controls .ew-video-player-seek .ew-video-player-seek-con[class],
 .ew-video-player-host .ew-video-player .ew-video-player-controls .ew-video-player-seek .ew-video-player-seek-slider[class],
 .ew-video-player-host .ew-video-player .ew-video-player-controls .ew-video-player-audio .ew-video-player-audio-box .ew-video-player-audio-con[class] {

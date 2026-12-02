@@ -14,29 +14,29 @@ export interface PaginationProps {
   page: number
   pageSize: number
   total: number
-  /** 页码或每页条数变化；切换条数时页码重置为 1 */
+  /** 页码或每页条数变化；切换条数时页码重置为 1 / Page or page-size change; the page resets to 1 when the size changes */
   onChange: (page: number, pageSize: number) => void
-  /** 切换每页条数时额外回调 */
+  /** 切换每页条数时额外回调 / Extra callback fired when the page size changes */
   onShowSizeChange?: (page: number, pageSize: number) => void
-  /** 当前页两侧各展示几个页码，默认 1 */
+  /** 当前页两侧各展示几个页码，默认 1 / Page buttons shown on each side of the current page, defaults to 1 */
   siblingCount?: number
-  /** 是否展示左侧统计信息，默认 true */
+  /** 是否展示左侧统计信息，默认 true / Show the summary on the left, defaults to true */
   showInfo?: boolean
-  /** 自定义左侧统计文案，优先于 showInfo */
+  /** 自定义左侧统计文案，优先于 showInfo / Custom summary on the left, takes precedence over showInfo */
   showTotal?: (total: number, range: [number, number]) => JSX.Element
-  /** 展示每页条数切换器 */
+  /** 展示每页条数切换器 / Show the page-size switcher */
   showSizeChanger?: boolean
-  /** 每页条数可选项，默认 [10, 20, 50, 100] */
+  /** 每页条数可选项，默认 [10, 20, 50, 100] / Page-size options, defaults to [10, 20, 50, 100] */
   pageSizeOptions?: number[]
-  /** 展示跳页输入框 */
+  /** 展示跳页输入框 / Show the quick jumper input */
   showQuickJumper?: boolean
-  /** 自定义页码 / 上一页 / 下一页 / 省略号渲染 */
+  /** 自定义页码 / 上一页 / 下一页 / 省略号渲染 / Custom renderer for pages / prev / next / ellipsis */
   itemRender?: (page: number, type: PaginationItemType, element: JSX.Element) => JSX.Element
   disabled?: boolean
   class?: string
 }
 
-/** 受控分页：支持条数切换、快速跳页、自定义统计与 itemRender 定制 */
+/** 受控分页：支持条数切换、快速跳页、自定义统计与 itemRender 定制 / Controlled pagination: page-size switching, quick jump, custom summary and itemRender */
 export function Pagination(props: PaginationProps) {
   const t = useLocale()
   const [jump, setJump] = createSignal('')
@@ -87,7 +87,7 @@ export function Pagination(props: PaginationProps) {
   const renderItem = (page: number, type: PaginationItemType, element: JSX.Element) =>
     props.itemRender ? props.itemRender(page, type, element) : element
 
-  /** 省略号位于当前页之前时按 jump-prev 处理，便于自定义图标 */
+  /** 省略号位于当前页之前时按 jump-prev 处理，便于自定义图标 / Ellipses before the current page are typed jump-prev so custom icons can differ */
   const ellipsisType = (index: number): PaginationItemType => {
     const nextPage = items()
       .slice(index + 1)

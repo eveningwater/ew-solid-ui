@@ -1,6 +1,13 @@
-/* ===== SharePoster（分享海报） ===== */
+/* ===== SharePoster（分享海报） / SharePoster (share poster) ===== */
 
 .ew-share-poster {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-share-poster-bg: var(--ew-card);
+  --ew-share-poster-border: var(--ew-line);
+  --ew-share-poster-radius: var(--ew-radius-lg);
+  --ew-share-poster-color: var(--ew-ink);
+  --ew-share-poster-padding: var(--ew-space-4);
+
   display: inline-flex;
   flex-direction: column;
   gap: var(--ew-space-1);
@@ -34,11 +41,11 @@
   box-sizing: border-box;
   width: min(420px, 100%);
   max-height: 100%;
-  padding: var(--ew-space-4);
-  border: 1px solid var(--ew-line);
-  border-radius: var(--ew-radius-lg);
-  background: var(--ew-card);
-  color: var(--ew-ink);
+  padding: var(--ew-share-poster-padding);
+  border: 1px solid var(--ew-share-poster-border);
+  border-radius: var(--ew-share-poster-radius);
+  background: var(--ew-share-poster-bg);
+  color: var(--ew-share-poster-color);
   box-shadow: var(--ew-shadow-lg);
 }
 

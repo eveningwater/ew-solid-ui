@@ -9,7 +9,7 @@ import { cn } from '../../utils/cn'
 export interface ConversationItem {
   key: string
   label: JSX.Element | string
-  /** 分组名，groupable 时按此分组 */
+  /** 分组名，groupable 时按此分组 / Group name; items are grouped by it when groupable is on */
   group?: string
   icon?: JSX.Element
   disabled?: boolean
@@ -26,14 +26,14 @@ export interface ConversationsProps {
   items: ConversationItem[]
   activeKey?: string
   onActiveChange?: (key: string) => void
-  /** 按 item.group 分组展示 */
+  /** 按 item.group 分组展示 / Render items grouped by item.group */
   groupable?: boolean
-  /** 每条会话的更多操作，渲染为 Dropdown 菜单 */
+  /** 每条会话的更多操作，渲染为 Dropdown 菜单 / More actions per conversation, rendered as a Dropdown menu */
   menu?: (item: ConversationItem) => ConversationMenuItem[]
   class?: string
 }
 
-/** 会话列表：单选、可分组，更多操作复用 Dropdown */
+/** 会话列表：单选、可分组，更多操作复用 Dropdown / Conversation list: single selection, optional grouping, more actions reuse Dropdown */
 export function Conversations(props: ConversationsProps) {
   const t = useLocale()
   const [local] = splitProps(props, ['items', 'activeKey', 'onActiveChange', 'groupable', 'menu', 'class'])

@@ -13,17 +13,17 @@ export interface TableSort {
   order: TableSortOrder
 }
 
-/** 编辑态下单元格的上下文：草稿行、更新与提交入口 */
+/** 编辑态下单元格的上下文：草稿行、更新与提交入口 / Cell context while editing: draft row plus update and submit entry points */
 export interface TableEditorContext<T> {
-  /** 当前行草稿 */
+  /** 当前行草稿 / Draft of the current row */
   draft: T
-  /** 更新本列 field 对应的值 */
+  /** 更新本列 field 对应的值 / Update the value behind this column's field */
   setValue: (value: unknown) => void
-  /** 局部更新整行草稿 */
+  /** 局部更新整行草稿 / Patch the whole draft row */
   setDraft: (patch: Partial<T>) => void
-  /** 提交当前行 */
+  /** 提交当前行 / Commit the current row */
   save: () => void
-  /** 取消当前行编辑 */
+  /** 取消当前行编辑 / Cancel editing the current row */
   cancel: () => void
 }
 
@@ -34,60 +34,62 @@ export interface TableColumn<T> {
   align?: 'left' | 'center' | 'right'
   render?: (row: T, index: number) => JSX.Element
   field?: keyof T
-  /** 排序：true 按 field 值比较，也可传自定义比较函数 */
+  /** 排序：true 按 field 值比较，也可传自定义比较函数 / Sorting: true compares field values, or pass a custom comparator */
   sorter?: boolean | ((a: T, b: T) => number)
-  /** 编辑态下该列渲染的控件 */
+  /** 编辑态下该列渲染的控件 / Control rendered in this column while editing */
   renderEditor?: (row: T, context: TableEditorContext<T>) => JSX.Element
 }
 
 export interface DataTableProps<T> {
   columns: TableColumn<T>[]
   data: T[]
-  /** 行唯一标识 */
+  /** 行唯一标识 / Unique row key */
   rowKey: (row: T) => string
   loading?: boolean
   emptyText?: string
-  /** 是否开启行选择 */
+  /** 是否开启行选择 / Enable row selection */
   selectable?: boolean
   selectedKeys?: string[]
   onSelect?: (key: string, checked: boolean) => void
   onSelectAll?: (checked: boolean) => void
   allChecked?: boolean
   someChecked?: boolean
-  /** 子节点字段名，传入后按树形展开渲染 */
+  /** 子节点字段名，传入后按树形展开渲染 / Name of the children field; when set, rows render as an expandable tree */
   childrenField?: keyof T
-  /** 展开的行 key（受控） */
+  /** 展开的行 key（受控） / Expanded row keys (controlled) */
   expandedKeys?: string[]
-  /** 非受控初始展开行 */
+  /** 非受控初始展开行 / Initial expanded rows when uncontrolled */
   defaultExpandedKeys?: string[]
   onExpand?: (key: string, expanded: boolean) => void
-  /** 受控排序字段 */
+  /** 受控排序字段 / Controlled sort key */
   sortKey?: string
   sortOrder?: TableSortOrder
-  /** 非受控初始排序 */
+  /** 非受控初始排序 / Initial sort when uncontrolled */
   defaultSort?: TableSort
-  /** 点击表头时回调，order 为 null 表示取消排序 */
+  /** 点击表头时回调，order 为 null 表示取消排序 / Header click callback; a null order means sorting is cleared */
   onSortChange?: (key: string, order: TableSortOrder | null) => void
-  /** 开启行编辑，需在列上配置 renderEditor */
+  /** 开启行编辑，需在列上配置 renderEditor / Enable inline row editing; columns must define renderEditor */
   editable?: boolean
-  /** 编辑中的行 key（受控） */
+  /** 编辑中的行 key（受控） / Keys of the rows being edited (controlled) */
   editingKeys?: string[]
-  /** 非受控初始编辑行 */
+  /** 非受控初始编辑行 / Initially edited rows when uncontrolled */
   defaultEditingKeys?: string[]
   onEditingChange?: (keys: string[]) => void
-  /** 保存某行，row 为合并草稿后的数据 */
+  /** 保存某行，row 为合并草稿后的数据 / Save a row; row is the data merged with its draft */
   onSave?: (row: T) => void
   onCancel?: (key: string) => void
   /**
    * 固定行高虚拟滚动：只渲染窗口内的行，表头吸顶。
+   * Fixed-row-height virtual scrolling: only rows inside the window are rendered and the header sticks.
    * 树形展开 / 排序后的行数同样参与窗口计算。
+   * Tree expansion and post-sort row counts both feed the window calculation.
    */
   virtual?: {
-    /** 滚动容器高度（px） */
+    /** 滚动容器高度（px） / Scroll container height in px */
     height: number
-    /** 行高（px），行高不一致时传 (index) => number */
+    /** 行高（px），行高不一致时传 (index) => number / Row height in px; pass (index) => number when heights differ */
     rowHeight: number | ((index: number) => number)
-    /** 上下额外渲染的行数，默认 3 */
+    /** 上下额外渲染的行数，默认 3 / Extra rows rendered above and below, defaults to 3 */
     overscan?: number
   }
   class?: string
@@ -110,7 +112,9 @@ const compareValues = (a: unknown, b: unknown) => {
 
 /**
  * 标准数据表格：列定义、行选择、排序、树形展开、行编辑、加载与空态。
+ * Standard data table: column definitions, row selection, sorting, tree expansion, inline editing, loading and empty states.
  * 需要「PC 表格 + 移动端卡片」的响应式组合请用 PcMobData。
+ * For a responsive "desktop table + mobile card" combo use PcMobData instead.
  */
 export function DataTable<T>(props: DataTableProps<T>) {
   const t = useLocale()
@@ -144,7 +148,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
     return compareValues(field ? a[field] : undefined, field ? b[field] : undefined)
   }
 
-  /** 排序只作用于同层节点，子节点跟随父节点重排 */
+  /** 排序只作用于同层节点，子节点跟随父节点重排 / Sorting applies within each level only; children reorder along with their parent */
   const sortRows = (rows: T[]): T[] => {
     const state = sort()
     const field = props.childrenField

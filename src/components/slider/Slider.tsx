@@ -7,15 +7,15 @@ export interface SliderProps {
   max?: number
   step?: number
   disabled?: boolean
-  /** 右侧显示当前值 */
+  /** 右侧显示当前值 / Show the current value on the right */
   showValue?: boolean
   onChange?: (value: number) => void
-  /** 拖动结束（pointerup / keyup）时触发 */
+  /** 拖动结束（pointerup / keyup）时触发 / Fired when dragging ends (pointerup / keyup) */
   onAfterChange?: (value: number) => void
   class?: string
 }
 
-/** 滑块：原生 range 承载交互，主题色通过渐变填充轨道 */
+/** 滑块：原生 range 承载交互，主题色通过渐变填充轨道 / Slider: a native range drives interaction and the accent fills the track via a gradient */
 export function Slider(props: SliderProps) {
   const [local] = splitProps(props, [
     'value',

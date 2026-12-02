@@ -1,22 +1,28 @@
 /* ==========================================================================
- * ColorPicker（包装 ew-color-picker）
+ * ColorPicker（包装 ew-color-picker / wraps ew-color-picker）
  * 面板样式全部走 --ew-* 令牌，5 套主题（含墨夜深色）自动适配。
+ * Panel styles all go through --ew-* tokens, so the 5 themes (including ink dark) adapt automatically.
  * 选择器统一以 .ew-color-field 收口，避免影响库外同名类。
+ * Selectors are all scoped under .ew-color-field so same-named classes outside the library are untouched.
  * ========================================================================== */
 
 .ew-color-field {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-color-picker-font-size: var(--ew-font-size);
+  --ew-color-picker-color: var(--ew-ink);
+
   display: flex;
   flex-direction: column;
   gap: 8px;
   min-width: 0;
   font-family: inherit;
-  font-size: var(--ew-font-size);
-  color: var(--ew-ink);
+  font-size: var(--ew-color-picker-font-size);
+  color: var(--ew-color-picker-color);
 }
 
 .ew-color-field__label {
   color: var(--ew-ink-soft);
-  font-size: 13px;
+  font-size: var(--ew-font-size-sm);
   font-weight: 500;
 }
 
@@ -34,6 +40,7 @@
 
 /* ------------------------------------------------------------------
  * 1. 尺寸与圆角：把面板内的私有变量接到组件库令牌
+ * 1. Size and radius: wire the panel's private variables to the library tokens
  * ------------------------------------------------------------------ */
 
 .ew-color-field .ewcp-scope {
@@ -49,33 +56,33 @@
 
   --input-height: var(--ew-control-sm);
   --input-line-height: var(--ew-control-sm);
-  --input-font-size: 13px;
+  --input-font-size: var(--ew-font-size-sm);
   --input-padding: 0 8px;
   --input-radius: var(--ew-radius-sm);
 
   --default-input-height: var(--ew-control-sm);
   --default-input-padding: 0 8px;
-  --default-input-font-size: 12px;
+  --default-input-font-size: var(--ew-font-size-xs);
 
   --input-number-height: var(--ew-control-sm);
   --input-number-border-width: 1px;
   --input-number-radius: var(--ew-radius-sm);
-  --input-number-input-font-size: 12px;
+  --input-number-input-font-size: var(--ew-font-size-xs);
 
   --select-height: var(--ew-control-sm);
   --select-border-width: 1px;
   --select-radius: var(--ew-radius-sm);
-  --select-font-size: 12px;
+  --select-font-size: var(--ew-font-size-xs);
 
   --btn-min-width: 64px;
-  --btn-font-size: 13px;
+  --btn-font-size: var(--ew-font-size-sm);
   --btn-radius: var(--ew-radius-sm);
 
   --predefine-item-size: 20px;
   --predefine-item-radius: var(--ew-radius-sm);
   --predefine-gap: 6px;
   --predefine-margin-top: 10px;
-  --predefine-font-size: 12px;
+  --predefine-font-size: var(--ew-font-size-xs);
 
   --drop-container-margin-top: 10px;
   --drop-container-padding-top: 8px;
@@ -86,17 +93,18 @@
   --mode-container-padding: 6px;
   --mode-container-radius: var(--ew-radius-sm);
   --mode-btn-radius: var(--ew-radius-sm);
-  --mode-text-font-size: 13px;
+  --mode-text-font-size: var(--ew-font-size-sm);
 
   --hsl-input-height: var(--ew-control-sm);
   --gradient-bar-radius: var(--ew-radius-full);
-  --gradient-text-font-size: 12px;
-  --gradient-btn-font-size: 12px;
-  --gradient-label-font-size: 12px;
+  --gradient-text-font-size: var(--ew-font-size-xs);
+  --gradient-btn-font-size: var(--ew-font-size-xs);
+  --gradient-label-font-size: var(--ew-font-size-xs);
 }
 
 /* ------------------------------------------------------------------
  * 2. 面板容器
+ * 2. Panel container
  * ------------------------------------------------------------------ */
 
 .ew-color-field .ewcp-color-picker-panel-container {
@@ -113,7 +121,7 @@
   box-shadow: inset 0 0 0 1px var(--ew-line);
 }
 
-/* 色相条 / alpha 条：细长圆角 + 内描边，保证浅色纸面上也有边界 */
+/* 色相条 / alpha 条：细长圆角 + 内描边，保证浅色纸面上也有边界 / Hue and alpha bars: slim rounded shape with an inner stroke so they keep an edge on light paper surfaces */
 .ew-color-field .ewcp-color-picker-slider-bar,
 .ew-color-field .ewcp-color-picker-alpha-slider-bar {
   border-radius: var(--ew-radius-full);
@@ -125,7 +133,7 @@
   border-radius: var(--ew-radius-full);
 }
 
-/* 滑块：纸色圆片 + 柔和投影，深色主题自动跟随 */
+/* 滑块：纸色圆片 + 柔和投影，深色主题自动跟随 / Thumb: paper-colored disc with a soft shadow that follows dark themes automatically */
 .ew-color-field .ewcp-color-picker-slider-thumb,
 .ew-color-field .ewcp-color-picker-alpha-slider-thumb {
   border: 1px solid var(--ew-line-strong);
@@ -139,7 +147,7 @@
   border-color: var(--ew-accent);
 }
 
-/* SL 面板光标：白环 + 深影，任何底色上都清晰 */
+/* SL 面板光标：白环 + 深影，任何底色上都清晰 / SL panel cursor: white ring plus deep shadow, readable on any background */
 .ew-color-field .ewcp-color-picker-panel-cursor {
   width: 10px;
   height: 10px;
@@ -150,13 +158,14 @@
 
 /* ------------------------------------------------------------------
  * 3. 输入区（hex / rgb / hsl）
+ * 3. Input area (hex / rgb / hsl)
  * ------------------------------------------------------------------ */
 
 .ew-color-field .ewcp-color-picker-input,
 .ew-color-field .ewcp-color-picker-input-default,
 .ew-color-field .ewcp-input,
 .ew-color-field .ewcp-input-number,
-.ew-color-field .ewcp-select {
+.ew-color-field .ewcp-select__trigger {
   border: 1px solid var(--ew-line);
   border-radius: var(--ew-radius-sm);
   background: var(--ew-fill);
@@ -169,7 +178,7 @@
 .ew-color-field .ewcp-color-picker-input-default:hover,
 .ew-color-field .ewcp-input:hover,
 .ew-color-field .ewcp-input-number:hover,
-.ew-color-field .ewcp-select:hover {
+.ew-color-field .ewcp-select__trigger:hover {
   border-color: var(--ew-line-strong);
   background: var(--ew-card);
 }
@@ -178,16 +187,50 @@
 .ew-color-field .ewcp-color-picker-input-default:focus,
 .ew-color-field .ewcp-input:focus,
 .ew-color-field .ewcp-input-number:focus-within,
-.ew-color-field .ewcp-select:focus-within {
+.ew-color-field .ewcp-select__trigger:focus {
   border-color: var(--ew-accent);
   background: var(--ew-card);
   box-shadow: 0 0 0 2px var(--ew-accent-soft);
+  outline: none;
+}
+
+/* 下拉打开时把整个 select 抬到同级之上，避免选项列表被下面的输入行盖住
+   Lift the whole select while its dropdown is open so the list is never covered by the input rows below */
+.ew-color-field .ewcp-select--open,
+.ew-color-field .ewcp-select:focus-within {
+  z-index: 2;
+}
+
+/* 下拉面板：不透明纸面 + 圆角投影，与库内其它浮层保持一致
+   Dropdown: opaque paper surface with radius and shadow, consistent with other overlays */
+.ew-color-field .ewcp-select__dropdown {
+  border: 1px solid var(--ew-line);
+  border-radius: var(--ew-radius-md);
+  background: var(--ew-card);
+  box-shadow: var(--ew-shadow-md);
+}
+
+.ew-color-field .ewcp-select__option {
+  border-radius: var(--ew-radius-xs);
+  color: var(--ew-ink-soft);
+  font-size: var(--ew-font-size-sm);
+}
+
+.ew-color-field .ewcp-select__option:hover,
+.ew-color-field .ewcp-select__option--active {
+  background: var(--ew-hover-bg);
+  color: var(--ew-ink);
+}
+
+.ew-color-field .ewcp-select__option--selected {
+  background: var(--ew-selected-bg);
+  color: var(--ew-accent-strong);
 }
 
 .ew-color-field .ewcp-color-picker-input-label,
 .ew-color-field .ewcp-color-picker-inputs-label {
   color: var(--ew-muted);
-  font-size: 12px;
+  font-size: var(--ew-font-size-xs);
   font-weight: 500;
   letter-spacing: 0.02em;
 }
@@ -202,7 +245,7 @@
   border-top: 1px solid var(--ew-line);
 }
 
-/* 禁用态 */
+/* 禁用态 / Disabled state */
 .ew-color-field .ewcp-color-picker-input:disabled,
 .ew-color-field .ewcp-color-picker-input-default:disabled,
 .ew-color-field .ewcp-input:disabled,
@@ -217,6 +260,7 @@
 
 /* ------------------------------------------------------------------
  * 4. 颜色模式 / 取色器 / 复制
+ * 4. Color mode / eyedropper / copy
  * ------------------------------------------------------------------ */
 
 .ew-color-field .ewcp-color-picker-mode-container,
@@ -274,11 +318,12 @@
   border-radius: var(--ew-radius-sm);
   background: var(--ew-ink);
   color: var(--ew-card);
-  font-size: 12px;
+  font-size: var(--ew-font-size-xs);
 }
 
 /* ------------------------------------------------------------------
  * 5. 操作按钮
+ * 5. Action buttons
  * ------------------------------------------------------------------ */
 
 .ew-color-field .ewcp-button,
@@ -290,7 +335,7 @@
   background: var(--ew-card);
   color: var(--ew-ink-soft);
   font-family: inherit;
-  font-size: 13px;
+  font-size: var(--ew-font-size-sm);
   font-weight: 500;
   letter-spacing: 0;
   transition: color 0.15s, border-color 0.15s, background-color 0.15s;
@@ -366,6 +411,7 @@
 
 /* ------------------------------------------------------------------
  * 6. 预置色块
+ * 6. Preset swatches
  * ------------------------------------------------------------------ */
 
 .ew-color-field .ewcp-color-picker-predefine-color {
@@ -375,7 +421,7 @@
 }
 
 .ew-color-field .ewcp-color-picker-predefine-color-item {
-  border-radius: 2px;
+  border-radius: var(--ew-radius-2xs);
 }
 
 .ew-color-field
@@ -399,6 +445,7 @@
 
 /* ------------------------------------------------------------------
  * 7. 触发色块（面板外）
+ * 7. Trigger swatch (outside the panel)
  * ------------------------------------------------------------------ */
 
 .ew-color-field .ewcp-color-picker-box {
@@ -434,6 +481,7 @@
 
 /* ------------------------------------------------------------------
  * 8. 墨夜深色微调：加深投影、压暗棋盘格与面板光圈
+ * 8. Ink dark-theme tweaks: deeper shadows, dimmed checkerboard and panel ring
  * ------------------------------------------------------------------ */
 
 [data-theme='ink'] .ew-color-field .ewcp-color-picker-panel-container {
@@ -454,7 +502,7 @@
 [data-theme='ink'] .ew-color-field .ewcp-color-picker-alpha-slider-thumb {
   background: var(--ew-card);
   border-color: var(--ew-line-strong);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+  box-shadow: var(--ew-shadow-md);
 }
 
 [data-theme='ink'] .ew-color-field .ewcp-color-picker-panel-cursor {

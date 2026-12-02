@@ -1,6 +1,9 @@
-/* ===== Watermark（水印） ===== */
+/* ===== Watermark（水印） / Watermark ===== */
 
 .ew-watermark {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-watermark-z-index: 9999;
+
   position: relative;
   overflow: hidden;
 }
@@ -8,7 +11,7 @@
 .ew-watermark--fullscreen {
   position: fixed;
   inset: 0;
-  z-index: 9999;
+  z-index: var(--ew-watermark-z-index);
   pointer-events: none;
 }
 

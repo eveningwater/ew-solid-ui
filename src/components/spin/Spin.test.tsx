@@ -14,6 +14,16 @@ describe('Spin', () => {
     expect(container.querySelector('[role="status"]')).toBeNull()
   })
 
+  it('dots 变体渲染三点动画，不再渲染环形指示器', () => {
+    const { getByRole, container } = render(() => (
+      <Spin variant="dots" ariaLabel="正在输入" />
+    ))
+
+    expect(getByRole('status', { name: '正在输入' }).classList.contains('ew-spin--dots')).toBe(true)
+    expect(container.querySelectorAll('.ew-spin__dot')).toHaveLength(3)
+    expect(container.querySelector('.ew-spin__indicator')).toBeNull()
+  })
+
   it('包裹内容时渲染子节点并叠加遮罩', () => {
     const { getByText, getByRole } = render(() => (
       <Spin>

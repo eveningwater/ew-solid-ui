@@ -1,4 +1,4 @@
-import { For, Show, createSignal, createUniqueId, splitProps, type JSX } from 'solid-js'
+import { For, Show, createEffect, createSignal, createUniqueId, splitProps, type JSX } from 'solid-js'
 import { Button } from '../button'
 import { Icon } from '../icon'
 import { cn } from '../../utils/cn'
@@ -8,7 +8,7 @@ export interface CollapseItem {
   label: JSX.Element | string
   children?: JSX.Element
   disabled?: boolean
-  /** 标题右侧附加内容 */
+  /** 标题右侧附加内容 / Extra content on the right side of the title */
   extra?: JSX.Element
 }
 
@@ -16,14 +16,14 @@ export interface CollapseProps {
   items: CollapseItem[]
   activeKeys?: string[]
   defaultActiveKeys?: string[]
-  /** 手风琴模式：同时只展开一个 */
+  /** 手风琴模式：同时只展开一个 / Accordion mode: only one panel is expanded at a time */
   accordion?: boolean
   onChange?: (keys: string[]) => void
   bordered?: boolean
   class?: string
 }
 
-/** 折叠面板：受控/非受控、手风琴模式，header 按钮带 aria-expanded */
+/** 折叠面板：受控/非受控、手风琴模式，header 按钮带 aria-expanded / Collapse panel: controlled or uncontrolled, accordion mode, header buttons carry aria-expanded */
 export function Collapse(props: CollapseProps) {
   const [local] = splitProps(props, [
     'items',
@@ -51,6 +51,14 @@ export function Collapse(props: CollapseProps) {
       <For each={local.items}>
         {item => {
           const open = () => active().includes(item.key)
+          let wrapEl: HTMLDivElement | undefined
+          // 收起时禁用内部聚焦与交互；inert 通过 ref 直接同步，避免 JSX 属性名兼容问题
+          // Disable focus and interaction while collapsed; inert is synced through the ref to avoid JSX attribute name issues
+          createEffect(() => {
+            if (!wrapEl) return
+            if (open()) wrapEl.removeAttribute('inert')
+            else wrapEl.setAttribute('inert', '')
+          })
           return (
             <div class="ew-collapse__item" classList={{ 'ew-collapse__item--open': open() }}>
               <Button
@@ -70,16 +78,23 @@ export function Collapse(props: CollapseProps) {
                   <span class="ew-collapse__extra">{item.extra}</span>
                 </Show>
               </Button>
-              <Show when={open()}>
+              <div
+                class="ew-collapse__panel-wrap"
+                classList={{ 'is-open': open() }}
+                ref={el => {
+                  wrapEl = el
+                }}
+              >
                 <div
                   class="ew-collapse__panel"
                   role="region"
                   id={`${id}-panel-${item.key}`}
                   aria-labelledby={`${id}-header-${item.key}`}
+                  aria-hidden={open() ? undefined : 'true'}
                 >
                   {item.children}
                 </div>
-              </Show>
+              </div>
             </div>
           )
         }}

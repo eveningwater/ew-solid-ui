@@ -1,6 +1,10 @@
-/* ===== Breadcrumb（面包屑） ===== */
+/* ===== Breadcrumb（面包屑 / Breadcrumb） ===== */
 
 .ew-breadcrumb__list {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-breadcrumb-font-size: var(--ew-font-size-sm);
+  --ew-breadcrumb-color: var(--ew-muted);
+
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -8,7 +12,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: var(--ew-font-size-sm);
+  font-size: var(--ew-breadcrumb-font-size);
   line-height: 1.4;
 }
 
@@ -17,7 +21,7 @@
   align-items: center;
   gap: 6px;
   min-width: 0;
-  color: var(--ew-muted);
+  color: var(--ew-breadcrumb-color);
 }
 
 .ew-breadcrumb__separator {
@@ -26,13 +30,13 @@
 }
 
 .ew-breadcrumb__text {
-  color: var(--ew-muted);
+  color: var(--ew-breadcrumb-color);
 }
 
 .ew-breadcrumb__link {
   padding: 0;
   height: auto;
-  color: var(--ew-muted);
+  color: var(--ew-breadcrumb-color);
   font-size: inherit;
   font-weight: 400;
 }

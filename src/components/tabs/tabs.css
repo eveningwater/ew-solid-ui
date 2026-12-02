@@ -1,12 +1,25 @@
 /* ===== Tabs ===== */
 
 .ew-tabs {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-tabs-color: var(--ew-ink);
+  --ew-tabs-font-size: var(--ew-font-size);
+  --ew-tabs-border: var(--ew-line);
+  --ew-tabs-tab-bg: transparent;
+  --ew-tabs-tab-color: var(--ew-muted);
+  --ew-tabs-tab-font-size: var(--ew-font-size);
+  --ew-tabs-tab-padding: 9px 14px;
+  --ew-tabs-tab-radius: 0;
+  --ew-tabs-close-bg: transparent;
+  --ew-tabs-close-color: var(--ew-muted);
+  --ew-tabs-close-radius: var(--ew-radius-sm);
+
   display: flex;
   flex-direction: column;
   min-width: 0;
   font-family: inherit;
-  font-size: var(--ew-font-size);
-  color: var(--ew-ink);
+  font-size: var(--ew-tabs-font-size);
+  color: var(--ew-tabs-color);
 }
 
 .ew-tabs--bottom {
@@ -25,7 +38,7 @@
   display: flex;
   flex-shrink: 0;
   gap: 2px;
-  border-bottom: 1px solid var(--ew-line);
+  border-bottom: 1px solid var(--ew-tabs-border);
   overflow-x: auto;
 }
 
@@ -33,11 +46,11 @@
 .ew-tabs--right .ew-tabs__nav {
   flex-direction: column;
   border-bottom: 0;
-  border-right: 1px solid var(--ew-line);
+  border-right: 1px solid var(--ew-tabs-border);
 }
 
 .ew-tabs--bottom .ew-tabs__nav {
-  border-top: 1px solid var(--ew-line);
+  border-top: 1px solid var(--ew-tabs-border);
   border-bottom: 0;
 }
 
@@ -48,17 +61,17 @@
   align-items: center;
 }
 
-/* 标签与关闭位复用 Button，这里把按钮外观收敛成标签页样式 */
+/* 标签与关闭位复用 Button，这里把按钮外观收敛成标签页样式 / Both the tab and the close slot reuse Button; here the button look is narrowed down to a tab style */
 .ewcp-button.ew-tabs__tab {
   position: relative;
   flex-shrink: 0;
   height: auto;
-  padding: 9px 14px;
+  padding: var(--ew-tabs-tab-padding);
   border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--ew-muted);
-  font-size: var(--ew-font-size);
+  border-radius: var(--ew-tabs-tab-radius);
+  background: var(--ew-tabs-tab-bg);
+  color: var(--ew-tabs-tab-color);
+  font-size: var(--ew-tabs-tab-font-size);
   line-height: 1.4;
   transition: color 0.15s;
 }
@@ -77,9 +90,9 @@
   margin-right: 6px;
   padding: 0;
   border: 0;
-  border-radius: var(--ew-radius-sm);
-  background: transparent;
-  color: var(--ew-muted);
+  border-radius: var(--ew-tabs-close-radius);
+  background: var(--ew-tabs-close-bg);
+  color: var(--ew-tabs-close-color);
   transition:
     background 0.15s,
     color 0.15s;
@@ -138,7 +151,7 @@
   bottom: -1px;
   left: 10px;
   height: 2px;
-  border-radius: 2px;
+  border-radius: var(--ew-radius-2xs);
   background: var(--ew-accent);
 }
 
@@ -155,7 +168,7 @@
   right: -1px;
   bottom: 8px;
   width: 2px;
-  border-radius: 2px;
+  border-radius: var(--ew-radius-2xs);
   background: var(--ew-accent);
 }
 
@@ -170,7 +183,7 @@
   padding: 0 var(--ew-space-4);
 }
 
-/* ---------- card 形态 ---------- */
+/* ---------- card 形态 / Card variant ---------- */
 
 .ew-tabs--card .ew-tabs__nav {
   gap: 4px;

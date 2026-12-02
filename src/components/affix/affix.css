@@ -1,13 +1,19 @@
-/* ===== Affix（固钉） ===== */
+/* ===== Affix（固钉 / Affix） ===== */
 
 /* 用 sticky 实现：跟随最近的滚动容器，保留原占位，top 由组件内联给出 */
+/* Implemented with sticky: it follows the nearest scroll container, keeps the original
+   placeholder, and the top offset is provided inline by the component. */
 .ew-affix {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-affix-z-index: var(--ew-z-sticky);
+
   position: sticky;
-  z-index: var(--ew-z-sticky);
+  z-index: var(--ew-affix-z-index);
   min-width: 0;
 }
 
 /* 吸顶状态，供业务做投影、描边等视觉区分 */
+/* Affixed state, so product code can add shadow/border cues */
 .ew-affix--fixed {
   box-shadow: var(--ew-shadow-sm);
 }

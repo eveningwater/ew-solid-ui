@@ -17,7 +17,7 @@ import {
 } from '../../utils/date'
 import { cn } from '../../utils/cn'
 
-/** 范围值：[开始, 结束]，未选择时为空字符串 */
+/** 范围值：[开始, 结束]，未选择时为空字符串 / Range value: [start, end]; empty strings when nothing is selected */
 export type DateRangeValue = [string, string]
 export type TimeRangeValue = [string, string]
 export type DateTimeRangeValue = [string, string]
@@ -29,28 +29,28 @@ const emptyRange = (): RangeTuple => ['', '']
 const rangePlaceholder = (start: string, end: string) => `${start} ~ ${end}`
 
 /* ------------------------------------------------------------------ *
- * 日期范围
+ * 日期范围 / Date range
  * ------------------------------------------------------------------ */
 
 export interface DateRangePickerProps {
-  /** 值格式 [YYYY-MM-DD, YYYY-MM-DD] */
+  /** 值格式 [YYYY-MM-DD, YYYY-MM-DD] / Value format [YYYY-MM-DD, YYYY-MM-DD] */
   value: DateRangeValue
   onSelect: (value: DateRangeValue) => void
   disabled?: boolean
-  /** [开始占位, 结束占位] */
+  /** [开始占位, 结束占位] / [start placeholder, end placeholder] */
   placeholder?: [string, string]
-  /** 最小可选日期 YYYY-MM-DD */
+  /** 最小可选日期 YYYY-MM-DD / Earliest selectable date YYYY-MM-DD */
   minDate?: string
-  /** 最大可选日期 YYYY-MM-DD */
+  /** 最大可选日期 YYYY-MM-DD / Latest selectable date YYYY-MM-DD */
   maxDate?: string
-  /** 是否可清空，默认 false */
+  /** 是否可清空，默认 false / Whether the value can be cleared, defaults to false */
   clearable?: boolean
-  /** 面板对齐方式 */
+  /** 面板对齐方式 / Panel alignment */
   placement?: 'bottom-left' | 'bottom-right'
   class?: string
 }
 
-/** 日期范围：先点开始、再点结束，区间内高亮，支持悬停预览与年份跳转 */
+/** 日期范围：先点开始、再点结束，区间内高亮，支持悬停预览与年份跳转 / Date range: pick the start then the end; the range is highlighted, with hover preview and year jumps */
 export function DateRangePicker(props: DateRangePickerProps) {
   const t = useLocale()
   const [local] = splitProps(props, [
@@ -113,7 +113,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
   const pick = (date: Date) => {
     if (isDisabledDate(date)) return
     const value = formatDate(date)
-    // 已选完整区间，或尚未开始 -> 重新选择开始日期
+    // 已选完整区间，或尚未开始 -> 重新选择开始日期 / A full range is selected or nothing started yet -> start picking the start date again
     if (!selecting() || !start() || end()) {
       setSelecting(true)
       local.onSelect([value, ''])
@@ -183,7 +183,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
   return (
     <div ref={setRootRef} class={cn('ew-date-picker ew-date-range-picker', local.class)}>
       <div class="ew-date-picker__field">
-        {/* 触发器由 Button 组合图标、区间值与清空位，焦点与禁用行为跟基础按钮保持一致 */}
+        {/* 触发器由 Button 组合图标、区间值与清空位，焦点与禁用行为跟基础按钮保持一致 / The trigger is a Button combining the icon, range value and clear slot, so focus and disabled behavior match the base button */}
         <Button
           class={cn('ew-date-picker__trigger', {
             'ew-date-picker__trigger--open': open(),
@@ -277,21 +277,20 @@ export function DateRangePicker(props: DateRangePickerProps) {
               <div class="ew-date-picker__years">
                 <For each={yearOptions()}>
                   {year => (
-                    // 年份网格单元格数量多，保持原生 button 以维持网格语义与渲染性能
-                    <button
-                      type="button"
-                      class="ew-date-picker__year"
-                      classList={{
+                    // 年份格数量多，plain 变体直出原生 button，不额外引入实例与包裹层 / Many year cells: the plain variant renders a native button directly without extra instances or wrappers
+                    <Button
+                      variant="plain"
+                      class={cn('ew-date-picker__year', {
                         'ew-date-picker__year--selected': year === viewYear(),
                         'ew-date-picker__year--current': year === new Date().getFullYear(),
-                      }}
+                      })}
                       onClick={() => {
                         setViewYear(year)
                         setViewMode('day')
                       }}
                     >
                       {year}
-                    </button>
+                    </Button>
                   )}
                 </For>
               </div>
@@ -307,16 +306,15 @@ export function DateRangePicker(props: DateRangePickerProps) {
                     {cell => {
                       const disabled = () => isDisabledDate(cell.date)
                       return (
-                        // 日期网格单元数量多且需要 grid 语义，保持原生 button
-                        <button
-                          type="button"
-                          class="ew-date-picker__cell"
-                          classList={{
+                        // 日期格数量多，plain 变体直出原生 button，保留 grid 子项与渲染性能 / Many day cells: the plain variant renders a native button directly to keep grid items and render performance
+                        <Button
+                          variant="plain"
+                          class={cn('ew-date-picker__cell', {
                             'ew-date-picker__cell--outside': !cell.inCurrentMonth,
                             'ew-date-picker__cell--today': isSameDay(cell.date, new Date()),
                             'ew-date-range-picker__cell--in-range': isInRange(cell.date),
                             'ew-date-range-picker__cell--edge': isRangeEdge(cell.date),
-                          }}
+                          })}
                           disabled={disabled()}
                           onMouseEnter={() => {
                             if (selecting() && start() && !end()) setHover(formatDate(cell.date))
@@ -324,7 +322,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
                           onClick={() => pick(cell.date)}
                         >
                           {cell.date.getDate()}
-                        </button>
+                        </Button>
                       )
                     }}
                   </For>
@@ -352,17 +350,17 @@ export function DateRangePicker(props: DateRangePickerProps) {
 }
 
 /* ------------------------------------------------------------------ *
- * 时间范围
+ * 时间范围 / Time range
  * ------------------------------------------------------------------ */
 
 export interface TimeRangePickerProps {
-  /** 值格式 [HH:mm, HH:mm] */
+  /** 值格式 [HH:mm, HH:mm] / Value format [HH:mm, HH:mm] */
   value: TimeRangeValue
   onSelect: (value: TimeRangeValue) => void
   disabled?: boolean
-  /** [开始占位, 结束占位] */
+  /** [开始占位, 结束占位] / [start placeholder, end placeholder] */
   placeholder?: [string, string]
-  /** 是否可清空，默认 false */
+  /** 是否可清空，默认 false / Whether the value can be cleared, defaults to false */
   clearable?: boolean
   class?: string
 }
@@ -370,7 +368,7 @@ export interface TimeRangePickerProps {
 const HOURS = Array.from({ length: 24 }, (_, index) => index)
 const MINUTES = Array.from({ length: 60 }, (_, index) => index)
 
-/** 时间范围：单个触发器，面板内同时选择开始与结束的时分 */
+/** 时间范围：单个触发器，面板内同时选择开始与结束的时分 / Time range: a single trigger, with start and end hour/minute picked together in one panel */
 export function TimeRangePicker(props: TimeRangePickerProps) {
   const t = useLocale()
   const [local] = splitProps(props, ['value', 'onSelect', 'disabled', 'placeholder', 'clearable', 'class'])
@@ -439,15 +437,16 @@ export function TimeRangePicker(props: TimeRangePickerProps) {
         <div class="ew-time-picker__scroller">
           <For each={HOURS}>
             {value => (
-              // 时间滚动列单元格数量多，保持原生 button 以维持列表语义与渲染性能
-              <button
-                type="button"
-                class="ew-time-picker__cell"
-                classList={{ 'ew-time-picker__cell--active': value === hour() }}
+              // 滚动列单元格数量多，plain 变体直出原生 button，保留列表语义与渲染性能 / Many scrolling cells: the plain variant renders a native button directly to keep list semantics and render performance
+              <Button
+                variant="plain"
+                class={cn('ew-time-picker__cell', {
+                  'ew-time-picker__cell--active': value === hour(),
+                })}
                 onClick={() => setHourValue(value)}
               >
                 {String(value).padStart(2, '0')}
-              </button>
+              </Button>
             )}
           </For>
         </div>
@@ -457,15 +456,16 @@ export function TimeRangePicker(props: TimeRangePickerProps) {
         <div class="ew-time-picker__scroller">
           <For each={MINUTES}>
             {value => (
-              // 时间滚动列单元格数量多，保持原生 button 以维持列表语义与渲染性能
-              <button
-                type="button"
-                class="ew-time-picker__cell"
-                classList={{ 'ew-time-picker__cell--active': value === minute() }}
+              // 滚动列单元格数量多，plain 变体直出原生 button，保留列表语义与渲染性能 / Many scrolling cells: the plain variant renders a native button directly to keep list semantics and render performance
+              <Button
+                variant="plain"
+                class={cn('ew-time-picker__cell', {
+                  'ew-time-picker__cell--active': value === minute(),
+                })}
                 onClick={() => setMinuteValue(value)}
               >
                 {String(value).padStart(2, '0')}
-              </button>
+              </Button>
             )}
           </For>
         </div>
@@ -476,7 +476,7 @@ export function TimeRangePicker(props: TimeRangePickerProps) {
   return (
     <div ref={setRootRef} class={cn('ew-time-picker ew-time-range-picker', local.class)}>
       <div class="ew-date-picker__field">
-        {/* 触发器由 Button 组合图标、区间值与清空位，焦点与禁用行为跟基础按钮保持一致 */}
+        {/* 触发器由 Button 组合图标、区间值与清空位，焦点与禁用行为跟基础按钮保持一致 / The trigger is a Button combining the icon, range value and clear slot, so focus and disabled behavior match the base button */}
         <Button
           class={cn('ew-time-picker__trigger', {
             'ew-time-picker__trigger--open': open(),
@@ -550,15 +550,15 @@ export function TimeRangePicker(props: TimeRangePickerProps) {
 }
 
 /* ------------------------------------------------------------------ *
- * 日期时间范围（日期范围 + 时间范围）
+ * 日期时间范围（日期范围 + 时间范围） / Datetime range (date range + time range)
  * ------------------------------------------------------------------ */
 
 export interface DateTimeRangePickerProps {
-  /** 值格式 [YYYY-MM-DDTHH:mm, YYYY-MM-DDTHH:mm] */
+  /** 值格式 [YYYY-MM-DDTHH:mm, YYYY-MM-DDTHH:mm] / Value format [YYYY-MM-DDTHH:mm, YYYY-MM-DDTHH:mm] */
   value: DateTimeRangeValue
   onSelect: (value: DateTimeRangeValue) => void
   disabled?: boolean
-  /** 是否强制带时间，默认 true */
+  /** 是否强制带时间，默认 true / Whether the time part is required, defaults to true */
   requireTime?: boolean
   minDate?: string
   maxDate?: string
@@ -571,7 +571,7 @@ const timePartOf = (value: string) => {
   return date ? formatTime(date.getHours(), date.getMinutes()) : ''
 }
 
-/** 日期时间范围：日期范围与时间范围组合，任一侧修改都会同步到完整值 */
+/** 日期时间范围：日期范围与时间范围组合，任一侧修改都会同步到完整值 / Datetime range combining a date range and a time range; edits on either side keep the full value in sync */
 export function DateTimeRangePicker(props: DateTimeRangePickerProps) {
   const t = useLocale()
   const startValue = () => props.value?.[0] ?? ''

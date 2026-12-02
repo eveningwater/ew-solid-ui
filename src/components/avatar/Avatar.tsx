@@ -1,13 +1,14 @@
 import { Show, createSignal, splitProps, type JSX } from 'solid-js'
 import { isNumber } from '@ew-color-picker/utils'
 import { cn } from '../../utils/cn'
+import { EWImage } from '../image'
 
 export interface AvatarProps {
   src?: string
   alt?: string
-  /** 图标兜底 */
+  /** 图标兜底 / Icon fallback */
   icon?: JSX.Element
-  /** 文字兜底（优先级低于 children） */
+  /** 文字兜底（优先级低于 children） / Text fallback (lower priority than children) */
   text?: string
   size?: 'sm' | 'md' | 'lg' | number
   shape?: 'circle' | 'square'
@@ -17,7 +18,7 @@ export interface AvatarProps {
 
 const SIZES = { sm: 24, md: 32, lg: 40 }
 
-/** 头像：图片加载失败时回退到 children / 文字 / 图标 */
+/** 头像：图片加载失败时回退到 children / 文字 / 图标 / Avatar: falls back to children / text / icon when the image fails to load */
 export function Avatar(props: AvatarProps) {
   const [local] = splitProps(props, [
     'src',
@@ -55,8 +56,10 @@ export function Avatar(props: AvatarProps) {
           </Show>
         }
       >
-        <img
-          class="ew-avatar__img"
+        <EWImage
+          plain
+          lazy={false}
+          imgClass="ew-avatar__img"
           src={local.src}
           alt={local.alt ?? ''}
           onError={() => setErrored(true)}

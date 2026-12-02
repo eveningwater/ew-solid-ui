@@ -1,6 +1,16 @@
-/* ===== Mentions（提及输入） ===== */
+/* ===== Mentions（提及输入） / Mentions (mention input) ===== */
 
 .ew-mentions {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-mentions-bg: var(--ew-card); /* 面板底色 / Panel background */
+  --ew-mentions-border: var(--ew-line); /* 面板描边 / Panel border color */
+  --ew-mentions-radius: var(--ew-radius-md); /* 面板圆角 / Panel radius */
+  --ew-mentions-option-bg: transparent; /* 选项底色 / Option background */
+  --ew-mentions-option-color: var(--ew-ink); /* 选项文字色 / Option text color */
+  --ew-mentions-option-font-size: var(--ew-font-size); /* 选项字号 / Option font size */
+  --ew-mentions-option-radius: var(--ew-radius-sm); /* 选项圆角 / Option radius */
+  --ew-mentions-option-padding-x: 10px; /* 选项横向内边距 / Option horizontal padding */
+
   position: relative;
   font-family: inherit;
 }
@@ -15,9 +25,9 @@
   max-height: 220px;
   overflow: auto;
   padding: 4px;
-  border: 1px solid var(--ew-line);
-  border-radius: var(--ew-radius-md);
-  background: var(--ew-card);
+  border: 1px solid var(--ew-mentions-border);
+  border-radius: var(--ew-mentions-radius);
+  background: var(--ew-mentions-bg);
   box-shadow: var(--ew-shadow-md);
 }
 
@@ -27,18 +37,18 @@
   list-style: none;
 }
 
-/* 候选项复用 Button（variant="text"），这里把按钮外观收敛成整行选项 */
+/* 候选项复用 Button（variant="text"），这里把按钮外观收敛成整行选项 / Options reuse Button (variant="text"); the button look is flattened into a full-width row */
 .ewcp-button.ew-mentions__option {
   display: flex;
   justify-content: flex-start;
   width: 100%;
   height: auto;
-  padding: 7px 10px;
+  padding: 7px var(--ew-mentions-option-padding-x);
   border: 0;
-  border-radius: var(--ew-radius-sm);
-  background: transparent;
-  color: var(--ew-ink);
-  font-size: var(--ew-font-size);
+  border-radius: var(--ew-mentions-option-radius);
+  background: var(--ew-mentions-option-bg);
+  color: var(--ew-mentions-option-color);
+  font-size: var(--ew-mentions-option-font-size);
   line-height: normal;
   white-space: normal;
   text-align: left;

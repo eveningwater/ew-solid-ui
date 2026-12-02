@@ -1,10 +1,13 @@
 /* ===== Icon ===== */
 
 .ew-icon {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-icon-color: currentColor;
+
   display: inline-block;
   flex: none;
   vertical-align: middle;
-  color: inherit;
+  color: var(--ew-icon-color);
   transition: color 0.15s;
 }
 
@@ -26,6 +29,23 @@
 
 .ew-icon--spin {
   animation: ew-icon-spin 0.9s linear infinite;
+}
+
+/* 装饰插画：分组描边色跟随主题令牌 / Decorative illustrations: group stroke colors follow theme tokens */
+.ew-icon-illustration__accent {
+  stroke: var(--ew-accent);
+}
+
+.ew-icon-illustration__ok {
+  stroke: var(--ew-ok);
+}
+
+.ew-icon-illustration__warn {
+  stroke: var(--ew-warn);
+}
+
+.ew-icon-illustration__muted {
+  stroke: var(--ew-line-strong);
 }
 
 @keyframes ew-icon-spin {

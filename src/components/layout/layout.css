@@ -1,15 +1,22 @@
 /* ===== Layout ===== */
 
 .ew-layout {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-layout-bg: var(--ew-paper);
+  --ew-layout-color: var(--ew-ink);
+  --ew-layout-font-size: var(--ew-font-size);
+  --ew-layout-panel-bg: var(--ew-card);
+  --ew-layout-border: var(--ew-line);
+
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
   min-width: 0;
   min-height: 0;
-  background: var(--ew-paper);
-  color: var(--ew-ink);
+  background: var(--ew-layout-bg);
+  color: var(--ew-layout-color);
   font-family: inherit;
-  font-size: var(--ew-font-size);
+  font-size: var(--ew-layout-font-size);
 }
 
 .ew-layout--has-sider {
@@ -23,8 +30,8 @@
   gap: var(--ew-space-3);
   height: var(--ew-layout-header-height);
   padding: 0 var(--ew-space-4);
-  border-bottom: 1px solid var(--ew-line);
-  background: var(--ew-card);
+  border-bottom: 1px solid var(--ew-layout-border);
+  background: var(--ew-layout-panel-bg);
 }
 
 .ew-layout__content {
@@ -41,7 +48,7 @@
   text-align: center;
 }
 
-/* ---------- 侧栏 ---------- */
+/* ---------- 侧栏 / Sider ---------- */
 
 .ew-layout__sider {
   display: flex;
@@ -50,8 +57,8 @@
   box-sizing: border-box;
   width: var(--ew-layout-sider-width);
   overflow: hidden;
-  border-right: 1px solid var(--ew-line);
-  background: var(--ew-card);
+  border-right: 1px solid var(--ew-layout-border);
+  background: var(--ew-layout-panel-bg);
   transition: width 0.2s ease;
 }
 
@@ -75,7 +82,7 @@
 }
 
 .ew-layout__sider--dark .ew-layout__sider-trigger {
-  border-top-color: rgb(255 255 255 / 12%);
+  border-top-color: color-mix(in srgb, var(--ew-on-dark) 12%, transparent);
 }
 
 .ew-layout__sider--collapsed .ew-layout__sider-body {
@@ -103,6 +110,6 @@
 }
 
 .ew-layout__sider--dark .ew-layout__sider-trigger .ewcp-button:hover {
-  background: rgb(255 255 255 / 10%);
+  background: color-mix(in srgb, var(--ew-on-dark) 10%, transparent);
   color: var(--ew-on-accent);
 }

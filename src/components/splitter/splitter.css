@@ -1,11 +1,15 @@
-/* ===== Splitter（分栏容器） ===== */
+/* ===== Splitter（分栏容器） / Splitter (split panes) ===== */
 
 .ew-splitter {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-splitter-radius: var(--ew-radius-md);
+  --ew-splitter-bar-color: var(--ew-line);
+
   display: flex;
   width: 100%;
   min-height: 0;
   overflow: hidden;
-  border-radius: var(--ew-radius-md);
+  border-radius: var(--ew-splitter-radius);
   font-family: inherit;
 }
 
@@ -39,7 +43,7 @@
   position: absolute;
   inset: 0 2px;
   border-radius: var(--ew-radius-full);
-  background: var(--ew-line);
+  background: var(--ew-splitter-bar-color);
   transition: background 0.15s;
 }
 
@@ -52,7 +56,7 @@
   background: var(--ew-accent);
 }
 
-/* 拖动时遮住两侧面板，避免 iframe / 媒体选区打断拖拽 */
+/* 拖动时遮住两侧面板，避免 iframe / 媒体选区打断拖拽 / Cover both panes while dragging so iframes and media selections cannot interrupt the drag */
 .ew-splitter__mask {
   position: fixed;
   inset: 0;

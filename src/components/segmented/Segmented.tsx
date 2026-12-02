@@ -1,4 +1,5 @@
 import { For, Show, createMemo, createSignal, splitProps, type JSX } from 'solid-js'
+import { Button } from '../button'
 import { cn } from '../../utils/cn'
 
 export interface SegmentedOption {
@@ -13,7 +14,7 @@ export interface SegmentedProps {
   value?: string
   defaultValue?: string
   onChange?: (value: string) => void
-  /** 撑满父容器宽度 */
+  /** 撑满父容器宽度 / Stretch to the full width of the parent */
   block?: boolean
   size?: 'sm' | 'md' | 'lg'
   disabled?: boolean
@@ -22,7 +23,9 @@ export interface SegmentedProps {
 
 /**
  * 分段控制器：radiogroup 语义 + 滑块指示器。
+ * Segmented control: radiogroup semantics plus a sliding thumb indicator.
  * 选项是固定数量的单选项，用原生 button 才能保持 role=radio 的语义与滑块定位。
+ * Options form a fixed set of radios; native buttons keep role=radio semantics and thumb positioning intact.
  */
 export function Segmented(props: SegmentedProps) {
   const [local] = splitProps(props, [
@@ -88,12 +91,13 @@ export function Segmented(props: SegmentedProps) {
       />
       <For each={local.options}>
         {(option, index) => (
-          <button
-            type="button"
+          <Button
+            variant="plain"
             role="radio"
             aria-checked={option.value === active()}
-            class="ew-segmented__item"
-            classList={{ 'ew-segmented__item--active': option.value === active() }}
+            class={cn('ew-segmented__item', {
+              'ew-segmented__item--active': option.value === active(),
+            })}
             tabindex={option.value === active() ? 0 : -1}
             disabled={local.disabled || option.disabled}
             onClick={() => select(option)}
@@ -103,7 +107,7 @@ export function Segmented(props: SegmentedProps) {
               <span class="ew-segmented__icon">{option.icon}</span>
             </Show>
             <span class="ew-segmented__label">{option.label}</span>
-          </button>
+          </Button>
         )}
       </For>
     </div>

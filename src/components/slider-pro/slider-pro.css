@@ -1,0 +1,211 @@
+/* ===== SliderPro（对齐 antd Slider 的自定义滑块） / SliderPro (custom slider modeled on antd) ===== */
+
+.ew-slider-pro {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-slider-pro-height: 14px;
+  --ew-slider-pro-rail-height: 4px;
+  --ew-slider-pro-radius: var(--ew-radius-full);
+  --ew-slider-pro-rail-bg: var(--ew-fill-strong);
+  --ew-slider-pro-track-bg: var(--ew-accent);
+
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--ew-slider-pro-height);
+  margin: 4px 6px;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ew-slider-pro *,
+.ew-slider-pro *::before,
+.ew-slider-pro *::after {
+  box-sizing: border-box;
+}
+
+/* ---- 轨道 / Rail ---- */
+
+.ew-slider-pro__rail {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: var(--ew-slider-pro-rail-height);
+  border-radius: var(--ew-slider-pro-radius);
+  background: var(--ew-slider-pro-rail-bg);
+  transform: translateY(-50%);
+  transition: background 0.2s;
+}
+
+.ew-slider-pro__tracks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ew-slider-pro__track {
+  position: absolute;
+  top: 50%;
+  height: var(--ew-slider-pro-rail-height);
+  border-radius: var(--ew-slider-pro-radius);
+  background: var(--ew-slider-pro-track-bg);
+  transform: translateY(-50%);
+}
+
+/* ---- 手柄 / Handle ---- */
+
+.ew-slider-pro__handle {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  transform: translate(-50%, -50%);
+  cursor: grab;
+  outline: none;
+  touch-action: none;
+}
+
+.ew-slider-pro__dot {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--ew-accent);
+  border-radius: 50%;
+  background: var(--ew-card);
+  box-shadow: var(--ew-shadow-sm);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.ew-slider-pro__handle:hover .ew-slider-pro__dot,
+.ew-slider-pro__handle--active .ew-slider-pro__dot {
+  border-color: var(--ew-accent-strong);
+  box-shadow: 0 0 0 4px var(--ew-accent-soft);
+}
+
+.ew-slider-pro__handle:focus-visible .ew-slider-pro__dot {
+  border-color: var(--ew-accent-strong);
+  box-shadow: 0 0 0 5px var(--ew-accent-soft);
+}
+
+.ew-slider-pro__handle--active {
+  cursor: grabbing;
+}
+
+/* ---- 刻度 / Marks ---- */
+
+.ew-slider-pro__marks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ew-slider-pro__mark {
+  position: absolute;
+  width: 0;
+  height: 100%;
+}
+
+.ew-slider-pro__mark-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: var(--ew-ink);
+  transform: translate(-50%, -50%);
+}
+
+.ew-slider-pro__mark-text {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-top: 4px;
+  color: var(--ew-muted);
+  font-size: var(--ew-font-size-xs);
+  line-height: 1.4;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.ew-slider-pro__mark--first .ew-slider-pro__mark-text {
+  left: 0;
+  transform: none;
+}
+
+.ew-slider-pro__mark--last .ew-slider-pro__mark-text {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+
+/* ---- 垂直 / Vertical ---- */
+
+.ew-slider-pro--vertical {
+  width: 14px;
+  height: 100%;
+  margin: 6px 4px;
+}
+
+.ew-slider-pro--vertical .ew-slider-pro__rail {
+  top: 0;
+  left: 50%;
+  width: 4px;
+  height: 100%;
+  transform: translateX(-50%);
+}
+
+.ew-slider-pro--vertical .ew-slider-pro__track {
+  top: auto;
+  left: 50%;
+  width: 4px;
+  transform: translateX(-50%);
+}
+
+.ew-slider-pro--vertical .ew-slider-pro__handle {
+  top: auto;
+  left: 50%;
+  transform: translate(-50%, 50%);
+}
+
+.ew-slider-pro--vertical .ew-slider-pro__mark {
+  left: 50%;
+  width: 0;
+  height: 0;
+}
+
+.ew-slider-pro--vertical .ew-slider-pro__mark-text {
+  top: auto;
+  bottom: 0;
+  left: 100%;
+  margin: 0 0 0 6px;
+  transform: translateY(50%);
+}
+
+.ew-slider-pro--vertical .ew-slider-pro__mark--first .ew-slider-pro__mark-text,
+.ew-slider-pro--vertical .ew-slider-pro__mark--last .ew-slider-pro__mark-text {
+  right: auto;
+  left: 100%;
+  transform: translateY(50%);
+}
+
+/* ---- 禁用 / Disabled ---- */
+
+.ew-slider-pro--disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.ew-slider-pro--disabled .ew-slider-pro__handle {
+  cursor: not-allowed;
+}
+
+.ew-slider-pro--disabled .ew-slider-pro__dot {
+  border-color: var(--ew-line-strong);
+  box-shadow: none;
+}

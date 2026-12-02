@@ -1,11 +1,18 @@
-/* ===== Carousel（轮播） ===== */
+/* ===== Carousel（轮播 / Carousel） ===== */
 
 .ew-carousel {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-carousel-bg: var(--ew-fill);
+  --ew-carousel-radius: var(--ew-radius-md);
+  --ew-carousel-arrow-bg: var(--ew-card);
+  --ew-carousel-arrow-border: var(--ew-line);
+  --ew-carousel-dot-bg: var(--ew-card);
+
   position: relative;
   width: 100%;
   overflow: hidden;
-  border-radius: var(--ew-radius-md);
-  background: var(--ew-fill);
+  border-radius: var(--ew-carousel-radius);
+  background: var(--ew-carousel-bg);
   font-family: inherit;
 }
 
@@ -25,7 +32,7 @@
   min-width: 0;
 }
 
-/* ---------- 滑动效果 ---------- */
+/* ---------- 滑动效果 / Slide effect ---------- */
 
 .ew-carousel--slide .ew-carousel__slide {
   will-change: transform;
@@ -48,7 +55,7 @@
   user-select: none;
 }
 
-/* ---------- 渐隐效果 ---------- */
+/* ---------- 渐隐效果 / Fade effect ---------- */
 
 .ew-carousel--fade .ew-carousel__slide {
   z-index: 0;
@@ -67,7 +74,7 @@
   pointer-events: auto;
 }
 
-/* ---------- 3D 效果 ---------- */
+/* ---------- 3D 效果 / 3D effect ---------- */
 
 .ew-carousel--3d .ew-carousel__viewport {
   perspective: 1200px;
@@ -108,7 +115,7 @@
   transform: translateX(0) rotateY(0deg) scale(1);
 }
 
-/* ---------- 百叶窗效果 ---------- */
+/* ---------- 百叶窗效果 / Blinds effect ---------- */
 
 .ew-carousel--blinds .ew-carousel__slide {
   z-index: 0;
@@ -127,14 +134,14 @@
   pointer-events: auto;
 }
 
-/* ---------- 箭头与指示点 ---------- */
+/* ---------- 箭头与指示点 / Arrows and dots ---------- */
 
 .ew-carousel__arrow {
   position: absolute;
   top: 50%;
   z-index: 4;
-  border-color: var(--ew-line);
-  background: var(--ew-card);
+  border-color: var(--ew-carousel-arrow-border);
+  background: var(--ew-carousel-arrow-bg);
   box-shadow: var(--ew-shadow-sm);
   opacity: 0;
   transform: translateY(-50%);
@@ -194,7 +201,7 @@
   right: 10px;
 }
 
-/* 指示点复用 Button（variant="text"），这里把按钮外观收敛成小圆点 */
+/* 指示点复用 Button（variant="text"），这里把按钮外观收敛成小圆点 / Dots reuse Button (variant="text"); the button look is collapsed into a small round dot */
 .ewcp-button.ew-carousel__dot {
   width: 8px;
   height: 8px;
@@ -202,7 +209,7 @@
   padding: 0;
   border: 0;
   border-radius: var(--ew-radius-full);
-  background: var(--ew-card);
+  background: var(--ew-carousel-dot-bg);
   opacity: 0.55;
   transition:
     opacity 0.2s,

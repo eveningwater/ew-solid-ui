@@ -1,10 +1,15 @@
-/* ===== PcMobData（DataTable + Card 响应式组合） ===== */
+/* ===== PcMobData（DataTable + Card 响应式组合） / PcMobData (responsive DataTable + Card combo) ===== */
 
 .ew-pc-mob-data {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-pc-mob-data-color: var(--ew-ink); /* 根文字色 / Root text color */
+  --ew-pc-mob-data-font-size: var(--ew-font-size); /* 根字号 / Root font size */
+  --ew-pc-mob-data-card-padding-x: 12px; /* 移动端卡片横向内边距 / Mobile card horizontal padding */
+
   width: 100%;
   font-family: inherit;
-  font-size: var(--ew-font-size);
-  color: var(--ew-ink);
+  font-size: var(--ew-pc-mob-data-font-size);
+  color: var(--ew-pc-mob-data-color);
 }
 
 .ew-pc-mob-data__desktop {
@@ -18,18 +23,18 @@
 .ew-pc-mob-data__empty {
   padding: 32px 12px;
   color: var(--ew-muted);
-  font-size: var(--ew-font-size);
+  font-size: var(--ew-pc-mob-data-font-size);
   text-align: center;
 }
 
-/* ---------- 移动端卡片 ---------- */
+/* ---------- 移动端卡片 / Mobile cards ---------- */
 
 .ew-pc-mob-data__card {
   margin-bottom: 10px;
 }
 
 .ew-pc-mob-data__card .ew-card__body {
-  padding: 14px 12px;
+  padding: 14px var(--ew-pc-mob-data-card-padding-x);
 }
 
 .ew-pc-mob-data__card-main {
@@ -47,7 +52,7 @@
   display: flex;
   align-items: flex-start;
   gap: 4px;
-  font-size: var(--ew-font-size);
+  font-size: var(--ew-pc-mob-data-font-size);
   line-height: 1.6;
   word-break: break-word;
 }

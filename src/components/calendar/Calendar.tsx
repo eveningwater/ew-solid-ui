@@ -6,20 +6,20 @@ import { buildCalendar, formatDate, pad, parseDate, shiftMonth } from '../../uti
 import { cn } from '../../utils/cn'
 
 export interface CalendarProps {
-  /** YYYY-MM-DD，受控选中值 */
+  /** YYYY-MM-DD，受控选中值 / Controlled selected value in YYYY-MM-DD */
   value?: string
   onSelect?: (value: string) => void
-  /** 初始视图：month 显示日期网格，year 显示月份网格 */
+  /** 初始视图：month 显示日期网格，year 显示月份网格 / Initial view: month shows the day grid, year shows the month grid */
   mode?: 'month' | 'year'
   fullscreen?: boolean
-  /** 日期单元格补充内容 */
+  /** 日期单元格补充内容 / Extra content for day cells */
   cellRender?: (date: Date) => JSX.Element
   class?: string
 }
 
 const MONTHS = Array.from({ length: 12 }, (_, index) => index)
 
-/** 日历：复用 buildCalendar / shiftMonth，month 与 year 两级视图 */
+/** 日历：复用 buildCalendar / shiftMonth，month 与 year 两级视图 / Calendar: reuses buildCalendar / shiftMonth with two-level month and year views */
 export function Calendar(props: CalendarProps) {
   const t = useLocale()
   const [local] = splitProps(props, [
@@ -112,22 +112,22 @@ export function Calendar(props: CalendarProps) {
           <div class="ew-calendar__months">
             <For each={MONTHS}>
               {month => (
-                // 月份网格是固定 12 个单元格，用原生 button 保持网格语义与渲染性能
-                <button
-                  type="button"
-                  class="ew-calendar__month"
-                  classList={{
+                // 月份网格是固定 12 个单元格，plain 变体直出原生 button，不额外引入实例与包裹层
+                // The month grid has a fixed 12 cells, so the plain variant renders a native button without extra instances or wrappers
+                <Button
+                  variant="plain"
+                  class={cn('ew-calendar__month', {
                     'ew-calendar__month--selected':
                       cursor().year === selected()?.getFullYear() &&
                       month === selected()?.getMonth(),
                     'ew-calendar__month--current':
                       cursor().year === today.getFullYear() && month === today.getMonth(),
-                  }}
+                  })}
                   onClick={() => pickMonth(month)}
                 >
                   {month + 1}
                   {t.datePicker.monthUnit}
-                </button>
+                </Button>
               )}
             </For>
           </div>
@@ -141,20 +141,20 @@ export function Calendar(props: CalendarProps) {
             {week => (
               <For each={week}>
                 {cell => (
-                  // 日期网格单元数量多且需要 grid 语义，保持原生 button
-                  <button
-                    type="button"
-                    class="ew-calendar__cell"
-                    classList={{
+                  // 日期格数量多，plain 变体直出原生 button，保留 grid 子项与渲染性能
+                  // There are many day cells, so the plain variant renders a native button to keep grid children and rendering performance
+                  <Button
+                    variant="plain"
+                    class={cn('ew-calendar__cell', {
                       'ew-calendar__cell--outside': !cell.inCurrentMonth,
                       'ew-calendar__cell--today': isToday(cell.date),
                       'ew-calendar__cell--selected': isSelectedDay(cell.date),
-                    }}
+                    })}
                     onClick={() => pickDay(cell.date)}
                   >
                     <span class="ew-calendar__day">{cell.date.getDate()}</span>
                     <Show when={local.cellRender}>{render => render()(cell.date)}</Show>
-                  </button>
+                  </Button>
                 )}
               </For>
             )}

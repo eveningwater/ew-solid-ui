@@ -37,3 +37,30 @@ export {
   type ChatOptions,
   type ChatInstance,
 } from './createChat'
+export { useStorage, type UseStorageOptions, type UseStorageReturn } from './useStorage'
+export {
+  StoreType,
+  ParseStrType,
+  getStorageManager,
+  retainStorageManager,
+  releaseStorageManager,
+  getRegisteredManagers,
+  clearManagedStorage,
+  clearStorageManagerRegistry,
+  parseStr,
+  isValidJSON,
+  isStorageEnabled,
+  useSolidStorage,
+  useVanillaStorage,
+  globalStorage,
+} from 'ew-responsive-store/solid'
+export type {
+  ParseMode,
+  StorageErrorContext,
+  StorageUpdater,
+  StorageActions,
+  BaseStoreOptions,
+  SolidStoreOptions,
+  StorageReturn,
+  IStorageManager,
+} from 'ew-responsive-store/solid'

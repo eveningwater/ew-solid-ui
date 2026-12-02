@@ -4,60 +4,78 @@ import {
   Button as RawButton,
   type ButtonComponentOptions,
   type ButtonSize as RawButtonSize,
+  type ButtonType as RawButtonType,
 } from '@ew-color-picker/button'
 import { cn } from '../../utils/cn'
 import { UI_PREFIX, withStaticPrefix } from '../../utils/prefix'
 import { staticText } from '../../utils/ssr'
 
-export type ButtonVariant = 'default' | 'primary' | 'danger' | 'link' | 'ghost' | 'text'
+export type ButtonVariant = 'default' | 'primary' | 'danger' | 'link' | 'ghost' | 'text' | 'plain'
 export type ButtonSize = 'sm' | 'md' | 'lg'
 
 export interface ButtonProps {
+  /**
+   * 视觉变体；plain 直出原生元素，只保留基础交互底座，
+   * 外观交给使用方的组件类，用于日历格、标签、触发器这类高度定制的按钮
+   * Visual variant; plain renders the native element directly and keeps only the
+   * interaction base, leaving the look to the consumer's component class, for highly
+   * customized buttons such as calendar cells, tags and triggers.
+   */
   variant?: ButtonVariant
   size?: ButtonSize
   disabled?: boolean
-  /** 占满父容器宽度 */
+  /** 占满父容器宽度 / Takes the full width of the parent container */
   block?: boolean
   type?: 'button' | 'submit' | 'reset'
   class?: string
   title?: string
-  /** 图标按钮的可访问名称 */
+  /** 图标按钮的可访问名称 / Accessible name for icon-only buttons */
   'aria-label'?: string
-  /** 展开状态：用于菜单、折叠等触发器 */
+  /** 展开状态：用于菜单、折叠等触发器 / Expanded state: for menu, collapse and similar triggers */
   'aria-expanded'?: boolean | 'true' | 'false'
-  /** 选中状态：用于 listbox / tab 等复合控件 */
+  /** 选中状态：用于 listbox / tab 等复合控件 / Selected state: for composite widgets such as listbox / tab */
   'aria-selected'?: boolean | 'true' | 'false'
-  /** 关联的面板 id，用于 tab / option 等复合控件 */
+  /** 勾选状态：用于 radio / checkbox 等复合控件 / Checked state: for composite widgets such as radio / checkbox */
+  'aria-checked'?: boolean | 'true' | 'false' | 'mixed'
+  /** 关联的面板 id，用于 tab / option 等复合控件 / Id of the related panel, for composite widgets such as tab / option */
   'aria-controls'?: string
-  /** 弹出层类型：用于下拉、日期面板等触发器 */
+  /** 弹出层类型：用于下拉、日期面板等触发器 / Popup type: for dropdown and date-panel triggers */
   'aria-haspopup'?: 'dialog' | 'menu' | 'listbox' | 'grid' | 'tree' | boolean
-  /** 元素 id，供 aria-labelledby 等反向关联 */
+  /** 元素 id，供 aria-labelledby 等反向关联 / Element id, used for reverse references such as aria-labelledby */
   id?: string
-  /** roving tabindex 场景：标签页、树形开关等只有当前项可聚焦 */
+  /** roving tabindex 场景：标签页、树形开关等只有当前项可聚焦 / Roving tabindex case: only the current item is focusable in tabs, tree toggles, etc. */
   tabindex?: number
-  /** 语义角色，例如 role="option" */
+  /** 语义角色，例如 role="option" / Semantic role, e.g. role="option" */
   role?: string
   children?: JSX.Element
-  /** 存在 href 时渲染为原生 <a>，路由能力交给使用方 */
+  /** 存在 href 时渲染为原生 <a>，路由能力交给使用方 / Renders a native <a> when href is set; routing is left to the consumer */
   href?: string
   target?: string
   rel?: string
   onClick?: (event: MouseEvent) => void
-  /** 列表项等场景需要阻止默认的聚焦转移时使用 */
+  /** 列表项等场景需要阻止默认的聚焦转移时使用 / Used by list rows and similar cases to prevent the default focus shift */
   onMouseDown?: (event: MouseEvent) => void
-  /** 列表项等场景的悬停联动 */
+  /** 列表项等场景的悬停联动 / Hover linkage for list rows and similar cases */
   onMouseEnter?: (event: MouseEvent) => void
-  /** 复合控件的方向键导航 */
+  /** 指针移动：评分、滑动选择等需要连续位置反馈的控件 / Pointer movement: for controls needing continuous position feedback such as rating and slider selection */
+  onPointerMove?: (event: PointerEvent) => void
+  /** 复合控件的方向键导航 / Arrow-key navigation for composite widgets */
   onKeyDown?: (event: KeyboardEvent) => void
 }
 
-/** 组件 API 的 size 映射到 ew-color-picker 的尺寸命名 */
+/** 组件 API 的 size 映射到 ew-color-picker 的尺寸命名 / Maps the component size API to the ew-color-picker size names */
 const toRawSize = (size?: ButtonSize): RawButtonSize =>
   size === 'sm' ? 'small' : size === 'lg' ? 'large' : 'default'
+
+/** plain 不走 vendor，这里只是把联合类型收敛到 vendor 能接受的范围 / plain bypasses the vendor; this only narrows the union type to what the vendor accepts */
+const toRawType = (variant?: ButtonVariant): RawButtonType =>
+  variant === 'plain' ? 'default' : (variant ?? 'default')
 
 /**
  * 统一按钮：能力完全交给 @ew-color-picker/button，
  * 本组件只负责 Solid 生命周期、children 节点渲染与属性同步。
+ * Unified button: all behavior is delegated to @ew-color-picker/button; this
+ * component only handles the Solid lifecycle, children node rendering and prop syncing.
  */
 export function Button(props: ButtonProps) {
   const [local, rest] = splitProps(props, [
@@ -69,9 +87,12 @@ export function Button(props: ButtonProps) {
     'class',
     'children',
     'href',
+    'target',
+    'rel',
     'onClick',
     'onMouseDown',
     'onMouseEnter',
+    'onPointerMove',
     'onKeyDown',
   ])
 
@@ -80,18 +101,34 @@ export function Button(props: ButtonProps) {
   let contentEl: HTMLSpanElement | undefined
   let disposeContent: (() => void) | undefined
   // 渲染形态（a / button）或 href 相关属性变化时必须重建实例
+  // The instance must be rebuilt when the rendered form (a / button) or href-related props change
   let signature = ''
   // 记录已同步到 vendor 根节点的自定义 class，支持响应式增删
+  // Custom classes already synced to the vendor root node, supporting reactive add/remove
   let appliedClassTokens: string[] = []
 
   const splitClass = (value?: string) => (value ?? '').split(/\s+/).filter(Boolean)
 
   // vendor 只接管 click，键盘、鼠标按下与悬停需要自己绑到根节点
+  // The vendor only handles click, so keyboard, mousedown and hover must be bound to the root node here
   const handleMouseDown = (event: MouseEvent) => props.onMouseDown?.(event)
   const handleMouseEnter = (event: MouseEvent) => props.onMouseEnter?.(event)
+  const handlePointerMove = (event: PointerEvent) => props.onPointerMove?.(event)
   const handleKeyDown = (event: KeyboardEvent) => props.onKeyDown?.(event)
 
-  /** vendor 只在创建时写入 className，这里补齐后续变化（如侧栏选中态切换） */
+  const plain = () => local.variant === 'plain'
+
+  // 原生 button 禁用后不会派发 click，链接形态需要自己拦住
+  // A disabled native button dispatches no click, so the link form needs its own guard
+  const handleClick = (event: MouseEvent) => {
+    if (local.disabled) {
+      event.preventDefault()
+      return
+    }
+    props.onClick?.(event)
+  }
+
+  /** vendor 只在创建时写入 className，这里补齐后续变化（如侧栏选中态切换） / The vendor writes className only on creation; later changes (e.g. sidebar selection switching) are synced here */
   const syncClass = () => {
     const element = instance?.getElement()
     if (!element) return
@@ -107,7 +144,7 @@ export function Button(props: ButtonProps) {
   }
 
   const currentSignature = () =>
-    [local.href === undefined ? 'button' : 'a', local.href ?? '', props.target ?? '', props.rel ?? ''].join('|')
+    [local.href === undefined ? 'button' : 'a', local.href ?? '', local.target ?? '', local.rel ?? ''].join('|')
 
   const createInstance = () => {
     if (!hostEl) return
@@ -116,14 +153,14 @@ export function Button(props: ButtonProps) {
 
     instance = new RawButton({
       text: contentEl,
-      type: local.variant ?? 'default',
+      type: toRawType(local.variant),
       size: toRawSize(local.size),
       disabled: local.disabled ?? false,
       block: local.block ?? false,
       nativeType: local.type ?? 'button',
       href: local.href,
-      target: props.target,
-      rel: props.rel,
+      target: local.target,
+      rel: local.rel,
       prefix: UI_PREFIX,
       className: cn('ew-btn', local.class),
       attrs,
@@ -133,6 +170,7 @@ export function Button(props: ButtonProps) {
     const element = instance.getElement()
     element?.addEventListener('mousedown', handleMouseDown)
     element?.addEventListener('mouseenter', handleMouseEnter)
+    element?.addEventListener('pointermove', handlePointerMove)
     element?.addEventListener('keydown', handleKeyDown)
     appliedClassTokens = splitClass(local.class)
   }
@@ -141,6 +179,7 @@ export function Button(props: ButtonProps) {
     const element = instance?.getElement()
     element?.removeEventListener('mousedown', handleMouseDown)
     element?.removeEventListener('mouseenter', handleMouseEnter)
+    element?.removeEventListener('pointermove', handlePointerMove)
     element?.removeEventListener('keydown', handleKeyDown)
     instance?.destroy()
     instance = undefined
@@ -149,10 +188,12 @@ export function Button(props: ButtonProps) {
   onMount(() => {
     if (!hostEl) return
     // 清掉 SSR 静态标记，避免与 vendor 实例重复渲染
+    // Clear the SSR static markup so it does not duplicate the vendor instance output
     hostEl.innerHTML = ''
     contentEl = document.createElement('span')
     contentEl.className = 'ew-btn__content'
     // 用 insert 建立响应式插入，children 变化时（含纯文本）能实时更新
+    // insert creates a reactive insertion so children changes (including plain text) update live
     disposeContent = createRoot(dispose => {
       insert(contentEl!, () => local.children)
       return dispose
@@ -162,6 +203,7 @@ export function Button(props: ButtonProps) {
 
   createEffect(() => {
     // 读取依赖，保证 href / target / rel 变化能被追踪
+    // Read the dependencies so changes to href / target / rel are tracked
     const next = currentSignature()
     if (!instance) return
     if (next !== signature) {
@@ -169,7 +211,7 @@ export function Button(props: ButtonProps) {
       createInstance()
       return
     }
-    instance.setType(local.variant ?? 'default')
+    instance.setType(toRawType(local.variant))
     instance.setSize(toRawSize(local.size))
     instance.setDisabled(local.disabled ?? false)
     instance.setBlock(local.block ?? false)
@@ -185,7 +227,65 @@ export function Button(props: ButtonProps) {
     contentEl = undefined
   })
 
+  /**
+   * plain：直出原生 button / a。
+   * 不建 vendor 实例、不加宿主与内容 span，DOM 与手写原生按钮一致，
+   * 因此使用方的 grid / flex 布局与自定义类可以原样生效。
+   * plain: renders a native button / a directly.
+   * No vendor instance, host span or content span is created, so the DOM matches a
+   * hand-written native button and the consumer's grid / flex layout and custom
+   * classes apply as-is.
+   */
+  const plainElement = () => {
+    // role 在本组件里是宽松的 string，展开到原生元素时按 DOM 属性类型收敛；
+    // ref 由 Button 自己管理，不对使用方开放
+    // role is a loose string in this component and is narrowed to DOM attribute types
+    // when spread onto the native element; ref is managed by Button and not exposed.
+    const attrs = rest as Omit<JSX.HTMLAttributes<HTMLElement>, 'ref'>
+
+    if (local.href !== undefined) {
+      return (
+        <a
+          {...attrs}
+          class={cn('ew-btn-plain', local.class)}
+          href={local.href}
+          target={local.target}
+          rel={local.rel}
+          aria-disabled={local.disabled ? 'true' : undefined}
+          onClick={handleClick}
+          onMouseDown={handleMouseDown}
+          onMouseEnter={handleMouseEnter}
+          onPointerMove={handlePointerMove}
+          onKeyDown={handleKeyDown}
+        >
+          {local.children}
+        </a>
+      )
+    }
+
+    return (
+      <button
+        {...attrs}
+        class={cn('ew-btn-plain', local.class)}
+        type={local.type ?? 'button'}
+        disabled={local.disabled}
+        onClick={handleClick}
+        onMouseDown={handleMouseDown}
+        onMouseEnter={handleMouseEnter}
+          onPointerMove={handlePointerMove}
+        onKeyDown={handleKeyDown}
+      >
+        {local.children}
+      </button>
+    )
+  }
+
+  // plain 是设计期选择，形态在首帧确定
+  // plain is a design-time choice, so the form is fixed on the first frame
+  if (plain()) return plainElement()
+
   // 服务端：输出 vendor 的静态标记，首屏即有按钮与文字
+  // Server: emit the vendor static markup so the button and its text are present on first paint
   if (isServer) {
     return (
       <span
@@ -193,14 +293,14 @@ export function Button(props: ButtonProps) {
         innerHTML={RawButton.renderStatic(
           withStaticPrefix({
             text: staticText(local.children),
-            type: local.variant ?? 'default',
+            type: toRawType(local.variant),
             size: toRawSize(local.size),
             disabled: local.disabled ?? false,
             block: local.block ?? false,
             nativeType: local.type ?? 'button',
             href: local.href,
-            target: props.target,
-            rel: props.rel,
+            target: local.target,
+            rel: local.rel,
             className: cn('ew-btn', local.class),
             attrs: rest as Record<string, string | number | boolean | null | undefined>,
           } satisfies ButtonComponentOptions),

@@ -1,6 +1,15 @@
-/* ===== SliderCaptcha（滑块验证） ===== */
+/* ===== SliderCaptcha（滑块验证） / SliderCaptcha (slider verification) ===== */
 
 .ew-slider-captcha {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-slider-captcha-bg: var(--ew-fill);
+  --ew-slider-captcha-border: var(--ew-line);
+  --ew-slider-captcha-radius: var(--ew-radius-md);
+  --ew-slider-captcha-track-height: 40px;
+  --ew-slider-captcha-track-bg: var(--ew-fill);
+  --ew-slider-captcha-track-border: var(--ew-line-strong);
+  --ew-slider-captcha-track-radius: var(--ew-radius-sm);
+
   display: flex;
   flex-direction: column;
   gap: var(--ew-space-2);
@@ -12,9 +21,9 @@
 .ew-slider-captcha__canvas {
   position: relative;
   overflow: hidden;
-  border: 1px solid var(--ew-line);
-  border-radius: var(--ew-radius-md);
-  background: var(--ew-fill);
+  border: 1px solid var(--ew-slider-captcha-border);
+  border-radius: var(--ew-slider-captcha-radius);
+  background: var(--ew-slider-captcha-bg);
   touch-action: none;
 }
 
@@ -43,41 +52,28 @@
 }
 
 .ew-slider-captcha__placeholder {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
   height: 100%;
-  background: linear-gradient(
-    90deg,
-    var(--ew-fill) 25%,
-    var(--ew-fill-strong) 50%,
-    var(--ew-fill) 75%
-  );
-  background-size: 200% 100%;
   color: var(--ew-muted);
   font-size: var(--ew-font-size-sm);
-  animation: ew-slider-captcha-shimmer 1.2s linear infinite;
+}
+
+/* 微光由 Skeleton 的 block 形态铺底，文案浮在其上 / The shimmer comes from Skeleton's block form, with the text floating above it */
+.ew-slider-captcha__shimmer {
+  position: absolute;
+  inset: 0;
+}
+
+.ew-slider-captcha__placeholder-text {
+  position: relative;
 }
 
 .ew-slider-captcha__placeholder[aria-busy='false'] {
   background: var(--ew-fill);
-  animation: none;
-}
-
-@keyframes ew-slider-captcha-shimmer {
-  from {
-    background-position: 200% 0;
-  }
-  to {
-    background-position: -200% 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ew-slider-captcha__placeholder {
-    animation: none;
-  }
 }
 
 .ew-slider-captcha__track {
@@ -85,10 +81,10 @@
   display: flex;
   align-items: center;
   box-sizing: border-box;
-  height: 40px;
-  border: 1px solid var(--ew-line-strong);
-  border-radius: var(--ew-radius-sm);
-  background: var(--ew-fill);
+  height: var(--ew-slider-captcha-track-height);
+  border: 1px solid var(--ew-slider-captcha-track-border);
+  border-radius: var(--ew-slider-captcha-track-radius);
+  background: var(--ew-slider-captcha-track-bg);
   cursor: grab;
   touch-action: none;
   user-select: none;
@@ -151,7 +147,7 @@
   justify-content: flex-end;
 }
 
-/* 换图按钮：复用 Button variant="text"，只保留图标与文案的行内间距 */
+/* 换图按钮：复用 Button variant="text"，只保留图标与文案的行内间距 / Refresh button: reuses Button variant="text" and only keeps the inline gap between icon and text */
 .ew-slider-captcha__refresh.ewcp-button {
   gap: var(--ew-space-1);
   padding: 0;

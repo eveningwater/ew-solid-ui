@@ -4,11 +4,11 @@ import { cn } from '../../utils/cn'
 
 export interface SpaceProps {
   direction?: 'horizontal' | 'vertical'
-  /** 间距：预设或像素值 */
+  /** 间距：预设或像素值 / Spacing: a preset or a pixel value */
   size?: 'sm' | 'md' | 'lg' | number
   align?: 'start' | 'center' | 'end' | 'baseline' | 'stretch'
   wrap?: boolean
-  /** 相邻子项之间插入的分隔内容 */
+  /** 相邻子项之间插入的分隔内容 / Separator content inserted between adjacent children */
   split?: JSX.Element
   class?: string
   children?: JSX.Element
@@ -24,7 +24,7 @@ const ALIGN = {
   stretch: 'stretch',
 }
 
-/** 间距排列：flex + gap，支持方向、换行与自定义分隔符 */
+/** 间距排列：flex + gap，支持方向、换行与自定义分隔符 / Spacing layout: flex + gap with direction, wrapping and custom separators */
 export function Space(props: SpaceProps) {
   const [local] = splitProps(props, ['direction', 'size', 'align', 'wrap', 'split', 'class', 'children'])
   const items = children(() => local.children)

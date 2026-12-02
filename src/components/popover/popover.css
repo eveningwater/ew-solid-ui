@@ -4,7 +4,7 @@
   display: inline-flex;
 }
 
-/* 外层由厂商 popper 承载定位，这里只重置外观 */
+/* 外层由厂商 popper 承载定位，这里只重置外观 / The vendor popper handles positioning; only the look is reset here */
 .ew-popover-popper,
 .ew-popover-popper.ewcp-tooltip {
   padding: 0;
@@ -15,15 +15,25 @@
 }
 
 .ew-popover {
-  min-width: 160px;
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-popover-bg: var(--ew-card); /* 卡片底色 / Card background */
+  --ew-popover-border: var(--ew-line); /* 卡片描边 / Card border color */
+  --ew-popover-radius: var(--ew-radius-md); /* 卡片圆角 / Card radius */
+  --ew-popover-color: var(--ew-ink); /* 卡片文字色 / Card text color */
+  --ew-popover-font-size: var(--ew-font-size); /* 卡片字号 / Card font size */
+  --ew-popover-min-width: 160px; /* 卡片最小宽度 / Card min width */
+  --ew-popover-padding-x: 12px; /* 卡片横向内边距 / Card horizontal padding */
+  --ew-popover-padding-y: 10px; /* 卡片纵向内边距 / Card vertical padding */
+
+  min-width: var(--ew-popover-min-width);
   max-width: 320px;
-  padding: 10px 12px;
-  border: 1px solid var(--ew-line);
-  border-radius: var(--ew-radius-md);
-  background: var(--ew-card);
-  color: var(--ew-ink);
+  padding: var(--ew-popover-padding-y) var(--ew-popover-padding-x);
+  border: 1px solid var(--ew-popover-border);
+  border-radius: var(--ew-popover-radius);
+  background: var(--ew-popover-bg);
+  color: var(--ew-popover-color);
   font-family: inherit;
-  font-size: var(--ew-font-size);
+  font-size: var(--ew-popover-font-size);
   line-height: 1.6;
   text-align: left;
   white-space: normal;

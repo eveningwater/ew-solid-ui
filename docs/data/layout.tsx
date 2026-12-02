@@ -916,6 +916,48 @@ function AnchorDemo() {
   )
 }
 
+/* ---------------- Anchor Button 形态 ---------------- */
+
+function AnchorButtonDemo() {
+  const t = useDocT()
+  let box: HTMLDivElement | undefined
+  const items = () => [
+    { key: 'overview', href: '#anchor-btn-overview', title: t('Overview', '概览') },
+    { key: 'details', href: '#anchor-btn-details', title: t('Details', '细节') },
+    { key: 'notes', href: '#anchor-btn-notes', title: t('Notes', '说明') },
+  ]
+  const sectionStyle = { 'min-height': '120px', padding: '12px 0' }
+
+  return (
+    <div style={{ display: 'flex', gap: '24px', height: '200px' }}>
+      <div
+        ref={el => {
+          box = el
+        }}
+        style={{
+          flex: '1',
+          overflow: 'auto',
+          border: '1px solid var(--ew-line)',
+          'border-radius': '8px',
+        }}
+      >
+        <div id="anchor-btn-overview" style={sectionStyle}>
+          <Text>{t('Overview: rendered with the Button link variant.', '概览：使用 Button 的 link 变体渲染。')}</Text>
+        </div>
+        <div id="anchor-btn-details" style={sectionStyle}>
+          <Text>{t('Details: hover and active colors follow the theme.', '细节：hover 与当前项颜色跟随主题。')}</Text>
+        </div>
+        <div id="anchor-btn-notes" style={sectionStyle}>
+          <Text>{t('Notes: switching linkAs does not change the jump logic.', '说明：切换 linkAs 不影响跳转逻辑。')}</Text>
+        </div>
+      </div>
+      <div style={{ width: '140px' }}>
+        <Anchor items={items()} target={() => box} linkAs="button" />
+      </div>
+    </div>
+  )
+}
+
 /* ---------------- Anchor 额外示例 ---------------- */
 
 function AnchorStateDemo() {
@@ -1046,116 +1088,144 @@ function AnchorNestedDemo() {
   )
 }
 
+function masonryCard(label: string, height: number) {
+  return (
+    <Card size="sm">
+      <div
+        style={{
+          height: `${height}px`,
+          display: 'grid',
+          'place-items': 'center',
+          background: 'var(--ew-fill)',
+          'border-radius': '6px',
+        }}
+      >
+        <Text type="secondary">{label}</Text>
+      </div>
+    </Card>
+  )
+}
+
 function MasonryDemo() {
   const t = useDocT()
   const heights = [120, 180, 90, 150, 110, 200, 130, 160, 100]
 
   return (
     <Masonry
-      columns={3}
-      gap={12}
-      items={heights.map((height, index) => (
-        <Card size="sm">
-          <div
-            style={{
-              height: `${height}px`,
-              display: 'grid',
-              'place-items': 'center',
-              background: 'var(--ew-fill)',
-              'border-radius': '6px',
-            }}
-          >
-            <Text type="secondary">{t('Card', '卡片')} {index + 1}</Text>
-          </div>
-        </Card>
-      ))}
+      columns={{ xs: 1, sm: 2, md: 3 }}
+      gutter={12}
+      items={heights.map((height, index) => ({ key: index, data: height }))}
+      itemRender={({ data, index }) =>
+        masonryCard(`${t('Card', '卡片')} ${index + 1}`, data ?? 0)
+      }
     />
   )
 }
 
 /* ---------------- Masonry 额外示例 ---------------- */
 
-function MasonryColumnsDemo() {
+function MasonryResponsiveDemo() {
   const t = useDocT()
-  const heights = [80, 120, 96, 140, 72, 108]
-  const cards = (prefix: string) =>
-    heights.map((height, index) => (
-      <Card size="sm">
-        <div
-          style={{
-            height: `${height}px`,
-            display: 'grid',
-            'place-items': 'center',
-            background: 'var(--ew-fill)',
-            'border-radius': '6px',
-          }}
-        >
-          <Text type="secondary">{`${prefix} ${index + 1}`}</Text>
-        </div>
-      </Card>
-    ))
+  const heights = [80, 120, 96, 140, 72, 108, 88, 132]
 
   return (
     <div class="doc-col">
-      <Text type="secondary">columns = 4 / gap = 10</Text>
-      <Masonry columns={4} gap={10} items={cards(t('Four columns', '四列'))} />
-      <Divider label="columns = 2 / gap = 16" />
-      <Masonry columns={2} gap={16} items={cards(t('Two columns', '双列'))} />
+      <Text type="secondary">
+        {`columns={{ xs: 1, sm: 2, md: 4 }} / gutter={{ xs: 8, md: 16 }}`}
+      </Text>
+      <Masonry
+        columns={{ xs: 1, sm: 2, md: 4 }}
+        gutter={{ xs: 8, md: 16 }}
+        items={heights.map((height, index) => ({ key: index, data: height }))}
+        itemRender={({ data, index }) =>
+          masonryCard(`${t('Card', '卡片')} ${index + 1}`, data ?? 0)
+        }
+      />
     </div>
   )
 }
 
+interface MasonryDynamicItem {
+  key: number
+  column?: number
+  data: number
+}
+
 function MasonryDynamicDemo() {
   const t = useDocT()
-  const [count, setCount] = createSignal(4)
-  const heights = [90, 130, 110, 150, 100, 120, 80, 140]
+  const seed = [90, 130, 110, 150, 100, 120, 80, 140]
+  const [items, setItems] = createSignal<MasonryDynamicItem[]>(
+    seed.map((height, index) => ({ key: index, column: index % 3, data: height })),
+  )
+
+  const add = () => {
+    const nextKey = items().length ? items()[items().length - 1].key + 1 : 0
+    setItems([...items(), { key: nextKey, data: 70 + ((nextKey * 37) % 90) }])
+  }
 
   return (
     <div class="doc-col">
       <div class="doc-row">
-        <Button
-          size="sm"
-          variant="primary"
-          disabled={count() >= heights.length}
-          onClick={() => setCount(count() + 1)}
-        >
+        <Button size="sm" variant="primary" onClick={add}>
           {t('Add card', '添加卡片')}
         </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          disabled={count() <= 1}
-          onClick={() => setCount(count() - 1)}
-        >
-          {t('Remove card', '移除卡片')}
-        </Button>
-        <StatusBadge label={t(`${count()} cards`, `共 ${count()} 张`)} tone="primary" />
+        <StatusBadge label={t(`${items().length} cards`, `共 ${items().length} 张`)} tone="primary" />
       </div>
       <Masonry
         columns={3}
-        gap={12}
-        items={Array.from({ length: count() }, (_, index) => (
-          <Card size="sm">
-            <div
-              style={{
-                height: `${heights[index % heights.length] ?? 100}px`,
-                display: 'grid',
-                'place-items': 'center',
-                background: 'var(--ew-fill)',
-                'border-radius': '6px',
-              }}
+        gutter={12}
+        items={items()}
+        onLayoutChange={layout =>
+          setItems(items().map(item => {
+            const match = layout.find(entry => entry.key === item.key)
+            return match ? { ...item, column: match.column } : item
+          }))
+        }
+        itemRender={({ data, key }) => (
+          <div class="doc-col">
+            {masonryCard(`${t('Card', '卡片')} ${Number(key) + 1}`, data ?? 100)}
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => setItems(items().filter(item => item.key !== key))}
             >
-              <Text type="secondary">{t('Card', '卡片')} {index + 1}</Text>
-            </div>
-          </Card>
-        ))}
+              {t('Remove', '移除')}
+            </Button>
+          </div>
+        )}
       />
       <div class="doc-note">
         {t(
-          'The layout reflows whenever items change, so adding or removing cards needs no extra API.',
-          'items 变化时瀑布流会重新排版，动态增删卡片不需要额外接口。',
+          'onLayoutChange writes every column back to the item, so later updates keep its position; skip it and the next reflow picks the shortest column again.',
+          'onLayoutChange 会把列号写回 item，后续更新即可保持位置；不写回则下次排版重新选择最短列。',
         )}
       </div>
+    </div>
+  )
+}
+
+function MasonrySemanticDemo() {
+  const t = useDocT()
+  const heights = [70, 100, 80, 120, 90, 110]
+
+  return (
+    <div class="doc-col">
+      <Masonry
+        columns={3}
+        gutter={12}
+        styles={{
+          root: { background: 'var(--ew-fill)', padding: '8px', 'border-radius': '10px' },
+          item: { background: 'var(--ew-card)', padding: '8px', 'border-radius': '8px' },
+        }}
+        items={heights.map((height, index) => ({
+          key: index,
+          children: (
+            <div style={{ height: `${height}px`, 'place-content': 'center', display: 'grid' }}>
+              <Text type="secondary">{`${t('Item', '子项')} ${index + 1}`}</Text>
+            </div>
+          ),
+        }))}
+      />
     </div>
   )
 }
@@ -1750,12 +1820,24 @@ const [active, setActive] = createSignal('overview')
   offsetTop={12}
 />`,
       },
+      {
+        title: { zh: 'Button 形态链接', en: 'Button-based links' },
+        desc: {
+          zh: 'linkAs="button" 复用 Button 的 link 变体，适合需要与按钮统一交互与主题皮肤的场景；默认仍是原生 a。',
+          en: 'linkAs="button" reuses the Button link variant when you want shared button interactions and theming; a plain <a> stays the default.',
+        },
+        demo: () => <AnchorButtonDemo />,
+        code: `import { Anchor } from 'ew-solid-ui'
+
+<Anchor items={items} linkAs="button" target={() => scrollBox} />`,
+      },
     ],
     props: [
       { name: 'items', type: 'AnchorItem[]', desc: { zh: '{ key, title, href, children? }', en: '{ key, title, href, children? }' } },
       { name: 'target', type: 'HTMLElement | (() => HTMLElement | undefined)', desc: { zh: '滚动容器，默认 window', en: 'Scroll container, defaults to window' } },
       { name: 'offsetTop', type: 'number', default: '0', desc: { zh: '高亮判定偏移', en: 'Offset for active detection' } },
       { name: 'onChange', type: '(activeKey: string) => void', desc: { zh: '高亮变化', en: 'Active key change' } },
+      { name: 'linkAs', type: "'a' | 'button'", default: "'a'", desc: { zh: '链接形态；button 复用 Button 的 link 变体', en: "Link render mode; 'button' reuses the Button link variant" } },
     ],
   },
   {
@@ -1763,59 +1845,145 @@ const [active, setActive] = createSignal('overview')
     group: 'layout',
     name: { zh: 'Masonry 瀑布流', en: 'Masonry' },
     desc: {
-      zh: 'CSS 多列瀑布流，卡片 break-inside 避免被拆开；窄屏自动降为单列。',
-      en: 'CSS multi-column masonry with break-inside protection; collapses to one column on narrow screens.',
+      zh: 'JS 计算列高 + 绝对定位的瀑布流，能力对齐 antd：最短列优先、固定列 / 固定高度、响应式列数与间距、itemRender 与 onLayoutChange。',
+      en: 'A masonry layout that measures items and positions them absolutely, aligned with antd: shortest-column placement, fixed column / height, responsive columns and gutters, itemRender and onLayoutChange.',
     },
     demo: () => <MasonryDemo />,
-    code: `import { Masonry } from 'ew-solid-ui'
+    code: `import { Card, Masonry } from 'ew-solid-ui'
+
+const heights = [120, 180, 90, 150, 110, 200, 130, 160, 100]
 
 <Masonry
-  columns={3}
-  gap={12}
-  items={cards.map(card => <Card>{card.content}</Card>)}
+  columns={{ xs: 1, sm: 2, md: 3 }}
+  gutter={12}
+  items={heights.map((height, index) => ({ key: index, data: height }))}
+  itemRender={({ data, index }) => (
+    <Card size="sm">Card {index + 1} · {data}px</Card>
+  )}
 />`,
     demos: [
       {
-        title: { zh: '列数与间距', en: 'Columns & gap' },
+        title: { zh: '响应式列数与间距', en: 'Responsive columns & gutter' },
         desc: {
-          zh: 'columns 控制列数，gap 同时作用于列间距与卡片间距；卡片高度不同才有错落感。',
-          en: 'columns sets the column count; gap applies to both column and item spacing.',
+          zh: 'columns 与 gutter 都支持断点对象，gutter 还支持 [水平, 垂直] 两值写法。',
+          en: 'Both columns and gutter accept breakpoint objects; gutter also accepts [horizontal, vertical].',
         },
-        demo: () => <MasonryColumnsDemo />,
-        code: `import { Card, Masonry } from 'ew-solid-ui'
+        demo: () => <MasonryResponsiveDemo />,
+        code: `import { Masonry } from 'ew-solid-ui'
 
-<Masonry columns={4} gap={10} items={cards.map(card => <Card>{card.content}</Card>)} />
+<Masonry
+  columns={{ xs: 1, sm: 2, md: 4 }}
+  gutter={{ xs: 8, md: 16 }}
+  items={items}
+  itemRender={renderCard}
+/>
 
-<Masonry columns={2} gap={16} items={cards.map(card => <Card>{card.content}</Card>)} />`,
+// 水平 16、垂直 12
+<Masonry columns={3} gutter={[16, 12]} items={items} itemRender={renderCard} />`,
       },
       {
-        title: { zh: '动态增删卡片', en: 'Add & remove cards' },
+        title: { zh: '动态更新与固定列', en: 'Dynamic update & fixed columns' },
         desc: {
-          zh: 'items 变化时瀑布流会重新排版，直接接信号即可做动态列表。',
-          en: 'The layout reflows whenever items change, so a signal-driven list just works.',
+          zh: 'items 变化会自动重排；把 onLayoutChange 的列号写回 item.column，后续增删即可保持位置。',
+          en: 'Items reflow automatically; write the column from onLayoutChange back to item.column to keep positions across later updates.',
         },
         demo: () => <MasonryDynamicDemo />,
-        code: `import { Button, Card, Masonry } from 'ew-solid-ui'
+        code: `import { Button, Masonry } from 'ew-solid-ui'
 
-const [count, setCount] = createSignal(4)
-
-<Button size="sm" variant="primary" onClick={() => setCount(count() + 1)}>
-  Add card
-</Button>
+const [items, setItems] = createSignal([
+  { key: 0, column: 0, data: 90 },
+  { key: 1, column: 1, data: 130 },
+])
 
 <Masonry
   columns={3}
-  gap={12}
-  items={Array.from({ length: count() }, (_, index) => (
-    <Card size="sm">Card {index + 1}</Card>
-  ))}
+  gutter={12}
+  items={items()}
+  itemRender={({ data, key }) => <Card size="sm">Card {Number(key) + 1}</Card>}
+  onLayoutChange={layout =>
+    setItems(prev =>
+      prev.map(item => {
+        const match = layout.find(entry => entry.key === item.key)
+        return match ? { ...item, column: match.column } : item
+      }),
+    )
+  }
+/>`,
+      },
+      {
+        title: { zh: '语义化样式', en: 'Semantic styles' },
+        desc: {
+          zh: 'classNames / styles 支持 root 与 item 两个语义节点，可传对象或基于 props 的函数。',
+          en: 'classNames / styles target the root and item nodes, as an object or a function of props.',
+        },
+        demo: () => <MasonrySemanticDemo />,
+        code: `import { Masonry } from 'ew-solid-ui'
+
+<Masonry
+  columns={3}
+  gutter={12}
+  classNames={{ root: 'my-masonry', item: 'my-masonry-item' }}
+  styles={{
+    root: { padding: 8, borderRadius: 10 },
+    item: { padding: 8, borderRadius: 8 },
+  }}
+  items={items}
+  itemRender={renderCard}
 />`,
       },
     ],
     props: [
-      { name: 'items', type: 'JSX.Element[]', desc: { zh: '卡片内容', en: 'Card contents' } },
-      { name: 'columns', type: 'number', default: '3', desc: { zh: '列数', en: 'Column count' } },
-      { name: 'gap', type: 'number', default: '12', desc: { zh: '列间距与卡片间距（px）', en: 'Column and item gap in px' } },
+      {
+        name: 'items',
+        type: 'MasonryItem<T>[] | JSX.Element[]',
+        desc: {
+          zh: '瀑布流项；每项支持 key / column / height / children / data，直接传 JSX 时按 children 处理',
+          en: 'Items with key / column / height / children / data; passing JSX directly is treated as children',
+        },
+      },
+      {
+        name: 'itemRender',
+        type: '(item & { index, column }) => JSX.Element',
+        desc: { zh: '自定义渲染，item.children 优先', en: 'Custom renderer; item.children takes priority' },
+      },
+      {
+        name: 'columns',
+        type: 'number | Partial<Record<Breakpoint, number>>',
+        default: '3',
+        desc: { zh: '列数，可传 xs ~ xxl 断点对象', en: 'Column count, or a responsive xs ~ xxl object' },
+      },
+      {
+        name: 'gutter',
+        type: 'Gap | [Gap, Gap]',
+        default: '0',
+        desc: { zh: '间距，支持固定值、断点对象、[水平, 垂直]', en: 'Gap as a number, breakpoint object, or [horizontal, vertical]' },
+      },
+      {
+        name: 'gap',
+        type: 'number',
+        desc: { zh: '旧版间距，等价于 gutter', en: 'Legacy alias of gutter' },
+      },
+      {
+        name: 'fresh',
+        type: 'boolean',
+        default: 'false',
+        desc: { zh: '持续监听子项尺寸变化并重新排版', en: 'Keep watching item sizes and reflow' },
+      },
+      {
+        name: 'onLayoutChange',
+        type: '(items: MasonryLayoutItem[]) => void',
+        desc: { zh: '列分配变化时回传每项的 key 与 column', en: 'Called with each item key and column when the layout changes' },
+      },
+      {
+        name: 'classNames / styles',
+        type: 'Record | (info) => Record',
+        desc: { zh: 'root / item 两个语义节点的 class 与样式', en: 'Classes and styles for the root and item nodes' },
+      },
+      {
+        name: 'class / style',
+        type: 'string / JSX.CSSProperties',
+        desc: { zh: '根元素的自定义 class 与样式', en: 'Custom class and style for the root element' },
+      },
     ],
   },
   {

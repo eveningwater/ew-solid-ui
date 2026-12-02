@@ -6,7 +6,7 @@ import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
 
 export interface LayoutProps {
-  /** 是否包含侧栏（横向排布） */
+  /** 是否包含侧栏（横向排布） / Whether a sider is present (horizontal arrangement) */
   hasSider?: boolean
   class?: string
   style?: JSX.CSSProperties
@@ -14,7 +14,7 @@ export interface LayoutProps {
 }
 
 export interface LayoutHeaderProps {
-  /** 头部高度，默认取 --ew-layout-header-height */
+  /** 头部高度，默认取 --ew-layout-header-height / Header height; defaults to --ew-layout-header-height */
   height?: string
   class?: string
   style?: JSX.CSSProperties
@@ -24,12 +24,12 @@ export interface LayoutHeaderProps {
 export interface LayoutSiderProps {
   width?: number | string
   collapsedWidth?: number
-  /** 受控折叠；不传时内部维护 */
+  /** 受控折叠；不传时内部维护 / Controlled collapsed state; managed internally when omitted */
   collapsed?: boolean
   collapsible?: boolean
   onCollapse?: (collapsed: boolean) => void
   theme?: 'light' | 'dark'
-  /** 低于该断点时自动折叠 */
+  /** 低于该断点时自动折叠 / Auto-collapse below this breakpoint */
   breakpoint?: 'sm' | 'md' | 'lg'
   class?: string
   style?: JSX.CSSProperties
@@ -52,7 +52,7 @@ const BREAKPOINTS = { sm: 639, md: 767, lg: 1023 }
 
 const toWidth = (value: number | string) => (isNumber(value) ? `${value}px` : value)
 
-/** 布局容器：纵向排列，hasSider 时与侧栏横向排列 */
+/** 布局容器：纵向排列，hasSider 时与侧栏横向排列 / Layout container: stacks vertically, or places the sider beside the content when hasSider is set */
 export function Layout(props: LayoutProps) {
   const [local] = splitProps(props, ['hasSider', 'class', 'style', 'children'])
   return (
@@ -77,7 +77,7 @@ export function LayoutHeader(props: LayoutHeaderProps) {
   )
 }
 
-/** 侧栏：受控/非受控折叠、可折叠按钮，以及 breakpoint 自动折叠 */
+/** 侧栏：受控/非受控折叠、可折叠按钮，以及 breakpoint 自动折叠 / Sider: controlled or uncontrolled collapse, a collapse trigger and breakpoint-based auto-collapse */
 export function LayoutSider(props: LayoutSiderProps) {
   const t = useLocale()
   const [local] = splitProps(props, [

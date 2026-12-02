@@ -1,6 +1,15 @@
-/* ===== InputOTP（验证码输入） ===== */
+/* ===== InputOTP（验证码输入） / One-time-code input ===== */
 
 .ew-otp {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-otp-bg: var(--ew-card);
+  --ew-otp-color: var(--ew-ink);
+  --ew-otp-border: var(--ew-line);
+  --ew-otp-radius: var(--ew-radius-md);
+  --ew-otp-font-size: var(--ew-font-size-lg);
+  --ew-otp-cell-width: 42px;
+  --ew-otp-cell-height: 48px;
+
   display: inline-flex;
   align-items: center;
   gap: var(--ew-space-2);
@@ -14,15 +23,15 @@
 
 .ew-otp__cell {
   box-sizing: border-box;
-  width: 42px;
-  height: 48px;
+  width: var(--ew-otp-cell-width);
+  height: var(--ew-otp-cell-height);
   padding: 0;
-  border: 1px solid var(--ew-line);
-  border-radius: var(--ew-radius-md);
-  background: var(--ew-card);
-  color: var(--ew-ink);
+  border: 1px solid var(--ew-otp-border);
+  border-radius: var(--ew-otp-radius);
+  background: var(--ew-otp-bg);
+  color: var(--ew-otp-color);
   font-family: inherit;
-  font-size: var(--ew-font-size-lg);
+  font-size: var(--ew-otp-font-size);
   font-weight: var(--ew-font-weight-medium);
   text-align: center;
   caret-color: var(--ew-accent);

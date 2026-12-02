@@ -10,7 +10,7 @@ export interface DropdownItem {
   icon?: JSX.Element
   disabled?: boolean
   danger?: boolean
-  /** 渲染为分割线（此时忽略其它字段） */
+  /** 渲染为分割线（此时忽略其它字段） / Render as a divider (all other fields are ignored) */
   divider?: boolean
 }
 
@@ -24,7 +24,7 @@ export interface DropdownProps {
   children: JSX.Element
 }
 
-/** 下拉菜单：Popover 承载浮层与定位，菜单项为 role=menuitem */
+/** 下拉菜单：Popover 承载浮层与定位，菜单项为 role=menuitem / Dropdown menu: Popover hosts the layer and positioning, and items use role=menuitem */
 export function Dropdown(props: DropdownProps) {
   const [local] = splitProps(props, [
     'items',

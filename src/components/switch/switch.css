@@ -1,17 +1,29 @@
 /* ===== Switch ===== */
 
 .ew-switch {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-switch-color: var(--ew-ink);
+  --ew-switch-font-size: var(--ew-font-size);
+  --ew-switch-text-color: var(--ew-muted);
+  --ew-switch-text-font-size: var(--ew-font-size-sm);
+  --ew-switch-track-bg: var(--ew-line-strong);
+  --ew-switch-track-height: 22px;
+  --ew-switch-track-radius: var(--ew-radius-full);
+  --ew-switch-track-padding: 2px;
+  --ew-switch-thumb-bg: var(--ew-card);
+  --ew-switch-thumb-size: 18px;
+
   display: inline-flex;
   align-items: center;
   gap: var(--ew-space-2);
   font-family: inherit;
-  font-size: var(--ew-font-size);
-  color: var(--ew-ink);
+  font-size: var(--ew-switch-font-size);
+  color: var(--ew-switch-color);
 }
 
 .ew-switch__text {
-  color: var(--ew-muted);
-  font-size: var(--ew-font-size-sm);
+  color: var(--ew-switch-text-color);
+  font-size: var(--ew-switch-text-font-size);
 }
 
 .ew-switch__track {
@@ -19,11 +31,11 @@
   display: inline-flex;
   align-items: center;
   width: 40px;
-  height: 22px;
-  padding: 2px;
+  height: var(--ew-switch-track-height);
+  padding: var(--ew-switch-track-padding);
   border: 0;
-  border-radius: 999px;
-  background: var(--ew-line-strong);
+  border-radius: var(--ew-switch-track-radius);
+  background: var(--ew-switch-track-bg);
   cursor: pointer;
   transition: background 0.2s ease;
 }
@@ -51,10 +63,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 18px;
-  height: 18px;
+  width: var(--ew-switch-thumb-size);
+  height: var(--ew-switch-thumb-size);
   border-radius: 50%;
-  background: var(--ew-card);
+  background: var(--ew-switch-thumb-bg);
   box-shadow: var(--ew-shadow-sm);
   transition: transform 0.2s ease;
 }
@@ -70,19 +82,4 @@
 
 .ew-switch--sm.ew-switch--checked .ew-switch__thumb {
   transform: translateX(14px);
-}
-
-.ew-switch__spinner {
-  width: 10px;
-  height: 10px;
-  border: 1.5px solid var(--ew-line-strong);
-  border-top-color: var(--ew-accent);
-  border-radius: 50%;
-  animation: ew-switch-spin 0.7s linear infinite;
-}
-
-@keyframes ew-switch-spin {
-  to {
-    transform: rotate(360deg);
-  }
 }

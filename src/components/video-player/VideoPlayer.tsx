@@ -14,10 +14,12 @@ export interface VideoPlayerProps {
   volume?: number
   fitMode?: 'cover' | 'contain'
   qualities?: PlayerQuality[]
-  /** 业务扩展按钮，变化时增量同步而不重建播放器 */
+  /** 业务扩展按钮，变化时增量同步而不重建播放器 / Business extension buttons; changes are synced incrementally without recreating the player */
   customControls?: PlayerControl[]
   protected?: boolean
   fetchAsBlob?: boolean
+  /** fetchAsBlob 时的 Blob MIME 类型，默认 video/mp4 / Blob MIME type used with fetchAsBlob, defaults to video/mp4 */
+  blobVideoType?: string
   seekStep?: number
   seekStepLarge?: number
   theme?: string
@@ -32,8 +34,11 @@ export interface VideoPlayerProps {
 
 /**
  * 视频播放器：宿主容器 + ew-video-player-pro 实例。
+ * Video player: a host container plus an ew-video-player-pro instance.
  * 厂商没有选项 setter，除 customControls 外的配置变化都销毁重建；
+ * The vendor exposes no option setters, so any config change other than customControls destroys and recreates the player.
  * HLS 分包由厂商按需动态加载，不进入首屏包体。
+ * HLS chunks are loaded on demand by the vendor and stay out of the initial bundle.
  */
 export function VideoPlayer(props: VideoPlayerProps) {
   const [local] = splitProps(props, [
@@ -46,6 +51,7 @@ export function VideoPlayer(props: VideoPlayerProps) {
     'customControls',
     'protected',
     'fetchAsBlob',
+    'blobVideoType',
     'seekStep',
     'seekStepLarge',
     'theme',
@@ -72,6 +78,7 @@ export function VideoPlayer(props: VideoPlayerProps) {
       local.qualities ?? null,
       local.protected ?? false,
       local.fetchAsBlob ?? false,
+      local.blobVideoType ?? 'video/mp4',
       local.seekStep ?? 5,
       local.seekStepLarge ?? 15,
       local.theme ?? 'blue',
@@ -109,13 +116,14 @@ export function VideoPlayer(props: VideoPlayerProps) {
     const instance = createPlayer(hostEl, {
       src: local.src,
       autoplay: local.autoplay,
-      // 显式兜底，避免厂商把 undefined 写进 video.volume
+      // 显式兜底，避免厂商把 undefined 写进 video.volume / Explicit fallback so the vendor never writes undefined into video.volume
       volume: local.volume ?? 0.7,
       fitMode: local.fitMode,
       qualities: local.qualities,
       customControls: [...controls.values()],
       protected: local.protected,
       fetchAsBlob: local.fetchAsBlob,
+      blobVideoType: local.blobVideoType,
       seekStep: local.seekStep,
       seekStepLarge: local.seekStepLarge,
       theme: local.theme,
@@ -135,7 +143,7 @@ export function VideoPlayer(props: VideoPlayerProps) {
     player = undefined
   }
 
-  /** customControls 增删改走厂商实例方法，避免重建打断播放 */
+  /** customControls 增删改走厂商实例方法，避免重建打断播放 / Adds, updates and removals of customControls go through the vendor instance methods so playback is not interrupted by a rebuild */
   const syncControls = (nextList: PlayerControl[]) => {
     const next = new Map(nextList.map(control => [control.id, control]))
     for (const id of [...controls.keys()]) {

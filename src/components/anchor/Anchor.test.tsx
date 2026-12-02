@@ -38,6 +38,25 @@ describe('Anchor', () => {
     scrollTo.mockRestore()
   })
 
+  it('linkAs="button" 时改用 Button 的 link 变体，仍可直接跳转', () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    const { getByRole } = render(() => (
+      <>
+        <div id="intro">介绍区块</div>
+        <Anchor items={items} linkAs="button" />
+      </>
+    ))
+
+    const link = getByRole('link', { name: '介绍' })
+    expect(link.getAttribute('href')).toBe('#intro')
+    expect(link.className).toContain('ew-anchor__link--button')
+
+    fireEvent.click(link)
+    expect(scrollTo).toHaveBeenCalledTimes(1)
+
+    scrollTo.mockRestore()
+  })
+
   it('页面上没有对应区块时不触发滚动与 onChange', () => {
     const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
     const onChange = vi.fn()

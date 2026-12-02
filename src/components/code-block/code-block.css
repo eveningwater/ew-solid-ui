@@ -1,13 +1,21 @@
 /* ===== CodeBlock（highlight.js） ===== */
 
 .ew-code-block {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-code-block-bg: var(--ew-fill);
+  --ew-code-block-border: var(--ew-line);
+  --ew-code-block-radius: var(--ew-radius-md);
+  --ew-code-block-padding-x: 14px; /* 代码区横向内边距 / Inline padding of the code area */
+  --ew-code-block-font-size: var(--ew-font-size-sm);
+  --ew-code-block-color: var(--ew-ink);
+
   display: flex;
   flex-direction: column;
   min-width: 0;
   overflow: hidden;
-  border: 1px solid var(--ew-line);
-  border-radius: var(--ew-radius-md);
-  background: var(--ew-fill);
+  border: 1px solid var(--ew-code-block-border);
+  border-radius: var(--ew-code-block-radius);
+  background: var(--ew-code-block-bg);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
 }
 
@@ -24,7 +32,7 @@
 .ew-code-block__title {
   color: var(--ew-muted);
   font-family: inherit;
-  font-size: 11px;
+  font-size: var(--ew-font-size-2xs);
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -33,17 +41,17 @@
 .ew-code-block__copy.ewcp-button {
   height: 24px;
   padding: 0 8px;
-  font-size: 12px;
+  font-size: var(--ew-font-size-xs);
 }
 
 .ew-code-block__body {
   margin: 0;
-  padding: 12px 14px;
+  padding: 12px var(--ew-code-block-padding-x);
   overflow-x: auto;
   background: transparent;
-  color: var(--ew-ink);
+  color: var(--ew-code-block-color);
   font-family: inherit;
-  font-size: 13px;
+  font-size: var(--ew-code-block-font-size);
   line-height: 1.65;
   tab-size: 2;
 }
@@ -58,7 +66,7 @@
   overflow-wrap: anywhere;
 }
 
-/* ---------- 折叠 ---------- */
+/* ---------- 折叠 / Folding ---------- */
 
 .ew-code-block__fold-area {
   position: relative;
@@ -67,6 +75,7 @@
 
 .ew-code-block__scroll {
   overflow: hidden;
+  transition: max-height var(--ew-duration-base) var(--ew-ease);
 }
 
 .ew-code-block__fade {
@@ -77,6 +86,18 @@
   height: 56px;
   background: linear-gradient(to bottom, transparent, var(--ew-fill) 82%);
   pointer-events: none;
+  transition: opacity var(--ew-duration-fast) var(--ew-ease);
+}
+
+.ew-code-block__fade.is-hidden {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ew-code-block__scroll,
+  .ew-code-block__fade {
+    transition: none;
+  }
 }
 
 .ew-code-block__fold {
@@ -90,14 +111,14 @@
 .ew-code-block__fold .ewcp-button {
   height: 24px;
   padding: 0 10px;
-  font-size: 12px;
+  font-size: var(--ew-font-size-xs);
 }
 
 .ew-code-block__code {
   font-family: inherit;
 }
 
-/* ---------- highlight.js 令牌映射 ---------- */
+/* ---------- highlight.js 令牌映射 / highlight.js token mapping ---------- */
 
 .ew-code-block .hljs-comment,
 .ew-code-block .hljs-quote {

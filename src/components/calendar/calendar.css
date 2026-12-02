@@ -1,15 +1,24 @@
-/* ===== Calendar（日历） ===== */
+/* ===== Calendar（日历 / Calendar） ===== */
 
 .ew-calendar {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-calendar-width: 320px;
+  --ew-calendar-padding: var(--ew-space-3);
+  --ew-calendar-border: var(--ew-line);
+  --ew-calendar-radius: var(--ew-radius-lg);
+  --ew-calendar-bg: var(--ew-card);
+  --ew-calendar-color: var(--ew-ink);
+  --ew-calendar-font-size: var(--ew-font-size);
+
   box-sizing: border-box;
-  width: 320px;
-  padding: var(--ew-space-3);
-  border: 1px solid var(--ew-line);
-  border-radius: var(--ew-radius-lg);
-  background: var(--ew-card);
+  width: var(--ew-calendar-width);
+  padding: var(--ew-calendar-padding);
+  border: 1px solid var(--ew-calendar-border);
+  border-radius: var(--ew-calendar-radius);
+  background: var(--ew-calendar-bg);
   font-family: inherit;
-  font-size: var(--ew-font-size);
-  color: var(--ew-ink);
+  font-size: var(--ew-calendar-font-size);
+  color: var(--ew-calendar-color);
 }
 
 .ew-calendar--fullscreen {

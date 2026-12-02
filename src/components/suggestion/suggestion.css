@@ -1,6 +1,12 @@
-/* ===== Suggestion（快捷回复建议） ===== */
+/* ===== Suggestion（快捷回复建议） / Suggestion (quick replies) ===== */
 
 .ew-suggestion {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-suggestion-border: var(--ew-line);
+  --ew-suggestion-radius: var(--ew-radius-full);
+  --ew-suggestion-color: var(--ew-accent-strong);
+  --ew-suggestion-font-size: var(--ew-font-size-xs);
+
   display: flex;
   gap: var(--ew-space-1);
   overflow-x: auto;
@@ -15,10 +21,10 @@
 
 .ew-suggestion__item {
   flex-shrink: 0;
-  border-color: var(--ew-line);
-  border-radius: var(--ew-radius-full);
-  color: var(--ew-accent-strong);
-  font-size: var(--ew-font-size-xs);
+  border-color: var(--ew-suggestion-border);
+  border-radius: var(--ew-suggestion-radius);
+  color: var(--ew-suggestion-color);
+  font-size: var(--ew-suggestion-font-size);
 }
 
 .ew-suggestion__item:hover {

@@ -8,11 +8,11 @@ export type FlexJustify = 'start' | 'center' | 'end' | 'between' | 'around' | 'e
 export interface FlexProps {
   vertical?: boolean
   wrap?: boolean
-  /** 间距：数字按 px 处理 */
+  /** 间距：数字按 px 处理 / Gap: numbers are treated as px */
   gap?: number | string
   align?: FlexAlign
   justify?: FlexJustify
-  /** 自身 flex 简写，用于占满剩余空间 */
+  /** 自身 flex 简写，用于占满剩余空间 / Own flex shorthand, used to fill the remaining space */
   flex?: number | string
   inline?: boolean
   class?: string
@@ -36,7 +36,7 @@ const JUSTIFY: Record<FlexJustify, string> = {
   evenly: 'space-evenly',
 }
 
-/** 弹性布局：vertical / wrap / gap / align / justify / flex 的薄封装 */
+/** 弹性布局：vertical / wrap / gap / align / justify / flex 的薄封装 / Flexbox layout: a thin wrapper over vertical / wrap / gap / align / justify / flex */
 export function Flex(props: FlexProps) {
   const [local] = splitProps(props, [
     'vertical',

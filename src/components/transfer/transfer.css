@@ -1,12 +1,26 @@
 /* ===== Transfer ===== */
 
 .ew-transfer {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-transfer-color: var(--ew-ink);
+  --ew-transfer-font-size: var(--ew-font-size);
+  --ew-transfer-border: var(--ew-line);
+  --ew-transfer-bg: var(--ew-card);
+  --ew-transfer-radius: var(--ew-radius-md);
+  --ew-transfer-header-bg: var(--ew-fill);
+  --ew-transfer-header-padding: 8px 12px;
+  --ew-transfer-search-padding: 8px 12px 0;
+  --ew-transfer-item-radius: var(--ew-radius-sm);
+  --ew-transfer-item-padding: 6px 8px;
+  --ew-transfer-count-color: var(--ew-muted);
+  --ew-transfer-description-color: var(--ew-muted);
+
   display: flex;
   align-items: stretch;
   gap: var(--ew-space-3);
   font-family: inherit;
-  font-size: var(--ew-font-size);
-  color: var(--ew-ink);
+  font-size: var(--ew-transfer-font-size);
+  color: var(--ew-transfer-color);
 }
 
 .ew-transfer__panel {
@@ -14,9 +28,9 @@
   flex: 1;
   flex-direction: column;
   min-width: 0;
-  border: 1px solid var(--ew-line);
-  border-radius: var(--ew-radius-md);
-  background: var(--ew-card);
+  border: 1px solid var(--ew-transfer-border);
+  border-radius: var(--ew-transfer-radius);
+  background: var(--ew-transfer-bg);
   overflow: hidden;
 }
 
@@ -24,9 +38,9 @@
   display: flex;
   align-items: center;
   gap: var(--ew-space-2);
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--ew-line);
-  background: var(--ew-fill);
+  padding: var(--ew-transfer-header-padding);
+  border-bottom: 1px solid var(--ew-transfer-border);
+  background: var(--ew-transfer-header-bg);
 }
 
 .ew-transfer__title {
@@ -36,13 +50,13 @@
 }
 
 .ew-transfer__count {
-  color: var(--ew-muted);
+  color: var(--ew-transfer-count-color);
   font-size: var(--ew-font-size-xs);
   font-variant-numeric: tabular-nums;
 }
 
 .ew-transfer__search {
-  padding: 8px 12px 0;
+  padding: var(--ew-transfer-search-padding);
 }
 
 .ew-transfer__list {
@@ -58,8 +72,8 @@
   display: flex;
   align-items: flex-start;
   gap: var(--ew-space-2);
-  padding: 6px 8px;
-  border-radius: var(--ew-radius-sm);
+  padding: var(--ew-transfer-item-padding);
+  border-radius: var(--ew-transfer-item-radius);
   cursor: pointer;
 }
 
@@ -81,7 +95,7 @@
 }
 
 .ew-transfer__desc {
-  color: var(--ew-muted);
+  color: var(--ew-transfer-description-color);
   font-size: var(--ew-font-size-xs);
 }
 

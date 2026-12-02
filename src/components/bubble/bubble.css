@@ -1,13 +1,20 @@
-/* ===== Bubble（对话气泡） ===== */
+/* ===== Bubble（对话气泡 / Chat bubble） ===== */
 
 .ew-bubble {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-bubble-font-size: var(--ew-font-size);
+  --ew-bubble-color: var(--ew-ink);
+  --ew-bubble-content-padding-x: 14px;
+  --ew-bubble-content-radius: var(--ew-radius-lg) var(--ew-radius-lg) var(--ew-radius-lg)
+    var(--ew-radius-sm);
+
   display: flex;
   align-items: flex-start;
   gap: var(--ew-space-2);
   font-family: inherit;
-  font-size: var(--ew-font-size);
+  font-size: var(--ew-bubble-font-size);
   line-height: var(--ew-line-height);
-  color: var(--ew-ink);
+  color: var(--ew-bubble-color);
 }
 
 .ew-bubble--end {
@@ -38,15 +45,15 @@
 }
 
 .ew-bubble__content {
-  padding: 10px 14px;
-  border-radius: var(--ew-radius-lg) var(--ew-radius-lg) var(--ew-radius-lg) var(--ew-radius-sm);
+  padding: 10px var(--ew-bubble-content-padding-x);
+  border-radius: var(--ew-bubble-content-radius);
   background: var(--ew-chat-bubble-bg, var(--ew-card));
   color: var(--ew-chat-bubble-text, var(--ew-ink));
   white-space: pre-wrap;
   word-break: break-word;
 }
 
-/* JSX 内容按普通文档流排版，不保留源码缩进 */
+/* JSX 内容按普通文档流排版，不保留源码缩进 / JSX content follows normal document flow and keeps no source indentation */
 .ew-bubble__content--rich {
   white-space: normal;
 }
@@ -80,53 +87,16 @@
   border-radius: var(--ew-radius-lg);
 }
 
-/* ---------- 生成中 ---------- */
+/* ---------- 生成中 / Generating ---------- */
 
+/* 三点动画由 Spin 的 dots 变体提供 / The three-dot animation comes from the Spin dots variant */
 .ew-bubble__loading {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
   min-height: 22px;
 }
 
-.ew-bubble__dot {
-  width: 6px;
-  height: 6px;
-  border-radius: var(--ew-radius-full);
-  background: currentColor;
-  opacity: 0.35;
-  animation: ew-bubble-bounce 1s infinite ease-in-out;
-}
-
-.ew-bubble__dot:nth-child(2) {
-  animation-delay: 0.15s;
-}
-
-.ew-bubble__dot:nth-child(3) {
-  animation-delay: 0.3s;
-}
-
-@keyframes ew-bubble-bounce {
-  0%,
-  80%,
-  100% {
-    opacity: 0.35;
-    transform: translateY(0);
-  }
-  40% {
-    opacity: 1;
-    transform: translateY(-3px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ew-bubble__dot {
-    animation: none;
-    opacity: 0.6;
-  }
-}
-
-/* ---------- 底部操作 ---------- */
+/* ---------- 底部操作 / Footer actions ---------- */
 
 .ew-bubble__footer {
   display: flex;

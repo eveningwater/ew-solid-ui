@@ -3,19 +3,19 @@ import { Skeleton } from '../skeleton'
 import { cn } from '../../utils/cn'
 
 export interface CardProps {
-  /** 头部标题 */
+  /** 头部标题 / Header title */
   title?: JSX.Element | string
-  /** 头部右侧操作区 */
+  /** 头部右侧操作区 / Action area on the right side of the header */
   extra?: JSX.Element
-  /** 顶部封面（图片等） */
+  /** 顶部封面（图片等） / Top cover (image, etc.) */
   cover?: JSX.Element
-  /** 底部操作区 */
+  /** 底部操作区 / Footer action area */
   actions?: JSX.Element
-  /** 悬停时提升阴影 */
+  /** 悬停时提升阴影 / Raise the shadow on hover */
   hoverable?: boolean
-  /** 是否显示边框，默认 true */
+  /** 是否显示边框，默认 true / Whether to show the border, defaults to true */
   bordered?: boolean
-  /** 内容区骨架屏 */
+  /** 内容区骨架屏 / Skeleton placeholder in the body */
   loading?: boolean
   size?: 'sm' | 'md'
   bodyClass?: string
@@ -23,7 +23,7 @@ export interface CardProps {
   children?: JSX.Element
 }
 
-/** 通用卡片容器：标题区 / 封面 / 内容 / 操作区，样式全部走 --ew-* 令牌 */
+/** 通用卡片容器：标题区 / 封面 / 内容 / 操作区，样式全部走 --ew-* 令牌 / Generic card container with header, cover, body and actions; all styles go through --ew-* tokens */
 export function Card(props: CardProps) {
   const [local] = splitProps(props, [
     'title',

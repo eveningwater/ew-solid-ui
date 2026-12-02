@@ -1,9 +1,26 @@
 /* ===== Upload ===== */
 
 .ew-upload {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-upload-color: var(--ew-ink);
+  --ew-upload-font-size: var(--ew-font-size);
+  --ew-upload-dragger-bg: var(--ew-fill);
+  --ew-upload-dragger-border: var(--ew-line-strong);
+  --ew-upload-dragger-color: var(--ew-muted);
+  --ew-upload-dragger-radius: var(--ew-radius-md);
+  --ew-upload-dragger-padding: var(--ew-space-5) var(--ew-space-4);
+  --ew-upload-drag-text-color: var(--ew-ink-soft);
+  --ew-upload-hint-color: var(--ew-muted);
+  --ew-upload-hint-font-size: var(--ew-font-size-xs);
+  --ew-upload-item-bg: var(--ew-card);
+  --ew-upload-item-border: var(--ew-line);
+  --ew-upload-item-radius: var(--ew-radius-sm);
+  --ew-upload-item-padding: 8px 10px;
+  --ew-upload-status-color: var(--ew-muted);
+
   font-family: inherit;
-  font-size: var(--ew-font-size);
-  color: var(--ew-ink);
+  font-size: var(--ew-upload-font-size);
+  color: var(--ew-upload-color);
 }
 
 .ew-upload__input {
@@ -24,11 +41,11 @@
   align-items: center;
   justify-content: center;
   gap: var(--ew-space-1);
-  padding: var(--ew-space-5) var(--ew-space-4);
-  border: 1px dashed var(--ew-line-strong);
-  border-radius: var(--ew-radius-md);
-  background: var(--ew-fill);
-  color: var(--ew-muted);
+  padding: var(--ew-upload-dragger-padding);
+  border: 1px dashed var(--ew-upload-dragger-border);
+  border-radius: var(--ew-upload-dragger-radius);
+  background: var(--ew-upload-dragger-bg);
+  color: var(--ew-upload-dragger-color);
   text-align: center;
   cursor: pointer;
   transition:
@@ -48,12 +65,12 @@
 }
 
 .ew-upload__drag-text {
-  color: var(--ew-ink-soft);
+  color: var(--ew-upload-drag-text-color);
 }
 
 .ew-upload__hint {
-  color: var(--ew-muted);
-  font-size: var(--ew-font-size-xs);
+  color: var(--ew-upload-hint-color);
+  font-size: var(--ew-upload-hint-font-size);
 }
 
 .ew-upload__list {
@@ -66,10 +83,10 @@
 }
 
 .ew-upload__item {
-  padding: 8px 10px;
-  border: 1px solid var(--ew-line);
-  border-radius: var(--ew-radius-sm);
-  background: var(--ew-card);
+  padding: var(--ew-upload-item-padding);
+  border: 1px solid var(--ew-upload-item-border);
+  border-radius: var(--ew-upload-item-radius);
+  background: var(--ew-upload-item-bg);
 }
 
 .ew-upload__item-main {
@@ -88,7 +105,7 @@
 
 .ew-upload__status {
   flex-shrink: 0;
-  color: var(--ew-muted);
+  color: var(--ew-upload-status-color);
   font-size: var(--ew-font-size-xs);
 }
 

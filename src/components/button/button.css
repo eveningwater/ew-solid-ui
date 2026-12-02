@@ -1,6 +1,6 @@
-/* ===== Button（包装 @ew-color-picker/button） ===== */
+/* ===== Button（包装 @ew-color-picker/button / wraps @ew-color-picker/button） ===== */
 
-/* 宿主节点不参与布局，按钮直接成为父容器的子元素 */
+/* 宿主节点不参与布局，按钮直接成为父容器的子元素 / The host node does not participate in layout, so the button becomes a direct child of the parent container */
 .ew-btn-host {
   display: contents;
 }
@@ -11,12 +11,43 @@
   gap: 6px;
 }
 
+/* ---------- plain 变体：直出原生元素，只保留基础交互底座 / plain variant: renders the native element and keeps only the interaction base ---------- */
+
+/* 只清掉原生外观与排版，几何与配色交给使用方的组件类（在各自 css 里覆盖） / Only the native appearance and typography are reset; geometry and colors are left to the consumer's component class (overridden in its own css) */
+.ew-btn-plain {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.ew-btn-plain:disabled {
+  cursor: not-allowed;
+}
+
+.ew-btn-plain:focus-visible {
+  outline: 2px solid var(--ew-accent);
+  outline-offset: 2px;
+}
+
 .ewcp-button {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
   --btn-radius: var(--ew-radius-sm);
-  height: var(--ew-control-md);
-  padding: 0 14px;
-  border-color: var(--ew-line);
-  font-size: var(--ew-font-size);
+  --ew-button-height: var(--ew-control-md);
+  --ew-button-padding-x: 14px;
+  --ew-button-border: var(--ew-line);
+  --ew-button-font-size: var(--ew-font-size);
+
+  height: var(--ew-button-height);
+  padding: 0 var(--ew-button-padding-x);
+  border-color: var(--ew-button-border);
+  font-size: var(--ew-button-font-size);
 }
 
 .ewcp-button:focus-visible {
@@ -34,7 +65,7 @@
   padding: 0 19px;
 }
 
-/* ---------- text 变体：无边框无背景，用于列表项与内联触发器 ---------- */
+/* ---------- text 变体：无边框无背景，用于列表项与内联触发器 / text variant: no border or background, used for list rows and inline triggers ---------- */
 
 .ewcp-button--text {
   height: auto;
@@ -50,7 +81,7 @@
   color: var(--ew-accent-strong);
 }
 
-/* ---------- 各变体的文字色（vendor 基类不带颜色，避免覆盖变体） ---------- */
+/* ---------- 各变体的文字色（vendor 基类不带颜色，避免覆盖变体） / Text colors per variant (the vendor base class sets no color, so it does not override variants) ---------- */
 
 .ewcp-button--default {
   color: var(--ew-ink-soft);
@@ -93,15 +124,57 @@
   color: var(--ew-accent-strong);
 }
 
+/* ---------- link 变体：纯文字链接，不占按钮尺寸 / link variant: a plain text link that takes no button size ---------- */
+
 .ewcp-button--link {
+  position: relative;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--ew-accent-strong);
+  text-decoration: none;
+}
+
+/* 悬浮时从左往右展开的渐变下划线，比 text-decoration 更细腻且不影响布局。
+   A gradient underline expanding from left to right on hover; subtler than
+   text-decoration and has no layout impact.
+   行内文本链接（Typography.Link）保留原生下划线，这里排除，避免出现双下划线。
+   Inline text links (Typography.Link) keep their native underline and are excluded
+   here to avoid a double underline. */
+.ewcp-button--link:not(.ew-typography--link)::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: -2px;
+  left: 0;
+  height: 2px;
+  border-radius: var(--ew-radius-full);
+  background: linear-gradient(90deg, var(--ew-accent), var(--ew-accent-strong));
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.22s ease;
+  pointer-events: none;
 }
 
 .ewcp-button--link:hover {
+  background: transparent;
   color: var(--ew-accent);
+  text-decoration: none;
 }
 
-/* 禁用态统一用透明度，保留变体色 */
+.ewcp-button--link:not(.ew-typography--link):hover::after,
+.ewcp-button--link:not(.ew-typography--link):focus-visible::after {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ewcp-button--link:not(.ew-typography--link)::after {
+    transition: none;
+  }
+}
+
+/* 禁用态统一用透明度，保留变体色 / Disabled state relies on opacity so the variant color is preserved */
 .ewcp-button:disabled,
 .ewcp-button--disabled {
   border-color: var(--ew-line);

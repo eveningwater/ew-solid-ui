@@ -1,6 +1,17 @@
-/* ===== Toasts（包装 ew-message） ===== */
+/* ===== Toasts（包装 ew-message） / Toasts (wraps ew-message) ===== */
 
 .ew-toaster {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-toaster-radius: var(--ew-radius-full);
+  --ew-toaster-padding: 9px 16px;
+  --ew-toaster-font-size: var(--ew-font-size-sm);
+  --ew-toaster-min-width: 0;
+  --ew-toaster-max-width: min(92vw, 520px);
+  --ew-toaster-offset: 16px;
+  --ew-toaster-horizontal-offset: 16px;
+  --ew-toaster-icon-size: 14px;
+  --ew-toaster-shadow: var(--ew-shadow-md);
+
   position: fixed;
   inset: 0;
   z-index: var(--ew-z-toast);
@@ -8,18 +19,18 @@
 }
 
 .ew-toaster .ew-message {
-  --ew-message-min-width: 0;
-  --ew-message-padding: 9px 16px;
-  --ew-message-radius: var(--ew-radius-full);
-  --ew-message-font-size: 13px;
+  --ew-message-min-width: var(--ew-toaster-min-width);
+  --ew-message-padding: var(--ew-toaster-padding);
+  --ew-message-radius: var(--ew-toaster-radius);
+  --ew-message-font-size: var(--ew-toaster-font-size);
   --ew-message-z-index: var(--ew-z-toast);
-  --ew-message-offset: 16px;
-  --ew-message-horizontal-offset: 16px;
-  --ew-message-icon-size: 14px;
-  max-width: min(92vw, 520px);
+  --ew-message-offset: var(--ew-toaster-offset);
+  --ew-message-horizontal-offset: var(--ew-toaster-horizontal-offset);
+  --ew-message-icon-size: var(--ew-toaster-icon-size);
+  max-width: var(--ew-toaster-max-width);
   border: none;
   font-family: inherit;
-  box-shadow: var(--ew-shadow-md);
+  box-shadow: var(--ew-toaster-shadow);
   pointer-events: auto;
   cursor: pointer;
 }
@@ -38,7 +49,7 @@
   margin-right: 6px;
 }
 
-/* ---------- 类型色 ---------- */
+/* ---------- 类型色 / Type colors ---------- */
 
 .ew-toaster .ew-message-info,
 .ew-toaster .ew-message-loading {

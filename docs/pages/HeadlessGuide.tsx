@@ -2,7 +2,15 @@ import { CodeBlock } from 'ew-solid-ui'
 import type { Lang } from '../types'
 
 const IMPORT_CODE = `// headless 层的入口，零样式、零 DOM 结构
-import { useCopy, useDismiss, useModal, useSelect, useDatePicker, createChat } from 'ew-solid-ui/headless'`
+import {
+  useCopy,
+  useDismiss,
+  useModal,
+  useSelect,
+  useDatePicker,
+  useStorage,
+  createChat,
+} from 'ew-solid-ui/headless'`
 
 const COPY_CODE = `import { toast } from 'ew-solid-ui'
 import { useCopy } from 'ew-solid-ui/headless'
@@ -17,6 +25,24 @@ function CopyButton(props: { text: string }) {
     <button type="button" onClick={() => void copy(props.text)}>
       {copied() ? 'Copied' : 'Copy'}
     </button>
+  )
+}`
+
+const STORAGE_CODE = `import { useStorage, StoreType } from 'ew-solid-ui/headless'
+
+function ThemeSwitch() {
+  const { value, setValue, remove } = useStorage('demo-theme', 'light', {
+    storage: StoreType.LOCAL,   // 也可以切到 sessionStorage
+  })
+
+  return (
+    <div>
+      <span>{value()}</span>
+      <button type="button" onClick={() => setValue(prev => (prev === 'light' ? 'dark' : 'light'))}>
+        Toggle
+      </button>
+      <button type="button" onClick={remove}>Reset</button>
+    </div>
   )
 }`
 
@@ -62,6 +88,81 @@ const COPY_RETURN: Array<{ name: string; type: string; desc: Desc }> = [
       zh: '复制文本；失败（权限被拒、空字符串）返回 false',
       en: 'Copy text; resolves false on failure (permission denied, empty string)',
     },
+  },
+]
+
+const STORAGE_OPTIONS: Array<{ name: string; type: string; default?: string; desc: Desc }> = [
+  {
+    name: 'storage',
+    type: 'StoreType',
+    default: 'localStorage',
+    desc: { zh: '存储区域，可切到 sessionStorage', en: 'Storage area; switch to sessionStorage when needed' },
+  },
+  {
+    name: 'parse',
+    type: `'json' | 'auto'`,
+    default: 'json',
+    desc: {
+      zh: 'auto 只在字符串以 {、[、" 开头时按 JSON 解析，兼容历史裸字符串',
+      en: 'auto only parses JSON when the string starts with {, [ or "; keeps legacy bare strings',
+    },
+  },
+  {
+    name: 'version / migrate',
+    type: 'number / (oldValue, oldVersion) => T',
+    desc: { zh: '数据结构升级：版本不匹配时走迁移函数', en: 'Data migration: run migrate when the stored version differs' },
+  },
+  {
+    name: 'serializer / deserializer',
+    type: '(value: T) => string / (raw: string) => T',
+    desc: { zh: '自定义序列化，可支持 Date、Map、Set 等类型', en: 'Custom (de)serialization for Date, Map, Set and more' },
+  },
+  {
+    name: 'equals',
+    type: '(a: T, b: T) => boolean',
+    desc: { zh: '相等判断，相等时跳过写入与通知', en: 'Equality check; skips writes and notifications when equal' },
+  },
+  {
+    name: 'memoryFallback',
+    type: 'boolean',
+    default: 'true',
+    desc: {
+      zh: '存储不可用（SSR、隐私模式、配额满）时降级到内存',
+      en: 'Fall back to memory when storage is unavailable (SSR, private mode, quota)',
+    },
+  },
+  {
+    name: 'onError',
+    type: '(context: StorageErrorContext) => void',
+    desc: { zh: '读写或解析失败的回调，便于接入日志上报', en: 'Called on read/write/parse errors for logging or reporting' },
+  },
+]
+
+const STORAGE_RETURN: Array<{ name: string; type: string; desc: Desc }> = [
+  {
+    name: 'value',
+    type: '() => T',
+    desc: { zh: '当前值的访问器，读取即建立响应式依赖', en: 'Accessor for the current value; reads are tracked' },
+  },
+  {
+    name: 'setValue',
+    type: '(value: T | ((prev: T) => T)) => void',
+    desc: { zh: '写入新值，或基于旧值计算', en: 'Write a new value or compute it from the previous one' },
+  },
+  {
+    name: 'remove',
+    type: '() => void',
+    desc: { zh: '删除当前 key，值回落初始值', en: 'Remove the key and fall back to the initial value' },
+  },
+  {
+    name: 'clear',
+    type: '() => void',
+    desc: { zh: '清空本库管理的所有 key', en: 'Clear every key managed by the library' },
+  },
+  {
+    name: 'manager',
+    type: 'IStorageManager<T>',
+    desc: { zh: '底层管理器，可手动读快照或订阅变化', en: 'Low-level manager for snapshots and manual subscriptions' },
   },
 ]
 
@@ -201,7 +302,85 @@ export function HeadlessGuide(props: { lang: Lang }) {
         </table>
       </div>
 
-      <h2>03 {t('其他 hooks', 'Other hooks')}</h2>
+      <h2>03 useStorage</h2>
+      <p class="doc-lead">
+        {t(
+          '把 localStorage / sessionStorage 变成 Solid 信号：同 key 的实例共享一份管理器，setValue 后相互同步，其他标签页写入也会自动同步；SSR 或隐私模式下自动降级到内存。',
+          'Turns localStorage / sessionStorage into a Solid signal: instances sharing a key use one manager and sync with each other and across tabs. It falls back to memory under SSR or private mode.',
+        )}
+      </p>
+      <CodeBlock language="tsx" code={STORAGE_CODE} />
+
+      <div class="doc-table-wrap">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>{t('参数', 'Option')}</th>
+              <th>{t('类型', 'Type')}</th>
+              <th>{t('默认值', 'Default')}</th>
+              <th>{t('说明', 'Description')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {STORAGE_OPTIONS.map(item => (
+              <tr>
+                <td>
+                  <code>{item.name}</code>
+                </td>
+                <td>
+                  <code>{item.type}</code>
+                </td>
+                <td>{item.default ?? '-'}</td>
+                <td>{pick(item.desc)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="doc-table-wrap">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>{t('返回值', 'Return')}</th>
+              <th>{t('类型', 'Type')}</th>
+              <th>{t('说明', 'Description')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {STORAGE_RETURN.map(item => (
+              <tr>
+                <td>
+                  <code>{item.name}</code>
+                </td>
+                <td>
+                  <code>{item.type}</code>
+                </td>
+                <td>{pick(item.desc)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="doc-note">
+        {t(
+          '底层能力也一并从 headless 导出：getStorageManager、retainStorageManager、releaseStorageManager、clearManagedStorage、isStorageEnabled、parseStr，以及未包装的 useSolidStorage。',
+          'Low-level helpers are exported too: getStorageManager, retainStorageManager, releaseStorageManager, clearManagedStorage, isStorageEnabled, parseStr and the unwrapped useSolidStorage.',
+        )}
+      </div>
+
+      <p class="doc-note">
+        <a
+          href="https://eveningwater.github.io/ew-responsive-store/"
+          target="_blank"
+          rel="noreferrer"
+        >
+          {t('更多 API 与配置项（ew-responsive-store）', 'More API (ew-responsive-store)')} →
+        </a>
+      </p>
+
+      <h2>04 {t('其他 hooks', 'Other hooks')}</h2>
       <p class="doc-lead">
         {t(
           '它们支撑着库内 Select、Modal、DatePicker、BubbleList 等组件的交互，也可以单独拿出来拼自己的 UI。',
@@ -234,7 +413,7 @@ export function HeadlessGuide(props: { lang: Lang }) {
       </div>
       <CodeBlock language="tsx" code={DISMISS_CODE} />
 
-      <h2>04 {t('什么时候用', 'When to use')}</h2>
+      <h2>05 {t('什么时候用', 'When to use')}</h2>
       <p class="doc-lead">
         {t(
           '需要改结构、改样式，或者要接自己的设计系统时用 headless；只是常规用法时直接用组件，能少写键盘导航、焦点管理和 a11y 属性。',

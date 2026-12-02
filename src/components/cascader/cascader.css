@@ -1,12 +1,21 @@
 /* ===== Cascader ===== */
 
 .ew-cascader {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-cascader-bg: var(--ew-card);
+  --ew-cascader-border: var(--ew-line);
+  --ew-cascader-radius: var(--ew-radius-sm);
+  --ew-cascader-height: var(--ew-control-md);
+  --ew-cascader-padding-x: 12px;
+  --ew-cascader-font-size: var(--ew-font-size);
+  --ew-cascader-color: var(--ew-ink);
+
   position: relative;
   display: inline-flex;
   width: 100%;
   min-width: 0;
   font-family: inherit;
-  font-size: var(--ew-font-size);
+  font-size: var(--ew-cascader-font-size);
 }
 
 .ew-cascader__field {
@@ -23,14 +32,14 @@
   gap: var(--ew-space-2);
   width: 100%;
   min-width: 0;
-  height: var(--ew-control-md);
-  padding: 0 30px 0 12px;
-  border: 1px solid var(--ew-line);
-  border-radius: var(--ew-radius-sm);
-  background: var(--ew-card);
-  color: var(--ew-ink);
+  height: var(--ew-cascader-height);
+  padding: 0 30px 0 var(--ew-cascader-padding-x);
+  border: 1px solid var(--ew-cascader-border);
+  border-radius: var(--ew-cascader-radius);
+  background: var(--ew-cascader-bg);
+  color: var(--ew-cascader-color);
   font-family: inherit;
-  font-size: var(--ew-font-size);
+  font-size: var(--ew-cascader-font-size);
   text-align: left;
   cursor: pointer;
   transition:
@@ -140,7 +149,7 @@
   border-left: 1px solid var(--ew-line);
 }
 
-/* 候选项复用 Button（variant="text"），这里把按钮外观收敛成整行选项 */
+/* 候选项复用 Button（variant="text"），这里把按钮外观收敛成整行选项 / Options reuse Button (variant="text"); the button look is collapsed into a full-width row */
 .ewcp-button.ew-cascader__option {
   display: flex;
   align-items: center;

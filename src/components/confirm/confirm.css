@@ -1,6 +1,10 @@
-/* ===== Confirm（基于 Modal） ===== */
+/* ===== Confirm（基于 Modal / built on Modal） ===== */
 
 .ew-confirm {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-confirm-font-size: var(--ew-font-size);
+  --ew-confirm-color: var(--ew-ink);
+
   display: flex;
   align-items: flex-start;
   gap: 12px;
@@ -30,9 +34,9 @@
   flex: 1;
   min-width: 0;
   margin: 0;
-  font-size: var(--ew-font-size);
+  font-size: var(--ew-confirm-font-size);
   line-height: 1.8;
-  color: var(--ew-ink);
+  color: var(--ew-confirm-color);
   white-space: pre-wrap;
 }
 

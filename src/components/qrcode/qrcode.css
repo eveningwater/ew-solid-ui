@@ -1,14 +1,18 @@
-/* ===== QRCode（二维码） ===== */
+/* ===== QRCode（二维码） / QRCode (QR code) ===== */
 
 .ew-qrcode {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-qrcode-bg: var(--ew-card); /* 二维码底色 / QR code background */
+  --ew-qrcode-radius: var(--ew-radius-md); /* 二维码圆角 / QR code radius */
+
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
   overflow: hidden;
-  border-radius: var(--ew-radius-md);
-  background: var(--ew-card);
+  border-radius: var(--ew-qrcode-radius);
+  background: var(--ew-qrcode-bg);
 }
 
 .ew-qrcode__image {
@@ -17,27 +21,11 @@
   height: 100%;
 }
 
+/* 加载占位只负责尺寸，微光视觉由 Skeleton 的 block 形态提供 / The loading placeholder only handles the size; the shimmer comes from Skeleton's block variant */
 .ew-qrcode__placeholder {
+  display: block;
   width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, var(--ew-fill) 25%, var(--ew-fill-strong) 50%, var(--ew-fill) 75%);
-  background-size: 200% 100%;
-  animation: ew-qrcode-shimmer 1.2s linear infinite;
-}
-
-@keyframes ew-qrcode-shimmer {
-  from {
-    background-position: 200% 0;
-  }
-  to {
-    background-position: -200% 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ew-qrcode__placeholder {
-    animation: none;
-  }
 }
 
 .ew-qrcode__fallback {

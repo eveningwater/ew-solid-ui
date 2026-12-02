@@ -1,9 +1,14 @@
 /* ===== Divider ===== */
 
 .ew-divider {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-divider-color: var(--ew-line);
+  --ew-divider-label-color: var(--ew-muted);
+  --ew-divider-font-size: var(--ew-font-size-sm);
+
   box-sizing: border-box;
   margin: 0;
-  border-color: var(--ew-line);
+  border-color: var(--ew-divider-color);
 }
 
 .ew-divider--horizontal {
@@ -11,7 +16,7 @@
   align-items: center;
   width: 100%;
   margin: var(--ew-space-4) 0;
-  border-top: 1px solid var(--ew-line);
+  border-top: 1px solid var(--ew-divider-color);
 }
 
 .ew-divider--horizontal.ew-divider--dashed {
@@ -22,7 +27,7 @@
   display: inline-block;
   height: 1em;
   margin: 0 var(--ew-space-2);
-  border-left: 1px solid var(--ew-line);
+  border-left: 1px solid var(--ew-divider-color);
   vertical-align: middle;
 }
 
@@ -30,7 +35,7 @@
   border-left-style: dashed;
 }
 
-/* ---------- 带文案 ---------- */
+/* ---------- 带文案 / With text ---------- */
 
 .ew-divider--with-text {
   border-top: 0;
@@ -40,7 +45,7 @@
 .ew-divider--with-text::after {
   content: '';
   flex: 1;
-  border-top: 1px solid var(--ew-line);
+  border-top: 1px solid var(--ew-divider-color);
 }
 
 .ew-divider--with-text.ew-divider--dashed::before,
@@ -50,8 +55,8 @@
 
 .ew-divider__label {
   padding: 0 var(--ew-space-3);
-  color: var(--ew-muted);
-  font-size: var(--ew-font-size-sm);
+  color: var(--ew-divider-label-color);
+  font-size: var(--ew-divider-font-size);
   white-space: nowrap;
 }
 

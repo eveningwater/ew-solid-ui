@@ -1,6 +1,7 @@
 import { Show, createSignal, splitProps, type JSX } from 'solid-js'
 import { Button } from '../button'
 import { Icon } from '../icon'
+import { EWImage } from '../image'
 import { useLocale } from '../../locale'
 import { useDismiss } from '../../headless/useDismiss'
 import { cn } from '../../utils/cn'
@@ -11,47 +12,47 @@ import {
   type SharePosterOptions,
 } from './poster'
 
-/** 预览浮层底部操作区拿到的能力 */
+/** 预览浮层底部操作区拿到的能力 / Capabilities exposed to the preview dialog's action area */
 export interface SharePosterActions {
-  /** 下载当前海报 */
+  /** 下载当前海报 / Download the current poster */
   download: () => void
-  /** 关闭预览浮层 */
+  /** 关闭预览浮层 / Close the preview dialog */
   close: () => void
-  /** 已生成的海报画布 */
+  /** 已生成的海报画布 / The generated poster canvas */
   canvas?: HTMLCanvasElement
 }
 
-/** 自定义预览浮层的渲染上下文 */
+/** 自定义预览浮层的渲染上下文 / Render context for a custom preview dialog */
 export interface SharePosterDialogContext {
-  /** 预览图（data URL） */
+  /** 预览图（data URL） / Preview image as a data URL */
   preview: string
-  /** 已生成的海报画布 */
+  /** 已生成的海报画布 / The generated poster canvas */
   canvas?: HTMLCanvasElement
-  /** 下载当前海报 */
+  /** 下载当前海报 / Download the current poster */
   download: () => void
-  /** 关闭浮层 */
+  /** 关闭浮层 / Close the dialog */
   close: () => void
-  /** 默认浮层标题文案，可直接复用 */
+  /** 默认浮层标题文案，可直接复用 / Default dialog title text, ready to reuse */
   title: string
-  /** 海报标题（即 title 属性） */
+  /** 海报标题（即 title 属性） / Poster title (the title prop) */
   posterTitle: string
 }
 
 export interface SharePosterProps extends SharePosterOptions {
-  /** 自定义触发器（拿到 generate 自行决定交互），默认渲染「生成分享海报」按钮 */
+  /** 自定义触发器（拿到 generate 自行决定交互），默认渲染「生成分享海报」按钮 / Custom trigger that receives generate; defaults to a "generate poster" button */
   trigger?: (generate: () => void) => JSX.Element
-  /** 自定义预览浮层底部操作区，默认「下载图片 + 关闭」 */
+  /** 自定义预览浮层底部操作区，默认「下载图片 + 关闭」 / Custom dialog action area; defaults to download + close */
   actions?: (actions: SharePosterActions) => JSX.Element
-  /** 完全替换浮层内容（标题、预览与底部），遮罩与 Esc 关闭仍由组件处理 */
+  /** 完全替换浮层内容（标题、预览与底部），遮罩与 Esc 关闭仍由组件处理 / Replace the whole dialog body; overlay and Esc dismissal stay with the component */
   dialog?: (context: SharePosterDialogContext) => JSX.Element
-  /** 下载文件名，默认由标题与品牌生成 */
+  /** 下载文件名，默认由标题与品牌生成 / Download filename; derived from title and brand by default */
   filename?: string
   class?: string
   onGenerated?: (canvas: HTMLCanvasElement) => void
   onError?: (error: unknown) => void
 }
 
-/** 分享海报：点击生成画布，在浮层里预览并下载 */
+/** 分享海报：点击生成画布，在浮层里预览并下载 / Share poster: generate a canvas on click, preview it in a dialog and download */
 export function SharePoster(props: SharePosterProps) {
   const t = useLocale()
   const [local] = splitProps(props, [
@@ -176,7 +177,7 @@ export function SharePoster(props: SharePosterProps) {
                 </Button>
               </div>
               <div class="ew-share-poster__preview">
-                <img src={preview()} alt={t.sharePoster.preview} />
+                <EWImage plain src={preview()} alt={t.sharePoster.preview} lazy={false} />
               </div>
               <div class="ew-share-poster__actions">
                 {local.actions ? (

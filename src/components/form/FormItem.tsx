@@ -4,12 +4,12 @@ import { useFormContext } from './Form'
 
 export interface FormItemProps {
   label?: string
-  /** 与 form.rules 的 key 对应，用于展示错误 */
+  /** 与 form.rules 的 key 对应，用于展示错误 / Matches a key in form.rules and is used to display errors */
   name?: string
   required?: boolean
-  /** 常驻帮助文案 */
+  /** 常驻帮助文案 / Persistent help text */
   help?: string
-  /** 底部补充说明 */
+  /** 底部补充说明 / Supplementary note below the control */
   extra?: string
   status?: 'error' | 'warning' | 'success'
   labelWidth?: string
@@ -17,7 +17,7 @@ export interface FormItemProps {
   children: JSX.Element
 }
 
-/** 表单项：标签 / 必填星号 / 控件 / 错误与帮助文案，不持有值 */
+/** 表单项：标签 / 必填星号 / 控件 / 错误与帮助文案，不持有值 / Form item: label, required asterisk, control, error and help text; holds no value */
 export function FormItem(props: FormItemProps) {
   const [local] = splitProps(props, [
     'label',

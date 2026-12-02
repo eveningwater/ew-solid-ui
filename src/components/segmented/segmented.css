@@ -1,15 +1,20 @@
-/* ===== Segmented（分段控制器） ===== */
+/* ===== Segmented（分段控制器） / Segmented control ===== */
 
 .ew-segmented {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-segmented-bg: var(--ew-fill);
+  --ew-segmented-radius: var(--ew-radius-md);
+  --ew-segmented-font-size: var(--ew-font-size);
+
   position: relative;
   display: inline-flex;
   align-items: stretch;
   box-sizing: border-box;
   padding: 2px;
-  border-radius: var(--ew-radius-md);
-  background: var(--ew-fill);
+  border-radius: var(--ew-segmented-radius);
+  background: var(--ew-segmented-bg);
   font-family: inherit;
-  font-size: var(--ew-font-size);
+  font-size: var(--ew-segmented-font-size);
 }
 
 .ew-segmented--block {
@@ -35,7 +40,7 @@
   bottom: 2px;
   left: 2px;
   width: calc((100% - 4px) / var(--ew-segmented-count, 1));
-  border-radius: calc(var(--ew-radius-md) - 2px);
+  border-radius: calc(var(--ew-segmented-radius) - 2px);
   background: var(--ew-card);
   box-shadow: var(--ew-shadow-sm);
   transition: transform 0.2s ease;
@@ -58,7 +63,7 @@
   min-width: 0;
   padding: 5px 14px;
   border: none;
-  border-radius: calc(var(--ew-radius-md) - 2px);
+  border-radius: calc(var(--ew-segmented-radius) - 2px);
   background: transparent;
   color: var(--ew-ink-soft);
   font: inherit;

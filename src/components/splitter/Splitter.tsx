@@ -3,24 +3,24 @@ import { cn } from '../../utils/cn'
 
 export interface SplitterPanel {
   content: JSX.Element
-  /** 初始占比（%），默认 50 */
+  /** 初始占比（%），默认 50 / Initial percentage, defaults to 50 */
   size?: number
-  /** 拖动时允许的最小占比，默认 10 */
+  /** 拖动时允许的最小占比，默认 10 / Minimum allowed percentage while dragging, defaults to 10 */
   min?: number
-  /** 拖动时允许的最大占比，默认 90 */
+  /** 拖动时允许的最大占比，默认 90 / Maximum allowed percentage while dragging, defaults to 90 */
   max?: number
 }
 
 export interface SplitterProps {
-  /** 固定两栏：拖动分隔条调整占比 */
+  /** 固定两栏：拖动分隔条调整占比 / Fixed two panes resized by dragging the divider */
   panels: [SplitterPanel, SplitterPanel]
-  /** horizontal 左右分栏，vertical 上下分栏 */
+  /** horizontal 左右分栏，vertical 上下分栏 / horizontal splits left-right, vertical splits top-bottom */
   orientation?: 'horizontal' | 'vertical'
   onResize?: (sizes: [number, number]) => void
   class?: string
 }
 
-/** 分栏容器：Pointer Events 拖动 + separator 键盘微调 */
+/** 分栏容器：Pointer Events 拖动 + separator 键盘微调 / Splitter container: Pointer Events dragging plus separator keyboard nudging */
 export function Splitter(props: SplitterProps) {
   const [local] = splitProps(props, ['panels', 'orientation', 'onResize', 'class'])
   const [first, second] = local.panels

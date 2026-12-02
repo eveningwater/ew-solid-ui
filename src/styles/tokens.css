@@ -1,30 +1,44 @@
 /* ==========================================================================
  * ew-solid-ui · 设计令牌（默认主题 classic / 纸韵）
+ * Design tokens for ew-solid-ui (default theme: classic / paper)
+ *
  * 所有组件样式只允许引用这里的 CSS 变量，禁止硬编码颜色。
+ * Component styles must only reference the CSS variables declared here;
+ * hard-coded colors are not allowed.
+ *
+ * 覆盖方式 / How to override:
+ *   1. 全局 / Global: document.documentElement.style.setProperty('--ew-accent', '#f00')
+ *   2. 局部 / Scoped: .my-scope { --ew-accent: #f00; }
+ *   3. 单组件 / Single component: .ew-tag { --ew-tag-font-size: 13px; }
  * ========================================================================== */
 
 :root {
   color-scheme: light;
 
-  /* ---------- 字体 ---------- */
+  /* ---------- 字体 / Typography ---------- */
   --ew-font-sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
     'Microsoft YaHei', sans-serif;
   --ew-font-serif: 'Songti SC', 'Noto Serif SC', 'STSong', Georgia, serif;
-  --ew-font-size: 14px;
-  --ew-font-size-xs: 12px;
-  --ew-font-size-sm: 13px;
-  --ew-font-size-lg: 16px;
+
+  /* 字号阶梯 / Font-size scale */
+  --ew-font-size: 14px; /* 基准字号 / Base font size */
+  --ew-font-size-2xs: 11px; /* 极小字：辅助说明 / Extra small: helper text */
+  --ew-font-size-xs: 12px; /* 小字：标签、提示 / Small: labels, hints */
+  --ew-font-size-sm: 13px; /* 次小字：表单控件 / Small: form controls */
+  --ew-font-size-md: 15px; /* 中字：大号控件 / Medium: large controls */
+  --ew-font-size-lg: 16px; /* 大字：标题 / Large: titles */
   --ew-font-size-xl: 20px;
   --ew-font-size-2xl: 24px;
+
   --ew-font-weight-medium: 500;
   --ew-font-weight-semibold: 600;
   --ew-line-height: 1.6;
 
-  /* ---------- 链接 ---------- */
-  --ew-link: var(--ew-accent);
-  --ew-link-hover: var(--ew-accent-strong);
+  /* ---------- 链接 / Links ---------- */
+  --ew-link: var(--ew-accent); /* 链接默认色 / Link color */
+  --ew-link-hover: var(--ew-accent-strong); /* 链接悬停色 / Link hover color */
 
-  /* ---------- 间距 ---------- */
+  /* ---------- 间距 / Spacing ---------- */
   --ew-space-1: 4px;
   --ew-space-2: 8px;
   --ew-space-3: 12px;
@@ -33,61 +47,91 @@
   --ew-space-6: 32px;
   --ew-space-7: 48px;
 
-  /* ---------- 布局 ---------- */
+  /* ---------- 布局 / Layout ---------- */
   --ew-layout-header-height: 64px;
   --ew-layout-sider-width: 220px;
   --ew-layout-sider-collapsed-width: 64px;
 
-  /* ---------- 文字 ---------- */
-  --ew-ink: #26221e;
-  --ew-ink-soft: #4a443e;
-  --ew-muted: #837a70;
-  --ew-on-accent: #fffdf8;
+  /* ---------- 文字 / Text ---------- */
+  --ew-ink: #26221e; /* 主文字 / Primary text */
+  --ew-ink-soft: #4a443e; /* 次级文字 / Secondary text */
+  --ew-muted: #837a70; /* 弱化文字、占位符 / Muted text, placeholder */
+  --ew-on-accent: #fffdf8; /* 强调色上的文字 / Text on accent */
+  --ew-on-dark: #ffffff; /* 深色媒体面上的文字与叠层 / Text and overlays on dark media surfaces */
 
-  /* ---------- 背景 ---------- */
-  --ew-paper: #f6f2ea;
-  --ew-card: #fffdf8;
-  --ew-fill: #f2ece0;
-  --ew-fill-strong: #e7e1d6;
+  /* ---------- 背景 / Surfaces ---------- */
+  --ew-paper: #f6f2ea; /* 页面底 / Page background */
+  --ew-card: #fffdf8; /* 卡片、面板底 / Card, panel surface */
+  --ew-fill: #f2ece0; /* 弱填充 / Subtle fill */
+  --ew-fill-strong: #e7e1d6; /* 强填充 / Strong fill */
 
-  /* ---------- 描边 ---------- */
+  /* ---------- 描边 / Borders ---------- */
   --ew-line: #e7e1d6;
   --ew-line-strong: #d8cfc0;
 
-  /* ---------- 强调色 ---------- */
+  /* ---------- 强调色 / Accent ---------- */
   --ew-accent: #9a5b33;
   --ew-accent-strong: #7d4523;
   --ew-accent-soft: #f3e6da;
 
-  /* ---------- 语义色 ---------- */
-  --ew-ok: #2f7d5c;
+  /* ---------- 语义色 / Semantic colors ---------- */
+  --ew-ok: #2f7d5c; /* 成功 / Success */
   --ew-ok-soft: #e4f1ea;
-  --ew-warn: #a9761d;
+  --ew-warn: #a9761d; /* 警告 / Warning */
   --ew-warn-soft: #fbf0d9;
-  --ew-danger: #b3382c;
+  --ew-danger: #b3382c; /* 危险 / Danger */
   --ew-danger-strong: #93291f;
   --ew-danger-soft: #fbe7e4;
 
-  /* ---------- 遮罩 ---------- */
+  /* ---------- 遮罩 / Overlay ---------- */
   --ew-mask: rgba(38, 34, 30, 0.42);
 
-  /* ---------- 圆角 ---------- */
-  --ew-radius-sm: 4px;
-  --ew-radius-md: 8px;
-  --ew-radius-lg: 12px;
-  --ew-radius-full: 999px;
+  /* ---------- 语义别名 / Semantic aliases ----------
+   * 面向业务方的稳定入口：换肤只需覆写上面这些基础令牌，
+   * 别名会自动跟随，无需逐个别名同步。
+   * Stable entry points for product code: override the base tokens above
+   * and these aliases follow automatically. */
+  --ew-text-color: var(--ew-ink); /* 主文字 / Primary text */
+  --ew-text-color-secondary: var(--ew-ink-soft); /* 次级文字 / Secondary text */
+  --ew-text-color-tertiary: var(--ew-muted); /* 弱化文字 / Tertiary text */
+  --ew-surface: var(--ew-card); /* 默认面板底 / Default surface */
+  --ew-border-color: var(--ew-line); /* 默认描边 / Default border */
 
-  /* ---------- 阴影 ---------- */
+  /* ---------- 交互状态 / Interaction states ----------
+   * 用 color-mix 基于当前主题文字色推导，深色主题下自动适配。
+   * Derived from the current theme text color via color-mix, so these
+   * adapt automatically in dark themes. */
+  --ew-hover-bg: color-mix(in srgb, var(--ew-ink) 6%, transparent);
+  --ew-active-bg: color-mix(in srgb, var(--ew-ink) 12%, transparent);
+  --ew-selected-bg: var(--ew-accent-soft);
+  --ew-disabled-bg: var(--ew-fill);
+  --ew-disabled-color: var(--ew-muted);
+
+  /* ---------- 圆角 / Radius ---------- */
+  --ew-radius-2xs: 2px; /* 极小：进度条、标记 / Tiny: bars, markers */
+  --ew-radius-xs: 3px; /* 小：滚动条滑块 / Small: scrollbar thumb */
+  --ew-radius-sm: 4px; /* 控件默认 / Default controls */
+  --ew-radius-md: 8px;
+  --ew-radius-lg: 12px; /* 卡片、弹层 / Cards, popups */
+  --ew-radius-full: 999px; /* 胶囊、开关 / Pills, switches */
+
+  /* ---------- 阴影 / Shadows ---------- */
   --ew-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
   --ew-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
   --ew-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
 
-  /* ---------- 控件高度 ---------- */
-  --ew-control-sm: 28px;
-  --ew-control-md: 36px;
-  --ew-control-lg: 44px;
+  /* ---------- 控件高度 / Control heights ---------- */
+  --ew-control-sm: 28px; /* 小号控件 / Small control */
+  --ew-control-md: 36px; /* 默认控件 / Default control */
+  --ew-control-lg: 44px; /* 大号控件 / Large control */
 
-  /* ---------- 层级 ---------- */
+  /* ---------- 动效 / Motion ---------- */
+  --ew-duration-fast: 0.15s; /* 颜色、描边等微交互 / Micro interactions */
+  --ew-duration-base: 0.22s; /* 位移、展开 / Transform, expand */
+  --ew-duration-slow: 0.32s; /* 弹层入场 / Popup entrance */
+  --ew-ease: cubic-bezier(0.4, 0, 0.2, 1); /* 标准缓动 / Standard easing */
+
+  /* ---------- 层级 / Z-index ---------- */
   --ew-z-sticky: 10;
   --ew-z-popover: 900;
   --ew-z-modal: 1000;

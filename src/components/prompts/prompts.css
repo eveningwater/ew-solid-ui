@@ -1,13 +1,21 @@
-/* ===== Prompts（提示词卡片组） ===== */
+/* ===== Prompts（提示词卡片组） / Prompts (prompt card group) ===== */
 
 .ew-prompts {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-prompts-color: var(--ew-ink); /* 根文字色 / Root text color */
+  --ew-prompts-item-border: var(--ew-line); /* 卡片描边 / Card border color */
+  --ew-prompts-item-radius: var(--ew-radius-md); /* 卡片圆角 / Card radius */
+  --ew-prompts-item-color: var(--ew-ink); /* 卡片文字色 / Card text color */
+  --ew-prompts-item-padding-x: 12px; /* 卡片横向内边距 / Card horizontal padding */
+  --ew-prompts-item-padding-y: 10px; /* 卡片纵向内边距 / Card vertical padding */
+
   display: flex;
   flex-direction: column;
   gap: var(--ew-space-2);
   box-sizing: border-box;
   min-width: 0;
   font-family: inherit;
-  color: var(--ew-ink);
+  color: var(--ew-prompts-color);
 }
 
 .ew-prompts__title {
@@ -36,10 +44,10 @@
 .ew-prompts__item {
   flex-shrink: 0;
   height: auto;
-  padding: 10px 12px;
-  border-color: var(--ew-line);
-  border-radius: var(--ew-radius-md);
-  color: var(--ew-ink);
+  padding: var(--ew-prompts-item-padding-y) var(--ew-prompts-item-padding-x);
+  border-color: var(--ew-prompts-item-border);
+  border-radius: var(--ew-prompts-item-radius);
+  color: var(--ew-prompts-item-color);
   text-align: left;
 }
 

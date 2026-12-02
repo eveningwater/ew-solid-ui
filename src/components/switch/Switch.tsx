@@ -1,4 +1,6 @@
 import { Show, createSignal, splitProps } from 'solid-js'
+import { Button } from '../button'
+import { Spin } from '../spin'
 import { cn } from '../../utils/cn'
 
 export interface SwitchProps {
@@ -14,7 +16,9 @@ export interface SwitchProps {
 
 /**
  * 开关：独立的 role=switch 控件，不是按钮变体，使用原生 button 承载。
+ * Switch: a standalone role=switch control, not a button variant; it is hosted by a native button.
  * 原生 button 已自带 Enter / Space 与焦点行为。
+ * A native button already provides Enter / Space handling and focus behavior.
  */
 export function Switch(props: SwitchProps) {
   const [local] = splitProps(props, [
@@ -53,8 +57,8 @@ export function Switch(props: SwitchProps) {
           {checked() ? local.checkedText : local.uncheckedText}
         </span>
       </Show>
-      <button
-        type="button"
+      <Button
+        variant="plain"
         class="ew-switch__track"
         role="switch"
         aria-checked={checked()}
@@ -63,10 +67,10 @@ export function Switch(props: SwitchProps) {
       >
         <span class="ew-switch__thumb">
           <Show when={local.loading}>
-            <span class="ew-switch__spinner" />
+            <Spin size={10} />
           </Show>
         </span>
-      </button>
+      </Button>
     </span>
   )
 }

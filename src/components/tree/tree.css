@@ -1,9 +1,21 @@
 /* ===== Tree ===== */
 
 .ew-tree {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-tree-color: var(--ew-ink);
+  --ew-tree-font-size: var(--ew-font-size);
+  --ew-tree-row-height: 32px;
+  --ew-tree-row-radius: var(--ew-radius-sm);
+  --ew-tree-row-padding-x: 8px;
+  --ew-tree-switcher-color: var(--ew-muted);
+  --ew-tree-switcher-radius: var(--ew-radius-sm);
+  --ew-tree-icon-color: var(--ew-muted);
+  --ew-tree-empty-color: var(--ew-muted);
+  --ew-tree-empty-font-size: var(--ew-font-size-sm);
+
   font-family: inherit;
-  font-size: var(--ew-font-size);
-  color: var(--ew-ink);
+  font-size: var(--ew-tree-font-size);
+  color: var(--ew-tree-color);
 }
 
 .ew-tree__list {
@@ -16,9 +28,9 @@
   display: flex;
   align-items: center;
   gap: var(--ew-space-2);
-  min-height: 32px;
-  padding-right: 8px;
-  border-radius: var(--ew-radius-sm);
+  min-height: var(--ew-tree-row-height);
+  padding-right: var(--ew-tree-row-padding-x);
+  border-radius: var(--ew-tree-row-radius);
   cursor: pointer;
   user-select: none;
   transition: background 0.15s;
@@ -59,9 +71,9 @@
   min-width: 18px;
   padding: 0;
   border: 0;
-  border-radius: var(--ew-radius-sm);
+  border-radius: var(--ew-tree-switcher-radius);
   background: transparent;
-  color: var(--ew-muted);
+  color: var(--ew-tree-switcher-color);
   transition: transform 0.15s ease;
 }
 
@@ -83,7 +95,7 @@
 
 .ew-tree__icon {
   display: inline-flex;
-  color: var(--ew-muted);
+  color: var(--ew-tree-icon-color);
 }
 
 .ew-tree__title {
@@ -96,7 +108,7 @@
 
 .ew-tree__empty {
   padding: var(--ew-space-4);
-  color: var(--ew-muted);
+  color: var(--ew-tree-empty-color);
   text-align: center;
-  font-size: var(--ew-font-size-sm);
+  font-size: var(--ew-tree-empty-font-size);
 }

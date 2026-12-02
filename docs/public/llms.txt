@@ -1,0 +1,127 @@
+# ew-solid-ui
+
+> A complete Solid.js UI library driven by plain CSS design tokens: 85 core components, ProComponents (ProTable / ProForm / ProLayout / JsonSchemaForm), bits effects, ECharts wrappers, 5 accessible themes, zh-CN / en-US copy, a headless hook layer and 123 bundled icons. No CSS-in-JS runtime.
+
+- Version: 0.0.7
+- Framework: Solid.js >= 1.9 (peer dependency)
+- Styling: plain CSS variables (`--ew-*`), no runtime style injection
+- Repository: https://github.com/eveningwater/ew-solid-ui
+- Docs: https://eveningwater.github.io/ew-solid-ui/
+- License: MIT
+
+## Install
+
+```bash
+pnpm add ew-solid-ui solid-js
+# optional companion packages
+pnpm add ew-solid-pro      # ProTable / ProForm / ProLayout / JsonSchemaForm
+pnpm add ew-solid-bits     # animated backgrounds and micro-interactions
+pnpm add ew-solid-charts   # ECharts wrappers (peer: echarts)
+```
+
+## Quick start
+
+```tsx
+// entry file: import the stylesheet once
+import 'ew-solid-ui/styles.css'
+import { Button, Field, InputField, Modal } from 'ew-solid-ui'
+
+<Button variant="primary" size="md" onClick={() => setOpen(true)}>
+  Open
+</Button>
+
+<InputField label="Email" placeholder="you@example.com" onInput={setEmail} />
+```
+
+```tsx
+// switch theme: a theme is just a set of CSS variables
+document.documentElement.setAttribute('data-theme', 'ink') // classic | ink | mint | sakura | sky
+```
+
+## Rules for generating correct code
+
+- Solid.js, not React: use `class` (not `className`), `onInput` (not `onChange` for text), `createSignal` / `createMemo` / `Show` / `For`, and pass values as functions when they must stay reactive.
+- Import styles once at the app entry: `import 'ew-solid-ui/styles.css'`. For a single component use `import 'ew-solid-ui/components/button.css'`.
+- Reuse library primitives instead of native elements: `Button` (not `<button>`), `InputField` / `Field` (not `<input>`), `Checkbox`, `Select`, `Icon` (not inline `<svg>`), `Modal`, `Toast`.
+- Compose with the base components; do not restyle with new one-off classes when a token or component variable exists.
+- Theme by overriding CSS variables, never by overriding `.ew-*` component selectors.
+
+## Theming: three override layers
+
+```css
+/* 1. global tokens: every component follows */
+:root {
+  --ew-accent: #2e6fb4;
+  --ew-font-size: 15px;
+  --ew-radius-sm: 6px;
+}
+
+/* 2. component variables: --ew-<component>-<property> */
+.ew-card {
+  --ew-card-bg: #ffffff;
+  --ew-card-radius: 10px;
+}
+
+/* 3. scope a different theme to part of the page */
+.dark-zone {
+  --ew-surface: #212329;
+  --ew-text-color: #e8e4dd;
+}
+```
+
+Key global tokens: `--ew-accent` / `--ew-accent-strong` / `--ew-accent-soft`, `--ew-ink` / `--ew-ink-soft` / `--ew-muted`, `--ew-paper` / `--ew-card` / `--ew-fill` / `--ew-fill-strong`, `--ew-line` / `--ew-line-strong`, `--ew-ok` / `--ew-warn` / `--ew-danger` (plus `-soft`), `--ew-font-sans` / `--ew-font-size` / `--ew-font-size-xs` / `-sm` / `-lg`, `--ew-space-1`…`--ew-space-7`, `--ew-radius-sm` / `-md` / `-lg` / `-full`, `--ew-control-sm` / `-md` / `-lg`, `--ew-shadow-sm` / `-md` / `-lg`, `--ew-mask`, `--ew-hover-bg` / `--ew-active-bg` / `--ew-selected-bg` / `--ew-disabled-bg` / `--ew-disabled-color`, `--ew-text-color` / `--ew-text-color-secondary` / `--ew-text-color-tertiary` / `--ew-surface` / `--ew-border-color`, `--ew-duration-fast` / `-base` / `-slow`, `--ew-ease`, `--ew-z-sticky` / `-popover` / `-modal` / `-toast`.
+
+## Headless hooks
+
+```tsx
+import { useStorage, useSelect, useModal, useDatePicker } from 'ew-solid-ui/headless'
+```
+
+Pure logic, no styles: state machines and accessibility wiring for select / modal / date picker / storage persistence / chat.
+
+## Internationalization
+
+```tsx
+import { zhCN, enUS, useLocale, LocaleProvider } from 'ew-solid-ui'
+```
+
+Component copy comes from dictionaries; wrap the app in `LocaleProvider` or pass `locale` props.
+
+## Server-side rendering
+
+Most components render static markup on the server and hydrate on the client. `ColorPicker`, `SliderCaptcha`, `AudioPlayer` and `VideoPlayer` are client-only — guard them with `<Show when={!isServer}>` or a client-only boundary.
+
+## Per-component imports
+
+```tsx
+import { Button } from 'ew-solid-ui/components/button'
+import 'ew-solid-ui/components/button.css'
+```
+
+## Component index
+
+All components, grouped by docs section — every entry has a live demo and API table at `https://eveningwater.github.io/ew-solid-ui/#/en/<id>`.
+
+- basic: auto-image, badge, button, chip, code-block, icon, image, markdown, tooltip, typography
+- layout: affix, anchor, breadcrumb, divider, flex, grid, layout, masonry, space, splitter
+- form: auto-complete, cascader, checkbox, color-picker, date-picker, date-range-picker, datetime-range-picker, field, form, input-otp, mentions, number-input, radio, rate, select, slider, slider-captcha, slider-pro, switch, time-range-picker, transfer, tree, tree-select, upload
+- data: avatar, calendar, card, carousel, collapse, descriptions, dropdown, empty, list, menu, pagination, pc-mob-data, progress, qrcode, segmented, statistic, table, tabs, tag, timeline, watermark
+- feedback: alert, back-top, confirm, drawer, float-button, modal, notification, popover, result, skeleton, spin, toast, tour
+- ai: bubble, bubble-list, conversations, create-chat, prompts, sender, suggestion, welcome
+- media: audio-player, share-poster, video-player
+- pro (optional package): pro-card, pro-descriptions, pro-form, pro-layout, pro-list, pro-table
+- charts (optional package): chart
+- bits (optional package): bits, border-beam
+
+## Icons
+
+`<Icon name="check" size="md" color="var(--ew-accent)" spin ariaLabel="Done" />` — 120 line icons plus GitHub / Gitee / GitCode marks and wide illustrations, exposed as `iconPaths`, `brandIconPaths` and `illustrationPaths`. Non 24×24 graphics pass `viewBox` and are sized with CSS.
+
+## Optional
+
+- [Design variables](https://eveningwater.github.io/ew-solid-ui/#/en/variables): full list of global tokens and per-component variables
+- [Themes](https://eveningwater.github.io/ew-solid-ui/#/en/theme): theming guide and presets
+- [Headless](https://eveningwater.github.io/ew-solid-ui/#/en/headless): hook layer
+- [Changelog](https://eveningwater.github.io/ew-solid-ui/#/en/changelog): release notes
+- [Playground](https://eveningwater.github.io/ew-solid-ui/#/en/playground): interactive samples
+- [README](https://github.com/eveningwater/ew-solid-ui#readme): packages, utilities and development guide

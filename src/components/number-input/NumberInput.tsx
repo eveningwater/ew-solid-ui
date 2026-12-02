@@ -17,11 +17,40 @@ export interface InputNumberChangeInfo {
   type: InputNumberChangeType
 }
 
-/** 与 scripts/vendor-color-picker-css.mjs 的 PREFIX 保持一致，见 src/utils/prefix.ts */
+/** 透传给 @ew-color-picker/input-number 的其余选项 / Extra options forwarded to @ew-color-picker/input-number */
+export type NumberInputRawOptions = Omit<
+  InputNumberOptions,
+  | 'value'
+  | 'defaultValue'
+  | 'min'
+  | 'max'
+  | 'step'
+  | 'precision'
+  | 'disabled'
+  | 'readOnly'
+  | 'placeholder'
+  | 'size'
+  | 'prefix'
+  | 'prefixContent'
+  | 'suffixContent'
+  | 'addonBefore'
+  | 'addonAfter'
+  | 'allowClear'
+  | 'controls'
+  | 'controlsPosition'
+  | 'keyboard'
+  | 'changeOnBlur'
+  | 'changeOnWheel'
+  | 'status'
+  | 'variant'
+  | 'onChange'
+>
+
+/** 与 scripts/vendor-color-picker-css.mjs 的 PREFIX 保持一致，见 src/utils/prefix.ts / Keep in sync with PREFIX in scripts/vendor-color-picker-css.mjs, see src/utils/prefix.ts */
 const PREFIX = UI_PREFIX
 
 export interface NumberInputProps {
-  /** 受控值；null 表示空 */
+  /** 受控值；null 表示空 / Controlled value; null means empty */
   value?: number | null
   onChange?: (value: number | null, info: InputNumberChangeInfo) => void
   min?: number
@@ -32,11 +61,11 @@ export interface NumberInputProps {
   readOnly?: boolean
   placeholder?: string
   size?: InputNumberSize
-  /** 悬停/聚焦时展示清除按钮 */
+  /** 悬停/聚焦时展示清除按钮 / Show the clear button on hover / focus */
   allowClear?: boolean
-  /** false 隐藏步进按钮 */
+  /** false 隐藏步进按钮 / Pass false to hide the step buttons */
   controls?: boolean
-  /** 右侧竖排（默认）或横向 − / ＋ */
+  /** 右侧竖排（默认）或横向 − / ＋ / Vertical stack on the right (default) or horizontal − / ＋ */
   controlsPosition?: 'right' | 'horizontal'
   keyboard?: boolean
   changeOnBlur?: boolean
@@ -47,10 +76,19 @@ export interface NumberInputProps {
   suffixContent?: string
   addonBefore?: string
   addonAfter?: string
+  /**
+   * 透传给 @ew-color-picker/input-number 的其余选项。
+   * 例如 formatter / parser / decimalSeparator / stringMode / mode / classNames / styles /
+   * attrs / autoFocus / onStep / onClear / onPressEnter。
+   * value / min / max 等受控项请用上面的专用属性，它们会在运行时同步。
+   * Extra options forwarded to @ew-color-picker/input-number.
+   * Use the dedicated props above for controlled values because they sync at runtime.
+   */
+  options?: NumberInputRawOptions
   class?: string
 }
 
-/** 空值/字符串统一成 number | null */
+/** 空值/字符串统一成 number | null / Normalize empty values and strings to number | null */
 const toNumber = (value: number | string | null): number | null => {
   if (value === null || value === '') return null
   const next = isNumber(value) ? value : Number(value)
@@ -59,7 +97,9 @@ const toNumber = (value: number | string | null): number | null => {
 
 /**
  * 数字输入：能力由 @ew-color-picker/input-number 提供，
+ * Number input: the capabilities come from @ew-color-picker/input-number,
  * 本组件处理 Solid 生命周期、受控同步与主题化。
+ * while this component handles the Solid lifecycle, controlled sync and theming.
  */
 export function NumberInput(props: NumberInputProps) {
   const [local] = splitProps(props, [
@@ -85,6 +125,7 @@ export function NumberInput(props: NumberInputProps) {
     'suffixContent',
     'addonBefore',
     'addonAfter',
+    'options',
     'class',
   ])
 
@@ -97,7 +138,13 @@ export function NumberInput(props: NumberInputProps) {
     local.onChange?.(toNumber(value), info)
   }
 
-  /** 构造参数里无法运行时更新的项，变化时重建实例 */
+  /** 底层选项里可序列化的部分，用于判断是否需要重建 / Serializable part of the vendor options, used to decide whether a rebuild is needed */
+  const optionsSignature = () =>
+    JSON.stringify(local.options ?? {}, (_key, value) =>
+      typeof value === 'function' ? '[fn]' : value,
+    )
+
+  /** 构造参数里无法运行时更新的项，变化时重建实例 / Options that cannot be updated at runtime; the instance is rebuilt when they change */
   const initKey = createMemo(() =>
     JSON.stringify([
       local.min,
@@ -119,13 +166,16 @@ export function NumberInput(props: NumberInputProps) {
       local.suffixContent,
       local.addonBefore,
       local.addonAfter,
-    ]),
+    ]) + optionsSignature(),
   )
 
   let lastKey = ''
 
-  /** 运行时实例与 SSR 静态标记共用的参数 */
+  /** 运行时实例与 SSR 静态标记共用的参数 / Options shared by the runtime instance and the SSR static markup */
   const buildOptions = (): Record<string, unknown> => ({
+    // 使用方传入的底层选项优先，受控项与 prefix 仍由本组件接管
+    // Caller options win, while controlled values and prefix stay owned by this component
+    ...(local.options ?? {}),
     prefix: PREFIX,
     value: local.value ?? null,
     min: local.min,
@@ -137,7 +187,8 @@ export function NumberInput(props: NumberInputProps) {
     placeholder: local.placeholder,
     size: local.size,
     allowClear: local.allowClear,
-    controls: local.controls,
+    // vendor 会把 controls 对象里的字符串图标原样拼进静态 HTML，这里只放行布尔值 / The vendor inlines string icons from the controls object into static HTML, so only booleans are passed through
+    controls: local.controls === undefined ? undefined : local.controls !== false,
     controlsPosition: local.controlsPosition,
     keyboard: local.keyboard,
     changeOnBlur: local.changeOnBlur,
@@ -150,7 +201,7 @@ export function NumberInput(props: NumberInputProps) {
     addonAfter: local.addonAfter,
   })
 
-  /** 去掉 undefined，避免覆盖 ew-color-picker 的默认值 */
+  /** 去掉 undefined，避免覆盖 ew-color-picker 的默认值 / Drop undefined so ew-color-picker defaults are not overridden */
   const definedOptions = () =>
     Object.fromEntries(Object.entries(buildOptions()).filter(([, value]) => value !== undefined))
 
@@ -178,7 +229,7 @@ export function NumberInput(props: NumberInputProps) {
     mount()
   })
 
-  // 外部 value 变化 → 同步到输入框
+  // 外部 value 变化 → 同步到输入框 / External value change → sync into the input
   createEffect(() => {
     const next = local.value ?? null
     if (!instance) return
@@ -203,8 +254,8 @@ export function NumberInput(props: NumberInputProps) {
     instance = undefined
   })
 
-  // 服务端：输出 vendor 静态标记，首屏即有输入框与数值
-  // 客户端 mount 用 replaceChildren，会一并清掉静态标记
+  // 服务端：输出 vendor 静态标记，首屏即有输入框与数值 / Server: emit the vendor static markup so the input and value exist on first paint
+  // 客户端 mount 用 replaceChildren，会一并清掉静态标记 / Client mount uses replaceChildren, which also clears the static markup
   if (isServer) {
     return (
       <div

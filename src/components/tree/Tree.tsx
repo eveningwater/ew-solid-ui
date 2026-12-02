@@ -15,7 +15,7 @@ export interface TreeNode {
 
 export interface TreeProps {
   data: TreeNode[]
-  /** 受控选中（单选语义，数组便于扩展） */
+  /** 受控选中（单选语义，数组便于扩展） / Controlled selection (single-select semantics in an array for extensibility) */
   selectedKeys?: string[]
   defaultSelectedKeys?: string[]
   defaultExpandedKeys?: string[]
@@ -31,7 +31,7 @@ const subtreeKeys = (node: TreeNode): string[] => [
   ...(node.children ?? []).flatMap(child => subtreeKeys(child)),
 ]
 
-/** 树形控件：展开 / 选中 / 复选（父子联动 + 半选） */
+/** 树形控件：展开 / 选中 / 复选（父子联动 + 半选） / Tree: expand, select and check (parent-child linkage plus indeterminate state) */
 export function Tree(props: TreeProps) {
   const t = useLocale()
   const [local] = splitProps(props, [
@@ -100,7 +100,7 @@ export function Tree(props: TreeProps) {
     if (next) subtree.forEach(key => keys.add(key))
     else subtree.forEach(key => keys.delete(key))
 
-    // 祖先节点：子树全部选中则选中，否则取消
+    // 祖先节点：子树全部选中则选中，否则取消 / Ancestors: check a parent when its whole subtree is checked, otherwise uncheck it
     let parent = parents().get(node.key)
     while (parent) {
       const parentNode = nodeByKey().get(parent)

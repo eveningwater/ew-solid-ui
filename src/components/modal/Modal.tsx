@@ -9,21 +9,21 @@ import { cn } from '../../utils/cn'
 export interface ModalProps {
   open: boolean
   title?: string
-  /** 宽版弹窗 */
+  /** 宽版弹窗 / Wide dialog */
   wide?: boolean
   onClose: () => void
   children: JSX.Element
   footer?: JSX.Element
-  /** 点击遮罩关闭，默认 true */
+  /** 点击遮罩关闭，默认 true / Close on overlay click, defaults to true */
   closeOnMask?: boolean
-  /** Esc 关闭，默认 true */
+  /** Esc 关闭，默认 true / Close on Esc, defaults to true */
   closeOnEsc?: boolean
-  /** 是否显示右上角关闭按钮，默认 true */
+  /** 是否显示右上角关闭按钮，默认 true / Show the close button in the top-right corner, defaults to true */
   showClose?: boolean
   class?: string
 }
 
-/** 弹窗：Portal 挂到 body，支持 Esc / 遮罩关闭、滚动锁定与焦点还原 */
+/** 弹窗：Portal 挂到 body，支持 Esc / 遮罩关闭、滚动锁定与焦点还原 / Dialog: portalled into body, supporting Esc / overlay close, scroll lock and focus restore */
 export function Modal(props: ModalProps) {
   const t = useLocale()
   const [local] = splitProps(props, [

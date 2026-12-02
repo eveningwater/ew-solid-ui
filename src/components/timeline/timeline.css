@@ -1,12 +1,24 @@
 /* ===== Timeline ===== */
 
 .ew-timeline {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-timeline-color: var(--ew-ink);
+  --ew-timeline-font-size: var(--ew-font-size);
+  --ew-timeline-line: var(--ew-line);
+  --ew-timeline-dot-bg: var(--ew-card);
+  --ew-timeline-dot-border: var(--ew-accent);
+  --ew-timeline-dot-color: var(--ew-accent);
+  --ew-timeline-time-color: var(--ew-muted);
+  --ew-timeline-time-font-size: var(--ew-font-size-xs);
+  --ew-timeline-body-color: var(--ew-muted);
+  --ew-timeline-body-font-size: var(--ew-font-size-sm);
+
   margin: 0;
   padding: 0;
   list-style: none;
   font-family: inherit;
-  font-size: var(--ew-font-size);
-  color: var(--ew-ink);
+  font-size: var(--ew-timeline-font-size);
+  color: var(--ew-timeline-color);
 }
 
 .ew-timeline__item {
@@ -27,7 +39,7 @@
   justify-content: center;
 }
 
-/* 轴线 */
+/* 轴线 / Axis line */
 .ew-timeline__item:not(:last-child) .ew-timeline__axis::after {
   content: '';
   position: absolute;
@@ -35,7 +47,7 @@
   bottom: -14px;
   left: 50%;
   width: 1px;
-  background: var(--ew-line);
+  background: var(--ew-timeline-line);
   transform: translateX(-50%);
 }
 
@@ -46,10 +58,10 @@
   width: 10px;
   height: 10px;
   margin-top: 5px;
-  border: 2px solid var(--ew-accent);
+  border: 2px solid var(--ew-timeline-dot-border);
   border-radius: 50%;
-  background: var(--ew-card);
-  color: var(--ew-accent);
+  background: var(--ew-timeline-dot-bg);
+  color: var(--ew-timeline-dot-color);
 }
 
 .ew-timeline__dot:empty {
@@ -99,8 +111,8 @@
 
 .ew-timeline__time {
   margin-bottom: 2px;
-  color: var(--ew-muted);
-  font-size: var(--ew-font-size-xs);
+  color: var(--ew-timeline-time-color);
+  font-size: var(--ew-timeline-time-font-size);
 }
 
 .ew-timeline__title {
@@ -110,12 +122,12 @@
 
 .ew-timeline__body {
   margin-top: 2px;
-  color: var(--ew-muted);
-  font-size: var(--ew-font-size-sm);
+  color: var(--ew-timeline-body-color);
+  font-size: var(--ew-timeline-body-font-size);
   line-height: 1.6;
 }
 
-/* ---------- 交替布局 ---------- */
+/* ---------- 交替布局 / Alternating layout ---------- */
 
 .ew-timeline--alternate .ew-timeline__item {
   grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr);

@@ -5,14 +5,14 @@ import type { Lang } from '../types'
 const HERO = {
   zh: {
     title: '一套完整的 Solid.js 组件库',
-    sub: '84 个组件，外加 ProComponents（ProTable / ProForm / ProLayout / JsonSchemaForm）、bits 动效与 charts 图表；5 套主题、内置中英文文案、零 CSS-in-JS 运行时。',
+    sub: '85 个组件，外加 ProComponents（ProTable / ProForm / ProLayout / JsonSchemaForm）、bits 动效与 charts 图表；5 套主题、内置中英文文案、零 CSS-in-JS 运行时。',
     install: '安装',
     quick: '快速开始',
     features: '特性',
   },
   en: {
     title: 'A complete component library for Solid.js',
-    sub: '84 components plus ProComponents (ProTable / ProForm / ProLayout / JsonSchemaForm), bits effects and ECharts charts — 5 themes, built-in zh/en copy, no CSS-in-JS runtime.',
+    sub: '85 components plus ProComponents (ProTable / ProForm / ProLayout / JsonSchemaForm), bits effects and ECharts charts — 5 themes, built-in zh/en copy, no CSS-in-JS runtime.',
     install: 'Install',
     quick: 'Quick start',
     features: 'Features',
@@ -197,6 +197,46 @@ setTheme('ink')`}
         {props.lang === 'zh'
           ? '运行时覆写单个变量用 setCssVar：setCssVar("--ew-accent", "#2d8f73")。所有组件只引用 var(--ew-*)，因此不需要重编译样式。'
           : 'Override a single variable at runtime with setCssVar("--ew-accent", "#2d8f73"). Components only reference var(--ew-*), so no style rebuild is needed.'}
+      </p>
+
+      <h2>{props.lang === 'zh' ? '设计令牌与组件变量' : 'Design tokens and component variables'}</h2>
+      <p class="doc-note">
+        {props.lang === 'zh'
+          ? '主题之外还有三层可覆写：全局令牌（--ew-accent、--ew-font-size、--ew-radius-sm…）、语义别名（--ew-text-color、--ew-surface、--ew-border-color…），以及每个组件根节点上的组件变量（--ew-card-bg、--ew-card-radius、--ew-card-padding-x…）。'
+          : 'Besides themes there are three override layers: global tokens (--ew-accent, --ew-font-size, --ew-radius-sm…), semantic aliases (--ew-text-color, --ew-surface, --ew-border-color…) and per-component variables declared on each component root (--ew-card-bg, --ew-card-radius, --ew-card-padding-x…).'}
+      </p>
+      <CodeBlock
+        language="css"
+        code={`/* 1. Global: replace base tokens and every component follows */
+:root {
+  --ew-accent: #2e6fb4;
+  --ew-font-size: 15px;
+  --ew-radius-sm: 6px;
+}
+
+/* 2. Scoped: only affects one region */
+.dark-zone {
+  --ew-surface: #212329;
+  --ew-text-color: #e8e4dd;
+}
+
+/* 3. Component: override the variables declared on the component root */
+.my-panel .ew-card {
+  --ew-card-bg: transparent;
+  --ew-card-border: transparent;
+  --ew-card-radius: 0;
+}`}
+      />
+      <p class="doc-note">
+        {props.lang === 'zh'
+          ? '组件变量命名统一为 --ew-<组件>-<属性>，每个组件样式都在根选择器里用注释块标出可定制项，可直接在 DevTools 里查看并覆写。'
+          : 'Component variables follow the --ew-<component>-<property> naming, and each component stylesheet lists its customizable entries in a comment block at the root selector, so you can inspect and override them in DevTools.'}
+      </p>
+
+      <p class="doc-note">
+        {props.lang === 'zh'
+          ? '完整的全局令牌与 83 个组件的可定制变量清单，见侧栏「设计变量」。'
+          : 'See “Design variables” in the sidebar for the full list of global tokens and customizable variables across 83 components.'}
       </p>
 
       <p class="doc-note">

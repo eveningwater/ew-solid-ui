@@ -1,4 +1,4 @@
-/* ===== Tooltip（包装 @ew-color-picker/tooltip） ===== */
+/* ===== Tooltip（包装 @ew-color-picker/tooltip） / Tooltip (wraps @ew-color-picker/tooltip) ===== */
 
 .ew-tooltip {
   display: inline-flex;
@@ -6,14 +6,21 @@
   max-width: 100%;
 }
 
-/* 浮层挂到 body，用 popper 类名做主题收口 */
+/* 浮层挂到 body，用 popper 类名做主题收口 / The popup is attached to body, so theming is scoped by the popper class names */
 .ew-tooltip-popper.ewcp-tooltip {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-tooltip-radius: var(--ew-radius-sm);
+  --ew-tooltip-font-size: var(--ew-font-size-xs);
+  --ew-tooltip-font-family: var(--ew-font-sans);
+  --ew-tooltip-padding: 6px 10px;
+  --ew-tooltip-max-width: 320px;
+
   z-index: var(--ew-z-toast);
-  max-width: 320px;
-  padding: 6px 10px;
-  border-radius: var(--ew-radius-sm);
-  font-family: var(--ew-font-sans);
-  font-size: 12px;
+  max-width: var(--ew-tooltip-max-width);
+  padding: var(--ew-tooltip-padding);
+  border-radius: var(--ew-tooltip-radius);
+  font-family: var(--ew-tooltip-font-family);
+  font-size: var(--ew-tooltip-font-size);
   line-height: 1.5;
 }
 
@@ -31,7 +38,7 @@
   --ew-tooltip-shadow: var(--ew-shadow-md);
 }
 
-/* 墨夜主题下 --ew-ink 是浅色，深色浮层改用实色填充 */
+/* 墨夜主题下 --ew-ink 是浅色，深色浮层改用实色填充 / Under the ink theme --ew-ink is light, so the dark popup switches to a solid fill */
 [data-theme='ink'] .ew-tooltip-popper.ewcp-tooltip--dark {
   --ew-tooltip-bg: var(--ew-fill-strong);
   --ew-tooltip-color: var(--ew-ink);
@@ -40,7 +47,7 @@
 
 .ew-tooltip-popper .ewcp-tooltip__content {
   color: inherit;
-  /* JSX / DOM 内容允许换行与块级布局 */
+  /* JSX / DOM 内容允许换行与块级布局 / JSX / DOM content may wrap and use block layout */
   white-space: normal;
   word-break: break-word;
 }

@@ -13,15 +13,15 @@ export interface PromptItem {
 export interface PromptsProps {
   items: PromptItem[]
   title?: JSX.Element | string
-  /** 允许换行，默认单行横向滚动 */
+  /** 允许换行，默认单行横向滚动 / Allow wrapping; defaults to a single horizontally scrolling row */
   wrap?: boolean
-  /** 纵向排列，适合侧栏 */
+  /** 纵向排列，适合侧栏 / Vertical stacking, suited to sidebars */
   vertical?: boolean
   onItemClick?: (item: PromptItem) => void
   class?: string
 }
 
-/** 提示词卡片组：复用 Button 保证键盘可达 */
+/** 提示词卡片组：复用 Button 保证键盘可达 / Prompt card group: reuses Button for keyboard accessibility */
 export function Prompts(props: PromptsProps) {
   const [local] = splitProps(props, ['items', 'title', 'wrap', 'vertical', 'onItemClick', 'class'])
 

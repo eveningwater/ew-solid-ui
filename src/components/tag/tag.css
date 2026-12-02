@@ -1,19 +1,36 @@
-/* ===== Tag ===== */
+/* ===== Tag（对齐 antd v6：color / variant / icon / href / disabled / close） / Tag (aligned with antd v6: color / variant / icon / href / disabled / close) ===== */
 
 .ew-tag {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-tag-color: var(--ew-accent);
+  /* solid 彩色标签上的文字色 / Text color on colored solid tags */
+  --ew-tag-on-color: var(--ew-on-dark);
+  --ew-tag-text-color: var(--ew-ink-soft);
+  --ew-tag-bg: var(--ew-fill);
+  --ew-tag-border: var(--ew-line);
+  --ew-tag-font-size: var(--ew-font-size-xs);
+  --ew-tag-radius: var(--ew-radius-sm);
+  --ew-tag-height: 24px;
+  --ew-tag-padding-x: 8px;
+
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  height: 24px;
-  padding: 0 8px;
-  border: 1px solid var(--ew-line);
-  border-radius: var(--ew-radius-sm);
-  background: var(--ew-fill);
-  color: var(--ew-ink-soft);
+  gap: 4px;
+  height: var(--ew-tag-height);
+  padding: 0 var(--ew-tag-padding-x);
+  border: 1px solid var(--ew-tag-border);
+  border-radius: var(--ew-tag-radius);
+  background: var(--ew-tag-bg);
+  color: var(--ew-tag-text-color);
   font-family: inherit;
-  font-size: var(--ew-font-size-xs);
+  font-size: var(--ew-tag-font-size);
   line-height: 1;
   white-space: nowrap;
+  text-align: start;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
 }
 
 .ew-tag--sm {
@@ -25,7 +42,58 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  min-width: 0;
 }
+
+.ew-tag__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+}
+
+/* ---------- 变体 / Variants ---------- */
+
+.ew-tag--filled {
+  border-color: transparent;
+  background: var(--ew-fill);
+}
+
+.ew-tag--solid {
+  border-color: transparent;
+  background: var(--ew-ink);
+  color: var(--ew-card);
+}
+
+.ew-tag--outlined {
+  border-color: var(--ew-line-strong);
+  background: transparent;
+}
+
+/* ---------- 彩色：预设色、状态色与自定义色共用一套变量 / Colored: preset, status and custom colors share one set of variables ---------- */
+
+.ew-tag--colored.ew-tag--filled {
+  border-color: transparent;
+  background: var(--ew-fill);
+  background: color-mix(in srgb, var(--ew-tag-color) 12%, var(--ew-card));
+  color: var(--ew-tag-color);
+  color: color-mix(in srgb, var(--ew-tag-color) 85%, var(--ew-ink));
+}
+
+.ew-tag--colored.ew-tag--solid {
+  border-color: transparent;
+  background: var(--ew-tag-color);
+  color: var(--ew-tag-on-color);
+}
+
+.ew-tag--colored.ew-tag--outlined {
+  border-color: color-mix(in srgb, var(--ew-tag-color) 55%, var(--ew-card));
+  background: transparent;
+  color: var(--ew-tag-color);
+}
+
+/* ---------- 语义色（本库扩展，优先级高于变体） / Semantic colors (library extension, takes precedence over variants) ---------- */
 
 .ew-tag--primary {
   border-color: transparent;
@@ -51,20 +119,20 @@
   color: var(--ew-danger);
 }
 
-/* ---------- 可选中 ---------- */
+/* ---------- 可选中 / Checkable ---------- */
 
 .ew-tag--checkable {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ew-ink-soft);
   cursor: pointer;
   user-select: none;
-  transition:
-    background 0.15s,
-    border-color 0.15s,
-    color 0.15s;
 }
 
 .ew-tag--checkable:hover {
-  border-color: var(--ew-accent);
-  color: var(--ew-accent-strong);
+  border-color: transparent;
+  background: var(--ew-fill);
+  color: var(--ew-ink);
 }
 
 .ew-tag--checkable:focus-visible {
@@ -72,34 +140,93 @@
   outline-offset: 2px;
 }
 
-.ew-tag--checked {
+.ew-tag--checkable.ew-tag--checked {
   border-color: transparent;
   background: var(--ew-accent);
   color: var(--ew-on-accent);
 }
 
-.ew-tag--checked:hover {
+.ew-tag--checkable.ew-tag--checked:hover {
   background: var(--ew-accent-strong);
   color: var(--ew-on-accent);
 }
 
-/* ---------- 关闭按钮 ---------- */
+/* ---------- 关闭按钮 / Close button ---------- */
 
-.ew-tag__close.ewcp-button {
+.ew-tag__close {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
   width: 14px;
   height: 14px;
-  margin-right: -2px;
-  padding: 0;
-  border: 0;
+  margin-inline-start: 2px;
   border-radius: 50%;
-  background: transparent;
   color: inherit;
-  opacity: 0.6;
+  cursor: pointer;
+  opacity: 0.65;
+  transition:
+    background 0.15s,
+    opacity 0.15s;
 }
 
-.ew-tag__close.ewcp-button:hover {
-  border-color: transparent;
-  background: rgb(0 0 0 / 10%);
-  color: inherit;
+.ew-tag__close:hover {
+  background: var(--ew-active-bg);
   opacity: 1;
+}
+
+.ew-tag--colored.ew-tag--solid .ew-tag__close:hover {
+  background: color-mix(in srgb, var(--ew-tag-on-color) 24%, transparent);
+}
+
+.ew-tag__close:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+
+/* ---------- 链接 / Link ---------- */
+
+a.ew-tag {
+  color: var(--ew-tag-text-color);
+  text-decoration: none;
+}
+
+a.ew-tag:hover {
+  color: var(--ew-ink-soft);
+}
+
+a.ew-tag.ew-tag--solid {
+  color: var(--ew-card);
+}
+
+/* ---------- 可选中标签组 / Checkable tag group ---------- */
+
+.ew-tag-checkable-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---------- 禁用 / Disabled ---------- */
+
+.ew-tag--disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.ew-tag--disabled .ew-tag__close {
+  cursor: not-allowed;
+}
+
+.ew-tag--disabled .ew-tag__close:hover {
+  background: transparent;
+}
+
+.ew-tag--disabled.ew-tag--checkable {
+  cursor: not-allowed;
+}
+
+.ew-tag--disabled.ew-tag--checkable:hover {
+  background: transparent;
+  color: var(--ew-ink-soft);
 }

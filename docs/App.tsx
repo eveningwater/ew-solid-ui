@@ -28,6 +28,7 @@ import { Changelog } from './pages/Changelog'
 import { Chat } from './pages/Chat'
 import { ComponentsGallery, Home } from './pages/Home'
 import { Playground } from './pages/Playground'
+import { VariablesGuide } from './pages/Variables'
 import { pick, type DocDemo, type DocEntry, type Lang } from './types'
 import { DocLangContext } from './demo-i18n'
 import { VERSION } from './version'
@@ -66,12 +67,49 @@ function ComponentPage(props: { entry: DocEntry; lang: Lang }) {
     return list
   })
 
+  // 是否整体展示示例代码；关掉后代码块完全不渲染，只留演示
+  // Whether the demo code blocks are rendered at all; when off, only previews remain
+  const [showCode, setShowCode] = createSignal(true)
+  // 每个示例的代码展开状态；「全部展开 / 全部收起」一次性写入所有示例
+  // Per-demo code open state; the header button writes all demos at once
+  const [openMap, setOpenMap] = createSignal<Record<number, boolean>>({})
+  const allOpen = () =>
+    sections().length > 0 && sections().every((_, index) => openMap()[index] === true)
+  const toggleAll = () => {
+    const next = !allOpen()
+    setOpenMap(Object.fromEntries(sections().map((_, index) => [index, next])))
+  }
+  createEffect(() => {
+    // 切换到另一个组件时重置为全部折叠 / Reset to all collapsed when navigating to another component
+    props.entry
+    setOpenMap({})
+  })
+
   return (
     <div class="doc-page">
       <div class="doc-page__headline">
         <h1>{pick(props.entry.name, props.lang)}</h1>
         <Show when={props.entry.badge}>
           {badge => <span class="doc-badge">{pick(badge(), props.lang)}</span>}
+        </Show>
+        <Show when={sections().length}>
+          <div class="doc-page__actions">
+            <Button
+              size="sm"
+              variant="ghost"
+              aria-pressed={!showCode()}
+              onClick={() => setShowCode(value => !value)}
+            >
+              <Icon name={showCode() ? 'eye-off' : 'code'} size="sm" />
+              {showCode() ? t('隐藏代码', 'Hide code') : t('显示代码', 'Show code')}
+            </Button>
+            <Show when={showCode()}>
+              <Button size="sm" variant="ghost" aria-expanded={allOpen()} onClick={toggleAll}>
+                <Icon name={allOpen() ? 'chevron-up' : 'chevron-down'} size="sm" />
+                {allOpen() ? t('全部收起', 'Collapse all') : t('全部展开', 'Expand all')}
+              </Button>
+            </Show>
+          </div>
         </Show>
       </div>
       <p class="doc-lead">{pick(props.entry.desc, props.lang)}</p>
@@ -90,13 +128,16 @@ function ComponentPage(props: { entry: DocEntry; lang: Lang }) {
               <div class="doc-preview__label">{t('示例', 'Preview')}</div>
               <div>{section.demo()}</div>
             </div>
-            <CodeBlock
-              code={section.code}
-              language="tsx"
-              title="TSX"
-              collapsible
-              defaultExpanded={false}
-            />
+            <Show when={showCode()}>
+              <CodeBlock
+                code={section.code}
+                language="tsx"
+                title="TSX"
+                collapsible
+                open={openMap()[index()] === true}
+                onOpenChange={value => setOpenMap(map => ({ ...map, [index()]: value }))}
+              />
+            </Show>
           </section>
         )}
       </For>
@@ -170,6 +211,7 @@ const GUIDE_NAV: GuideNavItem[] = [
   { id: 'components', zh: '组件总览', en: 'All components', icon: 'menu' },
   { id: 'overview', zh: '介绍', en: 'Introduction', icon: 'info' },
   { id: 'theme', zh: '主题', en: 'Themes', icon: 'sun' },
+  { id: 'variables', zh: '设计变量', en: 'Design variables', icon: 'palette' },
   { id: 'json-schema-form', zh: 'JSON Schema 表单', en: 'JSON Schema Form', icon: 'database' },
   { id: 'admin', zh: '后台方案', en: 'Admin', icon: 'layers' },
   { id: 'admin-demo', zh: 'Admin 在线演示', en: 'Admin demo', icon: 'external-link', href: ADMIN_DEMO_URL },
@@ -345,6 +387,9 @@ function Shell(props: {
         </Show>
         <Show when={props.page === 'theme'}>
           <ThemeGuide lang={props.lang} />
+        </Show>
+        <Show when={props.page === 'variables'}>
+          <VariablesGuide lang={props.lang} />
         </Show>
         <Show when={props.page === 'json-schema-form'}>
           <JsonSchemaFormGuide lang={props.lang} />

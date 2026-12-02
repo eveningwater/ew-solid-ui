@@ -12,6 +12,28 @@ import { UI_PREFIX, withStaticPrefix } from '../../utils/prefix'
 
 export type { SelectOption }
 
+/** 透传给 @ew-color-picker/select 的其余选项；options 已被选项列表占用 / Extra options forwarded to @ew-color-picker/select; the options prop already holds the item list */
+export type SelectVendorOptions = Omit<
+  SelectOptions,
+  | 'value'
+  | 'items'
+  | 'placeholder'
+  | 'disabled'
+  | 'size'
+  | 'prefix'
+  | 'className'
+  | 'filterable'
+  | 'remote'
+  | 'searchDelay'
+  | 'searchPosition'
+  | 'emptyText'
+  | 'noMatchText'
+  | 'loading'
+  | 'loadingText'
+  | 'onSearch'
+  | 'onChange'
+>
+
 export interface SelectProps {
   value: string
   options: SelectOption[]
@@ -20,26 +42,35 @@ export interface SelectProps {
   disabled?: boolean
   size?: 'sm' | 'md' | 'lg'
   full?: boolean
-  /** 自定义选项/选中项的展示内容 */
+  /** 自定义选项/选中项的展示内容 / Custom renderer for option and selected-value content */
   renderLabel?: (option: SelectOption) => JSX.Element
-  /** 开启搜索过滤 */
+  /** 开启搜索过滤 / Enable search filtering */
   filterable?: boolean
-  /** 关键词变化回调；remote 模式下由使用方自行过滤 options */
+  /** 关键词变化回调；remote 模式下由使用方自行过滤 options / Search-query callback; in remote mode the consumer filters options */
   onSearch?: (query: string) => void
-  /** 远程搜索：本地不过滤，只触发 onSearch */
+  /** 远程搜索：本地不过滤，只触发 onSearch / Remote search: no local filtering, only fire onSearch */
   remote?: boolean
-  /** 搜索防抖（ms），默认 300 */
+  /** 搜索防抖（ms），默认 300 / Search debounce in ms, defaults to 300 */
   searchDelay?: number
-  /** 搜索框位置，默认 trigger */
+  /** 搜索框位置，默认 trigger / Search input position, defaults to trigger */
   searchPosition?: 'trigger' | 'dropdown' | 'all'
-  /** 无数据文案，默认取 locale */
+  /** 无数据文案，默认取 locale / Empty-state text, defaults to locale */
   emptyText?: string
-  /** 搜索无匹配文案，默认取 locale */
+  /** 搜索无匹配文案，默认取 locale / No-match text, defaults to locale */
   noMatchText?: string
-  /** 加载态 */
+  /** 加载态 / Loading state */
   loading?: boolean
-  /** 加载中文案，默认取 locale */
+  /** 加载中文案，默认取 locale / Loading text, defaults to locale */
   loadingText?: string
+  /**
+   * 透传给 @ew-color-picker/select 的其余选项（options 已被选项列表占用）。
+   * 例如 clearable / tooltip / appendTo / popperClass / dropdownClass / name / required /
+   * filterMethod / onOpen / onClose / onOpenChange。
+   * value / items 等受控项请用上面的专用属性，它们会在运行时同步。
+   * Extra options forwarded to @ew-color-picker/select (the options prop holds the item list).
+   * Use the dedicated props above for controlled values because they sync at runtime.
+   */
+  vendorOptions?: SelectVendorOptions
   class?: string
 }
 
@@ -48,7 +79,9 @@ const toRawSize = (size?: SelectProps['size']) =>
 
 /**
  * 下拉选择：下拉结构、键盘导航、ARIA、浮层定位全部由 @ew-color-picker/select 提供，
+ * Select: dropdown structure, keyboard navigation, ARIA and popup positioning all come from @ew-color-picker/select,
  * 本组件负责把 options（含 renderLabel）渲染成节点并同步受控值。
+ * while this component renders options (including renderLabel) into nodes and keeps the controlled value in sync.
  */
 export function Select(props: SelectProps) {
   const t = useLocale()
@@ -70,18 +103,19 @@ export function Select(props: SelectProps) {
     'noMatchText',
     'loading',
     'loadingText',
+    'vendorOptions',
     'class',
   ])
 
   let hostEl: HTMLSpanElement | undefined
   let instance: RawSelect | undefined
   let itemDisposers: Array<() => void> = []
-  // 尺寸 / class 变化没有对应 setter，需要重建
+  // 尺寸 / class 变化没有对应 setter，需要重建 / Size and class changes have no setters, so the instance must be rebuilt
   let signature = ''
-  // vendor 的 setDisabled(false) 会写成 disabled="false"（仍被浏览器视为禁用），需要手动清理
+  // vendor 的 setDisabled(false) 会写成 disabled="false"（仍被浏览器视为禁用），需要手动清理 / The vendor's setDisabled(false) writes disabled="false" (still treated as disabled by the browser), so it must be cleaned up manually
   let lastDisabled: boolean | undefined
 
-  /** 同步禁用态，并修正 vendor 对 disabled="false" 的处理 */
+  /** 同步禁用态，并修正 vendor 对 disabled="false" 的处理 / Sync the disabled state and fix the vendor's disabled="false" handling */
   const applyDisabled = (disabled: boolean) => {
     if (!instance || lastDisabled === disabled) return
     lastDisabled = disabled
@@ -96,13 +130,18 @@ export function Select(props: SelectProps) {
       local.options.map(option => [option.value, option.label, option.disabled ?? false]),
     ) + String(!!local.renderLabel)
 
+  const vendorSignature = () =>
+    JSON.stringify(local.vendorOptions ?? {}, (_key, value) =>
+      typeof value === 'function' ? '[fn]' : value,
+    )
+
   const currentSignature = () =>
     optionsSignature() +
     '|' +
     toRawSize(local.size) +
     '|' +
     (local.class ?? '') +
-    // 以下选项没有对应 setter，变化时需要重建实例
+    // 以下选项没有对应 setter，变化时需要重建实例 / These options have no setters, so the instance must be rebuilt when they change
     '|' +
     JSON.stringify([
       local.filterable ?? false,
@@ -112,13 +151,15 @@ export function Select(props: SelectProps) {
       local.emptyText ?? '',
       local.noMatchText ?? '',
       local.loadingText ?? '',
-    ])
+    ]) +
+    '|' +
+    vendorSignature()
 
   const buildItems = (): RawSelectOption[] => {
     itemDisposers.forEach(dispose => dispose())
     itemDisposers = []
     return local.options.map(option => {
-      // renderLabel 或富文本 label 都需要真实节点，交给 Solid 渲染并保持响应式
+      // renderLabel 或富文本 label 都需要真实节点，交给 Solid 渲染并保持响应式 / renderLabel and rich-text labels both need real nodes, so Solid renders them and keeps them reactive
       const node = document.createElement('span')
       node.className = 'ew-select__label-content'
       itemDisposers.push(render(() => local.renderLabel?.(option) ?? option.label, node))
@@ -134,6 +175,9 @@ export function Select(props: SelectProps) {
     if (!hostEl) return
     signature = currentSignature()
     instance = new RawSelect({
+      // 使用方传入的底层选项优先，受控项与回调仍由本组件接管
+      // Caller options win, while controlled values and callbacks stay owned by this component
+      ...(local.vendorOptions ?? {}),
       value: local.value,
       items: buildItems(),
       placeholder: local.placeholder ?? t.select.placeholder,
@@ -141,7 +185,7 @@ export function Select(props: SelectProps) {
       size: toRawSize(local.size),
       prefix: UI_PREFIX,
       className: local.class,
-      // 与旧实现保持一致：不额外引入清空按钮与长文本 tooltip
+      // 与旧实现保持一致：不额外引入清空按钮与长文本 tooltip / Match the previous implementation: no clear button or long-text tooltip
       clearable: false,
       tooltip: false,
       filterable: local.filterable ?? false,
@@ -168,13 +212,13 @@ export function Select(props: SelectProps) {
 
   onMount(() => {
     if (!hostEl) return
-    // 清掉 SSR 静态标记，避免与 vendor 实例重复渲染
+    // 清掉 SSR 静态标记，避免与 vendor 实例重复渲染 / Clear the SSR static markup so it does not duplicate the vendor instance
     hostEl.innerHTML = ''
     createInstance()
   })
 
   createEffect(() => {
-    // 读取依赖，保证 options / size / class 变化能被追踪
+    // 读取依赖，保证 options / size / class 变化能被追踪 / Read the dependencies so options, size and class changes are tracked
     const next = currentSignature()
     if (!instance) return
     if (next !== signature) {
@@ -192,13 +236,14 @@ export function Select(props: SelectProps) {
     destroyInstance()
   })
 
-  // 服务端：输出静态下拉触发器与选项，renderLabel 的富内容不参与序列化
+  // 服务端：输出静态下拉触发器与选项，renderLabel 的富内容不参与序列化 / Server side: emit a static trigger and options; rich renderLabel content is not serialized
   if (isServer) {
     return (
       <span
         class={cn('ew-select-host', local.full && 'ew-select-host--full')}
         innerHTML={RawSelect.renderStatic(
           withStaticPrefix({
+            ...(local.vendorOptions ?? {}),
             value: local.value,
             items: local.options.map(option => ({
               label: option.label,
@@ -209,7 +254,7 @@ export function Select(props: SelectProps) {
             disabled: local.disabled ?? false,
             size: toRawSize(local.size),
             className: local.class,
-            // 与运行时保持一致：不引入清空按钮与 tooltip
+            // 与运行时保持一致：不引入清空按钮与 tooltip / Keep parity with runtime: no clear button or tooltip
             clearable: false,
             tooltip: false,
             emptyText: local.emptyText ?? t.select.empty,

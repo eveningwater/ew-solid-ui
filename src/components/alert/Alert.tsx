@@ -10,11 +10,11 @@ export interface AlertProps {
   type?: AlertType
   message: JSX.Element | string
   description?: JSX.Element | string
-  /** 是否显示类型图标，默认 true */
+  /** 是否显示类型图标，默认 true / Whether to show the type icon, defaults to true */
   showIcon?: boolean
   closable?: boolean
   onClose?: () => void
-  /** 右侧操作区 */
+  /** 右侧操作区 / Action area on the right */
   action?: JSX.Element
   class?: string
 }
@@ -26,7 +26,7 @@ const ICONS: Record<AlertType, 'info' | 'success' | 'warning' | 'error'> = {
   error: 'error',
 }
 
-/** 提示条：类型图标、标题/描述、关闭与右侧操作 */
+/** 提示条：类型图标、标题/描述、关闭与右侧操作 / Alert: type icon, title/description, close button and right-side action */
 export function Alert(props: AlertProps) {
   const t = useLocale()
   const [local] = splitProps(props, [

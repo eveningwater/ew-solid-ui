@@ -1,14 +1,19 @@
-/* ===== Avatar ===== */
+/* ===== Avatar（头像 / Avatar） ===== */
 
 .ew-avatar {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-avatar-radius: 50%;
+  --ew-avatar-bg: var(--ew-fill-strong);
+  --ew-avatar-color: var(--ew-ink-soft);
+
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border-radius: 50%;
-  background: var(--ew-fill-strong);
-  color: var(--ew-ink-soft);
+  border-radius: var(--ew-avatar-radius);
+  background: var(--ew-avatar-bg);
+  color: var(--ew-avatar-color);
   font-family: inherit;
   font-weight: var(--ew-font-weight-medium);
   line-height: 1;

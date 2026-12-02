@@ -3,19 +3,19 @@ import { cn } from '../../utils/cn'
 import { canUseDOM } from '../../utils/dom'
 
 export interface WatermarkProps {
-  /** 文字水印，数组表示多行 */
+  /** 文字水印，数组表示多行 / Text watermark; an array renders multiple lines */
   text?: string | string[]
-  /** 图片水印（同源或 data URL） */
+  /** 图片水印（同源或 data URL） / Image watermark (same-origin URL or data URL) */
   image?: string
-  /** 旋转角度，默认 -22 */
+  /** 旋转角度，默认 -22 / Rotation angle, defaults to -22 */
   rotate?: number
-  /** 横向 / 纵向间距 */
+  /** 横向与纵向间距 / Horizontal and vertical gaps */
   gap?: [number, number]
   fontSize?: number
   color?: string
-  /** 整体透明度，默认 0.15 */
+  /** 整体透明度，默认 0.15 / Overall opacity, defaults to 0.15 */
   opacity?: number
-  /** 固定的全屏水印 */
+  /** 固定的全屏水印 / Fixed fullscreen watermark */
   fullscreen?: boolean
   zIndex?: number
   class?: string
@@ -24,7 +24,7 @@ export interface WatermarkProps {
 
 const DEFAULT_GAP: [number, number] = [100, 100]
 
-/** 水印：Canvas 生成平铺图，作为容器背景重复 */
+/** 水印：Canvas 生成平铺图，作为容器背景重复 / Watermark: Canvas paints a tile that repeats as the container background */
 export function Watermark(props: WatermarkProps) {
   const [local] = splitProps(props, [
     'text',
@@ -70,7 +70,7 @@ export function Watermark(props: WatermarkProps) {
     canvas.width = Math.ceil(contentWidth * cos + contentHeight * sin + gapX)
     canvas.height = Math.ceil(contentWidth * sin + contentHeight * cos + gapY)
 
-    // canvas 尺寸变化会重置上下文，需要重新设置样式
+    // canvas 尺寸变化会重置上下文，需要重新设置样式 / Resizing the canvas resets its context, so the styles must be applied again
     ctx.translate(canvas.width / 2, canvas.height / 2)
     ctx.rotate(radians)
     ctx.globalAlpha = local.opacity ?? 0.15
@@ -80,7 +80,7 @@ export function Watermark(props: WatermarkProps) {
     } else {
       ctx.font = `${fontSize}px ${getComputedStyle(document.body).fontFamily}`
       const color = local.color ?? '#000'
-      // canvas 不认识 CSS 变量，传 var() 时回退到黑色
+      // canvas 不认识 CSS 变量，传 var() 时回退到黑色 / Canvas cannot resolve CSS variables, so var() falls back to black
       ctx.fillStyle = color.includes('var(') ? '#000' : color
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
@@ -94,7 +94,7 @@ export function Watermark(props: WatermarkProps) {
 
   createEffect(() => {
     if (!canUseDOM) return
-    // 显式读取依赖，保证文本 / 间距 / 角度等变化时重绘
+    // 显式读取依赖，保证文本 / 间距 / 角度等变化时重绘 / Read the dependencies explicitly so text, gap, angle and similar changes trigger a repaint
     const source = local.image
     const text = local.text
     const fontSize = local.fontSize
