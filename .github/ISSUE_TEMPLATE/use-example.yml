@@ -42,7 +42,10 @@ body:
     id: screenshot
     attributes:
       label: 封面截图 / Cover screenshot
-      description: 建议 16:9、宽度 ≥ 800px 的公开图片链接 / Public image URL, 16:9 and at least 800px wide
+      description: |
+        可以直接把图片拖进下面的「项目介绍」文本框，GitHub 会自动上传并生成链接，维护者会取第一张图作为封面；
+        也可以在这里粘贴公开图片链接（建议 16:9、宽度 ≥ 800px）。留空则卡片只显示文字。
+        Drag an image into the Details box below — GitHub uploads it automatically and the maintainer will use the first one as the cover. Or paste a public image URL here (16:9, at least 800px). Leave empty for a text-only card.
       placeholder: https://your-project.com/cover.png
 
   - type: input
@@ -71,7 +74,7 @@ body:
     id: details
     attributes:
       label: 项目介绍 / Details
-      description: 支持 Markdown，会展示在案例详情弹窗里 / Markdown is supported and rendered in the detail dialog
+      description: 支持 Markdown，会展示在案例详情弹窗里；截图可以直接拖进这个文本框 / Markdown is supported and rendered in the detail dialog; drag screenshots right here
       placeholder: |
         ## 项目简介
         解决了什么问题，为什么选择 ew-solid-ui。
