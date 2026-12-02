@@ -515,3 +515,17 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ===== AI 对话示例页 / AI chat demo page ===== */
+
+.ew-admin-chat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ew-space-3);
+}
+
+.ew-admin-chat__list {
+  display: grid;
+  height: 420px;
+  overflow: auto;
+}

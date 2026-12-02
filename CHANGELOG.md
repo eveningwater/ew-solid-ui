@@ -44,6 +44,10 @@ All notable changes to this project are documented in this file. Versions follow
   selector (454 in total), enabling per-component theming
 - `CodeBlock` gains controlled `open` / `onOpenChange`, so a single button can expand or collapse
   many code blocks at once
+- `ew-solid-pro` gains `ProDutyRoster` (shipped with `ew-solid-pro@0.0.5`, root version unchanged):
+  a per-date scheduling grid with search filtering, inline editing (shift presets with derived
+  ranges), change badges and counters, publish aggregation by date and restore-to-baseline;
+  the default three shifts are localized
 
 ### Changed
 
@@ -104,6 +108,7 @@ All notable changes to this project are documented in this file. Versions follow
 - Documented `EWImage` `plain` / `onError`, and `Icon` `viewBox` / `strokeWidth` / `spin` with an
   illustration example
 - Refreshed the demos and props of `Masonry`, `Tag`, `Anchor`, `Button` and `SliderPro`
+- New “ProDutyRoster” page with the demo, API table and the row / shift data shapes
 - `Tag` demos now match antd: dynamic add/remove (array + Enter in an input), unremovable tags
   (`preventDefault` in `onClose`) and add/remove animation (Web Animations API, zero dependency,
   respects reduced motion)

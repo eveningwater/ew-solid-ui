@@ -31,6 +31,15 @@ export {
 } from './ProList'
 export { ProLayout, type ProLayoutProps } from './ProLayout'
 export {
+  ProDutyRoster,
+  type ProDutyRosterProps,
+  type ProDutyRosterRow,
+  type ProDutyRosterSchedule,
+  type ProDutyRosterShift,
+  type ProDutyRosterShiftPreset,
+  type ProDutyRosterShiftTime,
+} from './ProDutyRoster'
+export {
   JsonSchemaForm,
   jsonSchemaDefaults,
   type JsonSchema,

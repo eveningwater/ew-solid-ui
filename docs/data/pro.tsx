@@ -1,12 +1,15 @@
 import { createMemo, createSignal } from 'solid-js'
 import { Avatar, Button, Icon, Tag, toast, type TableColumn } from 'ew-solid-ui'
 import {
+  ProDutyRoster,
   ProCard,
   ProDescriptions,
   ProForm,
   ProLayout,
   ProList,
   ProTable,
+  type ProDutyRosterRow,
+  type ProDutyRosterShift,
 } from 'ew-solid-pro'
 import { useDocT } from '../demo-i18n'
 import type { DocEntry } from '../types'
@@ -367,6 +370,108 @@ function ProLayoutDemo() {
 }
 
 /* ------------------------------------------------------------------ *
+ * ProDutyRoster
+ * ------------------------------------------------------------------ */
+
+const rosterDate = (offset: number) => {
+  const date = new Date()
+  date.setDate(date.getDate() + offset)
+  const pad = (value: number) => String(value).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+}
+
+const rosterStamp = (day: string, time: string) => {
+  const [year, month, date] = day.split('-').map(Number)
+  const [hour, minute, second] = time.split(':').map(Number)
+  return Math.floor(
+    new Date(year!, month! - 1, date!, hour!, minute!, second!).getTime() / 1000,
+  )
+}
+
+const rosterShift = (
+  offset: number,
+  name: string,
+  start: string,
+  end: string,
+): ProDutyRosterShift => {
+  const day = rosterDate(offset)
+  return {
+    name,
+    date: day,
+    time: { start: rosterStamp(day, start), end: rosterStamp(day, end) },
+  }
+}
+
+/** 演示班次名跟随语言包，与组件默认三班保持一致 / Demo shift names follow the locale, matching the component defaults */
+const rosterRows = (names: { morning: string; afternoon: string; evening: string }): ProDutyRosterRow[] => [
+  {
+    username: 'alice@ew.dev',
+    name: 'Alice',
+    email: 'alice@ew.dev',
+    shiftList: [
+      rosterShift(0, names.morning, '08:00:00', '18:00:00'),
+      rosterShift(1, names.afternoon, '14:00:00', '23:00:00'),
+      rosterShift(3, names.evening, '23:00:00', '08:00:00'),
+    ],
+  },
+  {
+    username: 'bob@ew.dev',
+    name: 'Bob',
+    email: 'bob@ew.dev',
+    shiftList: [
+      rosterShift(0, names.afternoon, '14:00:00', '23:00:00'),
+      rosterShift(2, names.morning, '08:00:00', '18:00:00'),
+    ],
+  },
+  {
+    username: 'carol@ew.dev',
+    name: 'Carol',
+    email: 'carol@ew.dev',
+    shiftList: [
+      rosterShift(1, names.morning, '08:00:00', '18:00:00'),
+      rosterShift(4, names.afternoon, '14:00:00', '23:00:00'),
+    ],
+  },
+  {
+    username: 'dave@ew.dev',
+    name: 'Dave',
+    email: 'dave@ew.dev',
+    shiftList: [rosterShift(2, names.evening, '23:00:00', '08:00:00')],
+  },
+]
+
+function ProDutyRosterDemo() {
+  const t = useDocT()
+
+  const rows = createMemo(() =>
+    rosterRows({
+      // useDocT 的签名是 (en, zh)，别把语言顺序写反 / useDocT takes (en, zh), keep the order right
+      morning: t('Morning shift', '早班'),
+      afternoon: t('Afternoon shift', '中班'),
+      evening: t('Night shift', '晚班'),
+    }),
+  )
+
+  return (
+    <div class="doc-col">
+      <ProDutyRoster
+        days={10}
+        dataSource={rows()}
+        onPublish={async () => {
+          await new Promise(resolve => setTimeout(resolve, 400))
+        }}
+      />
+      <div class="doc-note">
+        {t(
+          'A scheduling grid: search filters rows, clicking a cell edits the shift, changes are counted on the publish button, and restore falls back to the dataSource baseline. The default shift names follow the locale.',
+          '排班网格：搜索过滤行、点击单元格编辑班次、变更数显示在发布按钮上，恢复会回到 dataSource 基线。默认三班的名称跟随语言包。',
+        )}
+      </div>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ *
  * 文档条目
  * ------------------------------------------------------------------ */
 
@@ -576,6 +681,41 @@ import 'ew-solid-pro/styles.css'
       { name: 'siderWidth', type: 'number', desc: { zh: '侧栏宽度', en: 'Sider width' } },
       { name: 'collapsed / onCollapse', type: 'boolean / (collapsed) => void', desc: { zh: '侧栏折叠', en: 'Sider collapse control' } },
       { name: 'footer', type: 'JSX.Element', desc: { zh: '页脚内容', en: 'Footer content' } },
+    ],
+  },
+  {
+    id: 'pro-duty-roster',
+    group: 'pro',
+    name: { zh: 'ProDutyRoster 值班表', en: 'ProDutyRoster' },
+    desc: {
+      zh: '重业务型排班组件：按日期列展示多人的班次，支持搜索、单元格编辑、变更计数、发布与恢复。',
+      en: 'A heavy scheduling component: a per-date shift grid with search, inline editing, change counting, publishing and restoring.',
+    },
+    demo: () => <ProDutyRosterDemo />,
+    code: `import { ProDutyRoster } from 'ew-solid-pro'
+import 'ew-solid-pro/styles.css'
+
+<ProDutyRoster
+  days={14}
+  dataSource={rows}
+  onDataChange={next => console.log(next)}
+  onPublish={async schedules => {
+    await api.save(schedules)
+  }}
+/>`,
+    props: [
+      { name: 'value / defaultValue', type: 'string', desc: { zh: '受控 / 初始日期（YYYY-MM-DD），默认今天', en: 'Controlled / initial date (YYYY-MM-DD), defaults to today' } },
+      { name: 'onChange', type: '(date: string) => void', desc: { zh: '日期切换回调，配合 value 用于按日期拉取数据', en: 'Date change callback; pair with value to fetch data per period' } },
+      { name: 'dataSource', type: 'ProDutyRosterRow[]', desc: { zh: '已保存数据，同时作为「恢复」的基线', en: 'Committed data, also the baseline for “Restore”' } },
+      { name: 'onDataChange', type: '(rows: ProDutyRosterRow[]) => void', desc: { zh: '草稿变化回调（新增 / 编辑 / 删除）', en: 'Draft change callback (add / edit / delete)' } },
+      { name: 'onPublish', type: '(schedules: ProDutyRosterSchedule[]) => void | Promise<void>', desc: { zh: '发布回调，按日期聚合；返回 Promise 时按钮进入 loading', en: 'Publish callback grouped by date; a returned Promise drives the loading state' } },
+      { name: 'days', type: 'number', default: '14', desc: { zh: '日期列数', en: 'Number of day columns' } },
+      { name: 'shifts', type: 'ProDutyRosterShiftPreset[]', default: '早班 / 中班 / 晚班（跟随语言包）', desc: { zh: '班次预设：名称、默认时段与配色；不传时使用内置三班', en: 'Shift presets: name, default range and colors; falls back to the three localized defaults' } },
+      { name: 'searchable / searchPlaceholder', type: 'boolean / string', default: 'true', desc: { zh: '是否显示搜索框与占位文案', en: 'Search field toggle and placeholder' } },
+      { name: 'loading', type: 'boolean', default: 'false', desc: { zh: '数据加载遮罩', en: 'Loading mask' } },
+      { name: 'dataSource[].username / name / email / avatar', type: 'string', desc: { zh: '行标识、显示名、次要信息与头像', en: 'Row key, display name, secondary text and avatar' } },
+      { name: 'dataSource[].shiftList[].name / time / date', type: 'string / { start, end } / string', desc: { zh: '班次名称、秒级时间戳时段与所属日期', en: 'Shift name, epoch-second range and owning date' } },
+      { name: 'shiftList[].isAdd / isShowEdit / isDelete', type: 'boolean', desc: { zh: '变更标记，驱动单元格角标与发布计数', en: 'Change flags driving the cell badge and publish count' } },
     ],
   },
 ]

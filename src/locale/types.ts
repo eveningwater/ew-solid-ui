@@ -289,5 +289,34 @@ export interface LocaleMessages {
     jsonMoveUp: string
     jsonMoveDown: string
     jsonEmpty: string
+    /** 值班表（DutyRoster）文案 */
+    dutyRosterSearch: string
+    dutyRosterRestore: string
+    dutyRosterPublish: (count: number) => string
+    dutyRosterRestoreTitle: string
+    dutyRosterRestoreDesc: string
+    dutyRosterSwitchTitle: string
+    dutyRosterSwitchDesc: string
+    dutyRosterPublishSuccess: string
+    dutyRosterPublishFailed: string
+    dutyRosterAddShift: string
+    dutyRosterEditShift: string
+    dutyRosterShiftName: string
+    /** 默认三班的名称 / Names of the three default shifts */
+    dutyRosterShiftMorning: string
+    dutyRosterShiftAfternoon: string
+    dutyRosterShiftEvening: string
+    dutyRosterShiftTime: string
+    dutyRosterShiftPerson: string
+    dutyRosterRequired: string
+    dutyRosterEmpty: string
+    dutyRosterWeekdays: string[]
+    dutyRosterAdd: string
+    dutyRosterEdit: string
+    dutyRosterDelete: string
+    dutyRosterCancel: string
+    dutyRosterConfirm: string
+    dutyRosterEditHint: string
+    dutyRosterDeleteShift: string
   }
 }

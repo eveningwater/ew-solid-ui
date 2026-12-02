@@ -35,6 +35,10 @@ export default defineConfig({
         replacement: fileURLToPath(new URL('../../src/styles/index.css', import.meta.url)),
       },
       {
+        find: 'ew-solid-ui/headless',
+        replacement: fileURLToPath(new URL('../../src/headless/index.ts', import.meta.url)),
+      },
+      {
         find: 'ew-solid-ui',
         replacement: fileURLToPath(new URL('../../src/index.ts', import.meta.url)),
       },

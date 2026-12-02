@@ -196,6 +196,10 @@ export function AdminRouter(props: AdminRouterProps) {
   const loginEnabled = () => props.login !== false
   const loginPath = () => props.loginPath ?? '/login'
 
+  // 去掉末尾斜杠，否则 base="/admin/" 拼上 "/dashboard" 会得到 /admin//dashboard
+  // Strip trailing slashes, otherwise base="/admin/" plus "/dashboard" yields /admin//dashboard
+  const base = () => (props.base ?? '/').replace(/\/+$/, '') || '/'
+
   const menuItems = createMemo(() => adminMenuItems(props.routes, props.auth))
   const homePath = () => props.homePath ?? menuItems()[0]?.key ?? '/'
 
@@ -243,7 +247,7 @@ export function AdminRouter(props: AdminRouterProps) {
     return result
   })
 
-  return <Router base={props.base}>{definitions()}</Router>
+  return <Router base={base()}>{definitions()}</Router>
 }
 
 export {

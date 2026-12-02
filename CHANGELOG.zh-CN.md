@@ -40,6 +40,9 @@
 - 83 个组件的 CSS 在根选择器声明 `--ew-<组件>-<属性>` 局部变量（共 454 个），
   支持单组件级别的主题覆写
 - `CodeBlock` 新增受控 `open` / `onOpenChange`，可以用一个按钮批量展开或收起多个代码块
+- `ew-solid-pro` 新增 `ProDutyRoster` 值班表（随 `ew-solid-pro@0.0.5` 发布，主包版本不变）：按日期列
+  展开的排班网格，支持搜索过滤、单元格编辑（班次预设 + 自动时段）、变更角标与计数、
+  按日期聚合的发布与恢复基线；默认三班名称走语言包
 
 ### 变更
 
@@ -92,6 +95,7 @@
 - `EWImage` 补 `plain` / `onError` 的用法与 API；`Icon` 补 `viewBox` / `strokeWidth` / `spin`
   与插画用法
 - `Masonry`、`Tag`、`Anchor`、`Button`、`SliderPro` 的示例与 props 同步更新
+- 新增「ProDutyRoster 值班表」文档页：示例、API 表与行 / 班次数据结构说明
 - `Tag` 补齐 antd 对应示例：动态添加和删除（数组 + 输入框回车）、不可移除标签（`onClose`
   里 `preventDefault`）、添加与删除动画（Web Animations API，零依赖，尊重减少动效）
 
