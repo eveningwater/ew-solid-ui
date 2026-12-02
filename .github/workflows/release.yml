@@ -22,6 +22,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # 需要完整 tag 历史，供 git describe --tags --exact-match 校验
+          fetch-depth: 0
+          fetch-tags: true
 
       - uses: pnpm/action-setup@v4
         with:
@@ -36,14 +40,21 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
-      - name: Verify tag matches package version
-        if: github.ref_type == 'tag'
+      - name: Verify exact release tag
+        # 发布必须来自 tag 提交：防止 main 已前进、npm 发的却是旧代码
+        # Publishing must start from a tagged commit, so npm never ships code newer than the tag.
         run: |
-          EXPECTED="v$(node -p "require('./package.json').version")"
-          if [ "$GITHUB_REF_NAME" != "$EXPECTED" ]; then
-            echo "Tag $GITHUB_REF_NAME does not match package version $EXPECTED"
+          TAG=$(git describe --tags --exact-match 2>/dev/null || true)
+          if [ -z "$TAG" ]; then
+            echo "::error::HEAD 不是 tag 提交，请从 tag 触发发布"
             exit 1
           fi
+          EXPECTED="v$(node -p "require('./package.json').version")"
+          if [ "$TAG" != "$EXPECTED" ]; then
+            echo "::error::tag $TAG 与 package.json 版本 $EXPECTED 不一致"
+            exit 1
+          fi
+          echo "release tag: $TAG"
 
       - name: Build all packages
         run: pnpm build
@@ -94,3 +105,18 @@ jobs:
           publish packages/pro-components
           publish packages/cli
           publish .
+
+  # 发布后冒烟：在干净目录安装 npm 上的真实产物，跑 tsc + vite build，
+  # 专门拦“产物缺文件 / 缺文案”这一类只有装包后才会暴露的问题。
+  smoke:
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Smoke test published packages
+        run: node scripts/smoke-published.mjs
