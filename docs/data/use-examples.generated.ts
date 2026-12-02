@@ -49,5 +49,36 @@ export const useExamples: UseExample[] = [
     "date": "2026-12-02",
     "featured": true,
     "html": "<h2>项目简介</h2>\n<p>这是 <code>ew-solid-ui</code> 仓库自带的在线后台演示，用来验证组件库在真实后台场景下的组合效果。它把\n布局、权限、增删改查、值班表和图表串成一条完整链路，也是新项目用 CLI 脚手架生成的默认模板。</p>\n<h2>用到的能力</h2>\n<ul>\n<li>布局与导航：<code>ProLayout</code>，侧边栏、面包屑和账号菜单开箱即用</li>\n<li>数据展示：<code>ProTable</code> / <code>DataTable</code>，含排序、树形、行编辑与虚拟滚动</li>\n<li>表单：<code>ProForm</code> 配合 <code>Form</code>，同一份 schema 生成查询区和编辑弹窗</li>\n<li>业务组件：<code>ProDutyRoster</code> 值班表，支持按日期聚合发布与恢复</li>\n<li>图表：<code>ew-solid-charts</code> 的 ECharts 封装</li>\n</ul>\n<h2>本地体验</h2>\n<pre><code class=\"language-bash\">pnpm create ew-solid-ui\n# 选择 admin 模板，安装后 pnpm dev\n</code></pre>\n"
+  },
+  {
+    "slug": "ew-article-system",
+    "title": "诗文小集",
+    "titleEn": "Xishui's poetry & prose collection",
+    "summary": "夕水的个人诗文作品集：分类浏览、全文检索、阅读榜单与后台发布。",
+    "summaryEn": "A personal poetry and prose collection with categories, full-text search, rankings and an admin studio.",
+    "author": "eveningwater",
+    "authorUrl": "https://github.com/eveningwater",
+    "site": "https://article.eveningwater.com/",
+    "tags": [
+      "article",
+      "blog",
+      "admin"
+    ],
+    "components": [
+      "DataTable",
+      "Markdown",
+      "Upload",
+      "ColorPicker",
+      "DatePicker",
+      "Pagination",
+      "Modal",
+      "Segmented",
+      "StatusBadge",
+      "SliderCaptcha",
+      "Toasts"
+    ],
+    "date": "2026-12-02",
+    "featured": false,
+    "html": "<h2>项目简介</h2>\n<p>「诗文小集」是夕水的个人诗文作品集。前台支持按类型、标签、关键词浏览，提供全文检索、阅读榜单与访问统计；\n后台支持文章批量导入、版本管理、标签维护和站点数据看板。全站使用 SolidJS + ew-solid-ui 构建，\n前后端分离，登录接入统一 SSO。</p>\n<h2>用到的能力</h2>\n<ul>\n<li>数据展示：<code>DataTable</code>、<code>Pagination</code>、<code>StatusBadge</code>、<code>Tag</code></li>\n<li>表单与录入：<code>InputField</code>、<code>TextareaField</code>、<code>Select</code>、<code>AutoComplete</code>、<code>DatePicker</code>、<code>DateTimePicker</code>、<code>Upload</code>、<code>ColorPicker</code></li>\n<li>内容呈现：<code>Markdown</code>、<code>EWImage</code></li>\n<li>交互反馈：<code>Modal</code>、<code>Toasts</code>、<code>confirmDialog</code>、<code>Segmented</code>、<code>ChipGroup</code></li>\n<li>安全：<code>SliderCaptcha</code> 人机校验</li>\n</ul>\n<h2>实践经验</h2>\n<ul>\n<li>长文页的朗读、图片压缩收在业务侧按需加载，首屏不引入额外依赖</li>\n<li>Markdown 渲染、目录与代码高亮统一走库里的 <code>Markdown</code> 组件，样式与站点主题共用同一套设计令牌</li>\n<li>列表页用 <code>DataTable</code> + 服务端分页，筛选状态写进 URL，刷新和分享都能还原</li>\n</ul>\n"
   }
 ]
