@@ -129,6 +129,14 @@ export interface LocaleMessages {
   backTop: {
     label: string
   }
+  readAloud: {
+    read: string
+    loading: string
+    pause: string
+    resume: string
+    stop: string
+    unsupported: string
+  }
   calendar: {
     prevYear: string
     nextYear: string

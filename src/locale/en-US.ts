@@ -130,6 +130,14 @@ export const enUS: LocaleMessages = {
   backTop: {
     label: 'Back to top',
   },
+  readAloud: {
+    read: 'Read aloud',
+    loading: 'Generating…',
+    pause: 'Pause',
+    resume: 'Resume',
+    stop: 'Stop',
+    unsupported: 'Read aloud is not supported in this browser',
+  },
   calendar: {
     prevYear: 'Previous year',
     nextYear: 'Next year',

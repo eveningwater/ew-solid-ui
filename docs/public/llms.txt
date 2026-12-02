@@ -2,7 +2,7 @@
 
 > A complete Solid.js UI library driven by plain CSS design tokens: 85 core components, ProComponents (ProTable / ProForm / ProLayout / JsonSchemaForm), bits effects, ECharts wrappers, 5 accessible themes, zh-CN / en-US copy, a headless hook layer and 123 bundled icons. No CSS-in-JS runtime.
 
-- Version: 0.0.7
+- Version: 0.0.8
 - Framework: Solid.js >= 1.9 (peer dependency)
 - Styling: plain CSS variables (`--ew-*`), no runtime style injection
 - Repository: https://github.com/eveningwater/ew-solid-ui

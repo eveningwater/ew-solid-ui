@@ -67,6 +67,7 @@ const componentEntries = [
   'suggestion',
   'video-player',
   'audio-player',
+  'read-aloud',
   'segmented',
   'result',
   'float-button',

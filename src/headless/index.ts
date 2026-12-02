@@ -39,6 +39,24 @@ export {
 } from './createChat'
 export { useStorage, type UseStorageOptions, type UseStorageReturn } from './useStorage'
 export {
+  useReadAloud,
+  type ReadAloudState,
+  type ReadAloudEngine,
+  type ReadAloudSource,
+  type ReadAloudAdapterContext,
+  type ReadAloudAdapter,
+  type UseReadAloudOptions,
+  type UseReadAloudReturn,
+} from './useReadAloud'
+export {
+  compressImage,
+  useImageCompress,
+  type ImageCompressMime,
+  type ImageCompressOptions,
+  type CompressedImage,
+  type UseImageCompressReturn,
+} from './useImageCompress'
+export {
   StoreType,
   ParseStrType,
   getStorageManager,

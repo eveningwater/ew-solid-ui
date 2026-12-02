@@ -10,6 +10,8 @@ import {
   useDatePicker,
   useStorage,
   createChat,
+  useReadAloud,
+  useImageCompress,
 } from 'ew-solid-ui/headless'`
 
 const COPY_CODE = `import { toast } from 'ew-solid-ui'
@@ -58,6 +60,40 @@ return (
     {/* 自己的触发器和浮层 */}
   </div>
 )`
+
+const READ_ALOUD_CODE = `import { useReadAloud } from 'ew-solid-ui/headless'
+
+function ReadButton(props: { text: string }) {
+  const { state, progress, speak, pause, resume, stop } = useReadAloud({
+    text: () => props.text,          // 默认用浏览器 Web Speech
+    // adapter: 后端 TTS，返回音频 URL / Blob，请求与鉴权由你实现
+    // adapter: async ({ text, signal }) => {
+    //   const response = await fetch('/api/tts', { method: 'POST', body: JSON.stringify({ text }), signal })
+    //   return response.blob()
+    // },
+  })
+
+  return (
+    <button type="button" onClick={() => (state() === 'playing' ? pause() : void speak())}>
+      {state()} {Math.round(progress() * 100)}%
+    </button>
+  )
+}`
+
+const IMAGE_COMPRESS_CODE = `import { useImageCompress } from 'ew-solid-ui/headless'
+
+const { compress, compressing, error, result } = useImageCompress({
+  maxEdge: 1920,
+  maxBytes: 800 * 1024,
+})
+
+async function onChange(event: Event) {
+  const file = (event.target as HTMLInputElement).files?.[0]
+  if (!file) return
+  // 返回 { blob, width, height, mime, filename, originalSize, ... }
+  const compressed = await compress(file)
+  await upload(new File([compressed.blob], compressed.filename, { type: compressed.mime }))
+}`
 
 type Desc = { zh: string; en: string }
 
@@ -214,6 +250,22 @@ const HOOKS: Array<{ name: string; use: Desc; api: string }> = [
       en: 'Chat state machine: send, stream append, abort and reload without any UI',
     },
     api: 'messages、sending、send、abort、reload',
+  },
+  {
+    name: 'useReadAloud',
+    use: {
+      zh: '语音朗读：默认 Web Speech，传入 adapter 播放后端 TTS；含暂停、继续、停止与进度',
+      en: 'Read aloud: Web Speech by default, backend TTS via an adapter, with pause, resume, stop and progress',
+    },
+    api: 'state、progress、speak、pause、resume、stop',
+  },
+  {
+    name: 'useImageCompress',
+    use: {
+      zh: '上传前压缩图片：长边限制、WebP 编码、体积回落，并维护 loading / error / result',
+      en: 'Pre-upload compression: long-edge limit, WebP encoding, size back-off, with loading / error / result',
+    },
+    api: 'compress、compressing、error、result',
   },
 ]
 
@@ -412,6 +464,15 @@ export function HeadlessGuide(props: { lang: Lang }) {
         </table>
       </div>
       <CodeBlock language="tsx" code={DISMISS_CODE} />
+
+      <p class="doc-lead">
+        {t(
+          '语音朗读与图片压缩同样只提供逻辑：前者默认走 Web Speech，adapter 交给调用方接后端 TTS；后者把 canvas 压缩包成 compress / compressing / error / result。',
+          'Read-aloud and image compression stay logic-only too: the former uses Web Speech by default and lets the caller plug backend TTS through an adapter; the latter wraps canvas compression as compress / compressing / error / result.',
+        )}
+      </p>
+      <CodeBlock language="tsx" code={READ_ALOUD_CODE} />
+      <CodeBlock language="tsx" code={IMAGE_COMPRESS_CODE} />
 
       <h2>05 {t('什么时候用', 'When to use')}</h2>
       <p class="doc-lead">

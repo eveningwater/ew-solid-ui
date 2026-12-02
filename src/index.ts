@@ -104,6 +104,7 @@ export * from './components/suggestion'
 /* 媒体 */
 export * from './components/video-player'
 export * from './components/audio-player'
+export * from './components/read-aloud'
 export * from './components/share-poster'
 
 /* 主题 */

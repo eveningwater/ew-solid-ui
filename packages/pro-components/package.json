@@ -1,6 +1,6 @@
 {
   "name": "ew-solid-pro",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "description": "Schema-driven heavyweight components for Solid.js, built on ew-solid-ui",
   "keywords": [
     "solid-js",
@@ -35,7 +35,7 @@
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
-    "ew-solid-ui": ">=0.0.4 <0.1.0",
+    "ew-solid-ui": ">=0.0.8 <0.1.0",
     "solid-js": "^1.9.0"
   },
   "devDependencies": {

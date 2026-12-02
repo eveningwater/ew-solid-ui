@@ -4,6 +4,28 @@ All notable changes to this project are documented in this file. Versions follow
 [Semantic Versioning](https://semver.org/) and the format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.0.8] - 2026-12-02
+
+### Added
+
+- `ReadAloud` plus headless `useReadAloud`: Web Speech API by default, a caller-provided backend
+  TTS adapter (URL / Blob / ArrayBuffer) for custom voices, pause / resume / stop, character or
+  playback progress, sentence chunking for long text, and a fully replaceable UI via `children`
+- Headless `useImageCompress` / `compressImage`: long-edge limit, WebP encoding with a JPEG
+  fallback, byte-size back-off, EXIF orientation, and `compressing` / `error` / `result` state
+
+### Fixed
+
+- The root package now ships the `pro.dutyRoster*` locale keys. The `0.0.7` release was missing
+  them, so `ProDutyRoster` rendered its buttons, search placeholder and hints as `undefined`
+  when combined with `ew-solid-pro@0.0.5`
+
+### Changed
+
+- `ew-solid-pro` now requires `ew-solid-ui >=0.0.8` (was `>=0.0.4`), shipped as
+  `ew-solid-pro@0.0.6` so the broken combination can no longer be installed; the admin peer
+  ranges are aligned as well
+
 ## [0.0.7] - 2026-12-02
 
 ### Added

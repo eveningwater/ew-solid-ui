@@ -93,6 +93,7 @@
 @import '../components/suggestion/suggestion.css';
 @import '../components/video-player/video-player.css';
 @import '../components/audio-player/audio-player.css';
+@import '../components/read-aloud/read-aloud.css';
 @import '../components/segmented/segmented.css';
 @import '../components/result/result.css';
 @import '../components/float-button/float-button.css';

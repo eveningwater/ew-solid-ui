@@ -130,6 +130,14 @@ export const zhCN: LocaleMessages = {
   backTop: {
     label: '回到顶部',
   },
+  readAloud: {
+    read: '朗读',
+    loading: '生成中…',
+    pause: '暂停',
+    resume: '继续',
+    stop: '停止',
+    unsupported: '当前浏览器不支持语音朗读',
+  },
   calendar: {
     prevYear: '上一年',
     nextYear: '下一年',

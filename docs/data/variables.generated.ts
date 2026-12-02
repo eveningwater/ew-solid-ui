@@ -2149,6 +2149,20 @@ export const componentVariables: VariableGroup[] = [
     ]
   },
   {
+    "component": "read-aloud",
+    "selector": ".ew-read-aloud",
+    "vars": [
+      {
+        "name": "--ew-read-aloud-progress-width",
+        "value": "56px"
+      },
+      {
+        "name": "--ew-read-aloud-progress-height",
+        "value": "3px"
+      }
+    ]
+  },
+  {
     "component": "result",
     "selector": ".ew-result",
     "vars": [

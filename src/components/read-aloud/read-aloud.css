@@ -1,0 +1,57 @@
+/* ===== ReadAloud（语音朗读 / Read aloud） ===== */
+
+.ew-read-aloud {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-read-aloud-progress-width: 56px;
+  --ew-read-aloud-progress-height: 3px;
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ew-space-1);
+  max-width: 100%;
+  color: var(--ew-text-color-secondary);
+  font-size: var(--ew-font-size-sm);
+  vertical-align: middle;
+}
+
+.ew-read-aloud__button {
+  gap: 4px;
+  color: inherit;
+  font-size: inherit;
+}
+
+.ew-read-aloud__icon {
+  flex: none;
+}
+
+.ew-read-aloud__progress {
+  flex: none;
+  width: var(--ew-read-aloud-progress-width);
+  height: var(--ew-read-aloud-progress-height);
+  overflow: hidden;
+  background: var(--ew-fill-strong);
+  border-radius: var(--ew-radius-full);
+}
+
+.ew-read-aloud__bar {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--ew-accent);
+  border-radius: inherit;
+  transition: width 0.2s ease;
+}
+
+.ew-read-aloud--compact .ew-read-aloud__text {
+  display: none;
+}
+
+.ew-read-aloud--compact .ew-read-aloud__progress {
+  width: 32px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ew-read-aloud__bar {
+    transition: none;
+  }
+}

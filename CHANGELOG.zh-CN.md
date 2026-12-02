@@ -3,6 +3,26 @@
 本项目的所有重要变更都记录在这里，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)，
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.0.8] - 2026-12-02
+
+### 新增
+
+- `ReadAloud` 组件与 headless `useReadAloud`：默认使用 Web Speech API，传入 adapter 即可播放
+  后端 TTS 音频（URL / Blob / ArrayBuffer），支持暂停、继续、停止、字符或播放进度、长文本分句，
+  并可通过 `children` 完全替换 UI
+- headless 新增 `useImageCompress` / `compressImage`：长边限制、WebP 编码（不支持时回落 JPEG）、
+  体积回落、EXIF 方向，并维护 `compressing` / `error` / `result` 状态
+
+### 修复
+
+- 根包补齐 `pro.dutyRoster*` 语言包键。`0.0.7` 的发布产物缺少这组文案，与
+  `ew-solid-pro@0.0.5` 组合时 `ProDutyRoster` 的按钮、搜索占位与提示会渲染为 `undefined`
+
+### 变更
+
+- `ew-solid-pro` 的 `ew-solid-ui` peer 下限由 `>=0.0.4` 提升到 `>=0.0.8`，随
+  `ew-solid-pro@0.0.6` 发布，避免安装出缺少文案的组合；admin 的 peer 区间同步对齐
+
 ## [0.0.7] - 2026-12-02
 
 ### 新增

@@ -1,5 +1,5 @@
 import { For, createSignal } from 'solid-js'
-import { AudioPlayer, Button, SharePoster, Text, VideoPlayer, toast } from 'ew-solid-ui'
+import { AudioPlayer, Button, ReadAloud, SharePoster, Text, VideoPlayer, toast } from 'ew-solid-ui'
 import type { DocEntry } from '../types'
 import { useDocT } from '../demo-i18n'
 
@@ -382,6 +382,27 @@ function SharePosterDialogDemo() {
   )
 }
 
+const READ_ALOUD_TEXT =
+  'This paragraph is read by the browser speech engine. The library keeps the logic in useReadAloud: Web Speech by default, or a backend TTS adapter when you need your own voice, while the default control stays replaceable.'
+
+function ReadAloudDemo() {
+  const t = useDocT()
+
+  return (
+    <div class="doc-col">
+      <Text type="secondary">
+        {t(
+          'Web Speech demo: click read and the browser speaks the paragraph; the bar tracks character progress.',
+          'Web Speech 示例：点击朗读由浏览器发声，进度条按字符推进。',
+        )}
+      </Text>
+      <Text>{READ_ALOUD_TEXT}</Text>
+      <ReadAloud text={READ_ALOUD_TEXT} />
+      <ReadAloud text={READ_ALOUD_TEXT} compact />
+    </div>
+  )
+}
+
 export const mediaEntries: DocEntry[] = [
   {
     id: 'video-player',
@@ -670,6 +691,53 @@ const [trackLog, setTrackLog] = createSignal('No track change yet')
       { name: 'actions', type: '(actions: SharePosterActions) => JSX.Element', desc: { zh: '自定义预览浮层底部操作区，拿到 download / close / canvas', en: 'Custom preview footer receiving download / close / canvas' } },
       { name: 'dialog', type: '(context: SharePosterDialogContext) => JSX.Element', desc: { zh: '自定义整个浮层内容，拿到 preview / canvas / download / close / title / posterTitle', en: 'Custom dialog content receiving preview / canvas / download / close / title / posterTitle' } },
       { name: 'onGenerated / onError', type: '(canvas) => void / (error: unknown) => void', desc: { zh: '生成成功 / 失败回调', en: 'Success / failure callbacks' } },
+    ],
+  },
+  {
+    id: 'read-aloud',
+    group: 'media',
+    name: { zh: 'ReadAloud 语音朗读', en: 'ReadAloud' },
+    desc: {
+      zh: '语音朗读：默认走浏览器 Web Speech API，传入 adapter 后改播后端 TTS 音频（请求与鉴权由调用方实现）。状态与播放控制由 useReadAloud 提供，组件只是默认 UI，可用 children 整体替换或直接使用 hook 自建。',
+      en: 'Read aloud: Web Speech API by default, or backend TTS audio through an adapter you implement. useReadAloud owns state and playback; this component is only the default UI, replaceable via children or by using the hook directly.',
+    },
+    demo: () => <ReadAloudDemo />,
+    code: `import { ReadAloud, toast } from 'ew-solid-ui'
+
+<ReadAloud text={article} />
+
+// 后端 TTS：适配层由调用方实现，返回音频 URL、Blob 或 ArrayBuffer
+<ReadAloud
+  text={article}
+  adapter={async ({ text, signal }) => {
+    const response = await fetch('/api/tts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+      signal,
+    })
+    return response.blob()
+  }}
+  onError={error => toast.error(error.message)}
+/>
+
+// 默认 UI 不合适时，用 children 完全接管
+<ReadAloud text={article}>
+  {api => (
+    <button type="button" onClick={() => api.toggle()}>
+      {api.state()} {Math.round(api.progress() * 100)}%
+    </button>
+  )}
+</ReadAloud>`,
+    props: [
+      { name: 'text', type: 'string | (() => string)', desc: { zh: '朗读文本，支持访问器', en: 'Text to read; accessors supported' } },
+      { name: 'adapter', type: 'ReadAloudAdapter', desc: { zh: '后端 TTS 适配器，返回音频 URL / Blob / ArrayBuffer；不传则用 Web Speech', en: 'Backend TTS adapter returning a URL, Blob or ArrayBuffer; omit to use Web Speech' } },
+      { name: 'rate / pitch / volume', type: 'number', default: '1 / 1 / 1', desc: { zh: '语速、音调与音量，同时透传给 adapter', en: 'Rate, pitch and volume, also passed to the adapter' } },
+      { name: 'voice / lang', type: 'string | SpeechSynthesisVoice / string', desc: { zh: 'Web Speech 音色与语言，voice 为名称时按名称匹配', en: 'Web Speech voice and language; a string is matched by name' } },
+      { name: 'label / compact', type: 'string / boolean', default: "'朗读' / false", desc: { zh: '空闲态文案与只显示图标的紧凑模式', en: 'Idle label and icon-only compact mode' } },
+      { name: 'progress / stoppable', type: 'boolean', default: 'true / true', desc: { zh: '是否显示进度条与停止按钮', en: 'Whether to show the progress bar and stop button' } },
+      { name: 'children', type: '(api: UseReadAloudReturn) => JSX.Element', desc: { zh: '完全自定义 UI，拿到状态、进度与播放控制', en: 'Fully custom UI receiving state, progress and playback controls' } },
+      { name: 'onEnd / onError', type: '() => void / (error: Error) => void', desc: { zh: '朗读结束 / 失败回调', en: 'End and failure callbacks' } },
     ],
   },
 ]
