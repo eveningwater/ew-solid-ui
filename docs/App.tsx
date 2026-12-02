@@ -1,5 +1,6 @@
 import { For, Show, createEffect, createMemo, createSignal, onCleanup, onMount } from 'solid-js'
 import {
+  BackTop,
   Button,
   CodeBlock,
   ConfirmHost,
@@ -29,6 +30,7 @@ import { Chat } from './pages/Chat'
 import { ComponentsGallery, Home } from './pages/Home'
 import { Playground } from './pages/Playground'
 import { VariablesGuide } from './pages/Variables'
+import { UseExamples, USE_CASE_SUBMIT_URL } from './pages/UseExamples'
 import { pick, type DocDemo, type DocEntry, type Lang } from './types'
 import { DocLangContext } from './demo-i18n'
 import { VERSION } from './version'
@@ -215,6 +217,8 @@ const GUIDE_NAV: GuideNavItem[] = [
   { id: 'json-schema-form', zh: 'JSON Schema 表单', en: 'JSON Schema Form', icon: 'database' },
   { id: 'admin', zh: '后台方案', en: 'Admin', icon: 'layers' },
   { id: 'admin-demo', zh: 'Admin 在线演示', en: 'Admin demo', icon: 'external-link', href: ADMIN_DEMO_URL },
+  { id: 'use-examples', zh: '使用案例', en: 'Use cases', icon: 'grid' },
+  { id: 'submit-use-case', zh: '添加案例', en: 'Add a case', icon: 'plus', href: USE_CASE_SUBMIT_URL },
   { id: 'chat', zh: 'AI 在线对话', en: 'AI chat', icon: 'message' },
   { id: 'cli', zh: 'CLI 脚手架', en: 'CLI scaffold', icon: 'terminal' },
   { id: 'headless', zh: 'Headless 无头逻辑', en: 'Headless', icon: 'code' },
@@ -397,6 +401,9 @@ function Shell(props: {
         <Show when={props.page === 'admin'}>
           <AdminGuide lang={props.lang} />
         </Show>
+        <Show when={props.page === 'use-examples'}>
+          <UseExamples lang={props.lang} />
+        </Show>
         <Show when={props.page === 'cli'}>
           <CliGuide lang={props.lang} />
         </Show>
@@ -469,6 +476,7 @@ function Shell(props: {
           </div>
         </footer>
       </main>
+      <BackTop bottom={28} />
     </div>
   )
 }

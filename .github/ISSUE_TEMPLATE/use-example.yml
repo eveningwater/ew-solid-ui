@@ -1,0 +1,91 @@
+name: 提交使用案例 / Submit a use case
+description: 把你用 ew-solid-ui 构建的项目展示到官网案例页 / Show a project built with ew-solid-ui on the docs site
+title: '[Use case] '
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢分享！维护者会确认信息，把案例整理成 `use-examples/<slug>.md` 合并进仓库，随文档站一起发布。
+        Thanks for sharing! A maintainer will turn this into `use-examples/<slug>.md` and ship it with the docs site.
+
+  - type: input
+    id: project
+    attributes:
+      label: 项目名称 / Project name
+      placeholder: 我的运营后台 / My admin console
+    validations:
+      required: true
+
+  - type: input
+    id: summary
+    attributes:
+      label: 一句话简介 / One-line summary
+      description: 会显示在案例卡片上 / Shown on the case card
+      placeholder: 基于 ew-solid-ui 的运营后台，覆盖权限、CRUD 与图表
+    validations:
+      required: true
+
+  - type: input
+    id: site
+    attributes:
+      label: 在线地址 / Live URL
+      description: 与仓库地址至少填一个 / Provide at least one of live URL or repository
+      placeholder: https://your-project.com
+
+  - type: input
+    id: repo
+    attributes:
+      label: 仓库地址 / Repository URL
+      placeholder: https://github.com/you/your-project
+
+  - type: input
+    id: screenshot
+    attributes:
+      label: 封面截图 / Cover screenshot
+      description: 建议 16:9、宽度 ≥ 800px 的公开图片链接 / Public image URL, 16:9 and at least 800px wide
+      placeholder: https://your-project.com/cover.png
+
+  - type: input
+    id: author
+    attributes:
+      label: 作者署名 / Author
+      description: GitHub 用户名或昵称 / GitHub handle or display name
+      placeholder: your-github-name
+    validations:
+      required: true
+
+  - type: input
+    id: tags
+    attributes:
+      label: 标签 / Tags
+      description: 逗号分隔，用于官网筛选 / Comma separated, used as filters
+      placeholder: admin, pro, charts
+
+  - type: input
+    id: components
+    attributes:
+      label: 用到的组件 / Components used
+      placeholder: ProLayout, ProTable, ProForm
+
+  - type: textarea
+    id: details
+    attributes:
+      label: 项目介绍 / Details
+      description: 支持 Markdown，会展示在案例详情弹窗里 / Markdown is supported and rendered in the detail dialog
+      placeholder: |
+        ## 项目简介
+        解决了什么问题，为什么选择 ew-solid-ui。
+
+        ## 用到的能力
+        - ProLayout
+        - ProTable
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: permission
+    attributes:
+      label: 授权确认 / Permission
+      options:
+        - label: 我同意将该案例整理后展示在 ew-solid-ui 官网、README 与仓库中。
+          required: true

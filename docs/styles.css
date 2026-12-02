@@ -1987,3 +1987,189 @@ pre {
   color: var(--ew-ink);
   font-weight: 600;
 }
+
+/* ---------- 使用案例 / Use cases ---------- */
+
+.use-cases__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin: 18px 0;
+}
+
+.use-cases__search {
+  flex: 1 1 220px;
+  max-width: 320px;
+}
+
+.use-cases__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.use-cases__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.use-case-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--ew-line);
+  border-radius: var(--ew-radius-md);
+  background: var(--ew-card);
+}
+
+.use-case-card__cover {
+  overflow: hidden;
+  border-radius: var(--ew-radius-md);
+  background: var(--ew-hover-bg);
+}
+
+.use-case-card h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.use-case-card p {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  color: var(--ew-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.use-case-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.use-case-card__tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--ew-hover-bg);
+  color: var(--ew-muted);
+  font-size: 11px;
+}
+
+.use-case-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  color: var(--ew-muted);
+  font-size: 12px;
+}
+
+.use-case-card__links {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.use-case-card__links a,
+.use-case-card__author a {
+  color: var(--ew-accent);
+  text-decoration: none;
+}
+
+.use-case-card__links a:hover,
+.use-case-card__author a:hover {
+  text-decoration: underline;
+}
+
+.use-cases__empty {
+  margin-top: 20px;
+  padding: 36px 20px;
+  border: 1px dashed var(--ew-line);
+  border-radius: var(--ew-radius-md);
+  color: var(--ew-muted);
+  text-align: center;
+}
+
+.use-cases__empty p {
+  margin: 0 0 14px;
+  font-size: 13px;
+}
+
+.use-case-detail__meta,
+.use-case-detail__components {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  color: var(--ew-muted);
+  font-size: 12px;
+}
+
+.use-case-detail__components code {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--ew-hover-bg);
+  font-size: 12px;
+}
+
+.use-case-detail__links {
+  display: flex;
+  gap: 16px;
+}
+
+.use-case-detail__links a {
+  color: var(--ew-accent);
+  text-decoration: none;
+}
+
+.use-case-detail__html {
+  color: var(--ew-ink);
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.use-case-detail__html h1,
+.use-case-detail__html h2,
+.use-case-detail__html h3 {
+  margin: 18px 0 8px;
+  font-size: 15px;
+}
+
+.use-case-detail__html p,
+.use-case-detail__html li {
+  margin: 0 0 8px;
+}
+
+.use-case-detail__html ul {
+  padding-left: 20px;
+}
+
+.use-case-detail__html img {
+  max-width: 100%;
+  border-radius: var(--ew-radius-md);
+}
+
+.use-case-detail__html pre {
+  overflow: auto;
+  padding: 12px;
+  border-radius: var(--ew-radius-md);
+  background: var(--ew-hover-bg);
+  font-size: 12px;
+}
+
+.use-case-detail__html code {
+  font-size: 12px;
+}
+
+.use-case-detail__html pre code {
+  padding: 0;
+  background: transparent;
+}

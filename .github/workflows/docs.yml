@@ -8,6 +8,7 @@ on:
       - 'docs/**'
       - 'examples/**'
       - 'packages/**'
+      - 'use-examples/**'
       - 'scripts/**'
       - 'package.json'
       - 'pnpm-lock.yaml'
