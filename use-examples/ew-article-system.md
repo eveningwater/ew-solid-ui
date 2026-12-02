@@ -6,6 +6,7 @@ summaryEn: A personal poetry and prose collection with categories, full-text sea
 author: eveningwater
 authorUrl: https://github.com/eveningwater
 site: https://article.eveningwater.com/
+screenshot: images/ew-article-system.webp
 tags: [article, blog, admin]
 components: [DataTable, Markdown, Upload, ColorPicker, DatePicker, Pagination, Modal, Segmented, StatusBadge, SliderCaptcha, Toasts]
 date: 2026-12-02

@@ -59,6 +59,7 @@ export const useExamples: UseExample[] = [
     "author": "eveningwater",
     "authorUrl": "https://github.com/eveningwater",
     "site": "https://luxun-3d.traesite.cn/",
+    "screenshot": "use-examples/images/luxun-3d.webp",
     "tags": [
       "3d",
       "threejs",
@@ -86,6 +87,7 @@ export const useExamples: UseExample[] = [
     "author": "eveningwater",
     "authorUrl": "https://github.com/eveningwater",
     "site": "https://article.eveningwater.com/",
+    "screenshot": "use-examples/images/ew-article-system.webp",
     "tags": [
       "article",
       "blog",

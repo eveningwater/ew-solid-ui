@@ -6,6 +6,7 @@ summaryEn: A 3D study tour of Lu Xun's hometown built with Three.js and SolidJS,
 author: eveningwater
 authorUrl: https://github.com/eveningwater
 site: https://luxun-3d.traesite.cn/
+screenshot: images/luxun-3d.webp
 tags: [3d, threejs, education, narrative]
 components: [Button, Modal, Tooltip, Spin, Toasts, LocaleProvider]
 date: 2026-12-02
