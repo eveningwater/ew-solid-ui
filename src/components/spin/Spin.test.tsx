@@ -24,6 +24,25 @@ describe('Spin', () => {
     expect(container.querySelector('.ew-spin__indicator')).toBeNull()
   })
 
+  it('独立指示器模式下 class 合并到根节点', () => {
+    const { getByRole } = render(() => (
+      <Spin variant="dots" class="waiting-dots" ariaLabel="正在输入" />
+    ))
+    const status = getByRole('status', { name: '正在输入' })
+    expect(status.classList.contains('waiting-dots')).toBe(true)
+    expect(status.classList.contains('ew-spin--dots')).toBe(true)
+  })
+
+  it('包裹内容时 class 只作用于包裹层', () => {
+    const { container } = render(() => (
+      <Spin class="custom-wrap">
+        <span>列表内容</span>
+      </Spin>
+    ))
+    expect(container.querySelector('.ew-spin__wrapper')?.classList.contains('custom-wrap')).toBe(true)
+    expect(container.querySelector('[role="status"]')?.classList.contains('custom-wrap')).toBe(false)
+  })
+
   it('包裹内容时渲染子节点并叠加遮罩', () => {
     const { getByText, getByRole } = render(() => (
       <Spin>

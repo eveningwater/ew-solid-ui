@@ -1,0 +1,204 @@
+import { Show, createEffect, createSignal, onCleanup, onMount } from 'solid-js'
+import { Dynamic } from 'solid-js/web'
+import type { DocsPageModule, RouteRecord, RuntimeConfig } from '../types'
+import type { DocsTheme } from '../theme'
+import { DocsProvider } from './context'
+import { createTranslator } from './i18n'
+import { matchRoute, normalizePath, stripBase } from './router'
+import { PageMetaProvider, type PageMetaData, type SetPageMeta } from './meta'
+
+export interface AppProps {
+  config: RuntimeConfig
+  routes: RouteRecord[]
+  /** 主题包导出的组件集合，由虚拟模块 virtual:ew-docs/theme 注入 */
+  theme: DocsTheme
+  initial: { route: RouteRecord | null; mod: DocsPageModule | null; path: string }
+  /** SSG 阶段用于收集页面 head */
+  onPageMeta?: SetPageMeta
+}
+
+interface View {
+  route: RouteRecord | null
+  mod: DocsPageModule | null
+  path: string
+}
+
+const loadView = async (path: string, routes: RouteRecord[]): Promise<View> => {
+  const route = matchRoute(routes, path) ?? null
+  const mod = route?.load ? ((await route.load()) as DocsPageModule) : null
+  return { route, mod, path }
+}
+
+export const App = (props: AppProps) => {
+  const [view, setView] = createSignal<View>(props.initial)
+  const [searchOpen, setSearchOpen] = createSignal(false)
+  const [pageMeta, setPageMeta] = createSignal<PageMetaData>({
+    title: props.config.title,
+    description: props.config.description,
+  })
+
+  const updatePageMeta = (next: PageMetaData): void => {
+    setPageMeta(previous =>
+      previous.title === next.title && previous.description === next.description ? previous : next,
+    )
+    props.onPageMeta?.(next)
+  }
+
+  createEffect(() => {
+    if (typeof document === 'undefined') return
+    const value = pageMeta()
+    document.title = value.title
+    if (!value.description) return
+    let tag = document.head.querySelector('meta[name="description"]')
+    if (!tag) {
+      tag = document.createElement('meta')
+      tag.setAttribute('name', 'description')
+      document.head.appendChild(tag)
+    }
+    tag.setAttribute('content', value.description)
+  })
+
+  const localeOf = (route: RouteRecord | null) =>
+    props.config.locales.find(locale => locale.key === route?.locale) ?? props.config.locales[0]
+
+  const lang = () => localeOf(view().route).lang
+  const localeBase = () => localeOf(view().route).base
+  const t = () => createTranslator(lang())
+
+  const scrollToHash = (hash: string): void => {
+    if (!hash) {
+      window.scrollTo({ top: 0 })
+      return
+    }
+    const target = document.getElementById(decodeURIComponent(hash.slice(1)))
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
+  const navigate = async (href: string): Promise<void> => {
+    if (!href || href.startsWith('#')) return
+    const url = new URL(href, location.href)
+    if (url.origin !== location.origin) return
+    const path = normalizePath(stripBase(url.pathname, props.config.base))
+    if (path === view().path && !url.hash) return
+    history.pushState({}, '', url.pathname + url.search + url.hash)
+    setView(await loadView(path, props.routes))
+    scrollToHash(url.hash)
+  }
+
+  onMount(() => {
+    const onClick = (event: MouseEvent): void => {
+      if (event.defaultPrevented || event.button !== 0) return
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+      const anchor = (event.target as HTMLElement | null)?.closest?.('a')
+      if (!anchor) return
+      const href = anchor.getAttribute('href')
+      if (!href || href.startsWith('#')) return
+      if (anchor.target === '_blank' || anchor.hasAttribute('download')) return
+      const url = new URL(anchor.href, location.href)
+      if (url.origin !== location.origin) return
+      const path = normalizePath(stripBase(url.pathname, props.config.base))
+      if (path === view().path && url.hash) return
+      event.preventDefault()
+      void navigate(url.pathname + url.search + url.hash)
+    }
+
+    const onPopState = (): void => {
+      const path = normalizePath(stripBase(location.pathname, props.config.base))
+      void loadView(path, props.routes).then(setView)
+    }
+
+    const onKeydown = (event: KeyboardEvent): void => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setSearchOpen(true)
+      }
+    }
+
+    window.addEventListener('click', onClick)
+    window.addEventListener('popstate', onPopState)
+    window.addEventListener('keydown', onKeydown)
+    onCleanup(() => {
+      window.removeEventListener('click', onClick)
+      window.removeEventListener('popstate', onPopState)
+      window.removeEventListener('keydown', onKeydown)
+    })
+  })
+
+  const layout = () => view().route?.layout ?? 'doc'
+
+  return (
+    <DocsProvider
+      value={{
+        config: props.config,
+        routes: props.routes,
+        route: view().route,
+        currentPath: view().path,
+        lang: lang(),
+        localeBase: localeBase(),
+        t: t(),
+        navigate: href => void navigate(href),
+        openSearch: () => setSearchOpen(true),
+      }}
+    >
+      <PageMetaProvider onChange={updatePageMeta}>
+        <Dynamic
+          component={props.theme.Layout}
+          toc={view().mod?.toc}
+          showSidebar={layout() !== 'home' && layout() !== 'page'}
+          showAside={layout() === 'doc' || layout() === 'component'}
+          searchOpen={searchOpen()}
+          onOpenSearch={() => setSearchOpen(true)}
+          onCloseSearch={() => setSearchOpen(false)}
+        >
+          <Show when={view().route} fallback={<Dynamic component={props.theme.NotFound} />}>
+            {route => (
+              <Show when={view().mod}>
+                {mod => (
+                  <>
+                    <Show when={route().layout === 'home'}>
+                      <Dynamic component={props.theme.Home} route={route()} mod={mod()} />
+                    </Show>
+                    <Show when={route().layout === 'component'}>
+                      <Dynamic component={props.theme.ComponentPage} route={route()} mod={mod()} />
+                    </Show>
+                    <Show when={route().layout === 'page'}>
+                      <Dynamic component={props.theme.PageLayout} route={route()} mod={mod()} />
+                    </Show>
+                    <Show when={route().layout === 'doc'}>
+                      <Dynamic component={props.theme.DocPage} route={route()} mod={mod()} />
+                    </Show>
+                  </>
+                )}
+              </Show>
+            )}
+          </Show>
+        </Dynamic>
+      </PageMetaProvider>
+    </DocsProvider>
+  )
+}
+
+export { Demo } from './demo'
+export { ClientOnly } from './client-only'
+export { DocsProvider, useDocs } from './context'
+export { withBase, alternateLocalePath, matchRoute, normalizePath, stripBase } from './router'
+export { PageMeta } from './meta'
+export { DocContent } from './doc-content'
+export { isZh, createTranslator, pickLocalized } from './i18n'
+export type { DocsTheme, DocsLayoutProps, DocsPageProps } from '../theme'
+export type { DocsContextValue } from './context'
+export type { PageMetaData } from './meta'
+export type {
+  DocBlock,
+  DocDemo,
+  DocEntry,
+  DocsPageModule,
+  Localized,
+  PropRow,
+  RouteRecord,
+  RuntimeConfig,
+  SearchDoc,
+  SidebarItem,
+  TocItem,
+} from '../types'
+export type { AppProps as DocsAppProps }

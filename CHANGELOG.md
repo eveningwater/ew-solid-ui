@@ -4,6 +4,31 @@ All notable changes to this project are documented in this file. Versions follow
 [Semantic Versioning](https://semver.org/) and the format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.0.10] - 2026-12-03
+
+### Added
+
+- `CodeBlock` accepts any `CodeHighlighter` through the new `highlighter` prop or
+  `setDefaultCodeHighlighter`. highlight.js stays the default and `language` may now be omitted to use
+  `highlightAuto` detection; `registerCodeLanguages` / `registerCodeLanguageAlias` extend the built-in
+  grammar set, and `createPrismHighlighter(Prism)` adapts Prism without adding a dependency
+- The published package ships an SSR bundle (`dist/ssr`) behind the `"ssr"` export condition. Solid JSX
+  output is render-mode specific, so SSG consumers such as `ew-solid-docs` can bundle the server build
+  instead of the client artifact
+
+### Fixed
+
+- `Spin` merges `class` into the standalone `.ew-spin` root when no `children` are passed, so a
+  `variant="dots"` indicator can be sized and colored through its own class instead of global overrides
+
+### Docs
+
+- The `CodeBlock` page documents auto detection, the `highlighter` prop, Prism wiring and grammar
+  registration, with a side-by-side default vs custom highlighter demo
+- `ew-solid-docs` and `ew-solid-docs-theme-ew-solid-ui` ship as standalone packages: stable releases
+  publish both after the root package, and the docs workflow deploys the framework demo under
+  `/ew-solid-ui/ew-solid-docs/`
+
 ## [0.0.9] - 2026-12-03
 
 ### Added

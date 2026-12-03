@@ -1,0 +1,226 @@
+/** ew-solid-docs 的公共类型定义，供配置、插件与运行时共用 */
+import type { JSX } from 'solid-js'
+
+export interface LocaleConfig {
+  /** 展示在语言切换器里的名称 */
+  label: string
+  /** HTML lang 与内容语言，例如 en / zh-CN */
+  lang: string
+  /** 相对 srcDir 的内容目录，默认空字符串 */
+  dir?: string
+  /** 站点内语言前缀，默认根语言为 /，其余为 /<key>/ */
+  base?: string
+}
+
+export interface SidebarItem {
+  text: string
+  link?: string
+  items?: SidebarItem[]
+  collapsed?: boolean
+}
+
+export type SidebarConfig = Record<string, SidebarItem[] | 'auto'>
+
+export interface ThemeConfig {
+  logo?: string
+  nav?: { text: string; link: string }[]
+  sidebar?: SidebarConfig
+  outline?: false | { level?: [number, number]; label?: string }
+  search?: false | { maxResults?: number }
+  editLink?: { pattern: string; text?: string }
+  lastUpdated?: boolean
+  footer?: { message?: string; copyright?: string }
+  socialLinks?: { icon: 'github' | 'x' | 'discord'; link: string }[]
+  /**
+   * 暗色模式写入 <html data-theme> 的取值，默认 dark。
+   * 使用 ew-solid-ui 主题时设为 ink，即可复用组件库的深色令牌。
+   * Value written to <html data-theme> in dark mode; defaults to dark.
+   * Set it to ink when using the ew-solid-ui theme to reuse the library's dark tokens.
+   */
+  darkTheme?: string
+}
+
+/** 主题包引用：entry 为主题组件入口，css 为主题样式入口 */
+export interface DocsThemeRef {
+  entry: string
+  css?: string
+}
+
+/** 主题配置：default、包名，或显式的入口路径 */
+export type DocsThemeOption = string | DocsThemeRef
+
+export interface TocItem {
+  id: string
+  text: string
+  level: number
+}
+
+/** Markdown 渲染块的序列化形态，由主题的 DocContent 统一渲染 */
+export type DocBlock =
+  | { type: 'html'; html: string }
+  | { type: 'code'; html: string }
+  | { type: 'demo'; name: string; title?: string; since?: string }
+
+/** 主题需要消费的页面模块形态 */
+export interface DocsPageModule {
+  default?: import('solid-js').Component
+  toc?: TocItem[]
+  blocks?: DocBlock[]
+  meta?: Record<string, unknown>
+}
+
+export interface MarkdownConfig {
+  theme?: { light?: string; dark?: string }
+  containers?: string[]
+  lineNumbers?: boolean
+}
+
+export interface ComponentDocsConfig {
+  /** 组件数据目录，相对站点根 */
+  dataDir: string
+  /** 示例目录，相对站点根 */
+  demosDir: string
+  /** 组件页路由前缀 */
+  routePrefix: string
+  propsTable: boolean
+  codeFromSource: boolean
+  versionBadge: boolean
+}
+
+export interface DocsConfig {
+  title: string
+  description?: string
+  base?: string
+  /** 用于生成 sitemap，例如 https://example.com */
+  siteUrl?: string
+  srcDir?: string
+  outDir?: string
+  cleanUrls?: boolean
+  locales?: Record<string, LocaleConfig>
+  /** 主题：default（内置）、主题包名，或 { entry, css } 显式入口 */
+  theme?: DocsThemeOption
+  themeConfig?: ThemeConfig
+  markdown?: MarkdownConfig
+  componentDocs?: Partial<ComponentDocsConfig>
+  /** public 之外需要原样输出的 HTML */
+  extraHtml?: string[]
+  /** 追加到 <head> 的原始标签 */
+  head?: string[]
+  /** 旧链接迁移映射：key 为 hash，value 为新路径 */
+  redirects?: Record<string, string>
+  vite?: Record<string, unknown>
+  /**
+   * SSR 依赖处理：需要按服务端模式编译的包（例如提供 "ssr" 导出条件的组件库）。
+   * SSR dependencies: packages that must be compiled in server mode, e.g. a
+   * component library exposing an "ssr" export condition.
+   */
+  ssr?: {
+    /** 不做 external，交给 Vite 打包的包名 */
+    noExternal?: string[]
+    /** 解析 exports 时额外启用的条件，例如 ew-solid-ui 的 "ssr" */
+    conditions?: string[]
+  }
+}
+
+export interface ResolvedLocale extends Required<Omit<LocaleConfig, 'base'>> {
+  key: string
+  base: string
+  absDir: string
+}
+
+export interface ResolvedDocsConfig {
+  root: string
+  title: string
+  description: string
+  base: string
+  siteUrl: string
+  srcDir: string
+  outDir: string
+  cleanUrls: boolean
+  locales: ResolvedLocale[]
+  theme: DocsThemeOption
+  themeConfig: ThemeConfig
+  markdown: Required<MarkdownConfig>
+  componentDocs: ComponentDocsConfig
+  extraHtml: string[]
+  head: string[]
+  redirects: Record<string, string>
+  vite: Record<string, unknown>
+  ssr: { noExternal: string[]; conditions: string[] }
+}
+
+export type PageLayout = 'home' | 'doc' | 'page' | 'component'
+
+export interface RouteRecord {
+  /** 站点内绝对路径，已含 base 之外的语言前缀，例如 /zh/guide/ */
+  path: string
+  locale: string
+  layout: PageLayout
+  /** 站点根相对路径，用于动态 import，例如 /content/en/guide/index.md */
+  file: string
+  /** 组件页的条目 id */
+  id?: string
+  title?: string
+  /** 前端路由与侧边栏使用的 frontmatter 快照 */
+  meta?: Record<string, unknown>
+  /** 动态加载页面模块（由虚拟路由模块注入） */
+  load?: () => Promise<unknown>
+}
+
+export interface SearchDoc {
+  id: string
+  path: string
+  locale: string
+  title: string
+  text: string
+}
+
+export interface ContentScan {
+  routes: RouteRecord[]
+  searchDocs: SearchDoc[]
+}
+
+/** 运行时注入的配置，必须是可 JSON 序列化的子集 */
+export interface RuntimeConfig {
+  title: string
+  description: string
+  base: string
+  locales: { key: string; label: string; lang: string; base: string }[]
+  themeConfig: ThemeConfig
+  componentDocs: Pick<ComponentDocsConfig, 'routePrefix' | 'propsTable' | 'versionBadge'>
+  redirects: Record<string, string>
+}
+
+export interface Localized {
+  zh: string
+  en: string
+}
+
+export interface PropRow {
+  name: string
+  type: string
+  default?: string
+  desc: Localized
+}
+
+export interface DocDemo {
+  title: Localized
+  desc?: Localized
+  since?: string
+  demo: () => JSX.Element
+  code: string
+}
+
+/** 组件文档数据契约，兼容现有文档站的 DocEntry 形态 */
+export interface DocEntry {
+  id: string
+  group?: string
+  name: Localized | string
+  desc?: Localized | string
+  badge?: Localized | string
+  code?: string
+  demo?: () => JSX.Element
+  demos?: DocDemo[]
+  props?: PropRow[]
+  more?: { href: string; label?: Localized | string }
+}

@@ -30,26 +30,31 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
+      "ssr": "./dist/ssr/index.mjs",
       "import": "./dist/index.mjs",
       "require": "./dist/index.cjs"
     },
     "./headless": {
       "types": "./dist/headless.d.ts",
+      "ssr": "./dist/ssr/headless.mjs",
       "import": "./dist/headless.mjs",
       "require": "./dist/headless.cjs"
     },
     "./locale": {
       "types": "./dist/locale.d.ts",
+      "ssr": "./dist/ssr/locale.mjs",
       "import": "./dist/locale.mjs",
       "require": "./dist/locale.cjs"
     },
     "./charts": {
       "types": "./dist/charts.d.ts",
+      "ssr": "./dist/ssr/charts.mjs",
       "import": "./dist/charts.mjs",
       "require": "./dist/charts.cjs"
     },
     "./components/*": {
       "types": "./dist/components/*.d.ts",
+      "ssr": "./dist/ssr/components/*.mjs",
       "import": "./dist/components/*.mjs",
       "require": "./dist/components/*.cjs"
     },
@@ -59,11 +64,13 @@
     "./package.json": "./package.json",
     "./bits": {
       "types": "./dist/bits.d.ts",
+      "ssr": "./dist/ssr/bits.mjs",
       "import": "./dist/bits.mjs",
       "require": "./dist/bits.cjs"
     },
     "./pro": {
       "types": "./dist/pro.d.ts",
+      "ssr": "./dist/ssr/pro.mjs",
       "import": "./dist/pro.mjs",
       "require": "./dist/pro.cjs"
     }

@@ -1,5 +1,6 @@
 import { render } from '@solidjs/testing-library'
 import { CodeBlock } from './CodeBlock'
+import { createPrismHighlighter, type CodeHighlighter } from './highlighter'
 
 describe('CodeBlock', () => {
   it('渲染代码内容与默认标题', () => {
@@ -27,6 +28,52 @@ describe('CodeBlock', () => {
     )
     expect(tokens).toContain('pnpm')
     expect(tokens).toContain('cd')
+  })
+
+  it('未指定语言时自动检测并高亮', () => {
+    const { container, getByText } = render(() => (
+      <CodeBlock code={'const answer = 42'} copyable={false} />
+    ))
+    const code = container.querySelector('code')
+    expect(code?.classList.contains('hljs')).toBe(true)
+    expect(code?.querySelector('span')).toBeTruthy()
+    expect(getByText(/JAVASCRIPT|TYPESCRIPT/)).toBeTruthy()
+  })
+
+  it('支持传入自定义高亮器', () => {
+    const custom: CodeHighlighter = {
+      id: 'custom',
+      name: 'Custom',
+      supports: () => true,
+      highlight: (code, language) => ({
+        html: `<span class="custom-token">${code}</span>`,
+        language: language ?? 'custom',
+      }),
+    }
+    const { container, getByText } = render(() => (
+      <CodeBlock code="abc" highlighter={custom} copyable={false} />
+    ))
+    expect(container.querySelector('code')?.getAttribute('data-highlighter')).toBe('custom')
+    expect(container.querySelector('.custom-token')).toBeTruthy()
+    expect(getByText('CUSTOM')).toBeTruthy()
+  })
+
+  it('可通过工厂接入 Prism 并保留其 token 结构', () => {
+    const prism = {
+      languages: { javascript: {} },
+      highlight: (code: string) => `<span class="token keyword">${code}</span>`,
+    }
+    const { container } = render(() => (
+      <CodeBlock
+        code="const answer = 42"
+        language="js"
+        highlighter={createPrismHighlighter(prism)}
+        copyable={false}
+      />
+    ))
+    expect(container.querySelector('.token.keyword')).toBeTruthy()
+    expect(container.querySelector('code')?.classList.contains('hljs')).toBe(false)
+    expect(container.querySelector('code')?.getAttribute('data-highlighter')).toBe('prism')
   })
 
   it('未注册语言按纯文本转义输出', () => {

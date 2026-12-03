@@ -42,9 +42,11 @@ export function Spin(props: SpinProps) {
       : undefined
   const dots = () => local.variant === 'dots'
 
-  const indicator = (
+  // 独立指示器没有包裹层，class 需要直接合并到根节点，业务才能调整尺寸与颜色
+  // A standalone indicator has no wrapper, so the class must merge into the root node
+  const indicator = (extraClass?: string) => (
     <div
-      class={cn('ew-spin', dots() && 'ew-spin--dots', sizeClass())}
+      class={cn('ew-spin', dots() && 'ew-spin--dots', sizeClass(), extraClass)}
       role="status"
       aria-live="polite"
       aria-label={local.ariaLabel}
@@ -61,11 +63,11 @@ export function Spin(props: SpinProps) {
   )
 
   return (
-    <Show when={local.children} fallback={<Show when={spinning()}>{indicator}</Show>}>
+    <Show when={local.children} fallback={<Show when={spinning()}>{indicator(local.class)}</Show>}>
       <div class={cn('ew-spin__wrapper', local.class)}>
         {local.children}
         <Show when={spinning()}>
-          <div class="ew-spin__mask">{indicator}</div>
+          <div class="ew-spin__mask">{indicator()}</div>
         </Show>
       </div>
     </Show>

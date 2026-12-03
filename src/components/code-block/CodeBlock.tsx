@@ -1,86 +1,21 @@
 import { Show, createEffect, createMemo, createSignal, splitProps } from 'solid-js'
-import hljs from 'highlight.js/lib/core'
-import typescript from 'highlight.js/lib/languages/typescript'
-import javascript from 'highlight.js/lib/languages/javascript'
-import css from 'highlight.js/lib/languages/css'
-import xml from 'highlight.js/lib/languages/xml'
-import json from 'highlight.js/lib/languages/json'
-import bash from 'highlight.js/lib/languages/bash'
-import markdown from 'highlight.js/lib/languages/markdown'
+import {
+  defaultCodeHighlighter,
+  type CodeHighlighter,
+  type CodeHighlightResult,
+} from './highlighter'
 import { Button } from '../button'
 import { Icon } from '../icon'
 import { useCopy } from '../../headless/useCopy'
 import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
 
-/** 常用语言只注册一次，避免每个实例重复注册 / Common languages are registered once so instances do not register them again */
-let registered = false
-
-/**
- * bash 只识别内置命令，pnpm / npm 这类第三方命令会保持纯文本；
- * 在 bash 语法上补一条「行首命令」规则，让命令行与目录树的首词也能着色。
- * bash only knows built-ins, so third-party commands like pnpm stay plain;
- * this adds a line-start command rule so the first word of a command line gets colored.
- */
-const shell = (instance: typeof hljs) => {
-  const base = bash(instance)
-  return {
-    ...base,
-    name: 'Shell',
-    contains: [
-      { className: 'built_in', begin: /(^|\n|\$ )\s*[A-Za-z0-9_./-]+/ },
-      ...(base.contains ?? []),
-    ],
-  }
-}
-
-const registerLanguages = () => {
-  if (registered) return
-  registered = true
-  hljs.registerLanguage('typescript', typescript)
-  hljs.registerLanguage('javascript', javascript)
-  hljs.registerLanguage('css', css)
-  hljs.registerLanguage('xml', xml)
-  hljs.registerLanguage('json', json)
-  hljs.registerLanguage('bash', shell)
-  hljs.registerLanguage('shell', shell)
-  hljs.registerLanguage('markdown', markdown)
-}
-
-/** 语言别名 → 注册名 / Language alias → registered name */
-const ALIAS: Record<string, string> = {
-  ts: 'typescript',
-  tsx: 'typescript',
-  js: 'javascript',
-  jsx: 'javascript',
-  html: 'xml',
-  vue: 'xml',
-  svg: 'xml',
-  md: 'markdown',
-  sh: 'shell',
-  shell: 'shell',
-}
-
-const escapeHtml = (text: string) =>
-  text.replace(/[&<>"']/g, char => {
-    switch (char) {
-      case '&':
-        return '&amp;'
-      case '<':
-        return '&lt;'
-      case '>':
-        return '&gt;'
-      case '"':
-        return '&quot;'
-      default:
-        return '&#39;'
-    }
-  })
-
 export interface CodeBlockProps {
   code: string
-  /** 语言标识：ts / tsx / js / jsx / css / html / json / bash / md / plaintext / Language identifier: ts / tsx / js / jsx / css / html / json / bash / md / plaintext */
+  /** 语言标识，省略时由高亮器自动检测 / Language identifier; auto-detected when omitted */
   language?: string
+  /** 高亮器，默认使用全局的 highlight.js（可用 setDefaultCodeHighlighter 切换） / Highlighter; defaults to the global highlight.js one */
+  highlighter?: CodeHighlighter
   /** 头部标题，默认展示语言名 / Header title, defaults to the language name */
   title?: string
   /** 是否展示复制按钮，默认 true / Whether to show the copy button, defaults to true */
@@ -110,6 +45,7 @@ export function CodeBlock(props: CodeBlockProps) {
   const [local] = splitProps(props, [
     'code',
     'language',
+    'highlighter',
     'title',
     'copyable',
     'wrap',
@@ -146,23 +82,16 @@ export function CodeBlock(props: CodeBlockProps) {
     local.onOpenChange?.(next)
   }
 
-  const language = createMemo(() => {
-    const raw = (local.language ?? 'plaintext').toLowerCase()
-    return ALIAS[raw] ?? raw
-  })
+  const highlighter = (): CodeHighlighter => local.highlighter ?? defaultCodeHighlighter()
+
+  const highlighted = createMemo<CodeHighlightResult>(() =>
+    highlighter().highlight(local.code ?? '', local.language),
+  )
 
   const displayTitle = createMemo(() => {
     if (local.title) return local.title
-    const name = local.language ?? 'plaintext'
+    const name = local.language ?? highlighted().language ?? 'plaintext'
     return name.toUpperCase()
-  })
-
-  const highlighted = createMemo(() => {
-    registerLanguages()
-    const code = local.code ?? ''
-    const lang = language()
-    if (!hljs.getLanguage(lang)) return escapeHtml(code)
-    return hljs.highlight(code, { language: lang, ignoreIllegals: true }).value
   })
 
   const copy = () => {
@@ -177,7 +106,15 @@ export function CodeBlock(props: CodeBlockProps) {
       class={cn('ew-code-block__body', local.wrap && 'ew-code-block__body--wrap')}
       tabindex="0"
     >
-      <code class="hljs ew-code-block__code" innerHTML={highlighted()} />
+      <code
+        class={cn(
+          'ew-code-block__code',
+          `ew-code-block__code--${highlighter().id}`,
+          highlighter().id === 'hljs' && 'hljs',
+        )}
+        data-highlighter={highlighter().id}
+        innerHTML={highlighted().html}
+      />
     </pre>
   )
 

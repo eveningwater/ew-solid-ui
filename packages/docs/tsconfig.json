@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "preserve",
+    "jsxImportSource": "solid-js",
+    "noEmit": true,
+    "types": ["node"],
+    "allowJs": true,
+    "resolveJsonModule": true,
+    "baseUrl": ".",
+    "paths": {
+      "ew-solid-docs/runtime": ["./src/runtime/index.tsx"],
+      "ew-solid-docs/theme-default": ["./src/theme-default/index.ts"]
+    }
+  },
+  "include": ["src", "types", "fixtures"]
+}

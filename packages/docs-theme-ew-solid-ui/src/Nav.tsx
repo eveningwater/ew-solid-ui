@@ -1,0 +1,98 @@
+import { For, Show, createSignal, onMount } from 'solid-js'
+import { Button, Icon } from 'ew-solid-ui'
+import { alternateLocalePath, normalizePath, useDocs, withBase } from 'ew-solid-docs/runtime'
+
+/**
+ * 顶部导航：菜单、语言、搜索、主题切换全部复用 ew-solid-ui 的 Button + Icon，
+ * 文档站只负责布局与尺寸。
+ * Top navigation: menu, locale, search and theme toggle all reuse ew-solid-ui's
+ * Button + Icon; the docs theme only owns layout and sizing.
+ */
+export const Nav = (props: { onMenu: () => void }) => {
+  const docs = useDocs()
+  const [dark, setDark] = createSignal(false)
+  const darkTheme = (): string => docs.config.themeConfig.darkTheme ?? 'dark'
+
+  onMount(() => {
+    setDark(document.documentElement.dataset.theme === darkTheme())
+  })
+
+  const toggleTheme = (): void => {
+    const next = !dark()
+    setDark(next)
+    if (next) document.documentElement.dataset.theme = darkTheme()
+    else delete document.documentElement.dataset.theme
+    try {
+      localStorage.setItem('ew-docs-theme', next ? 'dark' : 'light')
+    } catch {
+      /* 忽略隐私模式下的存储异常 */
+    }
+  }
+
+  const logo = () => docs.config.themeConfig.logo
+  const nav = () => docs.config.themeConfig.nav ?? []
+
+  return (
+    <header class="ew-doc-nav">
+      <div class="ew-doc-nav__inner">
+        <Button
+          variant="ghost"
+          size="sm"
+          class="ew-doc-nav__menu"
+          aria-label={docs.t('menu')}
+          onClick={props.onMenu}
+        >
+          <Icon name="menu" size="sm" />
+        </Button>
+        <a class="ew-doc-nav__brand" href={withBase(docs.config.base, '/')}>
+          <Show when={logo()}>
+            <img src={withBase(docs.config.base, logo() as string)} alt="" />
+          </Show>
+          <span>{docs.config.title}</span>
+        </a>
+        <nav class="ew-doc-nav__links">
+          <For each={nav()}>
+            {item => (
+              <a href={item.link.startsWith('http') ? item.link : withBase(docs.config.base, item.link)}>
+                {item.text}
+              </a>
+            )}
+          </For>
+        </nav>
+        <div class="ew-doc-nav__actions">
+          <For each={docs.config.locales}>
+            {locale => (
+              <Show when={locale.key !== docs.route?.locale}>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  class="ew-doc-nav__locale"
+                  href={withBase(
+                    docs.config.base,
+                    alternateLocalePath(
+                      docs.routes,
+                      docs.route ?? docs.routes[0],
+                      locale.base,
+                      docs.localeBase,
+                    ),
+                  )}
+                >
+                  {locale.label}
+                </Button>
+              </Show>
+            )}
+          </For>
+          <Button variant="ghost" size="sm" aria-label={docs.t('search')} onClick={docs.openSearch}>
+            <Icon name="search" size="sm" />
+          </Button>
+          <Button variant="ghost" size="sm" aria-label={docs.t('toggleTheme')} onClick={toggleTheme}>
+            <Icon name={dark() ? 'moon' : 'sun'} size="sm" />
+          </Button>
+        </div>
+      </div>
+    </header>
+  )
+}
+
+export const isActivePath = (current: string, target: string): boolean =>
+  normalizePath(current) === normalizePath(target)

@@ -70,6 +70,11 @@ jobs:
       - name: Build all packages
         run: pnpm build
 
+      # 文档框架不在根 build 链路里，需要单独产出 dist 后再发布
+      # The docs framework is not part of the root build chain, so build its dist before publishing.
+      - name: Build docs framework
+        run: pnpm --filter ew-solid-docs build
+
       - name: Typecheck
         run: pnpm typecheck
 
@@ -124,6 +129,13 @@ jobs:
           publish packages/pro-components
           publish packages/cli
           publish .
+          # 文档框架与主题的 peer 依赖根包版本，放在主包之后；beta 阶段不发（避免稳定版号抢占 beta 标签）
+          # Docs framework and theme peer-depend on the root version, so publish after it.
+          # Skip on beta so a stable 0.0.x does not occupy the beta dist-tag.
+          if [ -z "$BETA_VERSION" ]; then
+            publish packages/docs
+            publish packages/docs-theme-ew-solid-ui
+          fi
 
   # 发布后冒烟：在干净目录安装 npm 上的真实产物，跑 tsc + vite build，
   # 专门拦“产物缺文件 / 缺文案”这一类只有装包后才会暴露的问题。
