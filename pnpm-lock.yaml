@@ -252,6 +252,10 @@ importers:
         version: 6.4.6(@types/node@26.6.11)(jiti@2.7.0)
 
   packages/docs-theme-ew-solid-ui:
+    dependencies:
+      minisearch:
+        specifier: ^7.1.2
+        version: 7.2.0
     devDependencies:
       ew-solid-docs:
         specifier: workspace:*
