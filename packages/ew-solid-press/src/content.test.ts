@@ -1,0 +1,103 @@
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { afterEach, describe, expect, it } from 'vitest'
+import { scanContent } from './content'
+import { resolveConfig } from './config/schema'
+import type { DocsConfig } from './types'
+
+const roots: string[] = []
+
+const createSite = (): string => {
+  const root = mkdtempSync(join(tmpdir(), 'ew-press-content-'))
+  roots.push(root)
+  for (const dir of ['content/en', 'content/zh']) mkdirSync(join(root, dir), { recursive: true })
+  return root
+}
+
+const write = (root: string, file: string, content: string): void => {
+  const target = join(root, file)
+  mkdirSync(dirname(target), { recursive: true })
+  writeFileSync(target, content, 'utf-8')
+}
+
+const config: DocsConfig = {
+  title: 'Docs',
+  locales: {
+    root: { label: 'English', lang: 'en', dir: 'en' },
+    zh: { label: '简体中文', lang: 'zh-CN', dir: 'zh', base: '/zh/' },
+  },
+}
+
+const createRoute = (root: string) => {
+  write(root, 'content/en/index.md', '---\ntitle: Home\n---\n\n# Welcome\n')
+  write(root, 'content/en/guide/start.md', '---\ntitle: Start\n---\n\nBody\n')
+  write(root, 'content/en/guide/nested/child.md', '# Child Page\n')
+  write(root, 'content/en/about.tsx', 'export default () => null\n')
+  write(root, 'content/zh/index.md', '---\ntitle: 首页\n---\n')
+  write(root, 'data/basic.tsx', "export const button = {\n  id: 'button',\n  name: 'Button',\n}\n")
+}
+
+afterEach(() => {
+  for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true })
+})
+
+describe('scanContent', () => {
+  it('maps markdown, tsx pages and localized routes', () => {
+    const root = createSite()
+    createRoute(root)
+    const { routes } = scanContent(resolveConfig(config, root))
+    const byPath = new Map(routes.map(route => [route.path, route]))
+
+    expect([...byPath.keys()].sort()).toEqual([
+      '/',
+      '/about',
+      '/components/button',
+      '/guide/nested/child',
+      '/guide/start',
+      '/zh',
+      '/zh/components/button',
+    ])
+    expect(byPath.get('/')).toMatchObject({ locale: 'root', layout: 'doc', title: 'Home' })
+    expect(byPath.get('/about')).toMatchObject({ layout: 'page', title: 'About' })
+    expect(byPath.get('/guide/nested/child')?.title).toBe('Child Page')
+    expect(byPath.get('/zh')).toMatchObject({ locale: 'zh', title: '首页' })
+  })
+
+  it('collects search docs from markdown and component pages only', () => {
+    const root = createSite()
+    createRoute(root)
+    const { searchDocs } = scanContent(resolveConfig(config, root))
+
+    // 4 篇 markdown + 2 个组件页（每个语言一份）
+    expect(searchDocs).toHaveLength(6)
+    expect(searchDocs.some(doc => doc.path === '/guide/start')).toBe(true)
+    expect(searchDocs.some(doc => doc.path === '/about')).toBe(false)
+    expect(searchDocs.every(doc => doc.id.startsWith(`${doc.locale}:`))).toBe(true)
+  })
+
+  it('groups component pages per locale and uses the route prefix', () => {
+    const root = createSite()
+    createRoute(root)
+    const { routes } = scanContent(resolveConfig(config, root))
+
+    const components = routes.filter(route => route.layout === 'component')
+    expect(components.map(route => route.path).sort()).toEqual([
+      '/components/button',
+      '/zh/components/button',
+    ])
+    expect(components[0]).toMatchObject({ id: 'button', title: 'Button' })
+  })
+
+  it('ignores assets and missing locale directories', () => {
+    const root = createSite()
+    createRoute(root)
+    write(root, 'content/en/logo.svg', '<svg />')
+    const resolved = resolveConfig(config, root)
+    rmSync(join(root, 'content/zh'), { recursive: true, force: true })
+
+    const { routes } = scanContent(resolved)
+    expect(routes.some(route => route.path === '/logo')).toBe(false)
+    expect(routes.some(route => route.locale === 'zh' && route.layout !== 'component')).toBe(false)
+  })
+})

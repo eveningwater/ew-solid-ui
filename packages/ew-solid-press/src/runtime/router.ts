@@ -54,12 +54,15 @@ export const alternateLocalePath = (
   const targetBase = normalizePath(targetLocaleBase)
   // 先把 base 统一成无尾斜杠，避免 /zh 与 /zh/ 比较失败后把 "zh" 当成页面路径
   const relative =
-    currentBase === '/' || normalizePath(current.path) === currentBase
+    normalizePath(current.path) === currentBase
       ? ''
-      : current.path.startsWith(`${currentBase}/`)
-        ? current.path.slice(currentBase.length)
-        : current.path
-  const candidate = normalizePath(`${targetBase}${relative}`)
+      : currentBase === '/'
+        ? current.path
+        : current.path.startsWith(`${currentBase}/`)
+          ? current.path.slice(currentBase.length)
+          : current.path
+  // 根语言的 base 是 /，直接拼接会得到 //guide/start，需要先剔除
+  const candidate = normalizePath(`${targetBase === '/' ? '' : targetBase}${relative}` || '/')
   const exists = routes.some(route => normalizePath(route.path) === candidate)
   return exists ? candidate : targetBase
 }

@@ -27,6 +27,9 @@ All notable changes to this project are documented in this file. Versions follow
   in-site links in `nav`, `sidebar` and hero actions resolve against the current locale. Chinese pages
   keep Chinese labels, links stay under `/zh/`, and sidebar active state plus auto grouping follow the
   locale prefix
+- Language switching keeps the current page in both directions: switching away from the root locale
+  no longer drops the path, and `zh` → root resolves to `/guide/start` instead of a `//guide/start`
+  candidate
 
 ### Docs
 

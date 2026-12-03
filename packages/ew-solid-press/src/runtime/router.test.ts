@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import type { RuntimeConfig } from '../types'
+import type { RouteRecord, RuntimeConfig } from '../types'
 import { resolveThemeConfig } from './config'
-import { localeLink } from './router'
+import { alternateLocalePath, localeLink } from './router'
 
 const config = {
   title: 'docs',
@@ -52,6 +52,33 @@ describe('localeLink', () => {
       'https://example.com/guide',
     )
     expect(localeLink('#section', '/zh/', config.locales)).toBe('#section')
+  })
+})
+
+describe('alternateLocalePath', () => {
+  const route = (path: string, locale: string): RouteRecord => ({
+    path,
+    locale,
+    layout: 'doc',
+    file: `/content/${path}.md`,
+  })
+  const routes = [route('/', 'root'), route('/guide/start', 'root'), route('/zh', 'zh'), route('/zh/guide/start', 'zh')]
+
+  it('maps the current page to the same path in the target locale', () => {
+    expect(alternateLocalePath(routes, route('/guide/start', 'root'), '/zh/', '/')).toBe(
+      '/zh/guide/start',
+    )
+    expect(alternateLocalePath(routes, route('/zh/guide/start', 'zh'), '/', '/zh/')).toBe(
+      '/guide/start',
+    )
+  })
+
+  it('falls back to the target locale home when the page does not exist', () => {
+    expect(alternateLocalePath(routes, route('/guide', 'root'), '/zh/', '/')).toBe('/zh')
+  })
+
+  it('maps a locale home to the other locale home', () => {
+    expect(alternateLocalePath(routes, route('/zh', 'zh'), '/', '/zh/')).toBe('/')
   })
 })
 
