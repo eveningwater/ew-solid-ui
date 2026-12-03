@@ -16,6 +16,7 @@
 - `ew-solid-press` 新增 `plugins` 配置与 `DocsPlugin` 契约：可挂载 `configResolved`、`markdownIt`、
   `transformHtml`、`extendRoutes`、`buildStart`、`buildEnd`，按 `enforce` 排序执行
   （`pre` → 默认 → `post`，同级保持声明顺序）
+- 新增 `themeConfig.footer.links`：在文档页脚追加友情链接，两个主题都会把它渲染在版权与社交图标之间
 
 ### 变更
 
@@ -49,6 +50,8 @@
 - 新增插件指南：逐个说明钩子用途，并提供自定义 markdown-it 语法与 `extendRoutes` 示例，
   同时说明文档插件与 Vite 插件的分工
 - 配置参考补充语言级 `themeConfig` 与站内链接按语言解析的说明
+- 配置参考补充 `themeConfig.footer.links` 用法；框架演示站页脚增加 ew-solid-ui 与相关生态库的
+  友情链接，ew-solid-ui 文档站页脚增加 ew-solid-press 入口
 
 ## [0.0.9] - 2026-12-03
 

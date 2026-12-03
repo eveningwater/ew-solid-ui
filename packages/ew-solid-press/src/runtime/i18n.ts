@@ -12,6 +12,7 @@ export type DocsMessageKey =
   | 'toggleTheme'
   | 'menu'
   | 'version'
+  | 'links'
 
 const en: Record<DocsMessageKey, string> = {
   search: 'Search',
@@ -27,6 +28,7 @@ const en: Record<DocsMessageKey, string> = {
   toggleTheme: 'Toggle theme',
   menu: 'Menu',
   version: 'New in',
+  links: 'Links',
 }
 
 const zh: Record<DocsMessageKey, string> = {
@@ -43,6 +45,7 @@ const zh: Record<DocsMessageKey, string> = {
   toggleTheme: '切换主题',
   menu: '菜单',
   version: '新增于',
+  links: '友情链接',
 }
 
 export type Translate = (key: DocsMessageKey) => string

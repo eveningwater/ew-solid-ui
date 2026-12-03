@@ -18,6 +18,8 @@ All notable changes to this project are documented in this file. Versions follow
 - `ew-solid-press` gains a `plugins` config and the `DocsPlugin` contract: `configResolved`, `markdownIt`,
   `transformHtml`, `extendRoutes`, `buildStart` and `buildEnd` hooks, executed in `enforce` order
   (`pre` → default → `post`, declaration order within the same tier)
+- `themeConfig.footer.links` adds friend links to the documentation footer, rendered between the
+  copyright and the social icons in both themes
 
 ### Changed
 
@@ -57,6 +59,9 @@ All notable changes to this project are documented in this file. Versions follow
 - New Plugins guide covering every hook, a custom markdown-it syntax and `extendRoutes`, plus how
   documentation plugins differ from Vite plugins
 - The configuration guide documents locale-level `themeConfig` and the locale-aware link resolution
+- The configuration guide documents `themeConfig.footer.links`; the press demo footer links to
+  ew-solid-ui and the related eveningwater libraries, and the ew-solid-ui docs footer links back to
+  ew-solid-press
 
 ## [0.0.9] - 2026-12-03
 

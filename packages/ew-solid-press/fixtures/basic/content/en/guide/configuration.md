@@ -79,6 +79,21 @@ start with a locale base stay untouched.
 
 See [Theming](/guide/theming) for the theme contract.
 
+`themeConfig.footer.links` appends friend links to the footer. Entries take `{ text, link }` and open
+in a new tab:
+
+```ts
+themeConfig: {
+  footer: {
+    message: 'MIT Licensed',
+    links: [
+      { text: 'ew-solid-ui', link: 'https://eveningwater.github.io/ew-solid-ui/' },
+      { text: 'ew-color-picker', link: 'https://eveningwater.github.io/ew-color-picker/' },
+    ],
+  },
+}
+```
+
 ## Markdown
 
 ```ts

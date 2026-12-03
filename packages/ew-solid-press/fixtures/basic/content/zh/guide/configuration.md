@@ -76,6 +76,20 @@ locales: {
 
 主题契约见[主题](/zh/guide/theming)。
 
+`themeConfig.footer.links` 会在页脚追加友情链接，条目形如 `{ text, link }`，在新标签页打开：
+
+```ts
+themeConfig: {
+  footer: {
+    message: 'MIT 许可',
+    links: [
+      { text: 'ew-solid-ui', link: 'https://eveningwater.github.io/ew-solid-ui/' },
+      { text: 'ew-color-picker', link: 'https://eveningwater.github.io/ew-color-picker/' },
+    ],
+  },
+}
+```
+
 ## Markdown
 
 ```ts

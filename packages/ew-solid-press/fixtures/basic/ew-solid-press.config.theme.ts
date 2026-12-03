@@ -4,6 +4,17 @@ import { defineDocsConfig } from 'ew-solid-press'
 const repoRoot = fileURLToPath(new URL('../../../../', import.meta.url))
 const themeSrc = fileURLToPath(new URL('../../../ew-solid-press-theme-ew-solid-ui/src/', import.meta.url))
 
+/** 页脚友情链接：与 ew-solid-ui 文档站保持一致，并指向组件库官网 */
+const FRIEND_LINKS = [
+  { text: 'ew-solid-ui', link: 'https://eveningwater.github.io/ew-solid-ui/' },
+  { text: 'ew-color-picker', link: 'https://eveningwater.github.io/ew-color-picker/' },
+  { text: 'ew-audio-player', link: 'https://www.npmjs.com/package/ew-audio-player' },
+  { text: 'ew-video-player-pro', link: 'https://www.npmjs.com/package/ew-video-player-pro' },
+  { text: 'ew-viewer', link: 'https://github.com/eveningwater/ew-viewer' },
+  { text: 'ew-message', link: 'https://eveningwater.github.io/ew-message/' },
+  { text: 'ew-responsive-store', link: 'https://eveningwater.github.io/ew-responsive-store/' },
+]
+
 /**
  * 与默认配置内容一致，只把主题换成 ew-solid-ui 主题包，
  * 用于本地验证主题包的构建与交互。
@@ -64,7 +75,7 @@ export default defineDocsConfig({
           ],
           '/components/': 'auto',
         },
-        footer: { message: 'MIT 许可', copyright: '© eveningwater' },
+        footer: { message: 'MIT 许可', copyright: '© eveningwater', links: FRIEND_LINKS },
       },
     },
   },
@@ -91,7 +102,7 @@ export default defineDocsConfig({
       ],
       '/components/': 'auto',
     },
-    footer: { message: 'MIT Licensed', copyright: '© eveningwater' },
+    footer: { message: 'MIT Licensed', copyright: '© eveningwater', links: FRIEND_LINKS },
     socialLinks: [{ icon: 'github', link: 'https://github.com/eveningwater/ew-solid-ui' }],
   },
   componentDocs: {

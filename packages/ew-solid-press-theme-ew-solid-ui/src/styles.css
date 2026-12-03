@@ -646,6 +646,26 @@ pre {
   padding: 0;
 }
 
+.ew-doc-footer__links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-left: auto;
+}
+
+.ew-doc-footer__links-label {
+  color: var(--ew-doc-muted);
+}
+
+.ew-doc-footer__links a:hover {
+  color: var(--ew-doc-text);
+}
+
+.ew-doc-footer__links + .ew-doc-footer__social {
+  margin-left: 0;
+}
+
 .ew-doc-prevnext {
   display: flex;
   gap: 16px;

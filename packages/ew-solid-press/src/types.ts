@@ -31,7 +31,12 @@ export interface ThemeConfig {
   search?: false | { maxResults?: number }
   editLink?: { pattern: string; text?: string }
   lastUpdated?: boolean
-  footer?: { message?: string; copyright?: string }
+  footer?: {
+    message?: string
+    copyright?: string
+    /** 页脚友情链接，渲染在版权与社交图标之间 */
+    links?: { text: string; link: string }[]
+  }
   socialLinks?: { icon: 'github' | 'x' | 'discord'; link: string }[]
   /**
    * 暗色模式写入 <html data-theme> 的取值，默认 dark。

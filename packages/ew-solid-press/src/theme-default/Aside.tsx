@@ -31,6 +31,7 @@ export const Footer = () => {
   const docs = useDocs()
   const footer = () => docs.themeConfig.footer
   const socials = () => docs.themeConfig.socialLinks ?? []
+  const links = () => footer()?.links ?? []
 
   return (
     <footer class="ew-doc-footer">
@@ -38,6 +39,18 @@ export const Footer = () => {
         <p>{footer()?.message ?? `${docs.config.title} · Built with ew-solid-press`}</p>
         <Show when={footer()?.copyright}>
           <p class="ew-doc-footer__copy">{footer()?.copyright}</p>
+        </Show>
+        <Show when={links().length}>
+          <div class="ew-doc-footer__links">
+            <span class="ew-doc-footer__links-label">{docs.t('links')}</span>
+            <For each={links()}>
+              {item => (
+                <a href={item.link} target="_blank" rel="noreferrer">
+                  {item.text}
+                </a>
+              )}
+            </For>
+          </div>
         </Show>
         <Show when={socials().length}>
           <ul class="ew-doc-footer__social">
