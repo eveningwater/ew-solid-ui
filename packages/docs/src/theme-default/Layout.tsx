@@ -32,16 +32,26 @@ const BackTop = () => {
 
 export const Layout = (props: LayoutProps) => {
   const [menuOpen, setMenuOpen] = createSignal(false)
+  const hasSidebar = (): boolean => props.showSidebar !== false
+  const hasAside = (): boolean => props.showAside !== false && Boolean(props.toc?.length)
 
   return (
     <div class="ew-doc-shell">
       <Nav onMenu={() => setMenuOpen(value => !value)} />
-      <div class="ew-doc-body" classList={{ 'is-menu-open': menuOpen() }}>
-        <Show when={props.showSidebar !== false}>
+      <div
+        class="ew-doc-body"
+        classList={{
+          'is-menu-open': menuOpen(),
+          // 首页等无侧栏/大纲的页面需要收缩列数，否则正文会被挤在第一列
+          'no-sidebar': !hasSidebar(),
+          'no-aside': !hasAside(),
+        }}
+      >
+        <Show when={hasSidebar()}>
           <Sidebar />
         </Show>
         <main class="ew-doc-main">{props.children}</main>
-        <Show when={props.showAside !== false && props.toc?.length}>
+        <Show when={hasAside()}>
           <Aside items={props.toc ?? []} />
         </Show>
       </div>

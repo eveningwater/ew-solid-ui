@@ -28,6 +28,8 @@ All notable changes to this project are documented in this file. Versions follow
 - `ew-solid-docs` and `ew-solid-docs-theme-ew-solid-ui` ship as standalone packages: stable releases
   publish both after the root package, and the docs workflow deploys the framework demo under
   `/ew-solid-ui/ew-solid-docs/`
+- Fixed the layout of pages without a sidebar or outline: the body grid now collapses to the columns
+  that actually exist, so the home page and mobile article pages no longer render inside a 264px column
 
 ## [0.0.9] - 2026-12-03
 

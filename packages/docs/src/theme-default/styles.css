@@ -169,6 +169,23 @@ pre {
   align-items: start;
 }
 
+/* 首页等无侧栏/大纲的页面：按实际存在的列收缩网格，否则正文会被挤在窄列 */
+.ew-doc-body.no-aside {
+  grid-template-columns: var(--ew-doc-sidebar-w) minmax(0, 1fr);
+}
+
+.ew-doc-body.no-sidebar {
+  grid-template-columns: minmax(0, 1fr) var(--ew-doc-aside-w);
+}
+
+.ew-doc-body.no-sidebar.no-aside {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ew-doc-body.no-sidebar .ew-doc-main {
+  max-width: 1080px;
+}
+
 .ew-doc-sidebar {
   position: sticky;
   top: calc(var(--ew-doc-nav-h) + 24px);
@@ -834,6 +851,11 @@ pre {
   .ew-doc-body {
     grid-template-columns: var(--ew-doc-sidebar-w) minmax(0, 1fr);
   }
+  /* no-sidebar 页面的组合规则特异性更高，需在断点内显式收成单列 */
+  .ew-doc-body.no-sidebar,
+  .ew-doc-body.no-sidebar.no-aside {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .ew-doc-aside {
     display: none;
   }
@@ -846,7 +868,10 @@ pre {
   .ew-doc-nav__links {
     display: none;
   }
-  .ew-doc-body {
+  .ew-doc-body,
+  .ew-doc-body.no-aside,
+  .ew-doc-body.no-sidebar,
+  .ew-doc-body.no-sidebar.no-aside {
     grid-template-columns: minmax(0, 1fr);
     padding: 20px 16px 48px;
   }
