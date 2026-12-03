@@ -1,0 +1,101 @@
+---
+title: 配置参考
+description: ew-solid-press 配置文件字段说明
+---
+
+配置文件默认导出 `defineDocsConfig` 的结果：
+
+```ts
+import { defineDocsConfig } from 'ew-solid-press'
+
+export default defineDocsConfig({
+  title: '我的文档',
+  description: '使用 ew-solid-press 构建的文档',
+  srcDir: 'content',
+  outDir: 'dist',
+})
+```
+
+## 站点
+
+| 字段 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `title` | `string` | —（必填） | 站点标题，用于页头与页面标题 |
+| `description` | `string` | `''` | 默认 meta description |
+| `base` | `string` | `'/'` | 部署基础路径，会规范为以 `/` 结尾 |
+| `siteUrl` | `string` | `''` | 站点绝对地址，开启 canonical 与 `sitemap.xml` |
+| `srcDir` | `string` | `'content'` | 内容根目录，相对于配置文件 |
+| `outDir` | `string` | `'dist'` | 构建输出目录，相对于配置文件 |
+| `cleanUrls` | `boolean` | `true` | 输出 `route/index.html` 而非 `route.html` |
+
+## 多语言
+
+```ts
+locales: {
+  root: { label: 'English', lang: 'en', dir: 'en' },
+  zh: { label: '简体中文', lang: 'zh-CN', dir: 'zh', base: '/zh/' },
+}
+```
+
+第一个语言挂载在 `/`，后续语言默认在 `/<key>/`（可用 `base` 覆盖）。`dir` 相对于 `srcDir`，
+`lang` 会成为 `<html lang>` 的值；语言切换会把当前页面映射到目标语言的同一路径。
+
+## 主题
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `theme` | `'default' \| string \| { entry, css }` | 内置主题、主题包名或显式入口 |
+| `themeConfig` | `object` | 导航、侧栏、大纲、搜索、页脚、社交链接、logo |
+| `themeConfig.darkTheme` | `string` | 暗色模式下的 `data-theme` 值，如 ew-solid-ui 主题用 `ink` |
+
+主题契约见[主题](/zh/guide/theming)。
+
+## Markdown
+
+```ts
+markdown: {
+  theme: { light: 'github-light', dark: 'github-dark' },
+  containers: ['tip', 'warning', 'danger', 'details'],
+  lineNumbers: false,
+}
+```
+
+## 组件文档
+
+```ts
+componentDocs: {
+  dataDir: 'data',
+  demosDir: 'demos',
+  routePrefix: '/components/',
+  propsTable: true,
+  versionBadge: true,
+}
+```
+
+详见[组件文档页](/zh/guide/component-pages)。
+
+## SSR 与 Vite
+
+```ts
+ssr: {
+  // 需要进入服务端打包的依赖，例如带 "ssr" 导出条件的组件库
+  noExternal: ['ew-solid-ui'],
+  conditions: ['ssr'],
+},
+vite: {
+  // 额外 Vite 配置，会同时合并进客户端与服务端构建
+},
+```
+
+::: warning
+只有提供渲染模式相关产物的包才需要放进 `ssr.noExternal`，普通依赖保持 external 即可。
+:::
+
+## 其他选项
+
+| 字段 | 说明 |
+| --- | --- |
+| `head` | 追加到 `<head>` 的原始标签 |
+| `extraHtml` | 原样复制到输出目录的额外 HTML 文件 |
+| `redirects` | 旧 hash 路由到新路径的映射，如 `{ '#/en/button': '/components/button' }` |
+| `vite` | 站点构建的额外 Vite 配置 |

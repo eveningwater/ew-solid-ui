@@ -3,15 +3,101 @@ title: Configuration
 description: Reference for the ew-solid-press config file
 ---
 
-## Top level
+The config file default-exports the result of `defineDocsConfig`:
+
+```ts
+import { defineDocsConfig } from 'ew-solid-press'
+
+export default defineDocsConfig({
+  title: 'My docs',
+  description: 'Documentation built with ew-solid-press',
+  srcDir: 'content',
+  outDir: 'dist',
+})
+```
+
+## Site
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `string` | — (required) | Site title, used in the header and page titles |
+| `description` | `string` | `''` | Default meta description |
+| `base` | `string` | `'/'` | Deployment base path, normalized to a trailing slash |
+| `siteUrl` | `string` | `''` | Absolute site URL, enables canonical links and `sitemap.xml` |
+| `srcDir` | `string` | `'content'` | Content root, relative to the config file |
+| `outDir` | `string` | `'dist'` | Build output, relative to the config file |
+| `cleanUrls` | `boolean` | `true` | Emit `route/index.html` instead of `route.html` |
+
+## Locales
+
+```ts
+locales: {
+  root: { label: 'English', lang: 'en', dir: 'en' },
+  zh: { label: '简体中文', lang: 'zh-CN', dir: 'zh', base: '/zh/' },
+}
+```
+
+The first locale is mounted at `/`, later ones at `/<key>/` unless `base` is set. `dir` is relative
+to `srcDir`; `lang` becomes the `<html lang>` value. Language switching maps the current page to the
+same path in the target locale.
+
+## Theme
 
 | Key | Type | Description |
 | --- | --- | --- |
-| `title` | `string` | Site title, required |
-| `base` | `string` | Deployment base path |
-| `locales` | `object` | Locale directories and prefixes |
-| `themeConfig` | `object` | Nav, sidebar, outline, search |
+| `theme` | `'default' \| string \| { entry, css }` | Built-in theme, theme package name, or explicit entry |
+| `themeConfig` | `object` | Nav, sidebar, outline, search, footer, social links, logo |
+| `themeConfig.darkTheme` | `string` | `data-theme` value in dark mode, e.g. `ink` for the ew-solid-ui theme |
+
+See [Theming](/guide/theming) for the theme contract.
+
+## Markdown
+
+```ts
+markdown: {
+  theme: { light: 'github-light', dark: 'github-dark' },
+  containers: ['tip', 'warning', 'danger', 'details'],
+  lineNumbers: false,
+}
+```
+
+## Component pages
+
+```ts
+componentDocs: {
+  dataDir: 'data',
+  demosDir: 'demos',
+  routePrefix: '/components/',
+  propsTable: true,
+  versionBadge: true,
+}
+```
+
+See [Component pages](/guide/component-pages).
+
+## SSR and Vite
+
+```ts
+ssr: {
+  // packages that must be bundled in server mode, e.g. a library with an "ssr" export condition
+  noExternal: ['ew-solid-ui'],
+  conditions: ['ssr'],
+},
+vite: {
+  // extra Vite config, merged into both client and server builds
+},
+```
 
 ::: warning
-`base` must start and end with a slash.
+`ssr.noExternal` is only needed when the package ships render-mode-specific output. Plain
+dependencies can stay external.
 :::
+
+## Other options
+
+| Key | Description |
+| --- | --- |
+| `head` | Raw tags appended to `<head>` |
+| `extraHtml` | Extra HTML files copied to the output as-is |
+| `redirects` | Map of old hash routes to new paths, e.g. `{ '#/en/button': '/components/button' }` |
+| `vite` | Extra Vite config for the site builds |

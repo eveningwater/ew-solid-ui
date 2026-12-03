@@ -36,6 +36,8 @@ All notable changes to this project are documented in this file. Versions follow
 - Fixed language switching on prerendered pages: the runtime context is reactive again after SPA
   navigation, the alternate-locale link normalizes the locale base (`/zh` vs `/zh/`), and `<html lang>`
   follows the current locale
+- The demo site now documents the framework itself (getting started, configuration, writing content,
+  component pages, theming) in English and Chinese instead of reusing the ew-solid-ui content
 
 ## [0.0.9] - 2026-12-03
 

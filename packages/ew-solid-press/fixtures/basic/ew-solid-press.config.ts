@@ -4,8 +4,8 @@ import { defineDocsConfig } from 'ew-solid-press'
 const repoRoot = fileURLToPath(new URL('../../../..', import.meta.url))
 
 export default defineDocsConfig({
-  title: 'ew-solid-ui',
-  description: 'Fixture site for ew-solid-press',
+  title: 'ew-solid-press',
+  description: 'Static documentation framework for Solid.js',
   base: '/',
   srcDir: 'content',
   outDir: 'dist',
@@ -30,7 +30,7 @@ export default defineDocsConfig({
   themeConfig: {
     nav: [
       { text: 'Guide', link: '/guide/getting-started' },
-      { text: 'Components', link: '/components/button' },
+      { text: 'Demo', link: '/components/button' },
     ],
     sidebar: {
       '/guide/': [
@@ -39,6 +39,9 @@ export default defineDocsConfig({
           items: [
             { text: 'Getting started', link: '/guide/getting-started' },
             { text: 'Configuration', link: '/guide/configuration' },
+            { text: 'Writing content', link: '/guide/writing' },
+            { text: 'Component pages', link: '/guide/component-pages' },
+            { text: 'Theming', link: '/guide/theming' },
           ],
         },
       ],

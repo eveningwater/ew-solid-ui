@@ -1,0 +1,74 @@
+---
+title: 主题
+description: 内置主题、ew-solid-ui 主题包与自定义主题
+---
+
+## 内置主题
+
+默认主题随包提供，除 Solid.js 外没有额外运行时依赖：
+
+```ts
+export default defineDocsConfig({
+  title: '我的文档',
+  theme: 'default',
+})
+```
+
+`themeConfig` 控制外壳：`logo`、`nav`、`sidebar`、`outline`、`search`、`footer`、`socialLinks`、
+`darkTheme`。布局样式基于令牌（`--ew-doc-*`），覆盖时只需设置 CSS 变量。
+
+## ew-solid-ui 主题
+
+官方主题复用 ew-solid-ui 的基础组件（Button、Icon、Anchor、BackTop、Card、Modal 等）与设计令牌：
+
+```bash
+pnpm add -D ew-solid-press-theme-ew-solid-ui
+```
+
+```ts
+export default defineDocsConfig({
+  title: '我的文档',
+  theme: 'ew-solid-press-theme-ew-solid-ui',
+  themeConfig: { darkTheme: 'ink' },
+  ssr: { noExternal: ['ew-solid-ui'], conditions: ['ssr'] },
+})
+```
+
+`darkTheme: 'ink'` 复用组件库的暗色令牌；`ssr.noExternal` 让服务端构建以 SSR 模式编译
+ew-solid-ui，而不是使用客户端产物。
+
+## 自定义主题
+
+主题就是一组组件，把 `theme` 指向入口文件即可：
+
+```ts
+theme: { entry: './theme/index.ts', css: './theme/styles.css' }
+```
+
+```ts
+// theme/index.ts
+export { Layout } from './Layout'
+export { DocPage, PageLayout } from './DocPage'
+export { ComponentPage } from './ComponentPage'
+export { Home } from './Home'
+export { NotFound } from './NotFound'
+```
+
+| 导出 | 用途 |
+| --- | --- |
+| `Layout` | 外壳：接收 `toc`、`showSidebar`、`showAside`、`searchOpen` 与搜索回调 |
+| `DocPage` / `PageLayout` | Markdown 与 `.tsx` 内容页 |
+| `ComponentPage` | 由 `data/*.tsx` 生成的组件页 |
+| `Home` | `layout: home` |
+| `NotFound` | 未匹配路由 |
+
+路由等能力直接用运行时工具，不要重复实现：
+
+```ts
+import { useDocs, withBase, DocContent, PageMeta } from 'ew-solid-press/runtime'
+```
+
+::: warning
+主题包发布的是 TypeScript 源码，由站点构建负责编译。依赖必须声明在主题包自己的
+`dependencies` 里，Vite 会从主题目录解析它们。
+:::

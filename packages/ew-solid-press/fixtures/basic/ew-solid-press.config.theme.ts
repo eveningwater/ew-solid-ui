@@ -11,8 +11,8 @@ const themeSrc = fileURLToPath(new URL('../../../ew-solid-press-theme-ew-solid-u
  * used to verify the theme build and interactions locally.
  */
 export default defineDocsConfig({
-  title: 'ew-solid-ui',
-  description: 'ew-solid-press fixture running on the ew-solid-ui theme',
+  title: 'ew-solid-press',
+  description: 'Static documentation framework for Solid.js',
   base: '/',
   srcDir: 'content',
   outDir: 'dist-theme',
@@ -44,7 +44,7 @@ export default defineDocsConfig({
     darkTheme: 'ink',
     nav: [
       { text: 'Guide', link: '/guide/getting-started' },
-      { text: 'Components', link: '/components/button' },
+      { text: 'Demo', link: '/components/button' },
     ],
     sidebar: {
       '/guide/': [
@@ -53,6 +53,9 @@ export default defineDocsConfig({
           items: [
             { text: 'Getting started', link: '/guide/getting-started' },
             { text: 'Configuration', link: '/guide/configuration' },
+            { text: 'Writing content', link: '/guide/writing' },
+            { text: 'Component pages', link: '/guide/component-pages' },
+            { text: 'Theming', link: '/guide/theming' },
           ],
         },
       ],
