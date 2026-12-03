@@ -2,9 +2,10 @@
   // 阿里云 ESA（边缘安全加速）Pages 构建配置
   // 文档站是 hash 路由（#/zh/button），所以用 singlePageApplication 兜底
   // build:site = 文档站（含 playground 与全部组件示例）+ examples/ + admin/ + ew-solid-press/ 演示站
+  // 文档站依赖 workspace 包的 dist，必须先跑 build 再组装站点；ESA 根路径部署，press 挂到 /ew-solid-press/
   "name": "ew-solid-ui",
   "installCommand": "pnpm install",
-  "buildCommand": "pnpm build:site",
+  "buildCommand": "pnpm build && EW_SOLID_PRESS_BASE=/ew-solid-press/ EW_SOLID_PRESS_SITE_URL= pnpm build:site",
   "assets": {
     "directory": "./docs-dist",
     "notFoundStrategy": "singlePageApplication"
