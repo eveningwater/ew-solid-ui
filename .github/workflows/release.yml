@@ -43,18 +43,29 @@ jobs:
       - name: Verify exact release tag
         # 发布必须来自 tag 提交：防止 main 已前进、npm 发的却是旧代码
         # Publishing must start from a tagged commit, so npm never ships code newer than the tag.
+        # beta tag 形如 v0.0.10-beta.1，package.json 仍保存稳定版号 0.0.10。
         run: |
           TAG=$(git describe --tags --exact-match 2>/dev/null || true)
           if [ -z "$TAG" ]; then
             echo "::error::HEAD 不是 tag 提交，请从 tag 触发发布"
             exit 1
           fi
-          EXPECTED="v$(node -p "require('./package.json').version")"
-          if [ "$TAG" != "$EXPECTED" ]; then
-            echo "::error::tag $TAG 与 package.json 版本 $EXPECTED 不一致"
-            exit 1
+          VERSION=$(node -p "require('./package.json').version")
+          if [[ "$TAG" == *-beta.* ]]; then
+            if [[ "$TAG" != "v${VERSION}-beta."* ]]; then
+              echo "::error::beta tag $TAG 必须以 v${VERSION}-beta. 开头"
+              exit 1
+            fi
+            echo "BETA_VERSION=${TAG#v}" >> "$GITHUB_ENV"
+            echo "release tag: $TAG (beta)"
+          else
+            EXPECTED="v$VERSION"
+            if [ "$TAG" != "$EXPECTED" ]; then
+              echo "::error::tag $TAG 与 package.json 版本 $EXPECTED 不一致"
+              exit 1
+            fi
+            echo "release tag: $TAG"
           fi
-          echo "release tag: $TAG"
 
       - name: Build all packages
         run: pnpm build
@@ -75,18 +86,26 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
+          # beta 只临时注入主包版本，发布后随 runner 丢弃；扩展包版本保持不变
+          # Beta only injects the root version for this run; companion packages stay stable.
+          if [ -n "$BETA_VERSION" ]; then
+            node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.version=process.env.BETA_VERSION;fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n')"
+            echo "injected beta version: $BETA_VERSION"
+          fi
           publish() {
             local dir="$1"
-            local name version
+            local name version tag_flag
             name=$(node -p "require('./$dir/package.json').name")
             version=$(node -p "require('./$dir/package.json').version")
+            tag_flag=""
+            if [ -n "$BETA_VERSION" ]; then tag_flag="--tag beta"; fi
             if npm view "$name@$version" version >/dev/null 2>&1; then
               echo "skip $name@$version (already published)"
               return
             fi
             echo "publishing $name@$version"
             # 推 tag 与发布 Release 会各触发一次，后到的一次可能 409，确认已发布即视为成功
-            if ! (cd "$dir" && pnpm publish --access public --no-git-checks); then
+            if ! (cd "$dir" && pnpm publish --access public --no-git-checks $tag_flag); then
               if npm view "$name@$version" version >/dev/null 2>&1; then
                 echo "$name@$version already published by the other run, continue"
               else
@@ -110,6 +129,9 @@ jobs:
   # 专门拦“产物缺文件 / 缺文案”这一类只有装包后才会暴露的问题。
   smoke:
     needs: publish
+    # beta 只发主包，扩展包的 peer 区间不接受预发布号，跳过完整安装冒烟
+    # Beta ships the root only; companion peers do not accept prereleases, so skip the install smoke.
+    if: ${{ !contains(github.ref_name, '-beta') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -125,7 +147,7 @@ jobs:
   # 手动在 GitHub 上发布 Release 时（release: published）跳过，避免重复创建。
   github-release:
     needs: [publish, smoke]
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-beta')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

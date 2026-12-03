@@ -745,6 +745,11 @@ pnpm release:beta --version 0.0.0-beta.3   # npm publish --tag beta
 pnpm release:stable                        # npm publish --tag latest
 ```
 
+CI can also publish a beta from a tag: `v0.0.10-beta.1` publishes the root package to the
+`beta` channel and skips the install smoke and GitHub Release, while `v0.0.10` stays stable.
+Betas ship the root only; when `ew-solid-pro` is installed its peer range does not accept
+prereleases, so use `npm i ew-solid-ui@beta --legacy-peer-deps`.
+
 | Channel | dist-tag | Install |
 | --- | --- | --- |
 | beta | `beta` | `npm install ew-solid-ui@beta` |

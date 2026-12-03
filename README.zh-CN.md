@@ -736,6 +736,10 @@ pnpm release:beta --version 0.0.0-beta.3   # npm publish --tag beta
 pnpm release:stable                        # npm publish --tag latest
 ```
 
+CI 也支持从 tag 发布 beta：`v0.0.10-beta.1` 这类 tag 会把主包发到 `beta` 通道，
+跳过安装冒烟与 GitHub Release；稳定版仍用 `v0.0.10`。beta 只发主包，若同时装了
+`ew-solid-pro`，peer 区间不接受预发布号，需要 `npm i ew-solid-ui@beta --legacy-peer-deps`。
+
 | 版本类型 | dist-tag | 安装命令 |
 |---|---|---|
 | beta | `beta` | `npm install ew-solid-ui@beta` |
