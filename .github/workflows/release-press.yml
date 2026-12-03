@@ -1,12 +1,14 @@
-name: Release ew-solid-press
+name: Release docs packages
 
-# 只发布文档框架，不涉及主包版本。
-# 触发方式：推送 ew-solid-press-v* tag，或在 Actions 里手动运行（需从 tag 提交触发）。
+# 单独发布文档框架或主题，不涉及主包版本。
+# 触发方式：推送 ew-solid-press-v* 或 ew-solid-press-theme-v* tag，
+# 或在 Actions 里手动运行（需从对应 tag 提交触发）。
 # 需要仓库 Secret：NPM_TOKEN（npm Automation token）
 on:
   push:
     tags:
       - 'ew-solid-press-v*'
+      - 'ew-solid-press-theme-v*'
   workflow_dispatch:
 
 permissions:
@@ -39,42 +41,61 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
-      - name: Verify exact release tag
+      - name: Verify release tag
+        # tag 前缀决定发哪个包：ew-solid-press-v* -> 框架，ew-solid-press-theme-v* -> 主题
+        # The tag prefix selects the package to publish.
         run: |
           TAG=$(git describe --tags --exact-match 2>/dev/null || true)
           if [ -z "$TAG" ]; then
-            echo "::error::HEAD 不是 tag 提交，请从 ew-solid-press-v* tag 触发"
+            echo "::error::HEAD 不是 tag 提交，请从 ew-solid-press-v* 或 ew-solid-press-theme-v* tag 触发"
             exit 1
           fi
-          VERSION=$(node -p "require('./packages/ew-solid-press/package.json').version")
-          EXPECTED="ew-solid-press-v$VERSION"
-          if [ "$TAG" != "$EXPECTED" ]; then
-            echo "::error::tag $TAG 与 ew-solid-press 版本 $EXPECTED 不一致"
+          if [[ "$TAG" == ew-solid-press-theme-v* ]]; then
+            PKG_NAME=ew-solid-press-theme-ew-solid-ui
+            PKG_DIR=packages/ew-solid-press-theme-ew-solid-ui
+            PREFIX=ew-solid-press-theme-v
+          elif [[ "$TAG" == ew-solid-press-v* ]]; then
+            PKG_NAME=ew-solid-press
+            PKG_DIR=packages/ew-solid-press
+            PREFIX=ew-solid-press-v
+          else
+            echo "::error::tag $TAG 不是文档包发版 tag"
             exit 1
           fi
-          echo "release tag: $TAG"
+          VERSION=$(node -p "require('./$PKG_DIR/package.json').version")
+          if [ "$TAG" != "$PREFIX$VERSION" ]; then
+            echo "::error::tag $TAG 与 $PKG_NAME 版本 $PREFIX$VERSION 不一致"
+            exit 1
+          fi
+          echo "PKG_NAME=$PKG_NAME" >> "$GITHUB_ENV"
+          echo "PKG_DIR=$PKG_DIR" >> "$GITHUB_ENV"
+          echo "release tag: $TAG -> $PKG_NAME@$VERSION"
 
-      # press 的 fixtures 直接 import ew-solid-ui，类型检查要读主包与其工作区依赖的声明产物；
+      # 两个包的 fixtures / 源码都要读主包与工作区依赖的声明产物，
       # 按主构建链路产出一次，避免独立发版缺少 dist 类型。
-      # Press fixtures import ew-solid-ui, so typecheck needs the root declarations and their
-      # workspace dependencies. Run the same build chain as the main release.
+      # Both packages resolve ew-solid-ui types, so run the same build chain as the main release.
       - name: Build workspace packages
         run: pnpm build
 
-      - name: Typecheck press
-        run: pnpm --filter ew-solid-press typecheck
+      - name: Typecheck release target
+        run: pnpm --filter "$PKG_NAME" typecheck
 
       - name: Test press
-        run: pnpm vitest run packages/ew-solid-press/src
+        run: |
+          if [ "$PKG_NAME" = "ew-solid-press" ]; then
+            pnpm vitest run packages/ew-solid-press/src
+          else
+            echo "skip press tests (releasing $PKG_NAME)"
+          fi
 
       - name: Publish to npm
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
-          VERSION=$(node -p "require('./packages/ew-solid-press/package.json').version")
-          if npm view "ew-solid-press@$VERSION" version >/dev/null 2>&1; then
-            echo "skip ew-solid-press@$VERSION (already published)"
+          VERSION=$(node -p "require('./$PKG_DIR/package.json').version")
+          if npm view "$PKG_NAME@$VERSION" version >/dev/null 2>&1; then
+            echo "skip $PKG_NAME@$VERSION (already published)"
             exit 0
           fi
-          cd packages/ew-solid-press
+          cd "$PKG_DIR"
           pnpm publish --access public --no-git-checks
