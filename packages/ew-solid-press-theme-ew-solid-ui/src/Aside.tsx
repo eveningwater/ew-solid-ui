@@ -1,5 +1,5 @@
 import { For, Show } from 'solid-js'
-import { Anchor, Button, Icon, type AnchorItem } from 'ew-solid-ui'
+import { Anchor, type AnchorItem } from 'ew-solid-ui'
 import { useDocs, type TocItem } from 'ew-solid-press/runtime'
 
 /** 把扁平大纲整理成 h2 为父、h3 为子的两级结构 */
@@ -38,7 +38,6 @@ export const Aside = (props: { items: TocItem[] }) => {
 export const Footer = () => {
   const docs = useDocs()
   const footer = () => docs.themeConfig.footer
-  const socials = () => docs.themeConfig.socialLinks ?? []
   const links = () => footer()?.links ?? []
 
   return (
@@ -59,26 +58,6 @@ export const Footer = () => {
               )}
             </For>
           </div>
-        </Show>
-        <Show when={socials().length}>
-          <ul class="ew-doc-footer__social">
-            <For each={socials()}>
-              {item => (
-                <li>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    href={item.link}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={item.icon}
-                  >
-                    <Icon name={item.icon === 'github' ? 'github' : 'link'} size="sm" />
-                  </Button>
-                </li>
-              )}
-            </For>
-          </ul>
         </Show>
       </div>
     </footer>

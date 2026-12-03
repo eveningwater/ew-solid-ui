@@ -90,6 +90,15 @@ themeConfig: {
 }
 ```
 
+`themeConfig.socialLinks` 在顶部导航右侧渲染社交图标（`github` / `x` / `discord`），
+与 VitePress 的位置一致：
+
+```ts
+themeConfig: {
+  socialLinks: [{ icon: 'github', link: 'https://github.com/eveningwater/ew-solid-ui' }],
+}
+```
+
 ## Markdown
 
 ```ts

@@ -34,9 +34,10 @@ export interface ThemeConfig {
   footer?: {
     message?: string
     copyright?: string
-    /** 页脚友情链接，渲染在版权与社交图标之间 */
+    /** 页脚友情链接，渲染在版权之后 */
     links?: { text: string; link: string }[]
   }
+  /** 顶部导航右侧的社交图标，与 VitePress 一致 */
   socialLinks?: { icon: 'github' | 'x' | 'discord'; link: string }[]
   /**
    * 暗色模式写入 <html data-theme> 的取值，默认 dark。

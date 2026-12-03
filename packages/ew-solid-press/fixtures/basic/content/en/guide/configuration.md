@@ -94,6 +94,15 @@ themeConfig: {
 }
 ```
 
+`themeConfig.socialLinks` renders social icons (`github` / `x` / `discord`) in the top nav actions,
+matching VitePress:
+
+```ts
+themeConfig: {
+  socialLinks: [{ icon: 'github', link: 'https://github.com/eveningwater/ew-solid-ui' }],
+}
+```
+
 ## Markdown
 
 ```ts

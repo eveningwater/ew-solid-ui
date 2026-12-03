@@ -129,6 +129,16 @@ pre {
   font-size: var(--ew-font-size-xs);
 }
 
+/* 社交链接固定在导航右侧（VitePress 位置），不再占用页脚空间 */
+.ew-doc-nav__social {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+}
+
 /* 菜单按钮只在窄屏出现；Button 的 class 落在内层按钮上，宿主要一起隐藏 */
 .ew-btn-host:has(> .ew-doc-nav__menu) {
   display: none;
@@ -638,14 +648,6 @@ pre {
   margin: 0;
 }
 
-.ew-doc-footer__social {
-  list-style: none;
-  display: flex;
-  gap: 8px;
-  margin: 0 0 0 auto;
-  padding: 0;
-}
-
 .ew-doc-footer__links {
   display: flex;
   align-items: center;
@@ -660,10 +662,6 @@ pre {
 
 .ew-doc-footer__links a:hover {
   color: var(--ew-doc-text);
-}
-
-.ew-doc-footer__links + .ew-doc-footer__social {
-  margin-left: 0;
 }
 
 .ew-doc-prevnext {

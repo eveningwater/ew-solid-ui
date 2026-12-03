@@ -31,6 +31,7 @@ export const Nav = (props: { onMenu: () => void }) => {
 
   const logo = () => docs.themeConfig.logo
   const nav = () => docs.themeConfig.nav ?? []
+  const socials = () => docs.themeConfig.socialLinks ?? []
   /** 站内链接按当前语言补全前缀，避免中文页面点回英文 */
   const href = (link: string): string =>
     link.startsWith('http') ? link : withBase(docs.config.base, localeLink(link, docs.localeBase, docs.config.locales))
@@ -88,6 +89,26 @@ export const Nav = (props: { onMenu: () => void }) => {
           <Button variant="ghost" size="sm" aria-label={docs.t('search')} onClick={docs.openSearch}>
             <Icon name="search" size="sm" />
           </Button>
+          <Show when={socials().length}>
+            <ul class="ew-doc-nav__social">
+              <For each={socials()}>
+                {item => (
+                  <li>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      href={item.link}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={item.icon}
+                    >
+                      <Icon name={item.icon === 'github' ? 'github' : 'link'} size="sm" />
+                    </Button>
+                  </li>
+                )}
+              </For>
+            </ul>
+          </Show>
           <Button variant="ghost" size="sm" aria-label={docs.t('toggleTheme')} onClick={toggleTheme}>
             <Icon name={dark() ? 'moon' : 'sun'} size="sm" />
           </Button>

@@ -7,6 +7,8 @@
 
 ### 修复
 
+- `ew-solid-press` 默认主题与 `ew-solid-ui` 主题把 `socialLinks` 从页脚移到顶部导航右侧（与
+  VitePress 一致），不再被「回到顶部」按钮遮挡；页脚只保留文案与友情链接
 - `ew-solid-press` 0.0.2 声明 Node.js `^20.19.0 || >=22.12.0`，CLI 在加载 Vite 前先校验运行时版本，
   `pnpm dlx ew-solid-press init` 在低版本 Node 上会给出明确的升级提示，而不是 `node:util`
   `styleText` 的堆栈错误
@@ -15,6 +17,7 @@
 
 - 框架指南与 ew-solid-press 页面标注脚手架和构建所需的 Node.js 版本，生成的站点也会写入
   `engines.node` 字段
+- 配置参考补充 `themeConfig.socialLinks` 在顶部导航渲染社交图标的说明
 
 ## [0.0.10] - 2026-12-03
 

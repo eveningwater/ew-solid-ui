@@ -30,7 +30,6 @@ export const Aside = (props: { items: TocItem[] }) => {
 export const Footer = () => {
   const docs = useDocs()
   const footer = () => docs.themeConfig.footer
-  const socials = () => docs.themeConfig.socialLinks ?? []
   const links = () => footer()?.links ?? []
 
   return (
@@ -51,19 +50,6 @@ export const Footer = () => {
               )}
             </For>
           </div>
-        </Show>
-        <Show when={socials().length}>
-          <ul class="ew-doc-footer__social">
-            <For each={socials()}>
-              {item => (
-                <li>
-                  <a href={item.link} target="_blank" rel="noreferrer">
-                    {item.icon}
-                  </a>
-                </li>
-              )}
-            </For>
-          </ul>
         </Show>
       </div>
     </footer>

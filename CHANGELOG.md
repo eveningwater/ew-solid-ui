@@ -8,6 +8,9 @@ All notable changes to this project are documented in this file. Versions follow
 
 ### Fixed
 
+- Both ew-solid-press themes (`default` and `ew-solid-ui`) render `socialLinks` in the top nav
+  actions instead of the footer, matching VitePress and keeping the icons clear of the back-to-top
+  button; the footer now only holds the message, copyright and friend links
 - `ew-solid-press` 0.0.2 declares Node.js `^20.19.0 || >=22.12.0` and its CLI checks the runtime
   before Vite is loaded, so older Node versions get a clear upgrade message instead of a `node:util`
   `styleText` stack trace during `pnpm dlx ew-solid-press init`
@@ -16,6 +19,7 @@ All notable changes to this project are documented in this file. Versions follow
 
 - The framework guide and the ew-solid-press page state the required Node.js range for scaffolding
   and building, and generated projects carry an `engines.node` field
+- The configuration reference notes that `themeConfig.socialLinks` renders social icons in the top nav
 
 ## [0.0.10] - 2026-12-03
 
