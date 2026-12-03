@@ -46,35 +46,12 @@ jobs:
       - name: Build library and companion packages
         run: pnpm build
 
-      - name: Build docs
-        run: pnpm docs:build
-
-      # 文档框架演示站：先用 tsup 产出 CLI，再以 demo 配置构建到子路径
-      # Demo site for the docs framework: build the CLI first, then the site with the sub-path config.
-      - name: Build ew-solid-press demo
-        run: |
-          pnpm --filter ew-solid-press build
-          node packages/ew-solid-press/bin/ew-solid-press.mjs build \
-            --root packages/ew-solid-press/fixtures/basic \
-            --config ew-solid-press.config.demo.ts
-
-      - name: Build examples
-        run: pnpm build:examples
-
-      - name: Build admin demo
-        run: pnpm build:admin-demo
+      # build:site = 文档站 + ew-solid-press 演示站 + examples + admin 演示，并合并到 docs-dist
+      # 子路径部署只覆盖 admin 的 base，其余路径由构建脚本决定
+      - name: Build site
+        run: pnpm build:site
         env:
           ADMIN_DEMO_BASE: /ew-solid-ui/admin/
-
-      - name: Assemble site
-        run: |
-          mkdir -p docs-dist/examples docs-dist/admin docs-dist/ew-solid-press
-          cp -R examples-dist/. docs-dist/examples/
-          cp -R admin-dist/. docs-dist/admin/
-          cp -R packages/ew-solid-press/fixtures/basic/dist-theme/. docs-dist/ew-solid-press/
-          # GitHub Pages 的深层链接回退：刷新 /admin/xxx 时返回后台入口，交给 history 路由
-          # GitHub Pages deep-link fallback: serve the admin entry on refresh, then let the router take over
-          cp admin-dist/index.html docs-dist/404.html
 
       - uses: actions/configure-pages@v5
 
