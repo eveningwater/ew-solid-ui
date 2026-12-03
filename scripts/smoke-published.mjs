@@ -30,11 +30,18 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
  * npm may answer "package is being processed"; poll the registry instead of failing fast.
  */
 const waitForRegistry = async (name, version) => {
-  const url = `https://registry.npmjs.org/${name.replace('/', '%2f')}/${version}`
+  const encoded = name.replace('/', '%2f')
+  const url = `https://registry.npmjs.org/${encoded}`
   for (let attempt = 1; attempt <= 120; attempt += 1) {
     try {
       const response = await fetch(url, { headers: { 'cache-control': 'no-cache' } })
-      if (response.ok) return
+      if (response.ok) {
+        const doc = await response.json()
+        const manifest = doc.versions?.[version]
+        // 刚发布的包可能先能查到版本号、manifest 却还不完整，npm 会报 `pkg@undefined`
+        // A just-published version may exist before its manifest is complete, which makes npm report `pkg@undefined`
+        if (manifest?.dist?.tarball) return
+      }
     } catch {
       // 网络抖动继续重试 / retry on transient network errors
     }
@@ -145,11 +152,14 @@ render(() => <App />, document.getElementById('root')!)
 `,
   )
 
-  run('npm', [
+  const installArgs = [
     'install',
     '--no-audit',
     '--no-fund',
     '--loglevel=error',
+    // 刚发布的版本可能尚未完全同步，强制在线校验而不是复用旧 packument
+    // A freshly published version may not be fully replicated; force online revalidation
+    '--prefer-online',
     // 用独立缓存，避免 CI / 本地共用缓存导致权限或并发问题
     '--cache',
     join(workDir, '.npm-cache'),
@@ -159,7 +169,22 @@ render(() => <App />, document.getElementById('root')!)
     'vite-plugin-solid@^2.11.6',
     uiSpec,
     proSpec,
-  ])
+  ]
+
+  // registry 同步延迟时 npm 会短暂报 ERESOLVE / pkg@undefined，清理后重试
+  // A lagging registry can briefly produce ERESOLVE / pkg@undefined, so clean up and retry
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      run('npm', installArgs)
+      break
+    } catch (error) {
+      if (attempt >= 3) throw error
+      console.log(`npm install failed (attempt ${attempt}/3), retrying after registry settles...`)
+      rmSync(join(workDir, 'node_modules'), { recursive: true, force: true })
+      rmSync(join(workDir, 'package-lock.json'), { force: true })
+      await sleep(15000)
+    }
+  }
 
   // 入口与样式文件必须存在 / every public entry must ship
   const required = [
