@@ -19,6 +19,12 @@ All notable changes to this project are documented in this file. Versions follow
   `transformHtml`, `extendRoutes`, `buildStart` and `buildEnd` hooks, executed in `enforce` order
   (`pre` → default → `post`, declaration order within the same tier)
 
+### Changed
+
+- Documentation typography breathes more: larger gaps below the page title and section headings, a 1.85
+  line height for body text, and Markdown blocks keep their own spacing instead of collapsing every
+  paragraph margin to zero
+
 ### Fixed
 
 - `Spin` merges `class` into the standalone `.ew-spin` root when no `children` are passed, so a

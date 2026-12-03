@@ -17,6 +17,11 @@
   `transformHtml`、`extendRoutes`、`buildStart`、`buildEnd`，按 `enforce` 排序执行
   （`pre` → 默认 → `post`，同级保持声明顺序）
 
+### 变更
+
+- 文档排版更宽松：页面标题与正文、小节标题与正文之间的间距加大，正文行高提升到 1.85；
+  Markdown 各块保留自身外边距，段落之间不再贴在一起
+
 ### 修复
 
 - `Spin` 在无 `children` 的独立指示器模式下把 `class` 合并到根 `.ew-spin`，`variant="dots"` 可以通过

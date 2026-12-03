@@ -253,7 +253,7 @@ pre {
 }
 
 .ew-doc-page__title {
-  margin: 0 0 8px;
+  margin: 0 0 20px;
   font-size: 32px;
   line-height: 1.25;
   letter-spacing: -0.02em;
@@ -265,19 +265,24 @@ pre {
   font-size: 16px;
 }
 
-.ew-doc-content > .ew-doc-block > :first-child {
+/* 每个 Markdown 块都是独立容器：只清理首尾块的外边距，块之间保留段落间距 */
+.ew-doc-content {
+  line-height: 1.85;
+}
+
+.ew-doc-content > .ew-doc-block:first-child > :first-child {
   margin-top: 0;
 }
 
-.ew-doc-content > .ew-doc-block > :last-child {
+.ew-doc-content > .ew-doc-block:last-child > :last-child {
   margin-bottom: 0;
 }
 
 .ew-doc-content h2,
 .ew-doc-content h3,
 .ew-doc-content h4 {
-  margin: 32px 0 12px;
-  line-height: 1.35;
+  margin: 36px 0 16px;
+  line-height: 1.4;
   scroll-margin-top: calc(var(--ew-doc-nav-h) + 16px);
 }
 
@@ -290,12 +295,12 @@ pre {
 }
 
 .ew-doc-content p {
-  margin: 0 0 14px;
+  margin: 0 0 16px;
 }
 
 .ew-doc-content ul,
 .ew-doc-content ol {
-  margin: 0 0 14px;
+  margin: 0 0 16px;
   padding-left: 22px;
 }
 
@@ -304,7 +309,7 @@ pre {
 }
 
 .ew-doc-content blockquote {
-  margin: 0 0 16px;
+  margin: 0 0 18px;
   padding: 2px 16px;
   border-left: 3px solid var(--ew-doc-border);
   color: var(--ew-doc-muted);
