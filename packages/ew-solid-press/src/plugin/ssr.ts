@@ -6,7 +6,7 @@ import solid from 'vite-plugin-solid'
 import { scanContent } from '../content'
 import type { ResolvedDocsConfig, RouteRecord, SearchDoc } from '../types'
 import { createDocsPlugin } from './index'
-import { createPageHtml, pageAssetsFromManifest, stripHtml, type PageAssets } from './html'
+import { absolutePageUrl, createPageHtml, pageAssetsFromManifest, stripHtml, type PageAssets } from './html'
 import {
   applyConfigResolved,
   applyExtendRoutes,
@@ -41,7 +41,7 @@ const writeSearchIndex = async (outDir: string, docs: SearchDoc[]): Promise<void
 const writeSitemap = async (config: ResolvedDocsConfig, routes: RouteRecord[]): Promise<void> => {
   if (!config.siteUrl) return
   const urls = routes
-    .map(route => `  <url><loc>${new URL(route.path, config.siteUrl).toString()}</loc></url>`)
+    .map(route => `  <url><loc>${absolutePageUrl(config.siteUrl, config.base, route.path)}</loc></url>`)
     .join('\n')
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`
   await writeFile(join(config.outDir, 'sitemap.xml'), xml, 'utf-8')

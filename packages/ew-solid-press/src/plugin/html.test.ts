@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ResolvedDocsConfig } from '../types'
-import { createPageHtml, pageAssetsFromManifest, stripHtml } from './html'
+import { absolutePageUrl, createPageHtml, pageAssetsFromManifest, stripHtml } from './html'
 
 const config = (overrides: Partial<ResolvedDocsConfig> = {}): ResolvedDocsConfig => ({
   root: '/tmp/site',
@@ -161,5 +161,33 @@ describe('stripHtml', () => {
     expect(stripHtml('<p>Hello <strong>world</strong></p><script>track()</script>')).toBe(
       'Hello world',
     )
+  })
+})
+
+describe('absolutePageUrl', () => {
+  it('keeps the site base when the route already starts with it', () => {
+    expect(absolutePageUrl('https://example.com/', '/docs/', '/docs/guide/start')).toBe(
+      'https://example.com/docs/guide/start',
+    )
+  })
+
+  it('prefixes base for routes without it', () => {
+    expect(absolutePageUrl('https://example.com/', '/docs/', '/guide/start')).toBe(
+      'https://example.com/docs/guide/start',
+    )
+  })
+
+  it('uses only the origin when siteUrl already contains the mount path', () => {
+    expect(
+      absolutePageUrl(
+        'https://eveningwater.github.io/ew-solid-ui/ew-solid-press/',
+        '/ew-solid-ui/ew-solid-press/',
+        '/zh/guide/plugins',
+      ),
+    ).toBe('https://eveningwater.github.io/ew-solid-ui/ew-solid-press/zh/guide/plugins')
+  })
+
+  it('keeps the trailing slash of the home page', () => {
+    expect(absolutePageUrl('https://example.com/', '/docs/', '/')).toBe('https://example.com/docs/')
   })
 })

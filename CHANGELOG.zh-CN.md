@@ -34,6 +34,8 @@
   `/guide/x`，而不是被拼成 `//guide/x` 后回退到首页
 - 文档页的上一页/下一页改为按侧栏顺序计算，不再按路由路径字母序：快速开始没有上一页，下一页是
   配置参考，与侧栏展示顺序一致
+- 修复 canonical 与 `sitemap.xml` 丢失 `base` 的问题：站点挂在子路径时不再生成域名根下的地址；
+  `ew-solid-press` 演示站支持 `EW_SOLID_PRESS_BASE` / `EW_SOLID_PRESS_SITE_URL` 覆盖挂载路径
 
 ### 文档
 

@@ -29,6 +29,24 @@ const escapeHtml = (input: string): string =>
 const withBase = (base: string, path: string): string =>
   `${base}${path.replace(/^\/+/, '')}`.replace(/([^:]\/)\/+/g, '$1')
 
+/**
+ * 站点绝对地址：siteUrl 只取 origin，路径由 base + 页面路径组成。
+ * 这样站点挂在子路径时 canonical 与 sitemap 不会丢掉 base。
+ * Absolute page URL: take the origin from siteUrl and build the path from
+ * base + route, so sub-path deployments keep their prefix.
+ */
+export const absolutePageUrl = (siteUrl: string, base: string, path: string): string => {
+  const origin = new URL(siteUrl).origin
+  const basePath = base.startsWith('/') ? base : `/${base}`
+  const prefix = basePath.replace(/^\/+|\/+$/g, '')
+  let relative = path.replace(/^\/+/, '')
+  if (prefix && (relative === prefix || relative.startsWith(`${prefix}/`))) {
+    relative = relative.slice(prefix.length).replace(/^\/+/, '')
+  }
+  if (!relative) return `${origin}${basePath.endsWith('/') ? basePath : `${basePath}/`}`
+  return `${origin}${prefix ? `/${prefix}` : ''}/${relative}`
+}
+
 /** 首屏防闪烁：主题包可以通过 themeConfig.darkTheme 指定暗色令牌的 data-theme 取值 */
 const themeBootstrap = (darkTheme: string): string =>
   `(function(){try{var n=${JSON.stringify(darkTheme)};var s=localStorage.getItem('ew-solid-press-theme');var d=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;if(s==='dark'||s===n||(!s&&d)){document.documentElement.dataset.theme=n}}catch(e){}})()`
@@ -49,7 +67,7 @@ export const createPageHtml = (options: PageHtmlOptions): string => {
     .map(href => `<link rel="modulepreload" href="${escapeHtml(href)}">`)
     .join('\n    ')
   const canonical = config.siteUrl
-    ? `<link rel="canonical" href="${escapeHtml(new URL(path, config.siteUrl).toString())}">`
+    ? `<link rel="canonical" href="${escapeHtml(absolutePageUrl(config.siteUrl, config.base, path))}">`
     : ''
   // 预渲染页面的 head 已包含 <title>，避免重复输出
   const titleTag = /<title[\s>]/i.test(head) ? '' : `<title>${escapeHtml(title)}</title>`

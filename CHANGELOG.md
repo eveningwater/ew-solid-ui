@@ -40,6 +40,9 @@ All notable changes to this project are documented in this file. Versions follow
   candidate
 - Previous/next links follow the sidebar order instead of the route path order, so the first guide page
   has no previous link and the chain matches what the sidebar shows
+- Canonical links and `sitemap.xml` keep the configured `base`: a site mounted under a sub-path no
+  longer emits URLs at the domain root. The `ew-solid-press` demo accepts `EW_SOLID_PRESS_BASE` and
+  `EW_SOLID_PRESS_SITE_URL` to move its mount path for other deployments
 
 ### Docs
 
