@@ -57,6 +57,13 @@ jobs:
       - name: Build press
         run: pnpm --filter ew-solid-press build
 
+      # fixtures 直接 import ew-solid-ui，类型检查要读主包的声明产物；
+      # 独立发版不跑完整 pnpm build，只补生成根包 d.ts。
+      # Fixtures import ew-solid-ui, so typecheck needs the root declarations.
+      # Standalone releases skip the full root build and only emit the d.ts files.
+      - name: Build ew-solid-ui type declarations
+        run: NODE_OPTIONS=--max-old-space-size=8192 pnpm exec tsup --dts-only
+
       - name: Typecheck press
         run: pnpm --filter ew-solid-press typecheck
 

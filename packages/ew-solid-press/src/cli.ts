@@ -22,7 +22,7 @@ const THEMES = {
     label: 'ew-solid-ui — 推荐，复用 ew-solid-ui 组件与设计令牌',
     deps: {
       'ew-solid-press-theme-ew-solid-ui': '^0.0.1',
-      'ew-solid-ui': '^0.0.11',
+      'ew-solid-ui': '^0.0.10',
     },
   },
 } as const
