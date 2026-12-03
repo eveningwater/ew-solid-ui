@@ -32,6 +32,11 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
+      # 工作区扩展包（ew-audio-player 等）的入口指向 dist，
+      # 先构建才能跑类型检查与测试 / workspace packages expose dist, so build before checks
+      - name: Build all packages
+        run: pnpm build
+
       - name: Typecheck
         run: pnpm typecheck
 
@@ -43,6 +48,3 @@ jobs:
 
       - name: SSR smoke
         run: pnpm test:ssr
-
-      - name: Build all packages
-        run: pnpm build
