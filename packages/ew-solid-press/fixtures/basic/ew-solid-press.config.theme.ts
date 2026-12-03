@@ -37,7 +37,36 @@ export default defineDocsConfig({
   },
   locales: {
     root: { label: 'English', lang: 'en', dir: 'en' },
-    zh: { label: '简体中文', lang: 'zh-CN', dir: 'zh', base: '/zh/' },
+    zh: {
+      label: '简体中文',
+      lang: 'zh-CN',
+      dir: 'zh',
+      base: '/zh/',
+      // 语言内主题配置：站内链接会自动补上 /zh 前缀
+      themeConfig: {
+        nav: [
+          { text: '指南', link: '/guide/getting-started' },
+          { text: '演示', link: '/components/button' },
+        ],
+        sidebar: {
+          '/guide/': [
+            {
+              text: '指南',
+              items: [
+                { text: '快速开始', link: '/guide/getting-started' },
+                { text: '配置参考', link: '/guide/configuration' },
+                { text: '编写内容', link: '/guide/writing' },
+                { text: '组件文档页', link: '/guide/component-pages' },
+                { text: '主题', link: '/guide/theming' },
+                { text: '插件', link: '/guide/plugins' },
+              ],
+            },
+          ],
+          '/components/': 'auto',
+        },
+        footer: { message: 'MIT 许可', copyright: '© eveningwater' },
+      },
+    },
   },
   themeConfig: {
     // ew-solid-ui 的深色主题 id

@@ -40,6 +40,32 @@ locales: {
 第一个语言挂载在 `/`，后续语言默认在 `/<key>/`（可用 `base` 覆盖）。`dir` 相对于 `srcDir`，
 `lang` 会成为 `<html lang>` 的值；语言切换会把当前页面映射到目标语言的同一路径。
 
+每个语言还可以声明自己的 `themeConfig`，其中出现的字段会覆盖顶层 `themeConfig`
+（`nav`、`sidebar`、`footer` 为整体替换而非合并），从而实现本地化导航：
+
+```ts
+locales: {
+  root: { label: 'English', lang: 'en', dir: 'en' },
+  zh: {
+    label: '简体中文',
+    lang: 'zh-CN',
+    dir: 'zh',
+    base: '/zh/',
+    themeConfig: {
+      nav: [{ text: '指南', link: '/guide/getting-started' }],
+      sidebar: {
+        '/guide/': [
+          { text: '指南', items: [{ text: '快速开始', link: '/guide/getting-started' }] },
+        ],
+      },
+    },
+  },
+}
+```
+
+`nav`、`sidebar` 与首页按钮里的站内链接会按当前语言解析：在中文页面里
+`/guide/getting-started` 会指向 `/zh/guide/getting-started`，已经带语言前缀的链接保持原样。
+
 ## 主题
 
 | 字段 | 类型 | 说明 |

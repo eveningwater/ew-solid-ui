@@ -70,6 +70,9 @@ const validate = (config: DocsConfig): void => {
       if (value.base !== undefined && typeof value.base !== 'string') {
         errors.push(`locales.${key}.base 必须是字符串`)
       }
+      if (value.themeConfig !== undefined && (!value.themeConfig || typeof value.themeConfig !== 'object')) {
+        errors.push(`locales.${key}.themeConfig 必须是对象`)
+      }
     }
   }
   const theme = config.themeConfig
@@ -129,6 +132,7 @@ const resolveLocales = (root: string, srcDir: string, config: DocsConfig): Resol
       dir,
       base,
       absDir: resolve(root, srcDir, dir),
+      themeConfig: value.themeConfig ?? {},
     }
   })
 }
@@ -207,6 +211,7 @@ export const toRuntimeConfig = (config: ResolvedDocsConfig) => ({
     label: locale.label,
     lang: locale.lang,
     base: locale.base,
+    themeConfig: locale.themeConfig,
   })),
   themeConfig: config.themeConfig,
   componentDocs: {

@@ -41,7 +41,7 @@ export const Search = (props: { open: boolean; onClose: () => void }) => {
     const index = engine()
     if (!index) return []
     const max =
-      docs.config.themeConfig.search === false ? 0 : (docs.config.themeConfig.search?.maxResults ?? 12)
+      docs.themeConfig.search === false ? 0 : (docs.themeConfig.search?.maxResults ?? 12)
     return index
       .search(value)
       .slice(0, max)

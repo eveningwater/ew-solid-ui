@@ -1,7 +1,7 @@
 import { For, Show } from 'solid-js'
 import type { DocBlock, RouteRecord } from '../types'
 import { Dynamic } from 'solid-js/web'
-import { DocContent, PageMeta, useDocs, withBase } from 'ew-solid-press/runtime'
+import { DocContent, PageMeta, localeLink, useDocs, withBase } from 'ew-solid-press/runtime'
 import type { PageModule } from './DocPage'
 
 interface HeroAction {
@@ -44,7 +44,11 @@ export const Home = (props: { route: RouteRecord; mod: PageModule }) => {
               {action => (
                 <a
                   class={`ew-doc-btn ew-doc-btn--${action.theme ?? 'primary'}`}
-                  href={action.link.startsWith('http') ? action.link : withBase(docs.config.base, action.link)}
+                  href={
+                    action.link.startsWith('http')
+                      ? action.link
+                      : withBase(docs.config.base, localeLink(action.link, docs.localeBase, docs.config.locales))
+                  }
                 >
                   {action.text}
                 </a>

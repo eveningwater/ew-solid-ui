@@ -10,6 +10,8 @@ export interface LocaleConfig {
   dir?: string
   /** 站点内语言前缀，默认根语言为 /，其余为 /<key>/ */
   base?: string
+  /** 当前语言的主题配置，按字段覆盖顶层 themeConfig（nav、sidebar、footer 等） */
+  themeConfig?: Partial<ThemeConfig>
 }
 
 export interface SidebarItem {
@@ -209,7 +211,13 @@ export interface RuntimeConfig {
   title: string
   description: string
   base: string
-  locales: { key: string; label: string; lang: string; base: string }[]
+  locales: {
+    key: string
+    label: string
+    lang: string
+    base: string
+    themeConfig?: Partial<ThemeConfig>
+  }[]
   themeConfig: ThemeConfig
   componentDocs: Pick<ComponentDocsConfig, 'routePrefix' | 'propsTable' | 'versionBadge'>
   redirects: Record<string, string>

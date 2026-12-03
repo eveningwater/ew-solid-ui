@@ -41,6 +41,34 @@ The first locale is mounted at `/`, later ones at `/<key>/` unless `base` is set
 to `srcDir`; `lang` becomes the `<html lang>` value. Language switching maps the current page to the
 same path in the target locale.
 
+Each locale may declare its own `themeConfig`. Keys present there override the top-level
+`themeConfig` (`nav`, `sidebar` and `footer` are replaced, not merged), so every locale can show
+localized navigation:
+
+```ts
+locales: {
+  root: { label: 'English', lang: 'en', dir: 'en' },
+  zh: {
+    label: '简体中文',
+    lang: 'zh-CN',
+    dir: 'zh',
+    base: '/zh/',
+    themeConfig: {
+      nav: [{ text: '指南', link: '/guide/getting-started' }],
+      sidebar: {
+        '/guide/': [
+          { text: '指南', items: [{ text: '快速开始', link: '/guide/getting-started' }] },
+        ],
+      },
+    },
+  },
+}
+```
+
+In-site links in `nav`, `sidebar` and home page actions are resolved against the current locale:
+`/guide/getting-started` becomes `/zh/guide/getting-started` on a `zh` page, while links that already
+start with a locale base stay untouched.
+
 ## Theme
 
 | Key | Type | Description |

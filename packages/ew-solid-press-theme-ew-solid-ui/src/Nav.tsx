@@ -1,6 +1,6 @@
 import { For, Show, createSignal, onMount } from 'solid-js'
 import { Button, Icon } from 'ew-solid-ui'
-import { alternateLocalePath, normalizePath, useDocs, withBase } from 'ew-solid-press/runtime'
+import { alternateLocalePath, localeLink, normalizePath, useDocs, withBase } from 'ew-solid-press/runtime'
 
 /**
  * 顶部导航：菜单、语言、搜索、主题切换全部复用 ew-solid-ui 的 Button + Icon，
@@ -11,7 +11,7 @@ import { alternateLocalePath, normalizePath, useDocs, withBase } from 'ew-solid-
 export const Nav = (props: { onMenu: () => void }) => {
   const docs = useDocs()
   const [dark, setDark] = createSignal(false)
-  const darkTheme = (): string => docs.config.themeConfig.darkTheme ?? 'dark'
+  const darkTheme = (): string => docs.themeConfig.darkTheme ?? 'dark'
 
   onMount(() => {
     setDark(document.documentElement.dataset.theme === darkTheme())
@@ -29,8 +29,11 @@ export const Nav = (props: { onMenu: () => void }) => {
     }
   }
 
-  const logo = () => docs.config.themeConfig.logo
-  const nav = () => docs.config.themeConfig.nav ?? []
+  const logo = () => docs.themeConfig.logo
+  const nav = () => docs.themeConfig.nav ?? []
+  /** 站内链接按当前语言补全前缀，避免中文页面点回英文 */
+  const href = (link: string): string =>
+    link.startsWith('http') ? link : withBase(docs.config.base, localeLink(link, docs.localeBase, docs.config.locales))
 
   return (
     <header class="ew-doc-nav">
@@ -44,7 +47,7 @@ export const Nav = (props: { onMenu: () => void }) => {
         >
           <Icon name="menu" size="sm" />
         </Button>
-        <a class="ew-doc-nav__brand" href={withBase(docs.config.base, '/')}>
+        <a class="ew-doc-nav__brand" href={withBase(docs.config.base, localeLink('/', docs.localeBase))}>
           <Show when={logo()}>
             <img src={withBase(docs.config.base, logo() as string)} alt="" />
           </Show>
@@ -53,7 +56,7 @@ export const Nav = (props: { onMenu: () => void }) => {
         <nav class="ew-doc-nav__links">
           <For each={nav()}>
             {item => (
-              <a href={item.link.startsWith('http') ? item.link : withBase(docs.config.base, item.link)}>
+              <a href={href(item.link)}>
                 {item.text}
               </a>
             )}

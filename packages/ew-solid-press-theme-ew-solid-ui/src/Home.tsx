@@ -4,6 +4,7 @@ import { Button, Card } from 'ew-solid-ui'
 import {
   DocContent,
   PageMeta,
+  localeLink,
   useDocs,
   withBase,
   type DocBlock,
@@ -58,7 +59,7 @@ export const Home = (props: DocsPageProps) => {
                   href={
                     action.link.startsWith('http')
                       ? action.link
-                      : withBase(docs.config.base, action.link)
+                      : withBase(docs.config.base, localeLink(action.link, docs.localeBase, docs.config.locales))
                   }
                 >
                   {action.text}

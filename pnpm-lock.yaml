@@ -259,7 +259,7 @@ importers:
     devDependencies:
       ew-solid-press:
         specifier: workspace:*
-        version: link:../docs
+        version: link:../ew-solid-press
       ew-solid-ui:
         specifier: workspace:*
         version: link:../..

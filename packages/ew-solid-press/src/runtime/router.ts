@@ -23,6 +23,26 @@ export const matchRoute = (routes: RouteRecord[], pathname: string): RouteRecord
 export const withBase = (base: string, path: string): string =>
   `${base}${path.replace(/^\/+/, '')}`.replace(/([^:]\/)\/+/g, '$1')
 
+/**
+ * 当前语言内的站内链接：自动补上语言前缀。
+ * 外部链接、锚点、已带任一语言前缀的路径保持原样。
+ */
+export const localeLink = (
+  path: string,
+  localeBase: string,
+  locales: { base: string }[] = [],
+): string => {
+  if (!path.startsWith('/') || path.startsWith('//')) return path
+  const base = normalizePath(localeBase)
+  if (base === '/') return path
+  if (path === base || path.startsWith(`${base}/`)) return path
+  const explicit = locales.some(item => {
+    const other = normalizePath(item.base)
+    return other !== '/' && (path === other || path.startsWith(`${other}/`))
+  })
+  return explicit ? path : `${base}${path}`
+}
+
 /** 语言切换：把当前路径映射到目标语言的同路径（不存在则回退到目标语言首页） */
 export const alternateLocalePath = (
   routes: RouteRecord[],

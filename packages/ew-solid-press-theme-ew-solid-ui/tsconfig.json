@@ -7,9 +7,9 @@
     "types": [],
     "baseUrl": ".",
     "paths": {
-      "ew-solid-press/runtime": ["../docs/src/runtime/index.tsx"],
+      "ew-solid-press/runtime": ["../ew-solid-press/src/runtime/index.tsx"],
       "ew-solid-ui": ["../../src/index.ts"]
     }
   },
-  "include": ["src", "../docs/types/virtual.d.ts"]
+  "include": ["src", "../ew-solid-press/types/virtual.d.ts"]
 }

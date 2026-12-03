@@ -5,7 +5,7 @@ import { useDocs } from 'ew-solid-press/runtime'
 export const Aside = (props: { items: TocItem[] }) => {
   const docs = useDocs()
   const label = () => {
-    const outline = docs.config.themeConfig.outline
+    const outline = docs.themeConfig.outline
     return outline === false ? '' : outline?.label ?? docs.t('onThisPage')
   }
 
@@ -29,8 +29,8 @@ export const Aside = (props: { items: TocItem[] }) => {
 
 export const Footer = () => {
   const docs = useDocs()
-  const footer = () => docs.config.themeConfig.footer
-  const socials = () => docs.config.themeConfig.socialLinks ?? []
+  const footer = () => docs.themeConfig.footer
+  const socials = () => docs.themeConfig.socialLinks ?? []
 
   return (
     <footer class="ew-doc-footer">

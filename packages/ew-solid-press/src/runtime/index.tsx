@@ -1,8 +1,9 @@
-import { Show, createEffect, createSignal, onCleanup, onMount } from 'solid-js'
+import { Show, createEffect, createMemo, createSignal, onCleanup, onMount } from 'solid-js'
 import { Dynamic } from 'solid-js/web'
 import type { DocsPageModule, RouteRecord, RuntimeConfig } from '../types'
 import type { DocsTheme } from '../theme'
 import { DocsProvider } from './context'
+import { resolveThemeConfig } from './config'
 import { createTranslator } from './i18n'
 import { matchRoute, normalizePath, stripBase } from './router'
 import { PageMetaProvider, type PageMetaData, type SetPageMeta } from './meta'
@@ -63,6 +64,7 @@ export const App = (props: AppProps) => {
 
   const lang = () => localeOf(view().route).lang
   const localeBase = () => localeOf(view().route).base
+  const themeConfig = createMemo(() => resolveThemeConfig(props.config, view().route?.locale))
   const t = () => createTranslator(lang())
 
   // SPA 切换语言后同步 <html lang>，与预渲染输出保持一致
@@ -150,6 +152,9 @@ export const App = (props: AppProps) => {
         get localeBase() {
           return localeBase()
         },
+        get themeConfig() {
+          return themeConfig()
+        },
         get t() {
           return t()
         },
@@ -198,7 +203,8 @@ export const App = (props: AppProps) => {
 export { Demo } from './demo'
 export { ClientOnly } from './client-only'
 export { DocsProvider, useDocs } from './context'
-export { withBase, alternateLocalePath, matchRoute, normalizePath, stripBase } from './router'
+export { withBase, alternateLocalePath, localeLink, matchRoute, normalizePath, stripBase } from './router'
+export { resolveThemeConfig } from './config'
 export { PageMeta } from './meta'
 export { DocContent } from './doc-content'
 export { isZh, createTranslator, pickLocalized } from './i18n'

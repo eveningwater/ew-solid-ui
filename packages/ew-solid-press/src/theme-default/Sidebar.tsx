@@ -1,6 +1,6 @@
 import { For, Show, createMemo } from 'solid-js'
 import type { SidebarItem } from '../types'
-import { useDocs, withBase } from 'ew-solid-press/runtime'
+import { useDocs, localeLink, normalizePath, withBase } from 'ew-solid-press/runtime'
 import { isActivePath } from './Nav'
 
 const titleCase = (value: string): string =>
@@ -12,20 +12,25 @@ const titleCase = (value: string): string =>
 
 /** 相对语言前缀的路径，用于匹配 themeConfig.sidebar 的 key */
 export const relativeToLocale = (path: string, localeBase: string): string => {
-  if (localeBase === '/') return path
-  if (!path.startsWith(localeBase)) return path
-  return `/${path.slice(localeBase.length).replace(/^\/+/, '')}`.replace(/\/+$/, '') || '/'
+  const base = normalizePath(localeBase)
+  if (base === '/') return path
+  // 语言首页的路径是不带尾斜杠的 /zh，需要与 /zh/guide 一起处理
+  if (path !== base && !path.startsWith(`${base}/`)) return path
+  return normalizePath(path.slice(base.length)) || '/'
 }
 
 export const Sidebar = () => {
   const docs = useDocs()
 
-  const autoItems = (): SidebarItem[] => {
+  const autoItems = (prefix = ''): SidebarItem[] => {
+    const scope = prefix ? normalizePath(prefix) : ''
     const groups = new Map<string, SidebarItem[]>()
     for (const route of docs.routes) {
       if (route.locale !== docs.route?.locale) continue
       const relative = relativeToLocale(route.path, docs.localeBase)
       if (relative === '/') continue
+      // 只聚合当前 sidebar key 覆盖的路由，避免把其它章节混进来
+      if (scope && relative !== scope && !relative.startsWith(`${scope}/`)) continue
       const segment = relative.split('/').filter(Boolean)[0]
       const list = groups.get(segment) ?? []
       list.push({ text: route.title ?? titleCase(segment), link: route.path })
@@ -35,36 +40,40 @@ export const Sidebar = () => {
   }
 
   const items = createMemo<SidebarItem[]>(() => {
-    const configured = docs.config.themeConfig.sidebar ?? {}
+    const configured = docs.themeConfig.sidebar ?? {}
     const relative = relativeToLocale(docs.currentPath, docs.localeBase)
     const keys = Object.keys(configured).sort((a, b) => b.length - a.length)
     const matched = keys.find(key => relative.startsWith(key.replace(/\/+$/, '') + '/') || relative === key.replace(/\/+$/, ''))
     const value = matched ? configured[matched] : undefined
-    if (!value || value === 'auto') return autoItems()
+    if (!value || value === 'auto') return autoItems(matched ?? '')
     return value
   })
 
   const renderItems = (list: SidebarItem[], depth = 0) => (
     <For each={list}>
-      {item => (
-        <li class="ew-doc-navitem" classList={{ [`ew-doc-navitem--depth-${depth}`]: depth > 0 }}>
-          <Show
-            when={item.link}
-            fallback={<span class="ew-doc-navitem__group">{item.text}</span>}
-          >
-            <a
-              class="ew-doc-navitem__link"
-              classList={{ 'is-active': item.link ? isActivePath(docs.currentPath, item.link) : false }}
-              href={withBase(docs.config.base, item.link as string)}
+      {item => {
+        const link = () =>
+          item.link ? localeLink(item.link, docs.localeBase, docs.config.locales) : ''
+        return (
+          <li class="ew-doc-navitem" classList={{ [`ew-doc-navitem--depth-${depth}`]: depth > 0 }}>
+            <Show
+              when={item.link}
+              fallback={<span class="ew-doc-navitem__group">{item.text}</span>}
             >
-              {item.text}
-            </a>
-          </Show>
-          <Show when={item.items?.length}>
-            <ul class="ew-doc-navlist ew-doc-navlist--nested">{renderItems(item.items as SidebarItem[], depth + 1)}</ul>
-          </Show>
-        </li>
-      )}
+              <a
+                class="ew-doc-navitem__link"
+                classList={{ 'is-active': isActivePath(docs.currentPath, link()) }}
+                href={withBase(docs.config.base, link())}
+              >
+                {item.text}
+              </a>
+            </Show>
+            <Show when={item.items?.length}>
+              <ul class="ew-doc-navlist ew-doc-navlist--nested">{renderItems(item.items as SidebarItem[], depth + 1)}</ul>
+            </Show>
+          </li>
+        )
+      }}
     </For>
   )
 

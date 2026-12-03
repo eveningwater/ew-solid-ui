@@ -1,7 +1,7 @@
 import { Show, createMemo } from 'solid-js'
 import { Dynamic } from 'solid-js/web'
 import type { DocBlock, DocsPageModule, RouteRecord } from '../types'
-import { DocContent, PageMeta, normalizePath, useDocs, withBase } from 'ew-solid-press/runtime'
+import { DocContent, PageMeta, localeLink, normalizePath, useDocs, withBase } from 'ew-solid-press/runtime'
 
 export type PageModule = DocsPageModule
 
@@ -19,7 +19,7 @@ export const DocPage = (props: { route: RouteRecord; mod: PageModule }) => {
   const links = usePrevNext(props.route)
   const description = () => (props.route.meta?.description as string | undefined) ?? docs.config.description
   const editLink = () => {
-    const pattern = docs.config.themeConfig.editLink?.pattern
+    const pattern = docs.themeConfig.editLink?.pattern
     if (!pattern) return ''
     return pattern.replace(':path', props.route.file.replace(/^\/+/, ''))
   }
@@ -36,7 +36,7 @@ export const DocPage = (props: { route: RouteRecord; mod: PageModule }) => {
       <Show when={editLink()}>
         <p class="ew-doc-page__edit">
           <a href={editLink()} target="_blank" rel="noreferrer">
-            {docs.config.themeConfig.editLink?.text ?? docs.t('editPage')}
+            {docs.themeConfig.editLink?.text ?? docs.t('editPage')}
           </a>
         </p>
       </Show>
@@ -80,7 +80,7 @@ export const NotFound = () => {
       <p class="ew-doc-notfound__code">404</p>
       <h1>{docs.t('notFoundTitle')}</h1>
       <p>{docs.t('notFoundText')}</p>
-      <a class="ew-doc-btn ew-doc-btn--primary" href={withBase(docs.config.base, '/')}>
+      <a class="ew-doc-btn ew-doc-btn--primary" href={withBase(docs.config.base, localeLink('/', docs.localeBase))}>
         {docs.t('backHome')}
       </a>
     </div>

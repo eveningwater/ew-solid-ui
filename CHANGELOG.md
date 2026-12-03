@@ -23,6 +23,10 @@ All notable changes to this project are documented in this file. Versions follow
 
 - `Spin` merges `class` into the standalone `.ew-spin` root when no `children` are passed, so a
   `variant="dots"` indicator can be sized and colored through its own class instead of global overrides
+- Locale-specific theme config: `locales[key].themeConfig` overrides nav, sidebar and footer, and
+  in-site links in `nav`, `sidebar` and hero actions resolve against the current locale. Chinese pages
+  keep Chinese labels, links stay under `/zh/`, and sidebar active state plus auto grouping follow the
+  locale prefix
 
 ### Docs
 
@@ -43,6 +47,7 @@ All notable changes to this project are documented in this file. Versions follow
   component pages, theming) in English and Chinese instead of reusing the ew-solid-ui content
 - New Plugins guide covering every hook, a custom markdown-it syntax and `extendRoutes`, plus how
   documentation plugins differ from Vite plugins
+- The configuration guide documents locale-level `themeConfig` and the locale-aware link resolution
 
 ## [0.0.9] - 2026-12-03
 
