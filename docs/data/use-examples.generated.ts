@@ -52,6 +52,37 @@ export const useExamples: UseExample[] = [
     "html": "<h2>项目简介</h2>\n<p>这是 <code>ew-solid-ui</code> 仓库自带的在线后台演示，用来验证组件库在真实后台场景下的组合效果。它把\n布局、权限、增删改查、值班表和图表串成一条完整链路，也是新项目用 CLI 脚手架生成的默认模板。</p>\n<h2>用到的能力</h2>\n<ul>\n<li>布局与导航：<code>ProLayout</code>，侧边栏、面包屑和账号菜单开箱即用</li>\n<li>数据展示：<code>ProTable</code> / <code>DataTable</code>，含排序、树形、行编辑与虚拟滚动</li>\n<li>表单：<code>ProForm</code> 配合 <code>Form</code>，同一份 schema 生成查询区和编辑弹窗</li>\n<li>业务组件：<code>ProDutyRoster</code> 值班表，支持按日期聚合发布与恢复</li>\n<li>图表：<code>ew-solid-charts</code> 的 ECharts 封装</li>\n</ul>\n<h2>本地体验</h2>\n<pre><code class=\"language-bash\">pnpm create ew-solid-ui\n# 选择 admin 模板，安装后 pnpm dev\n</code></pre>\n"
   },
   {
+    "slug": "deepseek-chat-demo",
+    "title": "ew-solid-ui 深度求索对话 Demo",
+    "titleEn": "DeepSeek Chat Demo",
+    "summary": "用 SolidJS + ew-solid-ui 1:1 复刻 DeepSeek 官方对话界面，覆盖流式回复、深度思考、联网搜索、附件上传与多会话管理。",
+    "summaryEn": "A 1:1 replica of DeepSeek's chat UI built with SolidJS and ew-solid-ui, covering streaming replies, deep thinking, web search, attachments and multi-session history.",
+    "author": "eveningwater",
+    "authorUrl": "https://github.com/eveningwater",
+    "site": "https://eveningwater.github.io/ew-solid-ui-deepseek-chat-demo/",
+    "repo": "https://github.com/eveningwater/ew-solid-ui-deepseek-chat-demo",
+    "screenshot": "use-examples/images/deepseek-chat-demo.webp",
+    "tags": [
+      "ai",
+      "chat",
+      "demo"
+    ],
+    "components": [
+      "Button",
+      "Icon",
+      "Tooltip",
+      "Dropdown",
+      "Modal",
+      "Select",
+      "InputField",
+      "Toast",
+      "Markdown"
+    ],
+    "date": "2026-12-03",
+    "featured": false,
+    "html": "<h2>项目简介</h2>\n<p>「DeepSeek Chat Demo」把官方对话界面完整复刻到 SolidJS：流式回复、深度思考、联网搜索、\n重新生成、继续生成、编辑提问、消息分支与版本切换、图片与文档附件、语音输入与朗读、\n会话重命名与 ZIP 导入导出、深浅色与中英文切换都包含在内。</p>\n<p>业务层自己实现对话输入区、消息时间线、附件卡片、SSE 解析与持久化，通用能力全部来自\n<code>ew-solid-ui</code>，用来验证组件库在真实 AI 场景里的边界。</p>\n<h2>用到的能力</h2>\n<ul>\n<li>通用 UI：<code>Button</code>、<code>Icon</code>（含 <code>upload-picture</code> 多色插画）、<code>Tooltip</code>、<code>Dropdown</code>、\n<code>Modal</code>、<code>Select</code>、<code>InputField</code>、<code>Toast</code></li>\n<li>内容渲染：<code>Markdown</code>，配合 <code>mathInline</code> / <code>mathBlock</code> / <code>citation</code> 钩子接入 KaTeX、\nMermaid 与引用角标</li>\n<li>状态层：<code>createMemoryStore</code>（<code>ew-solid-ui/headless</code>）在组件外读写会话、设置与附件状态</li>\n<li>主题与移动端：<code>ThemeProvider</code> + 设计令牌切换深浅色，安全区适配移动端底部输入区</li>\n</ul>\n<h2>实践经验</h2>\n<ul>\n<li>SSE 流式回复按帧写入 <code>createMemoryStore</code>，消息列表只订阅当前会话，避免整页重渲染</li>\n<li>Markdown 的数学与引用钩子交给业务层渲染，组件库只负责解析与占位，KaTeX / Mermaid 按需加载</li>\n<li>附件、语音、朗读等能力各自封装成 service，UI 组件保持无业务依赖，方便替换后端实现</li>\n</ul>\n"
+  },
+  {
     "slug": "luxun-3d",
     "title": "鲁迅故里 · 3D 游学",
     "titleEn": "Lu Xun's Hometown · 3D Study Tour",
