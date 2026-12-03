@@ -13,6 +13,11 @@
   `pnpm dlx ew-solid-press init` 在低版本 Node 上会给出明确的升级提示，而不是 `node:util`
   `styleText` 的堆栈错误
 
+### 变更
+
+- `ew-solid-press init --theme ew-solid-ui` 生成的项目改为安装
+  `ew-solid-press-theme-ew-solid-ui@^0.0.2`
+
 ### 文档
 
 - 框架指南与 ew-solid-press 页面标注脚手架和构建所需的 Node.js 版本，生成的站点也会写入

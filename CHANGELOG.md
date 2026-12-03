@@ -15,6 +15,11 @@ All notable changes to this project are documented in this file. Versions follow
   before Vite is loaded, so older Node versions get a clear upgrade message instead of a `node:util`
   `styleText` stack trace during `pnpm dlx ew-solid-press init`
 
+### Changed
+
+- Projects scaffolded with `ew-solid-press init --theme ew-solid-ui` now install
+  `ew-solid-press-theme-ew-solid-ui@^0.0.2`
+
 ### Docs
 
 - The framework guide and the ew-solid-press page state the required Node.js range for scaffolding
