@@ -20,6 +20,7 @@ import { findEntry, entries, guidePages, navGroups } from './registry'
 import { LIB_LINKS } from './libLinks'
 import { DocSearch } from './components/DocSearch'
 import { GITHUB_URL, GitHubLink } from './components/GitHubLink'
+import { ApiTable } from './components/GuideTable'
 import { I18nGuide, Overview, ThemeGuide } from './pages/Guide'
 import { JsonSchemaFormGuide } from './pages/JsonSchemaFormGuide'
 import { AdminGuide } from './pages/AdminGuide'
@@ -122,6 +123,13 @@ function ComponentPage(props: { entry: DocEntry; lang: Lang }) {
             <h2 class="doc-demo__title">
               <span class="doc-demo__index">{String(index() + 1).padStart(2, '0')}</span>
               {pick(section.title, props.lang)}
+              <Show when={section.since}>
+                {since => (
+                  <span class="doc-badge">
+                    {t(`${since()} 新增`, `New in ${since()}`)}
+                  </span>
+                )}
+              </Show>
             </h2>
             <Show when={section.desc}>
               <p class="doc-demo__desc">{pick(section.desc!, props.lang)}</p>
@@ -150,34 +158,14 @@ function ComponentPage(props: { entry: DocEntry; lang: Lang }) {
 
       <Show when={props.entry.props?.length}>
         <h2>{t('API', 'API')}</h2>
-        <div class="doc-table-wrap">
-          <table class="doc-table">
-            <thead>
-              <tr>
-                <th>Prop</th>
-                <th>Type</th>
-                <th>Default</th>
-                <th>{t('说明', 'Description')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <For each={props.entry.props}>
-                {row => (
-                  <tr>
-                    <td>
-                      <code>{row.name}</code>
-                    </td>
-                    <td>
-                      <code class="doc-type">{row.type}</code>
-                    </td>
-                    <td>{row.default ?? '—'}</td>
-                    <td>{pick(row.desc, props.lang)}</td>
-                  </tr>
-                )}
-              </For>
-            </tbody>
-          </table>
-        </div>
+        <ApiTable
+          lang={props.lang}
+          rows={props.entry.props!}
+          nameTitle="Prop"
+          typeTitle="Type"
+          defaultTitle="Default"
+          descTitle={t('说明', 'Description')}
+        />
       </Show>
 
       <Show when={props.entry.more}>

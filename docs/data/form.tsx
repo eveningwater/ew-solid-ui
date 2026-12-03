@@ -3130,6 +3130,7 @@ const [score, setScore] = createSignal(7)
       },
       {
         title: { zh: '透传底层选项', en: 'Forward vendor options' },
+        since: '0.0.7',
         desc: {
           zh: 'options 会原样透传给 @ew-color-picker/input：clearable 打开清空按钮，onEnter 接管回车，只在挂载时读取一次。',
           en: 'options is forwarded as-is to @ew-color-picker/input: clearable adds the clear button and onEnter handles Enter; they are read once at mount.',
@@ -3319,6 +3320,7 @@ const [value, setValue] = createSignal('md')
       },
       {
         title: { zh: '搜索过滤', en: 'Searchable' },
+        since: '0.0.6',
         desc: {
           zh: 'filterable 开启关键词过滤，本地直接过滤 options；远程场景用 remote + onSearch，由使用方拉取后回写 options。',
           en: 'filterable filters the local options by keyword; for remote lists use remote + onSearch and write the fetched options back.',
@@ -3347,6 +3349,7 @@ const [value, setValue] = createSignal('md')
       },
       {
         title: { zh: '空态与加载态', en: 'Empty and loading' },
+        since: '0.0.6',
         desc: {
           zh: 'emptyText / noMatchText / loadingText 可覆盖默认文案；不传时取 locale（zh-CN / en-US）。',
           en: 'emptyText, noMatchText and loadingText override the defaults; when omitted they come from the locale (zh-CN / en-US).',
@@ -3359,6 +3362,7 @@ const [value, setValue] = createSignal('md')
       },
       {
         title: { zh: '透传底层选项', en: 'Forward vendor options' },
+        since: '0.0.7',
         desc: {
           zh: 'vendorOptions 会原样透传给 @ew-color-picker/select，用来补齐 name / required / appendTo / popperClass / filterMethod / onOpenChange 这类选项；options 这个属性已被选项列表占用，所以单独命名。',
           en: 'vendorOptions is forwarded as-is to @ew-color-picker/select for name, required, appendTo, popperClass, filterMethod, onOpenChange and friends; it is named separately because options already holds the item list.',
@@ -3746,6 +3750,7 @@ const presets = ['#9a5b33', '#2d8f73', '#c96286', '#2e6fb4']
     demos: [
       {
         title: { zh: '透传底层选项', en: 'Forward vendor options' },
+        since: '0.0.7',
         desc: {
           zh: 'options 会原样透传给 ew-color-picker，panelMode / panelPlacement / hueDirection / isClickOutside 这类面板级选项都可以用，只在挂载时读取一次。',
           en: 'options is forwarded as-is to ew-color-picker, so panel-level options such as panelMode, panelPlacement, hueDirection or isClickOutside all work; they are read once at mount.',
@@ -3903,6 +3908,7 @@ const [count, setCount] = createSignal(5)
       },
       {
         title: { zh: '透传底层选项', en: 'Forward vendor options' },
+        since: '0.0.7',
         desc: {
           zh: 'options 会原样透传给 @ew-color-picker/input-number，formatter / parser 可实现千分位、货币等展示；value / min / max 等受控项仍走专用属性。',
           en: 'options is forwarded as-is to @ew-color-picker/input-number, so formatter / parser can add thousand separators or currency display; controlled values still use the dedicated props.',

@@ -1877,6 +1877,7 @@ toast.clear()`,
       },
       {
         title: { zh: '透传底层选项', en: 'Forward vendor options' },
+        since: '0.0.7',
         desc: {
           zh: 'toast.* 的第二个参数会原样透传给 ew-message，可逐条覆盖 position / offset / duration / showClose / showTypeIcon / gap 等；<Toasts options> 设置全局默认值。',
           en: 'The second argument of toast.* is forwarded as-is to ew-message and overrides position, offset, duration, showClose, showTypeIcon, gap… per toast; <Toasts options> sets global defaults.',

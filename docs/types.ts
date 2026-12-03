@@ -30,6 +30,8 @@ export interface PropRow {
 export interface DocDemo {
   title: Localized
   desc?: Localized
+  /** 该示例对应的新增版本，例如 '0.0.9'，渲染为标题旁角标 / Version that introduced this demo, e.g. '0.0.9', rendered as a badge next to the title */
+  since?: string
   demo: () => JSX.Element
   code: string
 }

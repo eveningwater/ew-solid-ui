@@ -119,7 +119,8 @@
   gap: 2px;
 }
 
-.ew-chat__nav {
+/* 桌面端侧栏常驻，菜单按钮只在小屏抽屉模式下出现；选择器需压过按钮自身的 display */
+.ew-chat__top .ew-chat__nav {
   display: none;
 }
 
@@ -253,7 +254,7 @@
     background: rgb(0 0 0 / 35%);
   }
 
-  .ew-chat__nav {
+  .ew-chat__top .ew-chat__nav {
     display: inline-flex;
   }
 

@@ -4,6 +4,46 @@ All notable changes to this project are documented in this file. Versions follow
 [Semantic Versioning](https://semver.org/) and the format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.0.9] - 2026-12-03
+
+### Added
+
+- `Icon` now supports multi-color pictures: every `IconPart` node (`path` / `rect` / `line` / `circle` /
+  `polyline` / `g`) may declare `fill` / `stroke` / `strokeWidth` / `transform` / `opacity` /
+  `strokeLinecap` / `strokeLinejoin` (`IconShapeStyle`, all optional, no change to existing icons)
+- New `picturePaths` registry with `PictureEntry` (`viewBox` / `defaultSize` / `parts`) and its first
+  entry `upload-picture`: a 115×84 drag-to-upload illustration, 84px tall by default with width derived
+  from the viewBox ratio, built from three rotated cards, a white arrow and a wave line. `PictureName`
+  is folded into `IconName`. The line `upload` icon is kept so the two never clash
+- When rendering a picture, `Icon` takes the registered `viewBox` and `defaultSize` and the root stops
+  forcing `stroke` / `stroke-width`, so colors come entirely from the nodes and themes cannot tint them
+  through `currentColor`
+- `Markdown` gains `mathInline` / `mathBlock` / `citation` render hooks and forwards the remaining
+  attributes to its root element
+- Headless `createMemoryStore`: in-memory state shared across modules. `state` is a read-only proxy
+  that tracks top-level keys, `setState` shallow-merges and ignores empty patches, `replaceState`
+  swaps the whole object, and `subscribe` calls immediately by default and cleans up with its owner.
+  `getState()` returns a plain snapshot ready for IndexedDB / `JSON.stringify`
+- CLI (`0.0.6`) gains a `mini` template: a single `Hello, World` plus one button that runs as-is
+
+### Changed
+
+- `Markdown` now uses `isString` / `isNumber` from `@ew-color-picker/utils` instead of `typeof` checks
+- `CodeBlock`'s `bash` grammar gains a line-start command rule, so third-party commands (`pnpm`, `npm`),
+  `$ cmd` prompts and tree roots are colored like built-ins instead of leaving only comments and `cd`
+- `create-ew-solid-ui@0.0.6` now injects `ew-solid-ui@0.0.9` into generated projects instead of pinning
+  the previous release
+
+### Docs
+
+- Component demos and guide sections now carry version badges (`DocDemo.since`): newly added capabilities
+  show their release next to the title, backfilled for 0.0.1 through 0.0.9. The Headless hooks table gains
+  a "Since" column and now also lists `createVirtualizer` (0.0.6)
+- The Icon page gains a "Multi-color pictures" demo with a 0.0.9 badge and documents `picturePaths` plus
+  how pictures pick their `viewBox` / `defaultSize`; the README icon table gains a picture group
+- The CLI guide documents the `mini` template
+- The Headless guide gains a `createMemoryStore` example and return table; the README headless section follows
+
 ## [0.0.8] - 2026-12-02
 
 ### Added

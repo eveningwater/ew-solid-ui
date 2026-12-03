@@ -54,10 +54,12 @@ pre {
   border-bottom: 1px solid var(--ew-line);
 }
 
-.doc-brand {
+.landing__bar .doc-brand.ewcp-button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  height: auto;
+  padding: 0;
   color: var(--ew-ink);
   font-weight: 650;
   font-size: 15px;
@@ -65,7 +67,14 @@ pre {
   white-space: nowrap;
 }
 
-.doc-brand:hover {
+.landing__bar .doc-brand .ew-btn__content {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.landing__bar .doc-brand.ewcp-button:hover {
+  color: var(--ew-ink);
   text-decoration: none;
 }
 
@@ -326,6 +335,12 @@ pre {
   white-space: nowrap;
 }
 
+/* 指南页章节标题旁的版本角标 / Version badge next to a guide section title */
+.doc-page > h2 .doc-badge {
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
 .doc-page h2 {
   margin: 34px 0 12px;
   font-size: 18px;
@@ -561,20 +576,30 @@ pre {
   gap: 10px;
 }
 
-.doc-home__cat {
+.doc-home__cats .doc-home__cat.ewcp-button {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  height: auto;
   padding: 12px 14px;
   border: 1px solid var(--ew-line);
   border-radius: var(--ew-radius-md);
   background: var(--ew-card);
   color: var(--ew-ink);
   font-size: 13px;
+  font-weight: 400;
 }
 
-.doc-home__cat:hover {
+.doc-home__cats .doc-home__cat .ew-btn__content {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.doc-home__cats .doc-home__cat.ewcp-button:hover {
   border-color: var(--ew-accent);
   color: var(--ew-accent-strong);
   text-decoration: none;
@@ -689,13 +714,16 @@ pre {
   gap: 20px;
 }
 
-.landing__nav a {
+.landing__nav .landing__nav-link.ewcp-button {
+  height: auto;
+  padding: 0;
   color: var(--ew-ink-soft);
   font-size: 14px;
+  font-weight: 400;
   white-space: nowrap;
 }
 
-.landing__nav a:hover {
+.landing__nav .landing__nav-link.ewcp-button:hover {
   color: var(--ew-accent-strong);
   text-decoration: none;
 }
@@ -708,22 +736,23 @@ pre {
   margin-left: auto;
 }
 
-.landing__lang {
+.doc-lang .landing__lang.ewcp-button {
   height: 24px;
   padding: 0 10px;
   border-radius: var(--ew-radius-full);
   color: var(--ew-muted);
   font-size: 12px;
+  font-weight: 400;
   line-height: 24px;
   white-space: nowrap;
 }
 
-.landing__lang:hover {
+.doc-lang .landing__lang.ewcp-button:hover {
   color: var(--ew-ink);
   text-decoration: none;
 }
 
-.landing__lang.is-active {
+.doc-lang .landing__lang.is-active.ewcp-button {
   background: var(--ew-card);
   color: var(--ew-ink);
   box-shadow: var(--ew-shadow-sm);
@@ -845,13 +874,20 @@ pre {
   font-size: 12px;
 }
 
-.landing__footer-links a {
+.landing__footer .landing__footer-link.ewcp-button {
+  height: auto;
+  padding: 0;
   color: var(--ew-muted);
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
   text-decoration: none;
 }
 
-.landing__footer-links a:hover {
+.landing__footer .landing__footer-link.ewcp-button:hover {
+  background: transparent;
   color: var(--ew-accent);
+  text-decoration: none;
 }
 
 .landing__footer-inner {
@@ -981,6 +1017,41 @@ pre {
 
 .doc-table .doc-type {
   color: var(--ew-ink-soft);
+}
+
+/* DataTable 用在文档静态 API 表时，收敛成与 .doc-table 一致的紧凑排版 / Compact API-table look for DataTable in docs */
+.doc-api-table .ew-table__table {
+  min-width: 0;
+  font-size: 13px;
+}
+
+.doc-api-table .ew-table__th,
+.doc-api-table .ew-table__td {
+  padding: 9px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.doc-api-table .ew-table__th {
+  background: var(--ew-fill);
+  color: var(--ew-ink-soft);
+  font-size: 13px;
+}
+
+.doc-api-table .ew-table__row:hover .ew-table__td {
+  background: transparent;
+}
+
+.doc-api-table .ew-table__row:last-child .ew-table__td {
+  border-bottom: none;
+}
+
+.doc-api-table .ew-table__td code {
+  padding: 1px 5px;
+  border-radius: var(--ew-radius-sm);
+  background: var(--ew-fill);
+  color: var(--ew-accent-strong);
+  font-size: 12px;
 }
 
 /* ---------- 设计变量页 / Design variables page ---------- */
@@ -1323,7 +1394,7 @@ pre {
     display: flex;
   }
 
-  .landing__nav a {
+  .landing__nav .landing__nav-link.ewcp-button {
     width: 100%;
     padding: 9px 0;
   }

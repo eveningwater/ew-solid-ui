@@ -59,7 +59,7 @@
 | `ew-solid-bits` | 文字特效、Lottie 播放、边框光束与四种动态背景 | `solid-js`（`lottie-web` 可选） |
 | `ew-solid-charts` | ECharts 封装：line / area / bar / pie / donut / scatter | `solid-js`（`echarts` 可选） |
 | `ew-solid-ui-admin` | 后台布局、登录态、CRUD 页面与路由适配 | `ew-solid-ui`、`ew-solid-pro`、`ew-solid-bits`、`ew-solid-charts`、`solid-js`（`@solidjs/router` 可选） |
-| `create-ew-solid-ui` | 一条命令生成工程骨架：`pnpm create ew-solid-ui`（后台模板），加 `--template chat` 生成在线对话模板 | — |
+| `create-ew-solid-ui` | 一条命令生成工程骨架：`pnpm create ew-solid-ui`（后台模板），加 `--template chat` 生成在线对话模板，`--template mini` 生成 Hello World 极简模板 | — |
 
 `echarts`、`lottie-web`、`@solidjs/router` 都是可选 peer：不装也能用组件库的其它部分，只是对应能力不可用。
 
@@ -253,7 +253,7 @@ const ja: LocaleMessages = {
 | `Checkbox` | 基于 `@ew-color-picker/checkbox`：三态（`indeterminate`）、JSX label、表单属性 |
 | `ChipGroup` | 受控 Chip / Tab 组，支持角标与 `allowEmpty` |
 | `StatusBadge` | 通用语义徽章（`default` / `muted` / `primary` / `success` / `warning` / `danger`） |
-| `Icon` | 内置 120 个 24×24 描边图标 + 3 个品牌图标，`name` / `size` / `color` / `spin` / `ariaLabel` |
+| `Icon` | 内置 120 个 24×24 描边图标 + 3 个品牌图标 + 1 个多色插画，`name` / `size` / `color` / `spin` / `ariaLabel` |
 | `CodeBlock` | 基于 highlight.js 的代码高亮块（tsx/css/html/json/bash/md），内置复制按钮，令牌主题 |
 | `Markdown` | 基于 marked 的 Markdown 渲染，每种节点的渲染都可替换（图片换 `EWImage` 预览、代码换 `CodeBlock` 高亮） |
 | `Select` | 基于 `@ew-color-picker/select`：ARIA listbox、键盘导航、可 teleport 的下拉浮层 |
@@ -306,16 +306,22 @@ import { Icon, iconPaths, brandIconPaths } from 'ew-solid-ui'
 <Icon name="success" ariaLabel="已完成" />
 <Icon name="github" size="lg" color="#181717" />
 
+// 多色插画：自带 viewBox、默认尺寸与逐节点配色
+<Icon name="upload-picture" ariaLabel="拖拽上传" />
+
 // 需要原始路径做自定义渲染时
 const paths = iconPaths['chevron-down']
 ```
 
 描边图标统一 24×24、1.75 线宽、`currentColor`；品牌图标是单路径实心标志。
+多色插画（0.0.9 新增）放在 `picturePaths` 里：每个节点自带 `fill` / `stroke` / `transform`，
+条目登记独立 `viewBox` 与默认尺寸，根节点不参与着色。
 完整图标总览在文档站（`#/zh/basic` → 图标），`iconPaths` 的 key 始终是唯一来源：
 
 ```ts
 Object.keys(iconPaths)      // 120 个描边图标
 Object.keys(brandIconPaths) // github、gitee、gitcode
+Object.keys(picturePaths)   // upload-picture
 ```
 
 | 分类 | 图标名 |
@@ -330,6 +336,7 @@ Object.keys(brandIconPaths) // github、gitee、gitcode
 | 媒体文件 | `play`*、`pause`*、`image`、`empty`、`file`、`folder`、`inbox`*、`archive`*、`clipboard`*、`qr-code`*、`cloud`、`history`* |
 | 主题配色 | `sun`、`moon`、`palette`、`droplet`、`contrast`、`eyedropper`、`swap` |
 | 品牌（实心） | `github`*、`gitee`*、`gitcode`* |
+| 多色插画 | `upload-picture` |
 
 > `*` 标记的是 **0.0.5** 新增的 43 个图标（40 个描边图标 + 3 个品牌图标），其余图标在 0.0.4 及更早版本已提供。
 
@@ -416,6 +423,23 @@ setValue(prev => (prev === 'light' ? 'dark' : 'light'))
 
 同 key 的实例共享一个管理器，组件之间与多标签页都会自动同步；SSR 与隐私模式下自动降级到内存。
 
+不需要落盘的跨模块状态用 `createMemoryStore`：
+
+```tsx
+import { createEffect } from 'solid-js'
+import { createMemoryStore } from 'ew-solid-ui/headless'
+
+export const appStore = createMemoryStore({ count: 0, theme: 'light' as 'light' | 'dark' })
+
+appStore.setState({ theme: 'dark' })               // 组件外也能写
+appStore.setState(state => ({ count: state.count + 1 }))
+appStore.getState()                                // 普通对象快照，可交给 IndexedDB / JSON
+createEffect(() => console.log(appStore.state.count)) // 只订阅 count
+```
+
+`state` 是只读代理；`subscribe(listener, { immediate })` 在任何非空更新时回调，返回可重复调用的取消函数。
+只做第一层合并，嵌套对象需要整体替换。
+
 对话场景的状态机同样在 headless 层：
 
 ```tsx
@@ -435,6 +459,9 @@ chat.abort()            // 中止，消息状态置为 done
 生成的工程与文档站 [AI 在线对话](https://eveningwater.github.io/ew-solid-ui/#/zh/chat) 共用同一份源码，
 会话列表、流式回答、Markdown 渲染、停止与重新生成、导出、主题切换都已接好。
 没有 API Key 时是本地演示模式，填 Key 后直连真实模型。
+
+如果只想要一个最小可运行工程，用 `pnpm create ew-solid-ui my-app --template mini`：
+只生成 `src/App.tsx`（Hello, World + 一个按钮）、主题与 toast 宿主，没有路由、登录和额外依赖。
 
 ## ProComponents（可选包）
 

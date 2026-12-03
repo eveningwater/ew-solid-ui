@@ -3,6 +3,41 @@
 本项目的所有重要变更都记录在这里，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)，
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.0.9] - 2026-12-03
+
+### 新增
+
+- `Icon` 支持多色插画：`IconPart` 的 `path` / `rect` / `line` / `circle` / `polyline` / `g` 节点均可选声明
+  `fill` / `stroke` / `strokeWidth` / `transform` / `opacity` / `strokeLinecap` / `strokeLinejoin`
+  （`IconShapeStyle`，全部可选，现有图标零改动）
+- 新增 `picturePaths` 注册表与 `PictureEntry`（`viewBox` / `defaultSize` / `parts`），首个条目
+  `upload-picture`：115×84 拖拽上传插画，默认高 84px、宽度按视口比例输出 115px，包含三张旋转卡片、
+  白色箭头与波浪线；`PictureName` 并入 `IconName`。`upload` 线性图标保留，避免同名冲突
+- `Icon` 渲染 picture 时取注册表的 `viewBox` 与 `defaultSize`，根节点不再强制 `stroke` /
+  `stroke-width`，配色完全由节点自己声明，换主题不会被 `currentColor` 污染
+- `Markdown` 新增 `mathInline` / `mathBlock` / `citation` 渲染钩子，其余属性透传到根节点
+- headless 新增 `createMemoryStore`：跨模块共享的内存状态，`state` 只读代理按顶层字段追踪，
+  `setState` 浅合并且空更新不通知，`replaceState` 整体替换，`subscribe` 默认立即回调并随 owner 自动清理；
+  `getState()` 返回普通对象快照，可直接交给 IndexedDB / `JSON.stringify`
+- CLI（`0.0.6`）新增 `mini` 极简模板：一个 `Hello, World` 加一个按钮，开箱即可运行
+
+### 变更
+
+- `Markdown` 的类型判断改用 `@ew-color-picker/utils` 的 `isString` / `isNumber`
+- `CodeBlock` 的 `bash` 语法补一条行首命令规则：`pnpm` / `npm` 等第三方命令、`$ cmd` 终端提示符与
+  目录树首行也会按内置命令着色，不再只有注释和 `cd` 有颜色
+- `create-ew-solid-ui@0.0.6` 的版本注入同步到 `ew-solid-ui@0.0.9`，生成项目不会再锁在旧版本
+
+### 文档
+
+- 组件示例与指南章节新增版本角标（`DocDemo.since`）：新增能力在标题旁标注所属版本，
+  并回填 0.0.1 ～ 0.0.9 的历史新增项；Headless 的 hooks 表新增「新增版本」列，同时补上
+  `createVirtualizer`（0.0.6）
+- Icon 文档补「多色插画」示例（标题带 0.0.9 角标），并在 API 中说明 `picturePaths` 与多色插画的
+  `defaultSize` / `viewBox` 取值规则；README 图标表补「多色插画」分组
+- CLI 指南补 `mini` 模板说明（章节带 CLI 0.0.6 角标）
+- Headless 指南补 `createMemoryStore` 示例与返回值表（带 0.0.9 角标），README 的 headless 章节同步
+
 ## [0.0.8] - 2026-12-02
 
 ### 新增

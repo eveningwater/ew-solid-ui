@@ -6,8 +6,31 @@
  * 同时按分组注释标注新增版本（如「0.0.5 新增」），并在 README 图标表同步标记。
  * Also mark the release in the group comment (e.g. "added in 0.0.5") and update the README icon table.
  */
+/**
+ * 图形节点通用样式（0.0.9 新增）：全部可选，不传则继承根节点。
+ * Shared shape style (added in 0.0.9): every field is optional and falls back to the root node.
+ * 注意：CSS 类优先级高于 SVG 呈现属性，className 与 fill / stroke 不要混用。
+ * Note: CSS classes beat SVG presentation attributes, so do not mix className with fill / stroke.
+ */
+export interface IconShapeStyle {
+  /** 填充色，支持任意 CSS 颜色（含 var() / color-mix()） / Fill color, any CSS color including var() / color-mix() */
+  fill?: string
+  /** 描边色 / Stroke color */
+  stroke?: string
+  /** 描边宽度 / Stroke width */
+  strokeWidth?: number
+  /** SVG transform，例如 'rotate(-22.7338 0 17.0742)' / SVG transform, e.g. 'rotate(-22.7338 0 17.0742)' */
+  transform?: string
+  /** 不透明度 / Opacity */
+  opacity?: number
+  /** 线帽 / Stroke line cap */
+  strokeLinecap?: 'butt' | 'round' | 'square'
+  /** 线接 / Stroke line join */
+  strokeLinejoin?: 'miter' | 'round' | 'bevel'
+}
+
 /** 单条路径（兼容旧写法，可带 class 与 pathLength） / A single path (legacy form, optionally with class and pathLength) */
-export interface IconPathPart {
+export interface IconPathPart extends IconShapeStyle {
   d: string
   className?: string
   pathLength?: number
@@ -17,8 +40,8 @@ export interface IconPathPart {
 export type IconPart =
   | string
   | IconPathPart
-  | { tag: 'path'; d: string; className?: string; pathLength?: number }
-  | {
+  | ({ tag: 'path'; d: string; className?: string; pathLength?: number } & IconShapeStyle)
+  | ({
       tag: 'rect'
       x: number
       y: number
@@ -26,11 +49,11 @@ export type IconPart =
       height: number
       rx?: number
       className?: string
-    }
-  | { tag: 'line'; x1: number; y1: number; x2: number; y2: number; className?: string }
-  | { tag: 'circle'; cx: number; cy: number; r: number; className?: string }
-  | { tag: 'polyline'; points: string; className?: string }
-  | { tag: 'g'; className?: string; children: readonly IconPart[] }
+    } & IconShapeStyle)
+  | ({ tag: 'line'; x1: number; y1: number; x2: number; y2: number; className?: string } & IconShapeStyle)
+  | ({ tag: 'circle'; cx: number; cy: number; r: number; className?: string } & IconShapeStyle)
+  | ({ tag: 'polyline'; points: string; className?: string } & IconShapeStyle)
+  | ({ tag: 'g'; className?: string; children: readonly IconPart[] } & IconShapeStyle)
 
 /** 环形进度的整圆路径：从 3 点钟方向顺时针闭合，与 SVG circle 的起点和方向一致 / Full-circle path for ring progress: starts at 3 o'clock and closes clockwise, matching the SVG circle's origin and direction */
 const progressRingPath = 'M96 50a46 46 0 1 1-92 0a46 46 0 1 1 92 0'
@@ -578,6 +601,84 @@ export const illustrationPaths = {
   ],
 } as const satisfies Record<string, readonly IconPart[]>
 
+/** 整幅多色插画：自带坐标系与默认尺寸 / A full multi-color picture with its own coordinate system and default size */
+export interface PictureEntry {
+  /** 插画自身坐标系 / The picture's own coordinate system */
+  viewBox: string
+  /** 缺省渲染高度（px），宽度按 viewBox 比例推导 / Default render height in px; width follows the viewBox ratio */
+  defaultSize?: number
+  parts: readonly IconPart[]
+}
+
+/**
+ * 多色插画（0.0.9 新增）：节点自带 fill / stroke / transform，根节点不参与着色。
+ * Multi-color pictures (added in 0.0.9): nodes carry their own fill / stroke / transform and the root does not tint them.
+ * 与 iconPaths 分开放，避免与同名线性图标冲突（如 upload），插画统一用 -picture 后缀。
+ * Stored apart from iconPaths so they never clash with a line icon of the same name (e.g. upload); pictures use a -picture suffix.
+ * 顺序即图层顺序，不可重排；颜色用资产固有色，深浅色主题下保持不变。
+ * Order is the paint order and must not be rearranged; colors are the asset's own and stay identical across themes.
+ */
+export const picturePaths = {
+  'upload-picture': {
+    viewBox: '0 0 115 84',
+    defaultSize: 84,
+    parts: [
+      // 左上：青绿色卡片 / Top left: teal card
+      {
+        tag: 'rect',
+        x: 0,
+        y: 17.0742,
+        width: 44.1832,
+        height: 43.6431,
+        rx: 12,
+        transform: 'rotate(-22.7338 0 17.0742)',
+        fill: '#9CE5ED',
+      },
+      // 右上：浅蓝卡片 / Top right: light blue card
+      {
+        tag: 'rect',
+        x: 73.4043,
+        y: 8.54297,
+        width: 43.7267,
+        height: 50.5284,
+        rx: 8,
+        transform: 'rotate(17.403 73.4043 8.54297)',
+        fill: '#679EFE',
+      },
+      // 白色箭头：压在青绿卡片上，会被主卡片盖住一部分 / White arrow, partly covered by the front card
+      {
+        tag: 'path',
+        d: 'M30.4917 28.1369L40.8865 33.4564L37.2232 34.9524L29.5302 31.0159L26.7919 39.2122L23.1285 40.7082L26.8287 29.6338L16.8967 24.5516L20.5601 23.0556L27.7902 26.7549L30.3639 19.052L34.0273 17.556L30.4917 28.1369Z',
+        fill: '#FFFFFF',
+      },
+      // 浅蓝卡片上的三条白色文字线 / Three white text lines on the light blue card
+      { tag: 'path', d: 'M77.5088 26.3047L101.057 33.7966', stroke: '#FFFFFF', strokeWidth: 3 },
+      { tag: 'path', d: 'M72.2646 42.7871L86.3938 47.2823', stroke: '#FFFFFF', strokeWidth: 3 },
+      { tag: 'path', d: 'M74.8867 34.5469L98.4353 42.0388', stroke: '#FFFFFF', strokeWidth: 3 },
+      // 主卡片：品牌蓝，改成 var(--ew-accent) 即可跟随主题 / Front card: brand blue, swap to var(--ew-accent) to follow the theme
+      {
+        tag: 'rect',
+        x: 31.583,
+        y: 38.6641,
+        width: 44.9157,
+        height: 44.3666,
+        rx: 12,
+        transform: 'rotate(-0.134233 31.583 38.6641)',
+        fill: '#3964FE',
+      },
+      // 主卡片上的白色波浪线与圆点 / White wave line and dot on the front card
+      {
+        tag: 'path',
+        d: 'M38.9521 73.0337C39.6129 71.7086 41.7113 66.0937 43.5113 61.1663C44.1607 59.3885 46.7484 59.3923 47.4591 61.1465C48.9728 64.8828 50.7969 68.6922 51.9988 69.1925C54.2946 70.1482 57.9854 59.3573 68.0064 70.1801',
+        stroke: '#FFFFFF',
+        strokeWidth: 3,
+      },
+      { tag: 'circle', cx: 60.6157, cy: 52.247, r: 4.38794, fill: '#FFFFFF' },
+    ],
+  },
+} as const satisfies Record<string, PictureEntry>
+
 export type BrandIconName = keyof typeof brandIconPaths
 export type IllustrationName = keyof typeof illustrationPaths
-export type IconName = keyof typeof iconPaths | BrandIconName | IllustrationName
+export type PictureName = keyof typeof picturePaths
+export type IconName = keyof typeof iconPaths | BrandIconName | IllustrationName | PictureName

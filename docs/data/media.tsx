@@ -701,6 +701,7 @@ const [trackLog, setTrackLog] = createSignal('No track change yet')
       zh: '语音朗读：默认走浏览器 Web Speech API，传入 adapter 后改播后端 TTS 音频（请求与鉴权由调用方实现）。状态与播放控制由 useReadAloud 提供，组件只是默认 UI，可用 children 整体替换或直接使用 hook 自建。',
       en: 'Read aloud: Web Speech API by default, or backend TTS audio through an adapter you implement. useReadAloud owns state and playback; this component is only the default UI, replaceable via children or by using the hook directly.',
     },
+    badge: { zh: '0.0.8 新增', en: 'New in 0.0.8' },
     demo: () => <ReadAloudDemo />,
     code: `import { ReadAloud, toast } from 'ew-solid-ui'
 

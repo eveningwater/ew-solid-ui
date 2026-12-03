@@ -47,4 +47,40 @@ describe('Icon', () => {
     expect(svg?.getAttribute('stroke')).toBe('none')
     expect(svg?.querySelectorAll('path').length).toBe(1)
   })
+
+  it('多色插画取注册表视口与默认尺寸，根节点不参与着色', () => {
+    const { container } = render(() => <Icon name="upload-picture" />)
+    const svg = container.querySelector('svg')
+    expect(svg?.getAttribute('viewBox')).toBe('0 0 115 84')
+    expect(svg?.getAttribute('height')).toBe('84')
+    expect(svg?.getAttribute('width')).toBe('115')
+    expect(svg?.getAttribute('stroke')).toBe('none')
+    expect(svg?.getAttribute('stroke-width')).toBeNull()
+    expect(svg?.getAttribute('aria-hidden')).toBe('true')
+    expect(svg?.querySelectorAll('rect').length).toBe(3)
+  })
+
+  it('多色插画按 size 等比缩放、保留节点样式并作为可访问图片', () => {
+    const { container } = render(() => (
+      <Icon name="upload-picture" size={120} ariaLabel="拖拽上传" />
+    ))
+    const svg = container.querySelector('svg')
+    expect(svg?.getAttribute('height')).toBe('120')
+    expect(svg?.getAttribute('width')).toBe('164')
+    expect(svg?.getAttribute('role')).toBe('img')
+    expect(svg?.getAttribute('aria-label')).toBe('拖拽上传')
+
+    const card = svg?.querySelector('rect')
+    expect(card?.getAttribute('fill')).toBe('#9CE5ED')
+    expect(card?.getAttribute('transform')).toBe('rotate(-22.7338 0 17.0742)')
+  })
+
+  it('线性图标的呈现属性保持原样', () => {
+    const { container } = render(() => <Icon name="trash" />)
+    const svg = container.querySelector('svg')
+    expect(svg?.getAttribute('viewBox')).toBe('0 0 24 24')
+    expect(svg?.getAttribute('stroke')).toBe('currentColor')
+    expect(svg?.getAttribute('stroke-width')).toBe('1.75')
+    expect(svg?.querySelector('path')?.getAttribute('fill')).toBeNull()
+  })
 })

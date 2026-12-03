@@ -18,6 +18,17 @@ describe('CodeBlock', () => {
     expect(queryByRole('button')).toBeNull()
   })
 
+  it('bash 行首的第三方命令也会着色', () => {
+    const { container } = render(() => (
+      <CodeBlock code={'pnpm create ew-solid-ui my-app\ncd my-app'} language="bash" copyable={false} />
+    ))
+    const tokens = [...container.querySelectorAll('code span.hljs-built_in')].map(el =>
+      el.textContent?.trim(),
+    )
+    expect(tokens).toContain('pnpm')
+    expect(tokens).toContain('cd')
+  })
+
   it('未注册语言按纯文本转义输出', () => {
     const { container } = render(() => (
       <CodeBlock code={'<div class="demo">x</div>'} language="unknown-lang" />

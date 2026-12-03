@@ -1,5 +1,6 @@
 import { For, Show, createMemo, createSignal } from 'solid-js'
-import { CodeBlock, InputField } from 'ew-solid-ui'
+import { CodeBlock, InputField, type TableColumn } from 'ew-solid-ui'
+import { GuideTable } from '../components/GuideTable'
 import { componentVariables, globalTokens, type VariableRow } from '../data/variables.generated'
 import { findEntry } from '../registry'
 import type { Lang } from '../types'
@@ -59,6 +60,25 @@ export function VariablesGuide(props: { lang: Lang }) {
     return sections().reduce((n, section) => n + section.blocks.reduce((m, block) => m + block.vars.length, 0), 0)
   })
 
+  const tokenColumns = (): TableColumn<VariableRow>[] => [
+    { key: 'name', title: zh() ? '变量' : 'Variable', render: row => <code>{row.name}</code> },
+    { key: 'value', title: zh() ? '默认值' : 'Default', render: row => <code>{row.value}</code> },
+    {
+      key: 'note',
+      title: zh() ? '说明' : 'Description',
+      render: row => (row.note ? row.note[props.lang] || row.note.zh : '—'),
+    },
+  ]
+
+  const varColumns = (selector: string): TableColumn<VariableRow>[] => [
+    ...tokenColumns(),
+    {
+      key: 'selector',
+      title: zh() ? '作用域' : 'Selector',
+      render: () => <code>{selector}</code>,
+    },
+  ]
+
   return (
     <div class="doc-page">
       <h1>{zh() ? '设计变量' : 'Design variables'}</h1>
@@ -113,32 +133,7 @@ export function VariablesGuide(props: { lang: Lang }) {
             ? '定义在 :root 上，主题只是这组值的一份预设；覆写后所有组件自动跟随。'
             : 'Declared on :root. A theme is just a preset of these values; override them and every component follows.'}
         </p>
-        <div class="doc-table-wrap">
-          <table class="doc-table">
-            <thead>
-              <tr>
-                <th>{zh() ? '变量' : 'Variable'}</th>
-                <th>{zh() ? '默认值' : 'Default'}</th>
-                <th>{zh() ? '说明' : 'Description'}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <For each={tokens()}>
-                {row => (
-                  <tr>
-                    <td>
-                      <code>{row.name}</code>
-                    </td>
-                    <td>
-                      <code>{row.value}</code>
-                    </td>
-                    <td>{row.note ? row.note[props.lang] || row.note.zh : '—'}</td>
-                  </tr>
-                )}
-              </For>
-            </tbody>
-          </table>
-        </div>
+        <GuideTable columns={tokenColumns()} rows={tokens()} rowKey={row => row.name} />
       </Show>
 
       <h2>{zh() ? '组件变量' : 'Component variables'}</h2>
@@ -160,36 +155,11 @@ export function VariablesGuide(props: { lang: Lang }) {
               </h3>
               <For each={section.blocks}>
                 {block => (
-                  <div class="doc-table-wrap">
-                    <table class="doc-table">
-                      <thead>
-                        <tr>
-                          <th>{zh() ? '变量' : 'Variable'}</th>
-                          <th>{zh() ? '默认值' : 'Default'}</th>
-                          <th>{zh() ? '说明' : 'Description'}</th>
-                          <th>{zh() ? '作用域' : 'Selector'}</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <For each={block.vars}>
-                          {row => (
-                            <tr>
-                              <td>
-                                <code>{row.name}</code>
-                              </td>
-                              <td>
-                                <code>{row.value}</code>
-                              </td>
-                              <td>{row.note ? row.note[props.lang] || row.note.zh : '—'}</td>
-                              <td>
-                                <code>{block.selector}</code>
-                              </td>
-                            </tr>
-                          )}
-                        </For>
-                      </tbody>
-                    </table>
-                  </div>
+                  <GuideTable
+                    columns={varColumns(block.selector)}
+                    rows={block.vars}
+                    rowKey={row => row.name}
+                  />
                 )}
               </For>
             </div>

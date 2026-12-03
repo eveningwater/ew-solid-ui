@@ -691,6 +691,7 @@ import 'ew-solid-pro/styles.css'
       zh: '重业务型排班组件：按日期列展示多人的班次，支持搜索、单元格编辑、变更计数、发布与恢复。',
       en: 'A heavy scheduling component: a per-date shift grid with search, inline editing, change counting, publishing and restoring.',
     },
+    badge: { zh: '0.0.7 新增', en: 'New in 0.0.7' },
     demo: () => <ProDutyRosterDemo />,
     code: `import { ProDutyRoster } from 'ew-solid-pro'
 import 'ew-solid-pro/styles.css'

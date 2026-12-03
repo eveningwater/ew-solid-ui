@@ -5,9 +5,12 @@ import {
   brandIconPaths,
   iconPaths,
   illustrationPaths,
+  picturePaths,
   type IconName,
   type IconPart,
+  type IconShapeStyle,
   type IllustrationName,
+  type PictureName,
 } from './icons'
 
 export type { IconPart } from './icons'
@@ -17,7 +20,7 @@ export type IconSize = 'xs' | 'sm' | 'md' | 'lg' | number
 export interface IconProps {
   /** 图标名，见 IconName / Icon name; see IconName */
   name: IconName
-  /** 预设尺寸或像素值，默认 md（20px） / Preset size or pixel value; defaults to md (20px) */
+  /** 预设尺寸或像素值，默认 md（20px）；多色插画缺省取注册表 defaultSize / Preset size or pixel value; pictures fall back to their registered defaultSize */
   size?: IconSize
   /** 图标颜色，默认继承 currentColor / Icon color; inherits currentColor by default */
   color?: string
@@ -27,7 +30,7 @@ export interface IconProps {
   ariaLabel?: string
   /** loading 图标转圈 / Spin the loading icon */
   spin?: boolean
-  /** 覆盖默认的 24×24 视口，用于非图标类图形（如环形进度） / Overrides the default 24×24 viewBox for non-icon graphics such as ring progress */
+  /** 覆盖默认视口；多色插画缺省取注册表 viewBox / Overrides the default viewBox; pictures fall back to their registered viewBox */
   viewBox?: string
   class?: string
   style?: JSX.CSSProperties
@@ -36,9 +39,6 @@ export interface IconProps {
 /** 预设尺寸到像素的映射 / Maps preset sizes to pixels */
 const sizeMap: Record<string, number> = { xs: 14, sm: 16, md: 20, lg: 24 }
 
-const resolveSize = (size: IconSize | undefined) =>
-  isNumber(size) ? size : (sizeMap[size ?? 'md'] ?? 20)
-
 /** 品牌图标是实心标志，渲染方式与描边图标不同 / Brand icons are solid marks and render differently from stroked icons */
 const isBrandIcon = (name: IconName): name is keyof typeof brandIconPaths =>
   name in brandIconPaths
@@ -46,29 +46,71 @@ const isBrandIcon = (name: IconName): name is keyof typeof brandIconPaths =>
 /** 装饰插画是多图形、多颜色的，单独存放，不计入图标总数 / Decorative illustrations are multi-shape and multi-color, stored separately and excluded from the icon count */
 const isIllustration = (name: IconName): name is IllustrationName => name in illustrationPaths
 
+/** 多色插画自带坐标系与默认尺寸，根节点不参与着色 / Multi-color pictures bring their own viewBox and default size, and the root does not tint them */
+const isPicture = (name: IconName): name is PictureName => name in picturePaths
+
+const resolveSize = (name: IconName, size: IconSize | undefined) =>
+  isNumber(size)
+    ? size
+    : size
+      ? (sizeMap[size] ?? 20)
+      : isPicture(name)
+        ? (picturePaths[name].defaultSize ?? 20)
+        : 20
+
+const resolveViewBox = (name: IconName, override: string | undefined) =>
+  override ?? (isPicture(name) ? picturePaths[name].viewBox : '0 0 24 24')
+
 const resolvePaths = (name: IconName): readonly IconPart[] =>
   isBrandIcon(name)
     ? brandIconPaths[name]
-    : isIllustration(name)
-      ? illustrationPaths[name]
-      : iconPaths[name as keyof typeof iconPaths]
+    : isPicture(name)
+      ? picturePaths[name].parts
+      : isIllustration(name)
+        ? illustrationPaths[name]
+        : iconPaths[name as keyof typeof iconPaths]
+
+/** 把节点上的可选样式转成 SVG 呈现属性；未设置的字段不写 DOM / Turns optional part styles into SVG presentation attributes; unset fields are left out of the DOM */
+const shapeAttrs = (part: IconShapeStyle) => ({
+  fill: part.fill,
+  stroke: part.stroke,
+  'stroke-width': part.strokeWidth,
+  transform: part.transform,
+  opacity: part.opacity,
+  'stroke-linecap': part.strokeLinecap,
+  'stroke-linejoin': part.strokeLinejoin,
+})
 
 /** 递归渲染图标节点；字符串与旧版 { d } 对象都按 path 处理 / Recursively render icon nodes; strings and legacy { d } objects are both treated as paths */
 const renderPart = (part: IconPart): JSX.Element => {
   if (isString(part)) return <path d={part} />
   if (!('tag' in part)) {
-    return <path d={part.d} class={part.className} pathLength={part.pathLength} />
+    return (
+      <path
+        d={part.d}
+        class={part.className}
+        pathLength={part.pathLength}
+        {...shapeAttrs(part)}
+      />
+    )
   }
 
   switch (part.tag) {
     case 'g':
       return (
-        <g class={part.className}>
+        <g class={part.className} {...shapeAttrs(part)}>
           <For each={part.children}>{child => renderPart(child)}</For>
         </g>
       )
     case 'path':
-      return <path d={part.d} class={part.className} pathLength={part.pathLength} />
+      return (
+        <path
+          d={part.d}
+          class={part.className}
+          pathLength={part.pathLength}
+          {...shapeAttrs(part)}
+        />
+      )
     case 'rect':
       return (
         <rect
@@ -78,14 +120,26 @@ const renderPart = (part: IconPart): JSX.Element => {
           height={part.height}
           rx={part.rx}
           class={part.className}
+          {...shapeAttrs(part)}
         />
       )
     case 'line':
-      return <line x1={part.x1} y1={part.y1} x2={part.x2} y2={part.y2} class={part.className} />
+      return (
+        <line
+          x1={part.x1}
+          y1={part.y1}
+          x2={part.x2}
+          y2={part.y2}
+          class={part.className}
+          {...shapeAttrs(part)}
+        />
+      )
     case 'circle':
-      return <circle cx={part.cx} cy={part.cy} r={part.r} class={part.className} />
+      return (
+        <circle cx={part.cx} cy={part.cy} r={part.r} class={part.className} {...shapeAttrs(part)} />
+      )
     case 'polyline':
-      return <polyline points={part.points} class={part.className} />
+      return <polyline points={part.points} class={part.className} {...shapeAttrs(part)} />
     default:
       return null
   }
@@ -105,11 +159,13 @@ export function Icon(props: IconProps) {
     'style',
   ])
 
-  const px = () => resolveSize(local.size)
+  const px = () => resolveSize(local.name, local.size)
   const brand = () => isBrandIcon(local.name)
-  /** 自定义 viewBox 时按原始宽高比输出尺寸，避免宽幅插画被当成正方形 / Keep the viewBox ratio so wide illustrations are not sized as squares */
+  const picture = () => isPicture(local.name)
+  const viewBox = () => resolveViewBox(local.name, local.viewBox)
+  /** 按 viewBox 原始宽高比输出宽度，避免宽幅图形被当成正方形 / Keep the viewBox ratio so wide graphics are not sized as squares */
   const widthPx = () => {
-    const parts = (local.viewBox ?? '').split(/[\s,]+/).filter(Boolean).map(Number)
+    const parts = viewBox().split(/[\s,]+/).filter(Boolean).map(Number)
     const ratio = parts.length === 4 && parts[2] > 0 && parts[3] > 0 ? parts[2] / parts[3] : 1
     return Math.round(px() * ratio)
   }
@@ -124,10 +180,10 @@ export function Icon(props: IconProps) {
       )}
       width={widthPx()}
       height={px()}
-      viewBox={local.viewBox ?? '0 0 24 24'}
+      viewBox={viewBox()}
       fill={brand() ? 'currentColor' : 'none'}
-      stroke={brand() ? 'none' : 'currentColor'}
-      stroke-width={brand() ? undefined : (local.strokeWidth ?? 1.75)}
+      stroke={brand() || picture() ? 'none' : 'currentColor'}
+      stroke-width={brand() || picture() ? undefined : (local.strokeWidth ?? 1.75)}
       stroke-linecap="round"
       stroke-linejoin="round"
       style={{ color: local.color, ...(local.style ?? {}) }}
@@ -140,5 +196,12 @@ export function Icon(props: IconProps) {
   )
 }
 
-export { brandIconPaths, iconPaths, illustrationPaths }
-export type { BrandIconName, IconName, IllustrationName } from './icons'
+export { brandIconPaths, iconPaths, illustrationPaths, picturePaths }
+export type {
+  BrandIconName,
+  IconName,
+  IconShapeStyle,
+  IllustrationName,
+  PictureEntry,
+  PictureName,
+} from './icons'

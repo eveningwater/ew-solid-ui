@@ -1,4 +1,5 @@
 import { CodeBlock } from 'ew-solid-ui'
+import { ApiTable } from '../components/GuideTable'
 import type { Lang } from '../types'
 
 const INSTALL_CODE = `# 方式一：CLI 生成项目（推荐）
@@ -248,9 +249,16 @@ const PAGE_PROPS: Array<{ name: string; type: string; desc: Desc }> = [
   { name: 'AdminFooter', type: 'links / copyright / extra', desc: { zh: '页脚友情链接 + 版权，可直接传给 AdminLayout 的 footer', en: 'Footer links and copyright, passed straight to the AdminLayout footer slot' } },
 ]
 
+const AUTH_PROPS: Array<{ name: string; type: string; desc: Desc }> = [
+  { name: 'storageKey / storage', type: 'string | AuthStorage | false', desc: { zh: '持久化配置，传 false 关闭持久化', en: 'Persistence config; pass false to disable' } },
+  { name: 'onSignIn / onSignOut', type: 'Function', desc: { zh: '自定义登录校验与退出回调，可返回 Promise', en: 'Custom sign-in check and sign-out hook; may return a Promise' } },
+  { name: 'user / isAuthenticated', type: 'Accessor', desc: { zh: '当前用户与登录态', en: 'Current user and auth state' } },
+  { name: 'signIn / signOut / setUser', type: 'Function', desc: { zh: '登录、退出与直接写入用户', en: 'Sign in, sign out and set the user directly' } },
+  { name: 'hasRole / hasPermission', type: '(value?: string | string[]) => boolean', desc: { zh: '拥有任意一个角色 / 权限即通过', en: 'Passes when any role or permission matches' } },
+]
+
 export function AdminGuide(props: { lang: Lang }) {
   const t = (zh: string, en: string) => (props.lang === 'zh' ? zh : en)
-  const pick = (desc: Desc) => desc[props.lang]
 
   return (
     <div class="doc-page">
@@ -344,156 +352,33 @@ export function AdminGuide(props: { lang: Lang }) {
       <h2>08 API</h2>
 
       <h3>AdminRouter</h3>
-      <div class="doc-table-wrap">
-        <table class="doc-table">
-          <thead>
-            <tr>
-              <th>{t('属性', 'Prop')}</th>
-              <th>{t('类型', 'Type')}</th>
-              <th>{t('默认', 'Default')}</th>
-              <th>{t('说明', 'Description')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {ROUTER_PROPS.map(prop => (
-              <tr>
-                <td><code>{prop.name}</code></td>
-                <td><code class="doc-type">{prop.type}</code></td>
-                <td>{prop.default ?? '—'}</td>
-                <td>{pick(prop.desc)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <ApiTable lang={props.lang} rows={ROUTER_PROPS} defaultTitle={t('默认', 'Default')} />
 
       <h3>AdminRouteMeta</h3>
-      <div class="doc-table-wrap">
-        <table class="doc-table">
-          <thead>
-            <tr>
-              <th>{t('字段', 'Field')}</th>
-              <th>{t('类型', 'Type')}</th>
-              <th>{t('说明', 'Description')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {META_PROPS.map(prop => (
-              <tr>
-                <td><code>{prop.name}</code></td>
-                <td><code class="doc-type">{prop.type}</code></td>
-                <td>{pick(prop.desc)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <ApiTable lang={props.lang} rows={META_PROPS} nameTitle={t('字段', 'Field')} hideDefault />
 
       <h3>AdminLayout</h3>
-      <div class="doc-table-wrap">
-        <table class="doc-table">
-          <thead>
-            <tr>
-              <th>{t('属性', 'Prop')}</th>
-              <th>{t('类型', 'Type')}</th>
-              <th>{t('说明', 'Description')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {LAYOUT_PROPS.map(prop => (
-              <tr>
-                <td><code>{prop.name}</code></td>
-                <td><code class="doc-type">{prop.type}</code></td>
-                <td>{pick(prop.desc)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <ApiTable lang={props.lang} rows={LAYOUT_PROPS} hideDefault />
 
       <h3>CrudTable</h3>
-      <div class="doc-table-wrap">
-        <table class="doc-table">
-          <thead>
-            <tr>
-              <th>{t('属性', 'Prop')}</th>
-              <th>{t('类型', 'Type')}</th>
-              <th>{t('说明', 'Description')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {CRUD_PROPS.map(prop => (
-              <tr>
-                <td><code>{prop.name}</code></td>
-                <td><code class="doc-type">{prop.type}</code></td>
-                <td>{pick(prop.desc)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <ApiTable lang={props.lang} rows={CRUD_PROPS} hideDefault />
 
       <h3>{t('页面级组件', 'Page components')}</h3>
-      <div class="doc-table-wrap">
-        <table class="doc-table">
-          <thead>
-            <tr>
-              <th>{t('组件', 'Component')}</th>
-              <th>{t('主要属性', 'Key props')}</th>
-              <th>{t('说明', 'Description')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {PAGE_PROPS.map(prop => (
-              <tr>
-                <td><code>{prop.name}</code></td>
-                <td><code class="doc-type">{prop.type}</code></td>
-                <td>{pick(prop.desc)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <ApiTable
+        lang={props.lang}
+        rows={PAGE_PROPS}
+        nameTitle={t('组件', 'Component')}
+        typeTitle={t('主要属性', 'Key props')}
+        hideDefault
+      />
 
       <h3>createAuth</h3>
-      <div class="doc-table-wrap">
-        <table class="doc-table">
-          <thead>
-            <tr>
-              <th>{t('字段 / 方法', 'Field / method')}</th>
-              <th>{t('类型', 'Type')}</th>
-              <th>{t('说明', 'Description')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><code>storageKey / storage</code></td>
-              <td><code class="doc-type">string | AuthStorage | false</code></td>
-              <td>{t('持久化配置，传 false 关闭持久化', 'Persistence config; pass false to disable')}</td>
-            </tr>
-            <tr>
-              <td><code>onSignIn / onSignOut</code></td>
-              <td><code class="doc-type">Function</code></td>
-              <td>{t('自定义登录校验与退出回调，可返回 Promise', 'Custom sign-in check and sign-out hook; may return a Promise')}</td>
-            </tr>
-            <tr>
-              <td><code>user / isAuthenticated</code></td>
-              <td><code class="doc-type">Accessor</code></td>
-              <td>{t('当前用户与登录态', 'Current user and auth state')}</td>
-            </tr>
-            <tr>
-              <td><code>signIn / signOut / setUser</code></td>
-              <td><code class="doc-type">Function</code></td>
-              <td>{t('登录、退出与直接写入用户', 'Sign in, sign out and set the user directly')}</td>
-            </tr>
-            <tr>
-              <td><code>hasRole / hasPermission</code></td>
-              <td><code class="doc-type">{'(value?: string | string[]) => boolean'}</code></td>
-              <td>{t('拥有任意一个角色 / 权限即通过', 'Passes when any role or permission matches')}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <ApiTable
+        lang={props.lang}
+        rows={AUTH_PROPS}
+        nameTitle={t('字段 / 方法', 'Field / method')}
+        hideDefault
+      />
 
       <div class="doc-note">
         {t(

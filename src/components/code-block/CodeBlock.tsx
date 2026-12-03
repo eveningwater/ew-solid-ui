@@ -15,6 +15,25 @@ import { cn } from '../../utils/cn'
 
 /** 常用语言只注册一次，避免每个实例重复注册 / Common languages are registered once so instances do not register them again */
 let registered = false
+
+/**
+ * bash 只识别内置命令，pnpm / npm 这类第三方命令会保持纯文本；
+ * 在 bash 语法上补一条「行首命令」规则，让命令行与目录树的首词也能着色。
+ * bash only knows built-ins, so third-party commands like pnpm stay plain;
+ * this adds a line-start command rule so the first word of a command line gets colored.
+ */
+const shell = (instance: typeof hljs) => {
+  const base = bash(instance)
+  return {
+    ...base,
+    name: 'Shell',
+    contains: [
+      { className: 'built_in', begin: /(^|\n|\$ )\s*[A-Za-z0-9_./-]+/ },
+      ...(base.contains ?? []),
+    ],
+  }
+}
+
 const registerLanguages = () => {
   if (registered) return
   registered = true
@@ -23,7 +42,8 @@ const registerLanguages = () => {
   hljs.registerLanguage('css', css)
   hljs.registerLanguage('xml', xml)
   hljs.registerLanguage('json', json)
-  hljs.registerLanguage('bash', bash)
+  hljs.registerLanguage('bash', shell)
+  hljs.registerLanguage('shell', shell)
   hljs.registerLanguage('markdown', markdown)
 }
 
@@ -37,8 +57,8 @@ const ALIAS: Record<string, string> = {
   vue: 'xml',
   svg: 'xml',
   md: 'markdown',
-  sh: 'bash',
-  shell: 'bash',
+  sh: 'shell',
+  shell: 'shell',
 }
 
 const escapeHtml = (text: string) =>

@@ -1,5 +1,6 @@
 import { CodeBlock, toast } from 'ew-solid-ui'
 import { JsonSchemaForm, type JsonSchema } from 'ew-solid-pro'
+import { ApiTable } from '../components/GuideTable'
 import type { Lang } from '../types'
 
 const BASIC_CODE = `import { JsonSchemaForm } from 'ew-solid-pro'
@@ -226,28 +227,7 @@ export function JsonSchemaFormGuide(props: { lang: Lang }) {
       <CodeBlock language="tsx" code={UI_CODE} />
 
       <h2>05 API</h2>
-      <div class="doc-table-wrap">
-        <table class="doc-table">
-          <thead>
-            <tr>
-              <th>{t('属性', 'Prop')}</th>
-              <th>{t('类型', 'Type')}</th>
-              <th>{t('说明', 'Description')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {PROPS.map(prop => (
-              <tr>
-                <td>
-                  <code>{prop.name}</code>
-                </td>
-                <td class="doc-type">{prop.type}</td>
-                <td>{prop.desc[props.lang]}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <ApiTable lang={props.lang} rows={PROPS} hideDefault />
 
       <div class="doc-note">
         {t(

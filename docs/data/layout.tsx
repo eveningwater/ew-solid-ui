@@ -1822,6 +1822,7 @@ const [active, setActive] = createSignal('overview')
       },
       {
         title: { zh: 'Button 形态链接', en: 'Button-based links' },
+        since: '0.0.7',
         desc: {
           zh: 'linkAs="button" 复用 Button 的 link 变体，适合需要与按钮统一交互与主题皮肤的场景；默认仍是原生 a。',
           en: 'linkAs="button" reuses the Button link variant when you want shared button interactions and theming; a plain <a> stays the default.',
@@ -1864,6 +1865,7 @@ const heights = [120, 180, 90, 150, 110, 200, 130, 160, 100]
     demos: [
       {
         title: { zh: '响应式列数与间距', en: 'Responsive columns & gutter' },
+        since: '0.0.7',
         desc: {
           zh: 'columns 与 gutter 都支持断点对象，gutter 还支持 [水平, 垂直] 两值写法。',
           en: 'Both columns and gutter accept breakpoint objects; gutter also accepts [horizontal, vertical].',
@@ -1883,6 +1885,7 @@ const heights = [120, 180, 90, 150, 110, 200, 130, 160, 100]
       },
       {
         title: { zh: '动态更新与固定列', en: 'Dynamic update & fixed columns' },
+        since: '0.0.7',
         desc: {
           zh: 'items 变化会自动重排；把 onLayoutChange 的列号写回 item.column，后续增删即可保持位置。',
           en: 'Items reflow automatically; write the column from onLayoutChange back to item.column to keep positions across later updates.',
@@ -1912,6 +1915,7 @@ const [items, setItems] = createSignal([
       },
       {
         title: { zh: '语义化样式', en: 'Semantic styles' },
+        since: '0.0.7',
         desc: {
           zh: 'classNames / styles 支持 root 与 item 两个语义节点，可传对象或基于 props 的函数。',
           en: 'classNames / styles target the root and item nodes, as an object or a function of props.',

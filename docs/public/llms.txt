@@ -2,7 +2,7 @@
 
 > A complete Solid.js UI library driven by plain CSS design tokens: 85 core components, ProComponents (ProTable / ProForm / ProLayout / JsonSchemaForm), bits effects, ECharts wrappers, 5 accessible themes, zh-CN / en-US copy, a headless hook layer and 123 bundled icons. No CSS-in-JS runtime.
 
-- Version: 0.0.8
+- Version: 0.0.9
 - Framework: Solid.js >= 1.9 (peer dependency)
 - Styling: plain CSS variables (`--ew-*`), no runtime style injection
 - Repository: https://github.com/eveningwater/ew-solid-ui
@@ -74,10 +74,27 @@ Key global tokens: `--ew-accent` / `--ew-accent-strong` / `--ew-accent-soft`, `-
 ## Headless hooks
 
 ```tsx
-import { useStorage, useSelect, useModal, useDatePicker } from 'ew-solid-ui/headless'
+import {
+  useStorage,
+  useSelect,
+  useModal,
+  useDatePicker,
+  createChat,
+  createMemoryStore,
+} from 'ew-solid-ui/headless'
 ```
 
 Pure logic, no styles: state machines and accessibility wiring for select / modal / date picker / storage persistence / chat.
+
+Cross-module in-memory state uses `createMemoryStore`: `state` is a read-only proxy that tracks top-level keys, merging is shallow, `getState()` returns a plain snapshot, and `subscribe(listener, { immediate })` fires on every non-empty update.
+
+```tsx
+const appStore = createMemoryStore({ count: 0, theme: 'light' as 'light' | 'dark' })
+
+appStore.setState(state => ({ count: state.count + 1 })) // writable outside components
+createEffect(() => console.log(appStore.state.count))    // tracks count only
+const off = appStore.subscribe(state => save(state), { immediate: false })
+```
 
 ## Internationalization
 
@@ -115,7 +132,7 @@ All components, grouped by docs section — every entry has a live demo and API 
 
 ## Icons
 
-`<Icon name="check" size="md" color="var(--ew-accent)" spin ariaLabel="Done" />` — 120 line icons plus GitHub / Gitee / GitCode marks and wide illustrations, exposed as `iconPaths`, `brandIconPaths` and `illustrationPaths`. Non 24×24 graphics pass `viewBox` and are sized with CSS.
+`<Icon name="check" size="md" color="var(--ew-accent)" spin ariaLabel="Done" />` — 120 line icons plus GitHub / Gitee / GitCode marks and wide illustrations, exposed as `iconPaths`, `brandIconPaths` and `illustrationPaths`. Multi-color pictures live in `picturePaths` with their own `viewBox` / default size and per-node `fill` / `stroke` / `transform` (e.g. `<Icon name="upload-picture" size={84} />`). Non 24×24 graphics pass `viewBox` and are sized with CSS.
 
 ## Optional
 

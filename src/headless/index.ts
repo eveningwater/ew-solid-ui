@@ -57,6 +57,11 @@ export {
   type UseImageCompressReturn,
 } from './useImageCompress'
 export {
+  createMemoryStore,
+  type MemoryStore,
+  type MemoryStoreOptions,
+} from './createMemoryStore'
+export {
   StoreType,
   ParseStrType,
   getStorageManager,

@@ -2591,6 +2591,7 @@ export const dataEntries: DocEntry[] = [
       },
       {
         title: { zh: '虚拟滚动', en: 'Virtual scrolling' },
+        since: '0.0.6',
         desc: {
           zh: 'virtual 固定滚动容器高度与行高，只渲染窗口内的条目，适合上千条数据；行高需与 itemHeight 一致。与 children / grid / pagination 互斥。',
           en: 'virtual fixes the viewport and row height so only visible items render, which suits thousands of rows; the row height must match itemHeight. It is mutually exclusive with children, grid and pagination.',
@@ -3251,6 +3252,7 @@ function AnimatedTag(props: { name: string; onRemove: () => void }) {
       },
       {
         title: { zh: '多选标签', en: 'Checkable tags' },
+        since: '0.0.7',
         desc: {
           zh: 'checkable 标签是 checkbox 语义，checked 受控传入，onChange 回传最新状态。',
           en: 'Checkable tags expose checkbox semantics; pass checked and react to onChange.',
@@ -3277,6 +3279,7 @@ const toggle = (value: string, next: boolean) =>
       },
       {
         title: { zh: '多彩与变体', en: 'Colorful and variants' },
+        since: '0.0.7',
         desc: {
           zh: 'color 支持 11 个预设色、5 个状态色与任意 CSS 颜色；variant 切换 filled / solid / outlined。',
           en: 'color accepts the 11 presets, 5 status colors or any CSS color; variant switches filled / solid / outlined.',
@@ -3295,6 +3298,7 @@ const presets = ['magenta', 'red', 'volcano', 'orange', 'gold', 'lime', 'green',
       },
       {
         title: { zh: '图标、链接、禁用与关闭', en: 'Icon, link, disabled and close' },
+        since: '0.0.7',
         desc: {
           zh: 'icon 增加前置图标，href 渲染成链接，disabled 只读；closable 支持对象配置与 preventDefault 阻止关闭。',
           en: 'icon prepends an icon, href renders a link, disabled makes it read-only; closable accepts options and onClose can preventDefault.',
@@ -3310,6 +3314,7 @@ const presets = ['magenta', 'red', 'volcano', 'orange', 'gold', 'lime', 'green',
       },
       {
         title: { zh: '可选中标签组', en: 'Checkable tag group' },
+        since: '0.0.7',
         desc: {
           zh: 'Tag.CheckableTagGroup 支持单选 / 多选与 options，value 受控、defaultValue 非受控。',
           en: 'Tag.CheckableTagGroup supports single or multiple selection with options, controlled value and uncontrolled defaultValue.',
@@ -3599,6 +3604,7 @@ const ids = rows.map(row => row.id)
       },
       {
         title: { zh: '排序', en: 'Sorting' },
+        since: '0.0.6',
         desc: {
           zh: '列上配置 sorter：true 按 field 值比较，或传比较函数。点击表头按升序 → 降序 → 取消循环，onSortChange 回传当前状态。',
           en: 'Set sorter on a column: true compares by field, or pass a comparator. Clicking cycles ascending → descending → none, and onSortChange reports the state.',
@@ -3620,6 +3626,7 @@ const columns: TableColumn<Row>[] = [
       },
       {
         title: { zh: '树形表格', en: 'Tree table' },
+        since: '0.0.6',
         desc: {
           zh: 'childrenField 指定子节点字段，表格自动渲染缩进与展开按钮；defaultExpandedKeys 控制初始展开行，排序只影响同层节点。',
           en: 'childrenField points at the children array so the table renders indentation and expanders; defaultExpandedKeys sets the initial expansion and sorting only reorders siblings.',
@@ -3645,6 +3652,7 @@ const columns: TableColumn<Row>[] = [{ key: 'name', title: 'Name', field: 'name'
       },
       {
         title: { zh: '可编辑表格', en: 'Editable rows' },
+        since: '0.0.6',
         desc: {
           zh: 'editable 开启行编辑，列上 renderEditor 拿到草稿行与 setValue / setDraft / save / cancel；保存时 onSave 回传合并后的整行。',
           en: 'editable turns on row editing; renderEditor receives the draft row plus setValue, setDraft, save and cancel, and onSave returns the merged row.',
@@ -3674,6 +3682,7 @@ const columns: TableColumn<Row>[] = [
       },
       {
         title: { zh: '虚拟滚动', en: 'Virtual scrolling' },
+        since: '0.0.6',
         desc: {
           zh: 'virtual 固定滚动区高度与行高，只渲染窗口内的行、表头吸顶；排序与树形展开后的行数同样参与窗口计算。',
           en: 'virtual fixes the viewport height and row height so only visible rows render with a sticky header; sorting and tree expansion also feed the window calculation.',

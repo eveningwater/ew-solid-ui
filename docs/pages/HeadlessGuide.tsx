@@ -1,4 +1,5 @@
-import { CodeBlock } from 'ew-solid-ui'
+import { CodeBlock, type TableColumn } from 'ew-solid-ui'
+import { ApiTable, GuideTable } from '../components/GuideTable'
 import type { Lang } from '../types'
 
 const IMPORT_CODE = `// headless 层的入口，零样式、零 DOM 结构
@@ -10,6 +11,7 @@ import {
   useDatePicker,
   useStorage,
   createChat,
+  createMemoryStore,
   useReadAloud,
   useImageCompress,
 } from 'ew-solid-ui/headless'`
@@ -94,6 +96,84 @@ async function onChange(event: Event) {
   const compressed = await compress(file)
   await upload(new File([compressed.blob], compressed.filename, { type: compressed.mime }))
 }`
+
+const MEMORY_STORE_CODE = `import { createEffect } from 'solid-js'
+import { createMemoryStore } from 'ew-solid-ui/headless'
+
+// 在组件外创建，跨模块共享；状态本身是普通对象
+export const appStore = createMemoryStore({
+  count: 0,
+  theme: 'light' as 'light' | 'dark',
+})
+
+// 组件外读写：浅合并，也支持函数式更新
+appStore.setState({ theme: 'dark' })
+appStore.setState(state => ({ count: state.count + 1 }))
+appStore.getState() // 普通对象快照，可直接 JSON.stringify / 交给 IndexedDB
+
+// 组件内读取自动追踪：只订阅 count，改 theme 不会触发
+createEffect(() => console.log(appStore.state.count))
+
+// 订阅变化；默认立即回调一次，可关掉并拿返回函数取消
+const off = appStore.subscribe(state => save(state), { immediate: false })
+off()`
+
+const MEMORY_STORE_SERVICE_CODE = `// services/player.ts —— 在组件外创建，任何模块都能直接 import
+import { createMemoryStore } from 'ew-solid-ui/headless'
+
+export const playerStore = createMemoryStore({
+  playing: false,
+  volume: 0.8,
+  track: { id: '', title: '' },
+})
+
+export function play(track: { id: string; title: string }) {
+  playerStore.setState({ playing: true, track }) // 浅合并，只更新这两个字段
+}
+
+export function setVolume(volume: number) {
+  playerStore.setState({ volume })
+}
+
+export function reset() {
+  // 整体替换：旧对象里不存在的 key 会被真正删除
+  playerStore.replaceState({ playing: false, volume: 0.8, track: { id: '', title: '' } })
+}`
+
+const MEMORY_STORE_VIEW_CODE = `import { playerStore, setVolume } from './services/player'
+
+function VolumeSlider() {
+  // 只读 volume：改 playing / track 不会让这里重新执行
+  return (
+    <input
+      type="range"
+      value={playerStore.state.volume}
+      onInput={event => setVolume(Number(event.currentTarget.value))}
+    />
+  )
+}
+
+function NowPlaying() {
+  // 只读 track.title：改音量不会让这里重新执行
+  return <span>{playerStore.state.track.title}</span>
+}`
+
+const MEMORY_STORE_PERSIST_CODE = `import { playerStore } from './services/player'
+
+// 任何非空更新都会回调；immediate 默认 true，这里只要后续变化
+const off = playerStore.subscribe(state => {
+  localStorage.setItem('player', JSON.stringify(state))
+}, { immediate: false })
+
+// getState() 是普通对象快照，可直接落库；启动时用 replaceState 整体恢复
+await db.put('player', playerStore.getState())
+const saved = await db.get('player')
+if (saved) playerStore.replaceState(saved)
+
+off() // 组件内订阅也可以交给 onCleanup(off)
+
+// state 是只读代理，直接赋值会告警并在严格模式下抛错
+// playerStore.state.volume = 1  ❌ 请用 setVolume / setState`
 
 type Desc = { zh: string; en: string }
 
@@ -202,9 +282,53 @@ const STORAGE_RETURN: Array<{ name: string; type: string; desc: Desc }> = [
   },
 ]
 
-const HOOKS: Array<{ name: string; use: Desc; api: string }> = [
+const MEMORY_STORE_RETURN: Array<{ name: string; type: string; desc: Desc }> = [
+  {
+    name: 'state',
+    type: 'T',
+    desc: {
+      zh: '只读代理，读取顶层属性即建立依赖；直接赋值会被拦下，请用 setState / replaceState',
+      en: 'Read-only proxy: reading a top-level key tracks it. Direct assignment is blocked; use setState / replaceState',
+    },
+  },
+  {
+    name: 'getState',
+    type: '() => T',
+    desc: {
+      zh: '组件外读取当前状态的普通对象快照，可直接序列化或交给 IndexedDB',
+      en: 'Plain-object snapshot for reads outside reactive scopes; safe to serialize or hand to IndexedDB',
+    },
+  },
+  {
+    name: 'setState',
+    type: 'Partial<T> | ((state: T) => Partial<T> | null | undefined) => void',
+    desc: {
+      zh: '只做第一层合并；函数式更新返回 null / undefined / 空对象时不通知订阅者',
+      en: 'Shallow merge only; an updater returning null / undefined / an empty object does not notify subscribers',
+    },
+  },
+  {
+    name: 'replaceState',
+    type: '(next: T) => void',
+    desc: {
+      zh: '整体替换状态，旧对象里不存在的 key 会被真正删除',
+      en: 'Replace the whole state, genuinely dropping keys absent from next',
+    },
+  },
+  {
+    name: 'subscribe',
+    type: '(listener: (state: T) => void, options?: { immediate?: boolean }) => () => void',
+    desc: {
+      zh: '任何非空更新都会回调；immediate 默认 true；返回可重复调用的取消函数，owner 销毁时自动清理',
+      en: 'Runs on every non-empty update; immediate defaults to true. Returns an idempotent unsubscriber that also cleans up with its owner',
+    },
+  },
+]
+
+const HOOKS: Array<{ name: string; use: Desc; api: string; since: string }> = [
   {
     name: 'useCopy',
+    since: '0.0.3',
     use: {
       zh: '复制到剪贴板并维护「已复制」状态，内置非安全上下文的回退方案',
       en: 'Copy to clipboard with a copied flag and a fallback for insecure contexts',
@@ -213,6 +337,7 @@ const HOOKS: Array<{ name: string; use: Desc; api: string }> = [
   },
   {
     name: 'useDismiss',
+    since: '0.0.1',
     use: {
       zh: '浮层关闭行为：点击外部、按 Esc 时回调，返回 setRootRef 注册根元素',
       en: 'Popup dismissal: outside click and Esc, with setRootRef to register the root',
@@ -221,6 +346,7 @@ const HOOKS: Array<{ name: string; use: Desc; api: string }> = [
   },
   {
     name: 'useModal',
+    since: '0.0.1',
     use: {
       zh: '弹窗行为：Esc / 点遮罩关闭、锁滚动、打开聚焦与关闭后还原焦点',
       en: 'Dialog behavior: Esc / mask close, scroll lock, focus in and restore on close',
@@ -229,6 +355,7 @@ const HOOKS: Array<{ name: string; use: Desc; api: string }> = [
   },
   {
     name: 'useSelect',
+    since: '0.0.1',
     use: {
       zh: '下拉选择：开关、单选、键盘导航与 a11y 属性',
       en: 'Select behavior: open state, single choice, keyboard navigation and a11y props',
@@ -237,6 +364,7 @@ const HOOKS: Array<{ name: string; use: Desc; api: string }> = [
   },
   {
     name: 'useDatePicker',
+    since: '0.0.1',
     use: {
       zh: '日期选择：日历网格、视图切换、选中与清空',
       en: 'Date picker: calendar grid, view switching, picking and clearing',
@@ -245,6 +373,7 @@ const HOOKS: Array<{ name: string; use: Desc; api: string }> = [
   },
   {
     name: 'createChat',
+    since: '0.0.1',
     use: {
       zh: '对话状态机：发送、流式追加、中止与重发，不依赖任何 UI',
       en: 'Chat state machine: send, stream append, abort and reload without any UI',
@@ -252,7 +381,17 @@ const HOOKS: Array<{ name: string; use: Desc; api: string }> = [
     api: 'messages、sending、send、abort、reload',
   },
   {
+    name: 'createVirtualizer',
+    since: '0.0.6',
+    use: {
+      zh: '固定行高虚拟滚动内核，itemHeight 传函数时支持变高；List 与 DataTable 共用',
+      en: 'Virtual scrolling core for List and DataTable; pass a function to itemHeight for variable rows',
+    },
+    api: 'range、offset、totalSize、scrollToIndex',
+  },
+  {
     name: 'useReadAloud',
+    since: '0.0.8',
     use: {
       zh: '语音朗读：默认 Web Speech，传入 adapter 播放后端 TTS；含暂停、继续、停止与进度',
       en: 'Read aloud: Web Speech by default, backend TTS via an adapter, with pause, resume, stop and progress',
@@ -261,6 +400,7 @@ const HOOKS: Array<{ name: string; use: Desc; api: string }> = [
   },
   {
     name: 'useImageCompress',
+    since: '0.0.8',
     use: {
       zh: '上传前压缩图片：长边限制、WebP 编码、体积回落，并维护 loading / error / result',
       en: 'Pre-upload compression: long-edge limit, WebP encoding, size back-off, with loading / error / result',
@@ -269,9 +409,29 @@ const HOOKS: Array<{ name: string; use: Desc; api: string }> = [
   },
 ]
 
+type HookRow = (typeof HOOKS)[number]
+
 export function HeadlessGuide(props: { lang: Lang }) {
   const t = (zh: string, en: string) => (props.lang === 'zh' ? zh : en)
-  const pick = (desc: Desc) => desc[props.lang]
+
+  const hookColumns = (): TableColumn<HookRow>[] => [
+    { key: 'name', title: 'Hook', render: row => <code>{row.name}</code> },
+    {
+      key: 'use',
+      title: t('用途', 'Purpose'),
+      render: row => row.use[props.lang],
+    },
+    {
+      key: 'api',
+      title: t('主要返回', 'Main return'),
+      render: row => <code>{row.api}</code>,
+    },
+    {
+      key: 'since',
+      title: t('新增版本', 'Since'),
+      render: row => <code>{row.since}</code>,
+    },
+  ]
 
   return (
     <div class="doc-page">
@@ -293,7 +453,10 @@ export function HeadlessGuide(props: { lang: Lang }) {
       <h2>01 {t('引入', 'Import')}</h2>
       <CodeBlock language="ts" code={IMPORT_CODE} />
 
-      <h2>02 useCopy</h2>
+      <h2>
+        02 useCopy
+        <span class="doc-badge">{t('0.0.3 新增', 'New in 0.0.3')}</span>
+      </h2>
       <p class="doc-lead">
         {t(
           '复制按钮的通用逻辑：调用 copy 后进入 copied 状态，到时间自动复位；剪贴板权限被拒时会回退到临时 textarea，因此非 HTTPS 环境同样可用。',
@@ -302,59 +465,14 @@ export function HeadlessGuide(props: { lang: Lang }) {
       </p>
       <CodeBlock language="tsx" code={COPY_CODE} />
 
-      <div class="doc-table-wrap">
-        <table class="doc-table">
-          <thead>
-            <tr>
-              <th>{t('参数', 'Option')}</th>
-              <th>{t('类型', 'Type')}</th>
-              <th>{t('默认值', 'Default')}</th>
-              <th>{t('说明', 'Description')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {COPY_OPTIONS.map(item => (
-              <tr>
-                <td>
-                  <code>{item.name}</code>
-                </td>
-                <td>
-                  <code>{item.type}</code>
-                </td>
-                <td>{item.default ?? '-'}</td>
-                <td>{pick(item.desc)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <ApiTable lang={props.lang} rows={COPY_OPTIONS} nameTitle={t('参数', 'Option')} />
 
-      <div class="doc-table-wrap">
-        <table class="doc-table">
-          <thead>
-            <tr>
-              <th>{t('返回值', 'Return')}</th>
-              <th>{t('类型', 'Type')}</th>
-              <th>{t('说明', 'Description')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {COPY_RETURN.map(item => (
-              <tr>
-                <td>
-                  <code>{item.name}</code>
-                </td>
-                <td>
-                  <code>{item.type}</code>
-                </td>
-                <td>{pick(item.desc)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <ApiTable lang={props.lang} rows={COPY_RETURN} nameTitle={t('返回值', 'Return')} hideDefault />
 
-      <h2>03 useStorage</h2>
+      <h2>
+        03 useStorage
+        <span class="doc-badge">{t('0.0.7 新增', 'New in 0.0.7')}</span>
+      </h2>
       <p class="doc-lead">
         {t(
           '把 localStorage / sessionStorage 变成 Solid 信号：同 key 的实例共享一份管理器，setValue 后相互同步，其他标签页写入也会自动同步；SSR 或隐私模式下自动降级到内存。',
@@ -363,57 +481,9 @@ export function HeadlessGuide(props: { lang: Lang }) {
       </p>
       <CodeBlock language="tsx" code={STORAGE_CODE} />
 
-      <div class="doc-table-wrap">
-        <table class="doc-table">
-          <thead>
-            <tr>
-              <th>{t('参数', 'Option')}</th>
-              <th>{t('类型', 'Type')}</th>
-              <th>{t('默认值', 'Default')}</th>
-              <th>{t('说明', 'Description')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {STORAGE_OPTIONS.map(item => (
-              <tr>
-                <td>
-                  <code>{item.name}</code>
-                </td>
-                <td>
-                  <code>{item.type}</code>
-                </td>
-                <td>{item.default ?? '-'}</td>
-                <td>{pick(item.desc)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <ApiTable lang={props.lang} rows={STORAGE_OPTIONS} nameTitle={t('参数', 'Option')} />
 
-      <div class="doc-table-wrap">
-        <table class="doc-table">
-          <thead>
-            <tr>
-              <th>{t('返回值', 'Return')}</th>
-              <th>{t('类型', 'Type')}</th>
-              <th>{t('说明', 'Description')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {STORAGE_RETURN.map(item => (
-              <tr>
-                <td>
-                  <code>{item.name}</code>
-                </td>
-                <td>
-                  <code>{item.type}</code>
-                </td>
-                <td>{pick(item.desc)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <ApiTable lang={props.lang} rows={STORAGE_RETURN} nameTitle={t('返回值', 'Return')} hideDefault />
 
       <div class="doc-note">
         {t(
@@ -432,37 +502,45 @@ export function HeadlessGuide(props: { lang: Lang }) {
         </a>
       </p>
 
-      <h2>04 {t('其他 hooks', 'Other hooks')}</h2>
+      <h2>
+        04 createMemoryStore
+        <span class="doc-badge">{t('0.0.9 新增', 'New in 0.0.9')}</span>
+      </h2>
+      <p class="doc-lead">
+        {t(
+          '跨模块共享的内存状态：状态本身是普通对象，可以交给 IndexedDB、JSON.stringify 或结构化克隆；组件里读 store.state.count 只订阅 count，改其他字段不会触发。只做第一层合并，嵌套对象需要整体替换；与 useStorage 的区别是不落盘。',
+          'In-memory state shared across modules: the value stays a plain object, safe for IndexedDB, JSON.stringify and structured clone. Reading store.state.count tracks only count, so other fields do not re-run it. Merging is shallow — replace nested objects as a whole. Unlike useStorage, nothing is persisted.',
+        )}
+      </p>
+      <CodeBlock language="tsx" code={MEMORY_STORE_CODE} />
+
+      <p class="doc-note">
+        {t(
+          '在 service 里定义，组件各自只读需要的字段 —— 只订阅读取到的顶层 key：',
+          'Define it in a service, then let each component read only what it needs — only the top-level keys it reads are tracked:',
+        )}
+      </p>
+      <CodeBlock language="ts" code={MEMORY_STORE_SERVICE_CODE} />
+      <CodeBlock language="tsx" code={MEMORY_STORE_VIEW_CODE} />
+
+      <p class="doc-note">
+        {t(
+          '快照与订阅：getState() 可直接序列化落库，replaceState 用于整体恢复；subscribe 对任何非空更新回调，需要字段级响应时直接在组件里读 state.xxx。',
+          'Snapshots and subscriptions: getState() serializes straight into storage and replaceState restores a whole snapshot. subscribe fires on any non-empty update; for field-level reactions read state.xxx in the component.',
+        )}
+      </p>
+      <CodeBlock language="ts" code={MEMORY_STORE_PERSIST_CODE} />
+
+      <ApiTable lang={props.lang} rows={MEMORY_STORE_RETURN} nameTitle={t('返回值', 'Return')} hideDefault />
+
+      <h2>05 {t('其他 hooks', 'Other hooks')}</h2>
       <p class="doc-lead">
         {t(
           '它们支撑着库内 Select、Modal、DatePicker、BubbleList 等组件的交互，也可以单独拿出来拼自己的 UI。',
           'They power the interactions of Select, Modal, DatePicker and BubbleList inside the library, and can be used on their own to build custom UI.',
         )}
       </p>
-      <div class="doc-table-wrap">
-        <table class="doc-table">
-          <thead>
-            <tr>
-              <th>{t('Hook', 'Hook')}</th>
-              <th>{t('用途', 'Purpose')}</th>
-              <th>{t('主要返回', 'Main return')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {HOOKS.map(item => (
-              <tr>
-                <td>
-                  <code>{item.name}</code>
-                </td>
-                <td>{pick(item.use)}</td>
-                <td>
-                  <code>{item.api}</code>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <GuideTable columns={hookColumns()} rows={HOOKS} rowKey={row => row.name} />
       <CodeBlock language="tsx" code={DISMISS_CODE} />
 
       <p class="doc-lead">
@@ -474,7 +552,7 @@ export function HeadlessGuide(props: { lang: Lang }) {
       <CodeBlock language="tsx" code={READ_ALOUD_CODE} />
       <CodeBlock language="tsx" code={IMAGE_COMPRESS_CODE} />
 
-      <h2>05 {t('什么时候用', 'When to use')}</h2>
+      <h2>06 {t('什么时候用', 'When to use')}</h2>
       <p class="doc-lead">
         {t(
           '需要改结构、改样式，或者要接自己的设计系统时用 headless；只是常规用法时直接用组件，能少写键盘导航、焦点管理和 a11y 属性。',

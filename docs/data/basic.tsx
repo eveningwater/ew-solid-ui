@@ -18,10 +18,12 @@ import {
   brandIconPaths,
   iconPaths,
   illustrationPaths,
+  picturePaths,
   type BadgeTone,
   type ChipOption,
   type IconName,
   type IllustrationName,
+  type PictureName,
 } from 'ew-solid-ui'
 import type { DocEntry } from '../types'
 import { useDocT } from '../demo-i18n'
@@ -196,8 +198,8 @@ function IconDemo() {
     <div class="doc-col">
       <div class="doc-note">
         {t(
-          'Badge 0.0.5 marks icons added in that release; illustrations (0.0.7) are listed in the Illustration icons example below.',
-          '带 0.0.5 角标的是 0.0.5 新增图标；插画（0.0.7 新增）见下方「插画图标」示例。',
+          'Badge 0.0.5 marks icons added in that release; illustrations (0.0.7) and multi-color pictures (0.0.9) are listed in the demos below.',
+          '带 0.0.5 角标的是 0.0.5 新增图标；插画（0.0.7）与多色插画（0.0.9）见下方示例。',
         )}
       </div>
       <div class="doc-icon-grid">
@@ -306,6 +308,34 @@ function IconIllustrationDemo() {
         {t(
           'Illustrations added in 0.0.7 are wide multi-shape graphics with their own viewBox; they live in illustrationPaths and are not part of the 24×24 icon set.',
           '0.0.7 新增的插画是宽幅多图形，使用独立 viewBox，存放在 illustrationPaths 中，不计入 24×24 图标名。',
+        )}
+      </div>
+    </div>
+  )
+}
+
+function IconPictureDemo() {
+  const t = useDocT()
+  return (
+    <div class="doc-col">
+      <div class="doc-row" style={{ gap: '28px', 'align-items': 'flex-end' }}>
+        <For each={Object.keys(picturePaths) as PictureName[]}>
+          {name => (
+            <div class="doc-col" style={{ gap: '6px', 'align-items': 'center' }}>
+              <Icon name={name} ariaLabel={t('Drop to upload', '拖拽上传')} />
+              <code class="doc-note">{name}</code>
+            </div>
+          )}
+        </For>
+        <div class="doc-col" style={{ gap: '6px', 'align-items': 'center' }}>
+          <Icon name="upload-picture" size={120} ariaLabel={t('Drop to upload', '拖拽上传')} />
+          <code class="doc-note">size=120</code>
+        </div>
+      </div>
+      <div class="doc-note">
+        {t(
+          'Pictures added in 0.0.9 carry their own fill / stroke / transform per node and their own viewBox plus default size; the root never tints them, so the palette stays identical across themes.',
+          '0.0.9 新增的多色插画由每个节点自带 fill / stroke / transform，并有独立的 viewBox 与默认尺寸；根节点不参与着色，各主题下配色保持一致。',
         )}
       </div>
     </div>
@@ -1122,11 +1152,25 @@ const MARKDOWN_SAMPLE = `# Markdown 渲染
 | 图片 | 换成 EWImage 即可大图预览 |
 | 代码块 | 换成 CodeBlock 即可高亮 |
 
+质能方程 $E=mc^2$，引用标记 [1]。
+
+$$
+a^2 + b^2 = c^2
+$$
+
 \`\`\`ts
 const total = 1 + 1
 \`\`\`
 
 ![示例图](${MARKDOWN_IMAGE})`
+
+const MARKDOWN_MATH_SAMPLE = `行内公式 $E=mc^2$，也可以写分数 $\\frac{a}{b}$。
+
+$$
+\\int_0^1 x^2 \\, dx = \\frac{1}{3}
+$$
+
+两处引用：质能方程 [1]，勾股定理 [2]。`
 
 export const basicEntries: DocEntry[] = [
   {
@@ -1261,6 +1305,7 @@ const types = ['default', 'secondary', 'success', 'warning', 'danger'] as const
       },
       {
         title: { zh: '极简变体（plain）', en: 'Plain variant' },
+        since: '0.0.7',
         desc: {
           zh: 'plain 直出原生 button，不含 vendor 实例、宿主与内容包裹层，外观完全由自定义类接管；日历格、标签、触发器这类高频或高度定制的按钮用它。',
           en: 'plain renders a bare native button — no vendor instance, host or content wrapper — leaving the look to your own classes. Use it for grid cells, tags and triggers.',
@@ -1315,8 +1360,8 @@ const types = ['default', 'secondary', 'success', 'warning', 'danger'] as const
     group: 'basic',
     name: { zh: 'Icon 图标', en: 'Icon' },
     desc: {
-      zh: '内置 24×24 描边图标与 GitHub / Gitee / GitCode 品牌图标，颜色跟随 currentColor，零运行时依赖；带 0.0.5 角标的是 0.0.5 新增，插画图标为 0.0.7 新增，可按名字从 iconPaths / brandIconPaths / illustrationPaths 取路径自定义。',
-      en: 'Bundled 24×24 stroke icons plus GitHub / Gitee / GitCode brand marks. Color follows currentColor with zero runtime deps; icons tagged 0.0.5 are new in that release, illustration icons are new in 0.0.7. iconPaths, brandIconPaths and illustrationPaths expose raw paths for custom use.',
+      zh: '内置 24×24 描边图标与 GitHub / Gitee / GitCode 品牌图标，颜色跟随 currentColor，零运行时依赖；带 0.0.5 角标的是 0.0.5 新增，插画图标为 0.0.7 新增，多色插画为 0.0.9 新增，可按名字从 iconPaths / brandIconPaths / illustrationPaths / picturePaths 取路径自定义。',
+      en: 'Bundled 24×24 stroke icons plus GitHub / Gitee / GitCode brand marks. Color follows currentColor with zero runtime deps; icons tagged 0.0.5 are new in that release, illustration icons in 0.0.7 and multi-color pictures in 0.0.9. iconPaths, brandIconPaths, illustrationPaths and picturePaths expose raw paths for custom use.',
     },
     demo: () => <IconDemo />,
     code: `import { Icon, iconPaths, brandIconPaths } from 'ew-solid-ui'
@@ -1370,7 +1415,8 @@ const sizes = ['xs', 'sm', 'md', 'lg'] as const
 <Icon name="close" size="sm" />`,
       },
       {
-        title: { zh: '插画图标（0.0.7 新增）', en: 'Illustration icons (new in 0.0.7)' },
+        title: { zh: '插画图标', en: 'Illustration icons' },
+        since: '0.0.7',
         desc: {
           zh: '插画是宽幅多图形，用 viewBox 指定原视口，尺寸交给 style / class；它们放在 illustrationPaths 里，不占用 24×24 图标名。',
           en: 'Illustrations are wide multi-shape graphics: pass viewBox for their native viewport and size them with style / class. They live in illustrationPaths, separate from the 24×24 icon names.',
@@ -1387,18 +1433,35 @@ const sizes = ['xs', 'sm', 'md', 'lg'] as const
 // Illustration names are the keys of illustrationPaths
 Object.keys(illustrationPaths)`,
       },
+      {
+        title: { zh: '多色插画', en: 'Multi-color pictures' },
+        since: '0.0.9',
+        desc: {
+          zh: '多色插画由每个节点自带 fill / stroke / transform，并注册独立 viewBox 与默认尺寸；根节点不参与着色，各主题下配色不变。自定义 picturePaths 时节点不要同时写 className 与 fill / stroke，CSS 类会覆盖呈现属性。',
+          en: 'Each node in a multi-color picture carries its own fill / stroke / transform, and the entry registers its own viewBox plus default size. The root never tints them, so the palette is theme-independent. When authoring picturePaths, avoid combining className with fill / stroke: CSS classes override presentation attributes.',
+        },
+        demo: () => <IconPictureDemo />,
+        code: `import { Icon, picturePaths } from 'ew-solid-ui'
+
+// Default: 84px tall, width derived from the 115:84 viewBox
+<Icon name="upload-picture" ariaLabel="Drop to upload" />
+<Icon name="upload-picture" size={120} ariaLabel="Drop to upload" />
+
+// Picture names are the keys of picturePaths
+Object.keys(picturePaths)`,
+      },
     ],
     props: [
       {
         name: 'name',
         type: 'IconName',
-        desc: { zh: '图标名，见 iconPaths、brandIconPaths 与 illustrationPaths 的键', en: 'Icon name, keys of iconPaths / brandIconPaths / illustrationPaths' },
+        desc: { zh: '图标名，见 iconPaths、brandIconPaths、illustrationPaths 与 picturePaths 的键', en: 'Icon name, keys of iconPaths / brandIconPaths / illustrationPaths / picturePaths' },
       },
       {
         name: 'size',
         type: "'xs' | 'sm' | 'md' | 'lg' | number",
         default: "'md'",
-        desc: { zh: '预设尺寸或像素值', en: 'Preset size or pixel value' },
+        desc: { zh: '预设尺寸或像素值；多色插画缺省取注册表的 defaultSize', en: 'Preset size or pixel value; pictures fall back to their registered defaultSize' },
       },
       {
         name: 'color',
@@ -1422,8 +1485,8 @@ Object.keys(illustrationPaths)`,
         type: 'string',
         default: "'0 0 24 24'",
         desc: {
-          zh: '0.0.7 新增：覆盖默认视口，用于插画这类非 24×24 图形；尺寸由 style / class 控制',
-          en: 'New in 0.0.7. Overrides the default viewBox for non 24×24 graphics such as illustrations; size them with style / class',
+          zh: '0.0.7 新增：覆盖默认视口，用于插画这类非 24×24 图形；多色插画不传时取注册表 viewBox，尺寸由 size / style 控制',
+          en: 'New in 0.0.7. Overrides the default viewBox for non 24×24 graphics; pictures fall back to their registered viewBox and are sized by size / style',
         },
       },
       {
@@ -1623,6 +1686,7 @@ const fits = ['cover', 'contain', 'fill', 'none', 'scale-down'] as const
       },
       {
         title: { zh: '占位、兜底与预览开关', en: 'Placeholder, fallback and preview' },
+        since: '0.0.7',
         desc: {
           zh: '无 src 渲染占位，加载失败走 fallback，preview={false} 关闭点击预览，previewImgs 打开画廊。',
           en: 'No src renders a placeholder, failed loads use fallback, preview={false} disables the viewer and previewImgs opens a gallery.',
@@ -1835,6 +1899,7 @@ const [open, setOpen] = createSignal(false)
       },
       {
         title: { zh: '透传底层选项', en: 'Forward vendor options' },
+        since: '0.0.7',
         desc: {
           zh: 'options 会原样透传给 @ew-color-picker/tooltip，popperStyle / appendTo / triggerKeys / arrowOffset / autoClose / fallbackPlacements 等都能直接用；target、prefix 与 content 由组件接管。',
           en: 'options is forwarded as-is to @ew-color-picker/tooltip, so popperStyle, appendTo, triggerKeys, arrowOffset, autoClose, fallbackPlacements and more just work; target, prefix and content stay owned by this component.',
@@ -1948,6 +2013,7 @@ const [open, setOpen] = createSignal(false)
       },
       {
         title: { zh: '批量展开与收起', en: 'Expand and collapse in batches' },
+        since: '0.0.7',
         desc: {
           zh: '每个代码块用自己的 index 维护展开状态，点它自己的「展开代码」只影响自己；上方按钮一次性写入所有 index，才会全部展开或收起。展开时会先量出真实高度再过渡 max-height，所以是平滑滑动。',
           en: 'Every block keys its state by index, so its own toggle only affects itself; the button above writes all indexes at once to expand or collapse everything. The real content height is measured before transitioning max-height, so the fold glides.',
@@ -2098,6 +2164,9 @@ const [visible, setVisible] = createSignal(true)
           code: ({ code, lang }) => (
             <CodeBlock code={code} language={lang ?? 'ts'} copyable={false} />
           ),
+          mathInline: ({ value }) => <code class="ew-markdown__code">{value}</code>,
+          mathBlock: ({ value }) => <pre class="ew-markdown__pre">{value}</pre>,
+          citation: ({ index }) => <sup>[{index}]</sup>,
         }}
       />
     ),
@@ -2110,8 +2179,42 @@ const [visible, setVisible] = createSignal(true)
     image: ({ src, alt }) => <EWImage src={src} alt={alt} preview />,
     // 代码块改用 CodeBlock：语法高亮
     code: ({ code, lang }) => <CodeBlock code={code} language={lang ?? 'ts'} />,
+    // 数学与引用：交给 KaTeX / 业务组件渲染
+    mathInline: ({ value }) => <TeX value={value} />,
+    mathBlock: ({ value }) => <TeX value={value} block />,
+    citation: ({ index }) => <sup>[{index}]</sup>,
   }}
 />`,
+    demos: [
+      {
+        title: { zh: '数学公式与引用', en: 'Math and citations' },
+        since: '0.0.9',
+        desc: {
+          zh: 'mathInline / mathBlock 收到公式源码后交给 KaTeX 等渲染器；citation 收到引用序号，可渲染成上标或跳转链接。',
+          en: 'mathInline and mathBlock receive raw formulas for KaTeX or any renderer; citation receives the reference index for a superscript or link.',
+        },
+        demo: () => (
+          <Markdown
+            content={MARKDOWN_MATH_SAMPLE}
+            components={{
+              mathInline: ({ value }) => <code class="ew-markdown__code">{value}</code>,
+              mathBlock: ({ value }) => <pre class="ew-markdown__pre">{value}</pre>,
+              citation: ({ index }) => <sup>[{index}]</sup>,
+            }}
+          />
+        ),
+        code: `const components = {
+  // 行内公式
+  mathInline: ({ value }) => <code>{value}</code>,
+  // 块级公式：交给 KaTeX / MathJax
+  mathBlock: ({ value }) => <TeX block>{value}</TeX>,
+  // 引用序号
+  citation: ({ index }) => <sup>[{index}]</sup>,
+}
+
+<Markdown content={markdown} components={components} />`,
+      },
+    ],
     props: [
       {
         name: 'content',
@@ -2122,8 +2225,8 @@ const [visible, setVisible] = createSignal(true)
         name: 'components',
         type: 'MarkdownComponents',
         desc: {
-          zh: '替换节点渲染：heading / paragraph / list / listItem / code / inlineCode / blockquote / hr / table / link / image / strong / em / del',
-          en: 'Override node renderers: heading / paragraph / list / listItem / code / inlineCode / blockquote / hr / table / link / image / strong / em / del',
+          zh: '替换节点渲染：heading / paragraph / list / listItem / code / inlineCode / blockquote / hr / table / link / image / strong / em / del / mathInline / mathBlock / citation',
+          en: 'Override node renderers: heading / paragraph / list / listItem / code / inlineCode / blockquote / hr / table / link / image / strong / em / del / mathInline / mathBlock / citation',
         },
       },
       {
@@ -2138,7 +2241,14 @@ const [visible, setVisible] = createSignal(true)
         default: 'false',
         desc: { zh: '单个换行也渲染成 <br>', en: 'Render single newlines as <br>' },
       },
-      { name: 'class', type: 'string', desc: { zh: '附加类名', en: 'Extra class name' } },
+      {
+        name: 'class / ...rest',
+        type: 'string / HTMLAttributes',
+        desc: {
+          zh: 'class 与其余属性（id、style、data-*、事件等）都会透传到根节点',
+          en: 'class plus all remaining attributes (id, style, data-*, events) are forwarded to the root element',
+        },
+      },
     ],
   },
 

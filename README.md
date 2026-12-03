@@ -74,7 +74,7 @@ pnpm add ew-solid-ui solid-js
 | `ew-solid-bits` | Text effects, Lottie playback, border beam and four animated backgrounds | `solid-js` (`lottie-web` optional) |
 | `ew-solid-charts` | ECharts wrappers: line / area / bar / pie / donut / scatter | `solid-js` (`echarts` optional) |
 | `ew-solid-ui-admin` | Admin layout, auth helpers, CRUD pages and router adapter | `ew-solid-ui`, `ew-solid-pro`, `ew-solid-bits`, `ew-solid-charts`, `solid-js` (`@solidjs/router` optional) |
-| `create-ew-solid-ui` | One-command scaffold: `pnpm create ew-solid-ui` for the admin template, add `--template chat` for the AI chat template | — |
+| `create-ew-solid-ui` | One-command scaffold: `pnpm create ew-solid-ui` for the admin template, `--template chat` for the AI chat template, `--template mini` for a Hello World starter | — |
 
 `echarts`, `lottie-web` and `@solidjs/router` are optional peers: without them the rest of the library still works, and only the corresponding feature is unavailable.
 
@@ -276,7 +276,7 @@ You can also import from `ew-solid-ui/locale` directly: `LocaleProvider`, `useLo
 | `Checkbox` | Wraps `@ew-color-picker/checkbox`: tri-state (`indeterminate`), JSX label, form attributes |
 | `ChipGroup` | Controlled chip / tab group with counts and `allowEmpty` |
 | `StatusBadge` | Semantic badge (`default` / `muted` / `primary` / `success` / `warning` / `danger`) |
-| `Icon` | 120 bundled 24×24 line icons plus 3 brand marks, `currentColor`, zero dependencies |
+| `Icon` | 120 bundled 24×24 line icons plus 3 brand marks and 1 multi-color picture, `currentColor`, zero dependencies |
 | `CodeBlock` | highlight.js-based code block (tsx/css/html/json/bash/md), copy button, token-themed |
 | `Markdown` | marked-based renderer where every node renderer can be replaced (images → `EWImage` preview, code → `CodeBlock` highlighting) |
 | `Select` | Wraps `@ew-color-picker/select`: ARIA listbox, keyboard navigation, teleported dropdown |
@@ -309,16 +309,22 @@ import { Icon, iconPaths, brandIconPaths } from 'ew-solid-ui'
 <Icon name="success" ariaLabel="Done" />
 <Icon name="github" size="lg" color="#181717" />
 
+// Multi-color picture: own viewBox, default size and per-node colors
+<Icon name="upload-picture" ariaLabel="Drop to upload" />
+
 // Raw paths, for custom rendering
 const paths = iconPaths['chevron-down']
 ```
 
 All icons are 24×24 line icons stroked at 1.75 with `currentColor`; brand marks are filled single-path logos.
+Multi-color pictures (0.0.9) live in `picturePaths`: every node carries its own `fill` / `stroke` / `transform`
+and each entry registers a `viewBox` plus a default size, so the root never tints them.
 The full gallery lives in the docs site (`#/en/basic` → Icons), and the keys are always the source of truth:
 
 ```ts
 Object.keys(iconPaths)      // 120 line icons
 Object.keys(brandIconPaths) // github, gitee, gitcode
+Object.keys(picturePaths)   // upload-picture
 ```
 
 | Group | Names |
@@ -333,6 +339,7 @@ Object.keys(brandIconPaths) // github, gitee, gitcode
 | Media & files | `play`*, `pause`*, `image`, `empty`, `file`, `folder`, `inbox`*, `archive`*, `clipboard`*, `qr-code`*, `cloud`, `history`* |
 | Theme & color | `sun`, `moon`, `palette`, `droplet`, `contrast`, `eyedropper`, `swap` |
 | Brand (filled) | `github`*, `gitee`*, `gitcode`* |
+| Pictures (multi-color) | `upload-picture` |
 
 `*` marks the icons added in **0.0.5** (43 in total: 40 line icons + 3 brand marks); everything else shipped in 0.0.4 and earlier.
 
@@ -422,6 +429,23 @@ setValue(prev => (prev === 'light' ? 'dark' : 'light'))
 Same-key instances share one manager, so values sync across components and browser tabs; SSR and private mode
 fall back to memory automatically.
 
+State shared across modules doesn't have to be persisted — `createMemoryStore` keeps it in memory:
+
+```tsx
+import { createEffect } from 'solid-js'
+import { createMemoryStore } from 'ew-solid-ui/headless'
+
+export const appStore = createMemoryStore({ count: 0, theme: 'light' as 'light' | 'dark' })
+
+appStore.setState({ theme: 'dark' })               // writable outside components
+appStore.setState(state => ({ count: state.count + 1 }))
+appStore.getState()                                // plain snapshot for IndexedDB / JSON
+createEffect(() => console.log(appStore.state.count)) // tracks count only
+```
+
+`state` is a read-only proxy; `subscribe(listener, { immediate })` runs on every non-empty update and returns
+an idempotent unsubscriber. Merging is shallow, so nested objects must be replaced as a whole.
+
 Chat state lives in the headless layer too:
 
 ```tsx
@@ -441,7 +465,9 @@ A complete chat app is one command away: `pnpm create ew-solid-ui my-chat --temp
 The generated project shares its source with the [live AI chat page](https://eveningwater.github.io/ew-solid-ui/#/en/chat):
 conversation list, streaming answers, Markdown rendering, stop / regenerate, export and theme switching.
 Without an API key it runs in demo mode; add a key to talk to a real model.
-```
+
+For the smallest runnable project use `pnpm create ew-solid-ui my-app --template mini`:
+it only ships `src/App.tsx` (Hello, World plus one button), theme and toast hosts — no router, auth or extra dependencies.
 
 ## ProComponents (optional package)
 

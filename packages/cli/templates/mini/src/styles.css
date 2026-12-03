@@ -1,0 +1,36 @@
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ew-paper);
+  color: var(--ew-ink);
+  font-family: var(--ew-font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.mini {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+}
+
+.mini h1 {
+  margin: 0;
+  font-size: 32px;
+  line-height: 1.2;
+}
+
+.mini p {
+  margin: 0 0 8px;
+  color: var(--ew-ink-secondary, #646a73);
+  font-size: 14px;
+}

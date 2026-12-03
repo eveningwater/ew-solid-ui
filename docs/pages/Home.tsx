@@ -3,6 +3,7 @@ import {
   Button,
   CodeBlock,
   Icon,
+  Link,
   StatusBadge,
   brandIconPaths,
   iconPaths,
@@ -155,28 +156,53 @@ export function Home(props: { lang: Lang }) {
     <div class="landing">
       <header class="landing__header">
         <div class="landing__bar">
-          <a class="doc-brand" href={href('home')} onClick={closeMenu}>
+          <Link class="doc-brand" href={href('home')} onClick={closeMenu} underline={false}>
             <span class="doc-brand__mark">ew</span>
             ew-solid-ui
             <StatusBadge label={VERSION} tone="muted" />
-          </a>
+          </Link>
 
           <nav class="landing__nav" classList={{ 'is-open': menuOpen() }}>
-            <a href={href('components')} onClick={closeMenu}>
+            <Link
+              class="landing__nav-link"
+              href={href('components')}
+              onClick={closeMenu}
+              underline={false}
+            >
               {t().links.components}
-            </a>
-            <a href={href('overview')} onClick={closeMenu}>
+            </Link>
+            <Link
+              class="landing__nav-link"
+              href={href('overview')}
+              onClick={closeMenu}
+              underline={false}
+            >
               {t().links.guide}
-            </a>
-            <a href={href('theme')} onClick={closeMenu}>
+            </Link>
+            <Link
+              class="landing__nav-link"
+              href={href('theme')}
+              onClick={closeMenu}
+              underline={false}
+            >
               {t().links.theme}
-            </a>
-            <a href={href('playground')} onClick={closeMenu}>
+            </Link>
+            <Link
+              class="landing__nav-link"
+              href={href('playground')}
+              onClick={closeMenu}
+              underline={false}
+            >
               {t().links.playground}
-            </a>
-            <a href={href('chat')} onClick={closeMenu}>
+            </Link>
+            <Link
+              class="landing__nav-link"
+              href={href('chat')}
+              onClick={closeMenu}
+              underline={false}
+            >
               {t().links.chat}
-            </a>
+            </Link>
           </nav>
 
           <div class="landing__search">
@@ -191,12 +217,20 @@ export function Home(props: { lang: Lang }) {
 
           <div class="landing__actions">
             <div class="doc-lang" role="group" aria-label={props.lang === 'zh' ? '语言' : 'Language'}>
-              <a class="landing__lang" classList={{ 'is-active': props.lang === 'en' }} href="#/en/home">
+              <Link
+                class={`landing__lang${props.lang === 'en' ? ' is-active' : ''}`}
+                href="#/en/home"
+                underline={false}
+              >
                 EN
-              </a>
-              <a class="landing__lang" classList={{ 'is-active': props.lang === 'zh' }} href="#/zh/home">
+              </Link>
+              <Link
+                class={`landing__lang${props.lang === 'zh' ? ' is-active' : ''}`}
+                href="#/zh/home"
+                underline={false}
+              >
                 中文
-              </a>
+              </Link>
             </div>
 
             <div class="doc-themes" role="group" aria-label={props.lang === 'zh' ? '主题' : 'Theme'}>
@@ -387,13 +421,13 @@ export function Home(props: { lang: Lang }) {
               {group => {
                 const count = entries.filter(entry => entry.group === group.id).length
                 return (
-                  <a class="doc-home__cat" href={href('components')}>
+                  <Link class="doc-home__cat" href={href('components')} underline={false}>
                     <span class="doc-home__cat-main">
                       <Icon name={GROUP_ICONS[group.id] ?? 'spark'} size="sm" />
                       {props.lang === 'zh' ? group.zh : group.en}
                     </span>
                     <span class="doc-home__cat-count">{count}</span>
-                  </a>
+                  </Link>
                 )
               }}
             </For>
@@ -405,14 +439,30 @@ export function Home(props: { lang: Lang }) {
         <div class="landing__footer-inner">
           <span>MIT License · ew-solid-ui {VERSION}</span>
           <span class="doc-row" style={{ gap: '16px' }}>
-            <a href={href('overview')}>{props.lang === 'zh' ? '文档' : 'Documentation'}</a>
-            <a href={href('components')}>{props.lang === 'zh' ? '组件' : 'Components'}</a>
-            <a href="https://github.com/eveningwater/ew-solid-ui" target="_blank" rel="noreferrer">
+            <Link class="landing__footer-link" href={href('overview')} underline={false}>
+              {props.lang === 'zh' ? '文档' : 'Documentation'}
+            </Link>
+            <Link class="landing__footer-link" href={href('components')} underline={false}>
+              {props.lang === 'zh' ? '组件' : 'Components'}
+            </Link>
+            <Link
+              class="landing__footer-link"
+              href="https://github.com/eveningwater/ew-solid-ui"
+              target="_blank"
+              rel="noreferrer"
+              underline={false}
+            >
               GitHub
-            </a>
-            <a href="https://www.eveningwater.com" target="_blank" rel="noreferrer">
+            </Link>
+            <Link
+              class="landing__footer-link"
+              href="https://www.eveningwater.com"
+              target="_blank"
+              rel="noreferrer"
+              underline={false}
+            >
               eveningwater.com
-            </a>
+            </Link>
           </span>
         </div>
         <div class="landing__footer-inner landing__footer-links">
@@ -420,9 +470,15 @@ export function Home(props: { lang: Lang }) {
           <span class="doc-row" style={{ gap: '16px' }}>
             <For each={LIB_LINKS}>
               {link => (
-                <a href={link.href} target="_blank" rel="noreferrer">
+                <Link
+                  class="landing__footer-link"
+                  href={link.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  underline={false}
+                >
                   {link.label}
-                </a>
+                </Link>
               )}
             </For>
           </span>

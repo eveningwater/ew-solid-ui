@@ -6,9 +6,9 @@ import { fileURLToPath } from 'node:url'
 
 import versions from './versions.json'
 
-type TemplateId = 'admin' | 'chat'
+type TemplateId = 'admin' | 'chat' | 'mini'
 
-const TEMPLATE_IDS: TemplateId[] = ['admin', 'chat']
+const TEMPLATE_IDS: TemplateId[] = ['admin', 'chat', 'mini']
 
 const isTemplateId = (value: string): value is TemplateId =>
   (TEMPLATE_IDS as string[]).includes(value)
@@ -21,19 +21,22 @@ const PROJECT_NAME_RE = /^[a-z0-9][a-z0-9._-]*$/
 
 const HELP = `
 用法：
-  create-ew-solid-ui <项目名> [--template admin|chat] [--no-charts]
+  create-ew-solid-ui <项目名> [--template admin|chat|mini] [--no-charts]
 
 示例：
   pnpm create ew-solid-ui my-admin
   pnpm create ew-solid-ui my-chat --template chat
+  pnpm create ew-solid-ui my-app --template mini
   pnpm create ew-solid-ui my-admin --no-charts
 
 模板：
   admin  后台方案：登录、布局、菜单与页签、CRUD、Schema 表单、图表（默认）
   chat   在线 AI 对话：会话管理、流式回答、Markdown 渲染、API Key 设置
+  mini   极简起步：一段文案加一个按钮，用来验证依赖与主题
 
 admin 模板的数据与鉴权都是本地模拟，直接改 src 即可接入后端；
-chat 模板没有 Key 时是本地演示模式，在 src/config.ts 填写即可接入真实模型。
+chat 模板没有 Key 时是本地演示模式，在 src/config.ts 填写即可接入真实模型；
+mini 模板只保留 src/App.tsx，从零开始写业务即可。
 `
 
 const fail = (message: string) => {
@@ -53,10 +56,14 @@ const askYesNo = async (
 }
 
 const askTemplate = async (rl: ReturnType<typeof createInterface>): Promise<TemplateId> => {
-  const answer = (await rl.question('选择模板：1) admin 后台  2) chat 对话（默认 1）：'))
+  const answer = (
+    await rl.question('选择模板：1) admin 后台  2) chat 对话  3) mini 极简（默认 1）：')
+  )
     .trim()
     .toLowerCase()
-  return answer === '2' || answer === 'chat' ? 'chat' : 'admin'
+  if (answer === '2' || answer === 'chat') return 'chat'
+  if (answer === '3' || answer === 'mini') return 'mini'
+  return 'admin'
 }
 
 interface GenerateOptions {
@@ -123,8 +130,8 @@ const generate = async (options: GenerateOptions) => {
     (await readFile(htmlFile, 'utf8')).replaceAll('__PROJECT_TITLE__', name),
   )
 
-  // chat 模板没有图表相关的依赖与标记注释
-  if (template === 'chat') return
+  // 只有 admin 模板带图表依赖与标记注释
+  if (template !== 'admin') return
 
   if (!charts) await stripCharts(target)
 
@@ -200,9 +207,11 @@ const main = async () => {
     if (template === 'admin') {
       console.log('演示账号：admin / 123456')
       console.log('鉴权与数据都在 src 内，接入后端时替换 createAuth 的 onSignIn 与 src/store/users.ts\n')
-    } else {
+    } else if (template === 'chat') {
       console.log('没有 Key 时是本地演示模式：在 src/config.ts 填入 API Key，')
       console.log('或在页面右上角的「设置」里填写（只存 localStorage）。\n')
+    } else {
+      console.log('极简模板只保留 src/App.tsx，直接在里面写业务即可。\n')
     }
   } finally {
     rl?.close()
