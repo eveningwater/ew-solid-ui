@@ -3,6 +3,33 @@
 本项目的所有重要变更都记录在这里，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)，
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.0.10] - 2026-12-03
+
+### 新增
+
+- `CodeBlock` 支持可插拔高亮引擎：新增 `CodeHighlighter` 契约，可通过 `highlighter` 属性或
+  `setDefaultCodeHighlighter` 切换；默认仍为 highlight.js，省略 `language` 时自动检测；
+  `registerCodeLanguages` / `registerCodeLanguageAlias` 可扩充语法，`createPrismHighlighter(Prism)`
+  无需新增依赖即可接入 Prism
+- 发布产物新增 SSR 构建（`dist/ssr`）与 `"ssr"` 导出条件：Solid JSX 的输出与渲染模式相关，
+  `ew-solid-press` 等 SSG 场景可以直接打包服务端产物
+
+### 修复
+
+- `Spin` 在无 `children` 的独立指示器模式下把 `class` 合并到根 `.ew-spin`，`variant="dots"` 可以通过
+  自身类名调整尺寸与颜色，不再需要全局覆盖
+
+### 文档
+
+- `CodeBlock` 文档新增自动检测、`highlighter` 属性、Prism 接入与语言注册说明，并提供默认与自定义
+  高亮器的并排示例
+- `ew-solid-press` 与 `ew-solid-press-theme-ew-solid-ui` 作为独立包发布：稳定版在主包之后发布，
+  文档流水线把框架演示站部署到 `/ew-solid-ui/ew-solid-press/`
+- 修复无侧栏/大纲页面的布局：正文网格按实际列数收缩，首页与移动端正文不再被挤在 264px 的窄列里
+- 文档框架由 `ew-solid-docs` 更名为 `ew-solid-press`（CLI 命令 `ew-solid-press`、配置文件
+  `ew-solid-press.config.ts`、包目录 `packages/ew-solid-press`），主题包同步更名为
+  `ew-solid-press-theme-ew-solid-ui`
+
 ## [0.0.9] - 2026-12-03
 
 ### 新增

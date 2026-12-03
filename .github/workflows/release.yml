@@ -73,7 +73,7 @@ jobs:
       # 文档框架不在根 build 链路里，需要单独产出 dist 后再发布
       # The docs framework is not part of the root build chain, so build its dist before publishing.
       - name: Build docs framework
-        run: pnpm --filter ew-solid-docs build
+        run: pnpm --filter ew-solid-press build
 
       - name: Typecheck
         run: pnpm typecheck
@@ -133,8 +133,8 @@ jobs:
           # Docs framework and theme peer-depend on the root version, so publish after it.
           # Skip on beta so a stable 0.0.x does not occupy the beta dist-tag.
           if [ -z "$BETA_VERSION" ]; then
-            publish packages/docs
-            publish packages/docs-theme-ew-solid-ui
+            publish packages/ew-solid-press
+            publish packages/ew-solid-press-theme-ew-solid-ui
           fi
 
   # 发布后冒烟：在干净目录安装 npm 上的真实产物，跑 tsc + vite build，

@@ -129,10 +129,10 @@ export default defineConfig([
   shared,
   {
     // SSR 产物：Solid 的 JSX 编译结果与渲染模式绑定，客户端产物无法在服务端渲染。
-    // 通过 exports 的 "ssr" 条件暴露，供 ew-solid-docs 这类 SSG 场景按需选择。
+    // 通过 exports 的 "ssr" 条件暴露，供 ew-solid-press 这类 SSG 场景按需选择。
     // SSR output: Solid JSX output is tied to the render mode, so the client
     // artifact cannot render on the server. Exposed via the "ssr" export
-    // condition for SSG consumers such as ew-solid-docs.
+    // condition for SSG consumers such as ew-solid-press.
     ...shared,
     outDir: 'dist/ssr',
     format: ['esm'],

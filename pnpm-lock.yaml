@@ -208,7 +208,7 @@ importers:
         specifier: ~5.7.2
         version: 5.7.3
 
-  packages/docs:
+  packages/ew-solid-press:
     dependencies:
       gray-matter:
         specifier: ^4.0.3
@@ -251,13 +251,13 @@ importers:
         specifier: ^6.3.1
         version: 6.4.6(@types/node@26.6.11)(jiti@2.7.0)
 
-  packages/docs-theme-ew-solid-ui:
+  packages/ew-solid-press-theme-ew-solid-ui:
     dependencies:
       minisearch:
         specifier: ^7.1.2
         version: 7.2.0
     devDependencies:
-      ew-solid-docs:
+      ew-solid-press:
         specifier: workspace:*
         version: link:../docs
       ew-solid-ui:

@@ -1,0 +1,114 @@
+import { Show, createMemo } from 'solid-js'
+import { Dynamic } from 'solid-js/web'
+import { Button } from 'ew-solid-ui'
+import {
+  DocContent,
+  PageMeta,
+  normalizePath,
+  useDocs,
+  withBase,
+  type DocBlock,
+  type DocsPageProps,
+} from 'ew-solid-press/runtime'
+
+const usePrevNext = (route: DocsPageProps['route']) => {
+  const docs = useDocs()
+  return createMemo(() => {
+    const siblings = docs.routes.filter(
+      item => item.locale === route.locale && item.layout === 'doc',
+    )
+    const index = siblings.findIndex(item => normalizePath(item.path) === normalizePath(route.path))
+    return {
+      prev: index > 0 ? siblings[index - 1] : undefined,
+      next: index >= 0 ? siblings[index + 1] : undefined,
+    }
+  })
+}
+
+/** Markdown 文档页：正文由框架的 DocContent 渲染，翻页用 Button 的 plain 形态保留链接语义 */
+export const DocPage = (props: DocsPageProps) => {
+  const docs = useDocs()
+  const links = usePrevNext(props.route)
+  const description = () =>
+    (props.route.meta?.description as string | undefined) ?? docs.config.description
+  const editLink = () => {
+    const pattern = docs.config.themeConfig.editLink?.pattern
+    if (!pattern) return ''
+    return pattern.replace(':path', props.route.file.replace(/^\/+/, ''))
+  }
+
+  return (
+    <article class="ew-doc-page">
+      <PageMeta
+        title={props.route.title ? `${props.route.title} · ${docs.config.title}` : docs.config.title}
+        description={description()}
+      />
+      <Show when={props.route.title}>
+        <h1 class="ew-doc-page__title">{props.route.title}</h1>
+      </Show>
+      <Show when={props.mod.blocks} fallback={<Dynamic component={props.mod.default} />}>
+        <DocContent blocks={props.mod.blocks as DocBlock[]} />
+      </Show>
+      <Show when={editLink()}>
+        <p class="ew-doc-page__edit">
+          <a href={editLink()} target="_blank" rel="noreferrer">
+            {docs.config.themeConfig.editLink?.text ?? docs.t('editPage')}
+          </a>
+        </p>
+      </Show>
+      <nav class="ew-doc-prevnext">
+        <Show when={links().prev}>
+          {item => (
+            <Button
+              variant="plain"
+              href={withBase(docs.config.base, item().path)}
+              class="ew-doc-prevnext__link ew-doc-prevnext__link--prev"
+            >
+              <span class="ew-doc-prevnext__label">{docs.t('previous')}</span>
+              <span class="ew-doc-prevnext__title">{item().title}</span>
+            </Button>
+          )}
+        </Show>
+        <Show when={links().next}>
+          {item => (
+            <Button
+              variant="plain"
+              href={withBase(docs.config.base, item().path)}
+              class="ew-doc-prevnext__link ew-doc-prevnext__link--next"
+            >
+              <span class="ew-doc-prevnext__label">{docs.t('next')}</span>
+              <span class="ew-doc-prevnext__title">{item().title}</span>
+            </Button>
+          )}
+        </Show>
+      </nav>
+    </article>
+  )
+}
+
+export const PageLayout = (props: DocsPageProps) => {
+  const docs = useDocs()
+  return (
+    <div class="ew-doc-page ew-doc-page--full">
+      <PageMeta
+        title={props.route.title ? `${props.route.title} · ${docs.config.title}` : docs.config.title}
+      />
+      <Dynamic component={props.mod.default} />
+    </div>
+  )
+}
+
+export const NotFound = () => {
+  const docs = useDocs()
+  return (
+    <div class="ew-doc-notfound">
+      <PageMeta title={`404 · ${docs.config.title}`} />
+      <p class="ew-doc-notfound__code">404</p>
+      <h1>{docs.t('notFoundTitle')}</h1>
+      <p>{docs.t('notFoundText')}</p>
+      <Button variant="primary" href={withBase(docs.config.base, '/')}>
+        {docs.t('backHome')}
+      </Button>
+    </div>
+  )
+}

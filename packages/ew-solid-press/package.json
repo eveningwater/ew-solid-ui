@@ -1,0 +1,65 @@
+{
+  "name": "ew-solid-press",
+  "version": "0.0.1",
+  "description": "VitePress-like static documentation framework for Solid.js: markdown content, SSG, local search and a component-docs layout",
+  "keywords": [
+    "solid-js",
+    "documentation",
+    "static-site-generator",
+    "vitepress",
+    "ssg"
+  ],
+  "type": "module",
+  "license": "MIT",
+  "author": "eveningwater",
+  "files": [
+    "dist",
+    "src"
+  ],
+  "bin": {
+    "ew-solid-press": "./dist/cli.mjs"
+  },
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs"
+    },
+    "./plugin": {
+      "import": "./dist/plugin.mjs"
+    },
+    "./runtime": "./src/runtime/index.tsx",
+    "./runtime/client": "./src/runtime/entry-client.tsx",
+    "./runtime/server": "./src/runtime/entry-server.tsx",
+    "./theme-default": "./src/theme-default/index.ts",
+    "./theme.css": "./src/theme-default/styles.css",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "fixture:build": "node bin/ew-solid-press.mjs build --root fixtures/basic",
+    "fixture:dev": "node bin/ew-solid-press.mjs dev --root fixtures/basic",
+    "fixture:build:theme": "node bin/ew-solid-press.mjs build --root fixtures/basic --config ew-solid-press.config.theme.ts",
+    "fixture:dev:theme": "node bin/ew-solid-press.mjs dev --root fixtures/basic --config ew-solid-press.config.theme.ts"
+  },
+  "dependencies": {
+    "gray-matter": "^4.0.3",
+    "jiti": "^2.4.2",
+    "markdown-it": "^14.1.0",
+    "minisearch": "^7.1.2",
+    "shiki": "^1.29.2",
+    "vite-plugin-solid": "^2.11.6"
+  },
+  "peerDependencies": {
+    "solid-js": "^1.9.0",
+    "vite": "^6.0.0 || ^7.0.0 || ^8.0.0"
+  },
+  "devDependencies": {
+    "@types/markdown-it": "^14.1.2",
+    "esbuild-plugin-solid": "^0.6.0",
+    "ew-solid-ui": "workspace:*",
+    "solid-js": "^1.9.5",
+    "tsup": "^8.3.5",
+    "typescript": "~5.7.2",
+    "vite": "^6.3.1"
+  }
+}

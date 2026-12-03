@@ -4,7 +4,7 @@ dist-theme
 examples-dist
 admin-dist
 docs-dist
-.ew-docs
+.ew-solid-press
 # 案例图片由 scripts/build-use-examples.mjs 从 use-examples/images 复制
 docs/public/use-examples
 tsup.config.bundled_*.mjs

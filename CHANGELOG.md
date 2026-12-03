@@ -13,7 +13,7 @@ All notable changes to this project are documented in this file. Versions follow
   `highlightAuto` detection; `registerCodeLanguages` / `registerCodeLanguageAlias` extend the built-in
   grammar set, and `createPrismHighlighter(Prism)` adapts Prism without adding a dependency
 - The published package ships an SSR bundle (`dist/ssr`) behind the `"ssr"` export condition. Solid JSX
-  output is render-mode specific, so SSG consumers such as `ew-solid-docs` can bundle the server build
+  output is render-mode specific, so SSG consumers such as `ew-solid-press` can bundle the server build
   instead of the client artifact
 
 ### Fixed
@@ -25,11 +25,14 @@ All notable changes to this project are documented in this file. Versions follow
 
 - The `CodeBlock` page documents auto detection, the `highlighter` prop, Prism wiring and grammar
   registration, with a side-by-side default vs custom highlighter demo
-- `ew-solid-docs` and `ew-solid-docs-theme-ew-solid-ui` ship as standalone packages: stable releases
+- `ew-solid-press` and `ew-solid-press-theme-ew-solid-ui` ship as standalone packages: stable releases
   publish both after the root package, and the docs workflow deploys the framework demo under
-  `/ew-solid-ui/ew-solid-docs/`
+  `/ew-solid-ui/ew-solid-press/`
 - Fixed the layout of pages without a sidebar or outline: the body grid now collapses to the columns
   that actually exist, so the home page and mobile article pages no longer render inside a 264px column
+- The documentation framework is renamed from `ew-solid-docs` to `ew-solid-press` (CLI `ew-solid-press`,
+  config `ew-solid-press.config.ts`, package directory `packages/ew-solid-press`); its theme package is
+  now `ew-solid-press-theme-ew-solid-ui`
 
 ## [0.0.9] - 2026-12-03
 
