@@ -216,6 +216,13 @@ const GUIDE_NAV: GuideNavItem[] = [
   { id: 'playground', zh: 'Playground', en: 'Playground', icon: 'edit' },
   { id: 'changelog', zh: '更新日志', en: 'Changelog', icon: 'history' },
   { id: 'github', zh: 'GitHub 源码', en: 'GitHub source', icon: 'github', href: GITHUB_URL },
+  {
+    id: 'domestic',
+    zh: '国内访问地址',
+    en: 'Domestic mirror',
+    icon: 'external-link',
+    href: 'https://ew-solid-ui.eveningwater.com/#/',
+  },
 ]
 
 function Shell(props: {
