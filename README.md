@@ -10,7 +10,7 @@
 
 A complete Solid.js component library driven by plain CSS design tokens — 85 core components, ProComponents (`ProTable` / `ProForm` / `ProLayout` / `JsonSchemaForm`), bits micro-interactions, ECharts charts, 5 a11y-friendly themes, built-in zh/en copy, a headless hook layer and 123 bundled icons. No CSS-in-JS runtime, no business dependencies.
 
-**[Documentation](https://eveningwater.github.io/ew-solid-ui/)** · **[Playground](https://eveningwater.github.io/ew-solid-ui/#/en/playground)** · **[Examples](https://eveningwater.github.io/ew-solid-ui/examples/)** · **[Website](https://www.eveningwater.com)**
+**[Documentation](https://eveningwater.github.io/ew-solid-ui/)** · **[Domestic mirror](https://ew-solid-ui.eveningwater.com/#/)** · **[Playground](https://eveningwater.github.io/ew-solid-ui/#/en/playground)** · **[Examples](https://eveningwater.github.io/ew-solid-ui/examples/)** · **[Website](https://www.eveningwater.com)**
 
 ```bash
 pnpm add ew-solid-ui solid-js
@@ -18,6 +18,7 @@ pnpm add ew-solid-ui solid-js
 
 - Repository: https://github.com/eveningwater/ew-solid-ui
 - Documentation: `docs/` — `pnpm docs:dev` → http://localhost:5181
+- Domestic mirror: https://ew-solid-ui.eveningwater.com/#/
 - Playground (interactive samples + embedded online editor): https://eveningwater.github.io/ew-solid-ui/#/en/playground
 - Examples page: https://eveningwater.github.io/ew-solid-ui/examples/ (local: `pnpm dev` → http://localhost:5180)
 - My website: https://www.eveningwater.com
