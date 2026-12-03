@@ -30,10 +30,16 @@ export const alternateLocalePath = (
   targetLocaleBase: string,
   currentLocaleBase: string,
 ): string => {
-  const relative = current.path.startsWith(currentLocaleBase)
-    ? current.path.slice(currentLocaleBase.length)
-    : current.path.replace(/^\//, '')
-  const candidate = normalizePath(`${targetLocaleBase}${relative}`)
+  const currentBase = normalizePath(currentLocaleBase)
+  const targetBase = normalizePath(targetLocaleBase)
+  // 先把 base 统一成无尾斜杠，避免 /zh 与 /zh/ 比较失败后把 "zh" 当成页面路径
+  const relative =
+    currentBase === '/' || normalizePath(current.path) === currentBase
+      ? ''
+      : current.path.startsWith(`${currentBase}/`)
+        ? current.path.slice(currentBase.length)
+        : current.path
+  const candidate = normalizePath(`${targetBase}${relative}`)
   const exists = routes.some(route => normalizePath(route.path) === candidate)
-  return exists ? candidate : normalizePath(targetLocaleBase)
+  return exists ? candidate : targetBase
 }

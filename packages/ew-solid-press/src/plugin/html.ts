@@ -19,6 +19,8 @@ export interface PageHtmlOptions {
   hydration?: string
   /** 404 等不预渲染内容的页面 */
   empty?: boolean
+  /** 当前页面语言；省略时取第一个 locale */
+  lang?: string
 }
 
 const escapeHtml = (input: string): string =>
@@ -39,7 +41,7 @@ const redirectBootstrap = (config: ResolvedDocsConfig): string => {
 
 export const createPageHtml = (options: PageHtmlOptions): string => {
   const { config, title, description, head, app, assets, path } = options
-  const lang = config.locales[0]?.lang ?? 'en'
+  const lang = options.lang ?? config.locales[0]?.lang ?? 'en'
   const styleTags = assets.styles
     .map(href => `<link rel="stylesheet" href="${escapeHtml(href)}">`)
     .join('\n    ')

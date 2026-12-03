@@ -112,6 +112,7 @@ export const buildSite = async (config: ResolvedDocsConfig): Promise<BuildResult
       app,
       assets,
       path: route.path,
+      lang: config.locales.find(locale => locale.key === route.locale)?.lang,
       hydration,
     })
     const file = outputFile(config.outDir, route.path)

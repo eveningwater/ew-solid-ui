@@ -29,6 +29,8 @@
 - 文档框架由 `ew-solid-docs` 更名为 `ew-solid-press`（CLI 命令 `ew-solid-press`、配置文件
   `ew-solid-press.config.ts`、包目录 `packages/ew-solid-press`），主题包同步更名为
   `ew-solid-press-theme-ew-solid-ui`
+- 修复预渲染页面的语言切换：SPA 导航后运行时上下文恢复响应式，语言切换链接统一处理 locale base
+  （`/zh` 与 `/zh/`），`<html lang>` 跟随当前语言更新
 
 ## [0.0.9] - 2026-12-03
 

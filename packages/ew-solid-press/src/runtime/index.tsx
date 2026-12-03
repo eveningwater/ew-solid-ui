@@ -65,6 +65,12 @@ export const App = (props: AppProps) => {
   const localeBase = () => localeOf(view().route).base
   const t = () => createTranslator(lang())
 
+  // SPA 切换语言后同步 <html lang>，与预渲染输出保持一致
+  createEffect(() => {
+    if (typeof document === 'undefined') return
+    document.documentElement.lang = lang()
+  })
+
   const scrollToHash = (hash: string): void => {
     if (!hash) {
       window.scrollTo({ top: 0 })
@@ -131,11 +137,22 @@ export const App = (props: AppProps) => {
       value={{
         config: props.config,
         routes: props.routes,
-        route: view().route,
-        currentPath: view().path,
-        lang: lang(),
-        localeBase: localeBase(),
-        t: t(),
+        // 用 getter 保持响应式：SPA 导航后语言、路径与翻译都需要跟着 view 更新
+        get route() {
+          return view().route
+        },
+        get currentPath() {
+          return view().path
+        },
+        get lang() {
+          return lang()
+        },
+        get localeBase() {
+          return localeBase()
+        },
+        get t() {
+          return t()
+        },
         navigate: href => void navigate(href),
         openSearch: () => setSearchOpen(true),
       }}

@@ -33,6 +33,9 @@ All notable changes to this project are documented in this file. Versions follow
 - The documentation framework is renamed from `ew-solid-docs` to `ew-solid-press` (CLI `ew-solid-press`,
   config `ew-solid-press.config.ts`, package directory `packages/ew-solid-press`); its theme package is
   now `ew-solid-press-theme-ew-solid-ui`
+- Fixed language switching on prerendered pages: the runtime context is reactive again after SPA
+  navigation, the alternate-locale link normalizes the locale base (`/zh` vs `/zh/`), and `<html lang>`
+  follows the current locale
 
 ## [0.0.9] - 2026-12-03
 
