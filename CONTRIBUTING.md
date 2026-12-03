@@ -67,6 +67,47 @@ examples/             # Standalone example app
 6. **Localized copy**: built-in copy goes through the `zh-CN` / `en-US` dictionaries instead of hard-coded strings.
 7. **Tests**: add `*.test.tsx` next to the source for logic, interactions and edge cases.
 
+## Maintaining packages under `packages/`
+
+`packages/*` are workspace packages with their own versions, artifacts and release cadence (pro, charts, bits, admin, cli, viewer, players, `ew-solid-press` and more). `pnpm-workspace.yaml` already declares `packages/*`, so new folders need no extra registration.
+
+### Package layout
+
+```text
+packages/ew-solid-bits/
+├─ src/                 # Source and per-entry modules
+├─ scripts/             # Package-local build scripts, e.g. CSS copying
+├─ package.json         # Version, exports, peerDependencies, files
+├─ tsconfig.json        # Editor and type checking
+├─ tsconfig.build.json  # Build config extending the repo base
+├─ tsup.config.ts       # ESM + CJS + d.ts with solid-js externalized
+└─ dist/                # Build output, never committed
+```
+
+### Changing an existing package
+
+1. Edit `src` and tests inside the package. Tests live under `src`; the root `pnpm test` already includes `packages/*/src/**/*.{test,spec}.{ts,tsx}`.
+2. Build and typecheck per package: `pnpm --filter <package-name> build` and `pnpm --filter <package-name> typecheck`.
+3. Host dependencies such as `solid-js` and `ew-solid-ui` belong in `peerDependencies`; optional capabilities go in `peerDependenciesMeta.optional`; keep `devDependencies` limited to build tooling.
+4. Inter-package dependencies also use peer ranges — do not ship `workspace:*` as a runtime dependency. Run `pnpm check:peers` afterwards.
+5. When a package ships CSS, copy it into `dist` from the package `build` script, keep `**/*.css` in `sideEffects`, and expose `types` / `import` / `require` plus the style subpath in `exports`.
+6. Never commit `dist`, caches or local debugging artifacts.
+7. When the public API or usage changes, update the Packages table in the root README, the docs site page and both changelogs.
+
+### Adding a package
+
+- Start from the minimal structure of an existing package: `src/index.ts`, `tsup.config.ts` (`solid-js` external, `target: 'es2020'`) and both tsconfig files
+- Fill in `package.json`: `name`, `version` (start at `0.0.1`), `type: "module"`, `files: ["dist"]`, `exports`, `peerDependencies`, plus `build` and `typecheck` scripts
+- To build it with the repo, add `build:<name>` to the root `package.json` and wire it into the `build` chain
+- Add tests, documentation or a README, and record the first version in both `CHANGELOG.md` and `CHANGELOG.zh-CN.md`
+- Verify with `pnpm build`, `pnpm check:peers` and `pnpm test`
+
+### Releasing
+
+- The root package uses `pnpm release:beta --version x.y.z-beta.n` or `pnpm release:stable`; the script runs `pnpm build` first
+- Packages under `packages/*` are not published by the root release script: enter the package directory, confirm the version and changelog, then build and run `npm publish --access public`
+- Before releasing, make sure `files` only contains what should be published and that peer ranges match the current workspace versions
+
 ## Docs and demos
 
 - Component documentation lives in `docs/data/*.tsx`, registered as `DocEntry` per group

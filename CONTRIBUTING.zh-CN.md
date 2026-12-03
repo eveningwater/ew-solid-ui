@@ -67,6 +67,47 @@ examples/             # 独立示例应用
 6. **双语文案**：组件内置文案走 `zh-CN` / `en-US` 词典，不要在组件里写死中文或英文。
 7. **测试**：组件逻辑、交互与边界条件补 `*.test.tsx`，与源码同目录存放。
 
+## packages/ 包维护
+
+`packages/*` 是与根包分开管理版本、产物与发布节奏的工作区包（pro、charts、bits、admin、cli、viewer、播放器、`ew-solid-press` 等）。`pnpm-workspace.yaml` 已声明 `packages/*`，新建目录无需再注册。
+
+### 包的结构
+
+```text
+packages/ew-solid-bits/
+├─ src/                 # 源码与按需入口
+├─ scripts/             # 包内构建脚本，例如 CSS 复制
+├─ package.json         # 版本、exports、peerDependencies、files
+├─ tsconfig.json        # 编辑器与类型检查
+├─ tsconfig.build.json  # 构建用，继承仓库基础配置
+├─ tsup.config.ts       # ESM + CJS + d.ts，solid-js 外置
+└─ dist/                # 构建产物，不提交
+```
+
+### 修改现有包
+
+1. 在包目录内改 `src` 与测试，测试文件放在 `src` 下，根目录 `pnpm test` 会自动包含 `packages/*/src/**/*.{test,spec}.{ts,tsx}`。
+2. 构建与类型检查按包执行：`pnpm --filter <包名> build`、`pnpm --filter <包名> typecheck`。
+3. `solid-js` 与组件库等宿主依赖一律放 `peerDependencies`；可选能力放进 `peerDependenciesMeta.optional`；`devDependencies` 只放构建工具。
+4. 包与包之间互相依赖也使用 peer 范围，不要写 `workspace:*` 作为运行时依赖；改完运行 `pnpm check:peers`。
+5. 需要产出样式时在包内 `build` 脚本里复制 CSS，`package.json` 的 `sideEffects` 保留 `**/*.css`，`exports` 同时提供 `types` / `import` / `require` 与样式子路径。
+6. 不要把 `dist`、缓存或本地调试文件提交进仓库。
+7. 对外 API 或用法变化时，同步更新根 README 的 Packages 表、文档站对应页面与中英文 CHANGELOG。
+
+### 新增一个包
+
+- 复制现有包的最小结构：`src/index.ts`、`tsup.config.ts`（`solid-js` 外置、`target: 'es2020'`）、两份 tsconfig
+- `package.json` 补齐 `name`、`version`（从 `0.0.1` 开始）、`type: "module"`、`files: ["dist"]`、`exports`、`peerDependencies` 与 `build` / `typecheck` 脚本
+- 需要随根仓库一起构建时，在根 `package.json` 增加 `build:<name>` 并挂到 `build` 链路
+- 补充测试、文档或 README，并在 `CHANGELOG.md` 与 `CHANGELOG.zh-CN.md` 记录首个版本
+- 运行 `pnpm build`、`pnpm check:peers` 与 `pnpm test` 验证
+
+### 发布
+
+- 根包走 `pnpm release:beta --version x.y.z-beta.n` 或 `pnpm release:stable`，脚本会先执行 `pnpm build`
+- `packages/*` 的包不由根发布脚本发布：进入对应包目录确认版本与 CHANGELOG 后，单独构建并 `npm publish --access public`
+- 发布前确认 `package.json` 的 `files` 只包含需要发布的产物，并检查 peer 范围与当前工作区版本一致
+
 ## 文档与示例
 
 - 组件文档数据在 `docs/data/*.tsx`，按分组注册 `DocEntry`
