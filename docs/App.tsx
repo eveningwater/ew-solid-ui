@@ -30,6 +30,7 @@ import { Changelog } from './pages/Changelog'
 import { Chat } from './pages/Chat'
 import { ComponentsGallery, Home } from './pages/Home'
 import { Playground } from './pages/Playground'
+import { PressGuide } from './pages/PressGuide'
 import { VariablesGuide } from './pages/Variables'
 import { UseExamples, USE_CASE_SUBMIT_URL } from './pages/UseExamples'
 import { pick, type DocDemo, type DocEntry, type Lang } from './types'
@@ -200,6 +201,7 @@ const ADMIN_DEMO_URL = import.meta.env.PROD ? './admin/' : 'http://localhost:518
 const GUIDE_NAV: GuideNavItem[] = [
   { id: 'components', zh: '组件总览', en: 'All components', icon: 'menu' },
   { id: 'overview', zh: '介绍', en: 'Introduction', icon: 'info' },
+  { id: 'press', zh: '文档框架 ew-solid-press', en: 'Docs framework ew-solid-press', icon: 'bookmark' },
   { id: 'theme', zh: '主题', en: 'Themes', icon: 'sun' },
   { id: 'variables', zh: '设计变量', en: 'Design variables', icon: 'palette' },
   { id: 'json-schema-form', zh: 'JSON Schema 表单', en: 'JSON Schema Form', icon: 'database' },
@@ -376,6 +378,9 @@ function Shell(props: {
         </Show>
         <Show when={props.page === 'overview'}>
           <Overview lang={props.lang} />
+        </Show>
+        <Show when={props.page === 'press'}>
+          <PressGuide lang={props.lang} />
         </Show>
         <Show when={props.page === 'theme'}>
           <ThemeGuide lang={props.lang} />

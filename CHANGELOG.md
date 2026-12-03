@@ -64,6 +64,8 @@ All notable changes to this project are documented in this file. Versions follow
 - The configuration guide documents `themeConfig.footer.links`; the press demo footer links to
   ew-solid-ui and the related eveningwater libraries, and the ew-solid-ui docs footer links back to
   ew-solid-press
+- The component docs gain a dedicated ew-solid-press introduction page with a sidebar entry, quick
+  start, config sample, capability table and prominent links to the official docs
 
 ## [0.0.9] - 2026-12-03
 

@@ -54,6 +54,7 @@
 - 配置参考补充语言级 `themeConfig` 与站内链接按语言解析的说明
 - 配置参考补充 `themeConfig.footer.links` 用法；框架演示站页脚增加 ew-solid-ui 与相关生态库的
   友情链接，ew-solid-ui 文档站页脚增加 ew-solid-press 入口
+- 组件文档站新增 ew-solid-press 介绍页与侧栏入口，包含快速创建、配置示例、能力表以及官方文档入口
 
 ## [0.0.9] - 2026-12-03
 
