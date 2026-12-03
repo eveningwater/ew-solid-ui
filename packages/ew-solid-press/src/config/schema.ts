@@ -188,6 +188,7 @@ export const resolveConfig = (config: DocsConfig, root: string): ResolvedDocsCon
     extraHtml: config.extraHtml ?? [],
     head: config.head ?? [],
     redirects: config.redirects ?? {},
+    plugins: config.plugins ?? [],
     vite: config.vite ?? {},
     ssr: {
       noExternal: config.ssr?.noExternal ?? [],

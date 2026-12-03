@@ -15,6 +15,7 @@ export type {
 } from './types'
 export type {
   DocsConfig as DocsConfigShape,
+  DocsPlugin,
   RouteRecord,
   RuntimeConfig,
   SearchDoc,

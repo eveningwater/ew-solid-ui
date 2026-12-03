@@ -1,6 +1,7 @@
 import MarkdownIt from 'markdown-it'
 import { createHighlighter, type Highlighter } from 'shiki'
-import type { DocBlock, MarkdownConfig, TocItem } from '../types'
+import type { DocBlock, DocsPlugin, MarkdownConfig, TocItem } from '../types'
+import { sortPlugins } from './plugins'
 
 export type { DocBlock, TocItem } from '../types'
 
@@ -99,10 +100,12 @@ const headingPlugin = (md: MarkdownIt, toc: TocItem[], levels: [number, number])
   })
 }
 
-const createMarkdown = (config: MarkdownConfig, toc: TocItem[]): MarkdownIt => {
+const createMarkdown = (config: MarkdownConfig, toc: TocItem[], plugins: DocsPlugin[] = []): MarkdownIt => {
   const md = new MarkdownIt({ html: true, linkify: true })
   containerPlugin(md, config.containers ?? [])
   headingPlugin(md, toc, [2, 4])
+  // 插件最后注册，保证可以覆盖内置规则
+  for (const plugin of sortPlugins(plugins)) plugin.markdownIt?.(md)
   return md
 }
 
@@ -182,10 +185,10 @@ const normalizeDemoTags = (source: string): string =>
 export const compileMarkdown = async (
   source: string,
   config: MarkdownConfig,
-  options: { file: string },
+  options: { file: string; plugins?: DocsPlugin[] },
 ): Promise<CompiledMarkdown> => {
   const toc: TocItem[] = []
-  const md = createMarkdown(config, toc)
+  const md = createMarkdown(config, toc, options.plugins)
   const env: Record<string, unknown> = { file: options.file }
   const tokens = md.parse(normalizeDemoTags(source), env) as unknown as MdToken[]
   const blocks = groupBlocks(tokens)

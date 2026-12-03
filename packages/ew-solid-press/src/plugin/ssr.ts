@@ -7,6 +7,13 @@ import { scanContent } from '../content'
 import type { ResolvedDocsConfig, RouteRecord, SearchDoc } from '../types'
 import { createDocsPlugin } from './index'
 import { createPageHtml, pageAssetsFromManifest, stripHtml, type PageAssets } from './html'
+import {
+  applyConfigResolved,
+  applyExtendRoutes,
+  applyTransformHtml,
+  runBuildEnd,
+  runBuildStart,
+} from './plugins'
 
 /** 运行时以源码发布，由站点构建按 client / ssr 模式分别编译 */
 const packageRoot = fileURLToPath(new URL('..', import.meta.url))
@@ -49,7 +56,10 @@ export interface BuildResult {
 /** 两阶段构建：客户端产物 + SSR 入口，再逐页预渲染成独立 HTML */
 export const buildSite = async (config: ResolvedDocsConfig): Promise<BuildResult> => {
   const startedAt = Date.now()
-  const { routes } = scanContent(config)
+  applyConfigResolved(config)
+  await runBuildStart(config)
+  const { routes: scanned } = scanContent(config)
+  const routes = applyExtendRoutes(config, scanned)
   if (!routes.length) throw new Error('[ew-solid-press] 没有扫描到任何内容，请检查 srcDir 与 locales.dir')
 
   const ssrOut = join(config.root, '.ew-solid-press', 'server')
@@ -104,17 +114,21 @@ export const buildSite = async (config: ResolvedDocsConfig): Promise<BuildResult
     const title = readTitle(head, route.title ? `${route.title} · ${config.title}` : config.title)
     const description =
       (route.meta?.description as string | undefined) || config.description || config.title
-    const html = createPageHtml({
+    const html = applyTransformHtml(
       config,
-      title,
-      description,
-      head,
-      app,
-      assets,
-      path: route.path,
-      lang: config.locales.find(locale => locale.key === route.locale)?.lang,
-      hydration,
-    })
+      createPageHtml({
+        config,
+        title,
+        description,
+        head,
+        app,
+        assets,
+        path: route.path,
+        lang: config.locales.find(locale => locale.key === route.locale)?.lang,
+        hydration,
+      }),
+      route.path,
+    )
     const file = outputFile(config.outDir, route.path)
     await mkdir(dirname(file), { recursive: true })
     await writeFile(file, html, 'utf-8')
@@ -131,25 +145,31 @@ export const buildSite = async (config: ResolvedDocsConfig): Promise<BuildResult
     }
   }
 
-  const notFound = createPageHtml({
+  const notFound = applyTransformHtml(
     config,
-    title: `404 · ${config.title}`,
-    description: config.description,
-    head: '',
-    app: '',
-    assets,
-    path: '/404',
-    empty: true,
-  })
+    createPageHtml({
+      config,
+      title: `404 · ${config.title}`,
+      description: config.description,
+      head: '',
+      app: '',
+      assets,
+      path: '/404',
+      empty: true,
+    }),
+    '/404',
+  )
   await writeFile(join(config.outDir, '404.html'), notFound, 'utf-8')
 
   await writeSearchIndex(config.outDir, searchDocs)
   await writeSitemap(config, routes)
+  await runBuildEnd(config, { outDir: config.outDir, routes: routes.length })
 
   return { routes: routes.length, outDir: config.outDir, duration: Date.now() - startedAt }
 }
 
 export const devSite = async (config: ResolvedDocsConfig, port?: number): Promise<void> => {
+  applyConfigResolved(config)
   const server = await createServer({
     configFile: false,
     root: config.root,

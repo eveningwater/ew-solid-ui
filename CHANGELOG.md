@@ -15,6 +15,9 @@ All notable changes to this project are documented in this file. Versions follow
 - The published package ships an SSR bundle (`dist/ssr`) behind the `"ssr"` export condition. Solid JSX
   output is render-mode specific, so SSG consumers such as `ew-solid-press` can bundle the server build
   instead of the client artifact
+- `ew-solid-press` gains a `plugins` config and the `DocsPlugin` contract: `configResolved`, `markdownIt`,
+  `transformHtml`, `extendRoutes`, `buildStart` and `buildEnd` hooks, executed in `enforce` order
+  (`pre` → default → `post`, declaration order within the same tier)
 
 ### Fixed
 
@@ -38,6 +41,8 @@ All notable changes to this project are documented in this file. Versions follow
   follows the current locale
 - The demo site now documents the framework itself (getting started, configuration, writing content,
   component pages, theming) in English and Chinese instead of reusing the ew-solid-ui content
+- New Plugins guide covering every hook, a custom markdown-it syntax and `extendRoutes`, plus how
+  documentation plugins differ from Vite plugins
 
 ## [0.0.9] - 2026-12-03
 

@@ -8,6 +8,7 @@ import { scanContent } from '../content'
 import { toRuntimeConfig } from '../config/schema'
 import type { DocsThemeRef, ResolvedDocsConfig, RouteRecord } from '../types'
 import { compileMarkdown } from './markdown'
+import { applyExtendRoutes } from './plugins'
 
 const VIRTUAL_CONFIG = 'virtual:ew-solid-press/config'
 const VIRTUAL_ROUTES = 'virtual:ew-solid-press/routes'
@@ -148,7 +149,7 @@ export const createDocsPlugin = (config: ResolvedDocsConfig, options: DocsPlugin
       }
       if (id === `${RESOLVED_PREFIX}routes`) {
         const { routes } = scanContent(config)
-        return renderRoutesModule(routes)
+        return renderRoutesModule(applyExtendRoutes(config, routes))
       }
       if (id === `${RESOLVED_PREFIX}demos`) {
         return renderDemosModule(config)
@@ -171,6 +172,7 @@ export const createDocsPlugin = (config: ResolvedDocsConfig, options: DocsPlugin
       // frontmatter 只作为页面元信息，不参与 Markdown 渲染
       const compiled = await compileMarkdown(matter(source).content, config.markdown, {
         file: `/${relative(config.root, cleanId).split(sep).join('/')}`,
+        plugins: config.plugins,
       })
       return { code: compiled.code, map: null }
     },

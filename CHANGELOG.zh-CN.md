@@ -13,6 +13,9 @@
   无需新增依赖即可接入 Prism
 - 发布产物新增 SSR 构建（`dist/ssr`）与 `"ssr"` 导出条件：Solid JSX 的输出与渲染模式相关，
   `ew-solid-press` 等 SSG 场景可以直接打包服务端产物
+- `ew-solid-press` 新增 `plugins` 配置与 `DocsPlugin` 契约：可挂载 `configResolved`、`markdownIt`、
+  `transformHtml`、`extendRoutes`、`buildStart`、`buildEnd`，按 `enforce` 排序执行
+  （`pre` → 默认 → `post`，同级保持声明顺序）
 
 ### 修复
 
@@ -33,6 +36,8 @@
   （`/zh` 与 `/zh/`），`<html lang>` 跟随当前语言更新
 - 演示站改为介绍框架自身（快速开始、配置、内容编写、组件文档页、主题），中英文各 5 篇指南，
   不再复用 ew-solid-ui 的内容
+- 新增插件指南：逐个说明钩子用途，并提供自定义 markdown-it 语法与 `extendRoutes` 示例，
+  同时说明文档插件与 Vite 插件的分工
 
 ## [0.0.9] - 2026-12-03
 

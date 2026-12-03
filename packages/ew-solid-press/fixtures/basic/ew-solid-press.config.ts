@@ -42,6 +42,7 @@ export default defineDocsConfig({
             { text: 'Writing content', link: '/guide/writing' },
             { text: 'Component pages', link: '/guide/component-pages' },
             { text: 'Theming', link: '/guide/theming' },
+            { text: 'Plugins', link: '/guide/plugins' },
           ],
         },
       ],

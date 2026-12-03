@@ -87,6 +87,27 @@ export interface ComponentDocsConfig {
   versionBadge: boolean
 }
 
+import type MarkdownIt from 'markdown-it'
+
+/** 文档框架插件：在配置、Markdown、HTML 与构建生命周期上扩展 */
+export interface DocsPlugin {
+  name: string
+  /** 执行顺序：pre 先于内置渲染，post 最后执行 */
+  enforce?: 'pre' | 'post'
+  /** 配置解析完成，可读取最终的 ResolvedDocsConfig */
+  configResolved?(config: ResolvedDocsConfig): void
+  /** 注册 markdown-it 插件或自定义规则 */
+  markdownIt?(md: MarkdownIt): void
+  /** 修改最终 HTML，例如注入脚本或 meta */
+  transformHtml?(html: string, ctx: { path: string }): string
+  /** 增删改路由，返回的数组会用于预渲染与客户端路由 */
+  extendRoutes?(routes: RouteRecord[]): RouteRecord[]
+  /** 构建开始时执行 */
+  buildStart?(): void | Promise<void>
+  /** 构建完成，可生成 RSS、复制额外产物 */
+  buildEnd?(ctx: { outDir: string; routes: number }): void | Promise<void>
+}
+
 export interface DocsConfig {
   title: string
   description?: string
@@ -108,6 +129,8 @@ export interface DocsConfig {
   head?: string[]
   /** 旧链接迁移映射：key 为 hash，value 为新路径 */
   redirects?: Record<string, string>
+  /** 文档框架插件列表 */
+  plugins?: DocsPlugin[]
   vite?: Record<string, unknown>
   /**
    * SSR 依赖处理：需要按服务端模式编译的包（例如提供 "ssr" 导出条件的组件库）。
@@ -145,6 +168,7 @@ export interface ResolvedDocsConfig {
   extraHtml: string[]
   head: string[]
   redirects: Record<string, string>
+  plugins: DocsPlugin[]
   vite: Record<string, unknown>
   ssr: { noExternal: string[]; conditions: string[] }
 }
