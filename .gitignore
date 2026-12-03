@@ -9,7 +9,6 @@ tsup.config.bundled_*.mjs
 *.log
 .DS_Store
 .trae
-DESIGN.md
 .trae-html-share-packages
 # CLI 构建时从 packages/admin 同步，不提交
 packages/cli/templates/admin/src/admin
