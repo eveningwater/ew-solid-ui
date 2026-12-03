@@ -2,7 +2,8 @@ import { Button, CodeBlock, Icon } from 'ew-solid-ui'
 import { ApiTable, type ApiRow } from '../components/GuideTable'
 import type { Lang } from '../types'
 
-const PRESS_DOCS_URL = 'https://eveningwater.github.io/ew-solid-ui/ew-solid-press/'
+/** 相对站点根路径：GitHub Pages 与国内镜像各自解析到自己的 /ew-solid-press/ */
+const PRESS_DOCS_URL = './ew-solid-press/'
 const PRESS_REPO_URL = 'https://github.com/eveningwater/ew-solid-ui/tree/main/packages/ew-solid-press'
 
 const QUICK_START_CODE = `pnpm dlx ew-solid-press init my-docs --theme ew-solid-ui
@@ -139,7 +140,7 @@ export function PressGuide(props: { lang: Lang }) {
       <p class="doc-lead">
         {t('完整指南、插件 API 与主题契约见 ', 'Full guides, the plugin API and the theme contract live at ')}
         <a href={PRESS_DOCS_URL} target="_blank" rel="noreferrer">
-          {PRESS_DOCS_URL}
+          {t('ew-solid-press 文档站', 'the ew-solid-press docs')}
         </a>
         {t('。', '.')}
       </p>
