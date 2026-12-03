@@ -2,11 +2,12 @@ import { cp, mkdir, readdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 
 /**
- * 把 examples 与 admin 演示合并进文档站产物：
- * docs-dist/            文档站（含 playground 与全部组件示例）
- * docs-dist/examples/   交互示例站
- * docs-dist/admin/      后台演示（构建时 ADMIN_DEMO_BASE=/admin/）
- * docs-dist/404.html    后台入口的副本，兜住 GitHub Pages 上 /admin/xxx 的刷新
+ * 把 examples、admin 与文档框架演示站合并进文档站产物：
+ * docs-dist/                文档站（含 playground 与全部组件示例）
+ * docs-dist/examples/       交互示例站
+ * docs-dist/admin/          后台演示（构建时 ADMIN_DEMO_BASE=/admin/）
+ * docs-dist/ew-solid-press/ ew-solid-press 演示站（demo 配置已指向 /ew-solid-ui/ew-solid-press/）
+ * docs-dist/404.html        后台入口的副本，兜住 GitHub Pages 上 /admin/xxx 的刷新
  */
 const root = process.cwd()
 const dist = join(root, 'docs-dist')
@@ -26,6 +27,10 @@ const copyInto = async (from, to) => {
 
 await copyInto('examples-dist', join(dist, 'examples'))
 await copyInto('admin-dist', join(dist, 'admin'))
+await copyInto(
+  'packages/ew-solid-press/fixtures/basic/dist-theme',
+  join(dist, 'ew-solid-press'),
+)
 
 // GitHub Pages 的 404 回退：刷新 /admin/xxx 时返回后台入口，由 history 路由接管
 await cp(join(root, 'admin-dist/index.html'), join(dist, '404.html'))
