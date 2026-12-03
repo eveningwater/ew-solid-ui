@@ -38,6 +38,8 @@ All notable changes to this project are documented in this file. Versions follow
 - Language switching keeps the current page in both directions: switching away from the root locale
   no longer drops the path, and `zh` → root resolves to `/guide/start` instead of a `//guide/start`
   candidate
+- Previous/next links follow the sidebar order instead of the route path order, so the first guide page
+  has no previous link and the chain matches what the sidebar shows
 
 ### Docs
 

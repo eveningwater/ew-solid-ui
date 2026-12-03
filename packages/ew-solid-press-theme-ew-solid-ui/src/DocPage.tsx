@@ -5,31 +5,19 @@ import {
   DocContent,
   PageMeta,
   localeLink,
-  normalizePath,
+  resolvePrevNext,
   useDocs,
   withBase,
   type DocBlock,
   type DocsPageProps,
 } from 'ew-solid-press/runtime'
 
-const usePrevNext = (route: DocsPageProps['route']) => {
-  const docs = useDocs()
-  return createMemo(() => {
-    const siblings = docs.routes.filter(
-      item => item.locale === route.locale && item.layout === 'doc',
-    )
-    const index = siblings.findIndex(item => normalizePath(item.path) === normalizePath(route.path))
-    return {
-      prev: index > 0 ? siblings[index - 1] : undefined,
-      next: index >= 0 ? siblings[index + 1] : undefined,
-    }
-  })
-}
-
 /** Markdown 文档页：正文由框架的 DocContent 渲染，翻页用 Button 的 plain 形态保留链接语义 */
 export const DocPage = (props: DocsPageProps) => {
   const docs = useDocs()
-  const links = usePrevNext(props.route)
+  const links = createMemo(() =>
+    resolvePrevNext(docs.themeConfig, docs.routes, props.route, docs.localeBase),
+  )
   const description = () =>
     (props.route.meta?.description as string | undefined) ?? docs.config.description
   const editLink = () => {

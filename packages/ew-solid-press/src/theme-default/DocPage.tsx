@@ -1,22 +1,15 @@
 import { Show, createMemo } from 'solid-js'
 import { Dynamic } from 'solid-js/web'
 import type { DocBlock, DocsPageModule, RouteRecord } from '../types'
-import { DocContent, PageMeta, localeLink, normalizePath, useDocs, withBase } from 'ew-solid-press/runtime'
+import { DocContent, PageMeta, localeLink, resolvePrevNext, useDocs, withBase } from 'ew-solid-press/runtime'
 
 export type PageModule = DocsPageModule
 
-const usePrevNext = (route: RouteRecord) => {
-  const docs = useDocs()
-  return createMemo(() => {
-    const siblings = docs.routes.filter(item => item.locale === route.locale && item.layout === 'doc')
-    const index = siblings.findIndex(item => normalizePath(item.path) === normalizePath(route.path))
-    return { prev: index > 0 ? siblings[index - 1] : undefined, next: index >= 0 ? siblings[index + 1] : undefined }
-  })
-}
-
 export const DocPage = (props: { route: RouteRecord; mod: PageModule }) => {
   const docs = useDocs()
-  const links = usePrevNext(props.route)
+  const links = createMemo(() =>
+    resolvePrevNext(docs.themeConfig, docs.routes, props.route, docs.localeBase),
+  )
   const description = () => (props.route.meta?.description as string | undefined) ?? docs.config.description
   const editLink = () => {
     const pattern = docs.themeConfig.editLink?.pattern

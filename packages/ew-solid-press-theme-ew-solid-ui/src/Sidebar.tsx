@@ -1,5 +1,12 @@
 import { For, Show, createMemo } from 'solid-js'
-import { useDocs, localeLink, normalizePath, withBase, type SidebarItem } from 'ew-solid-press/runtime'
+import {
+  useDocs,
+  localeLink,
+  normalizePath,
+  relativeToLocale,
+  withBase,
+  type SidebarItem,
+} from 'ew-solid-press/runtime'
 import { isActivePath } from './Nav'
 
 const titleCase = (value: string): string =>
@@ -8,15 +15,6 @@ const titleCase = (value: string): string =>
     .filter(Boolean)
     .map(part => part.charAt(0).toUpperCase() + part.slice(1))
     .join(' ')
-
-/** 相对语言前缀的路径，用于匹配 themeConfig.sidebar 的 key */
-export const relativeToLocale = (path: string, localeBase: string): string => {
-  const base = normalizePath(localeBase)
-  if (base === '/') return path
-  // 语言首页的路径是不带尾斜杠的 /zh，需要与 /zh/guide 一起处理
-  if (path !== base && !path.startsWith(`${base}/`)) return path
-  return normalizePath(path.slice(base.length)) || '/'
-}
 
 /** 侧栏：语义化链接 + 令牌样式，选中态由路由决定 */
 export const Sidebar = () => {
