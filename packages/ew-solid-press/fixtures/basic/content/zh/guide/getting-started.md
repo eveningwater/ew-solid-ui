@@ -5,7 +5,7 @@ description: 安装 ew-solid-press 并构建第一个静态文档站
 
 ## 环境要求
 
-- Node.js 18 及以上
+- Node.js `^20.19.0` 或 `>=22.12.0`（与 Vite 7/8 对齐；更低版本缺少 `node:util` 的 `styleText`）
 - `solid-js@^1.9`
 - Vite 6、7 或 8（peer 依赖）
 

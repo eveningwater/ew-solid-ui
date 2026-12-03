@@ -1,0 +1,76 @@
+name: Release ew-solid-press
+
+# 只发布文档框架，不涉及主包版本。
+# 触发方式：推送 ew-solid-press-v* tag，或在 Actions 里手动运行（需从 tag 提交触发）。
+# 需要仓库 Secret：NPM_TOKEN（npm Automation token）
+on:
+  push:
+    tags:
+      - 'ew-solid-press-v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-release-press
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # tag 校验需要精确匹配当前提交
+          fetch-depth: 0
+          fetch-tags: true
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify exact release tag
+        run: |
+          TAG=$(git describe --tags --exact-match 2>/dev/null || true)
+          if [ -z "$TAG" ]; then
+            echo "::error::HEAD 不是 tag 提交，请从 ew-solid-press-v* tag 触发"
+            exit 1
+          fi
+          VERSION=$(node -p "require('./packages/ew-solid-press/package.json').version")
+          EXPECTED="ew-solid-press-v$VERSION"
+          if [ "$TAG" != "$EXPECTED" ]; then
+            echo "::error::tag $TAG 与 ew-solid-press 版本 $EXPECTED 不一致"
+            exit 1
+          fi
+          echo "release tag: $TAG"
+
+      - name: Build press
+        run: pnpm --filter ew-solid-press build
+
+      - name: Typecheck press
+        run: pnpm --filter ew-solid-press typecheck
+
+      - name: Test press
+        run: pnpm vitest run packages/ew-solid-press/src
+
+      - name: Publish to npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          VERSION=$(node -p "require('./packages/ew-solid-press/package.json').version")
+          if npm view "ew-solid-press@$VERSION" version >/dev/null 2>&1; then
+            echo "skip ew-solid-press@$VERSION (already published)"
+            exit 0
+          fi
+          cd packages/ew-solid-press
+          pnpm publish --access public --no-git-checks

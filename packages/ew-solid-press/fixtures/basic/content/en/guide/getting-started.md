@@ -5,7 +5,7 @@ description: Install ew-solid-press and build your first static documentation si
 
 ## Requirements
 
-- Node.js 18 or newer
+- Node.js `^20.19.0` or `>=22.12.0` (matches Vite 7/8; older versions miss `node:util` `styleText`)
 - `solid-js@^1.9`
 - Vite 6, 7 or 8 (peer dependency)
 

@@ -22,7 +22,7 @@ const THEMES = {
     label: 'ew-solid-ui — 推荐，复用 ew-solid-ui 组件与设计令牌',
     deps: {
       'ew-solid-press-theme-ew-solid-ui': '^0.0.1',
-      'ew-solid-ui': '^0.0.10',
+      'ew-solid-ui': '^0.0.11',
     },
   },
 } as const
@@ -196,6 +196,7 @@ const initSite = async (options: CliOptions): Promise<void> => {
     name: title,
     private: true,
     type: 'module',
+    engines: { node: '^20.19.0 || >=22.12.0' },
     scripts: {
       dev: 'ew-solid-press dev',
       build: 'ew-solid-press build',
