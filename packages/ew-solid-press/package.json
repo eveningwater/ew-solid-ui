@@ -1,6 +1,6 @@
 {
   "name": "ew-solid-press",
-  "version": "0.0.4-beta.1",
+  "version": "0.0.4-beta.2",
   "description": "VitePress-like static documentation framework for Solid.js: markdown content, SSG, local search and a component-docs layout",
   "keywords": [
     "solid-js",
@@ -49,6 +49,7 @@
     "fixture:dev:theme": "node bin/ew-solid-press.mjs dev --root fixtures/basic --config ew-solid-press.config.theme.ts"
   },
   "dependencies": {
+    "@types/markdown-it": "^14.1.2",
     "gray-matter": "^4.0.3",
     "jiti": "^2.4.2",
     "markdown-it": "^14.1.0",
@@ -61,7 +62,6 @@
     "vite": "^6.0.0 || ^7.0.0 || ^8.0.0"
   },
   "devDependencies": {
-    "@types/markdown-it": "^14.1.2",
     "esbuild-plugin-solid": "^0.6.0",
     "ew-solid-ui": "workspace:*",
     "solid-js": "^1.9.5",

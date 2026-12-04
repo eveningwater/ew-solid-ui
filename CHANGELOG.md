@@ -24,6 +24,9 @@ All notable changes to this project are documented in this file. Versions follow
 
 ### Changed
 
+- Scaffolded sites include a `tsconfig.json` (bundler resolution + `skipLibCheck`) and
+  `@types/markdown-it` ships as a dependency, so editors no longer report missing declarations in
+  `ew-solid-press.config.ts`
 - Projects scaffolded with `ew-solid-press init --theme ew-solid-ui` now install
   `ew-solid-press-theme-ew-solid-ui@^0.0.2`
 

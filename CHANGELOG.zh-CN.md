@@ -21,6 +21,8 @@
 
 ### 变更
 
+- 脚手架生成 `tsconfig.json`（bundler 解析 + `skipLibCheck`），`@types/markdown-it` 改为随包依赖，
+  编辑器打开 `ew-solid-press.config.ts` 不再出现声明缺失或第三方声明报错
 - `ew-solid-press init --theme ew-solid-ui` 生成的项目改为安装
   `ew-solid-press-theme-ew-solid-ui@^0.0.2`
 

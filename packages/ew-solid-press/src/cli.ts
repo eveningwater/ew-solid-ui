@@ -181,6 +181,24 @@ pnpm build
 \`\`\`
 `
 
+/**
+ * 站点自带的 tsconfig：让编辑器用 bundler 解析依赖，并跳过 node_modules 里的声明检查，
+ * 避免配置文件的类型提示被 Vite / markdown-it 的第三方声明噪音淹没。
+ * Ship a tsconfig so editors resolve the config with bundler mode and skip third-party declarations.
+ */
+const tsconfigTemplate = (): string => `{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": ["ew-solid-press.config.ts"]
+}
+`
+
 /** 生成一个可直接运行的最小站点 */
 const initSite = async (options: CliOptions): Promise<void> => {
   const theme = normalizeTheme(options.theme) ?? (await chooseTheme())
@@ -214,6 +232,7 @@ const initSite = async (options: CliOptions): Promise<void> => {
   await mkdir(join(root, 'content', 'guide'), { recursive: true })
   await writeFile(join(root, 'package.json'), `${JSON.stringify(pkg, null, 2)}\n`, 'utf-8')
   await writeFile(join(root, 'ew-solid-press.config.ts'), configTemplate(title, theme), 'utf-8')
+  await writeFile(join(root, 'tsconfig.json'), tsconfigTemplate(), 'utf-8')
   await writeFile(join(root, 'content', 'index.md'), homeTemplate(title), 'utf-8')
   await writeFile(join(root, 'content', 'guide', 'getting-started.md'), guideTemplate(), 'utf-8')
   await writeFile(join(root, '.gitignore'), 'node_modules\ndist\n.ew-solid-press\n', 'utf-8')
