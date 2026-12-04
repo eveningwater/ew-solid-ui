@@ -80,7 +80,8 @@ export const App = (props: AppProps) => {
     }
     const target = document.getElementById(decodeURIComponent(hash.slice(1)))
     if (target) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      // 预渲染站点在 SPA 切换后会替换正文节点，平滑滚动会被打断，这里直接定位
+      target.scrollIntoView({ block: 'start' })
       return
     }
     // SPA 切换后页面内容可能还没挂载，等几帧再试

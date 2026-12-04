@@ -17,6 +17,10 @@ All notable changes to this project are documented in this file. Versions follow
 
 ### Fixed
 
+- `ew-solid-press preview` serves deep links from their `path/index.html` instead of falling back to
+  the home page
+- Section anchors from search scroll instantly (retrying after mount) so SPA content swaps no longer
+  cancel a smooth scroll
 - Repeated headings get unique anchors (`fixes` / `fixes-1`) and search entries dedupe ids, so
   MiniSearch no longer fails to initialize; clicking a section result keeps the `#anchor` and
   scrolls to that heading

@@ -176,6 +176,28 @@ export const previewSite = async (config: ResolvedDocsConfig, port?: number): Pr
     base: config.base,
     build: { outDir: config.outDir },
     preview: { port: port ?? 4173 },
+    plugins: [
+      {
+        name: 'ew-solid-press:preview-html-fallback',
+        /**
+         * 预渲染产物是 path/index.html，Vite 预览默认把未知路径回退到首页，
+         * 深链会看到首页内容。这里先把无扩展名路径改写成目录下的 index.html。
+         * Prerendered pages live at path/index.html; Vite preview otherwise falls back to the
+         * home page for deep links, so rewrite extension-less paths to their index.html.
+         */
+        configurePreviewServer(preview) {
+          preview.middlewares.use((req, _res, next) => {
+            const pathname = (req.url ?? '/').split(/[?#]/)[0] || '/'
+            if (/\.[a-z0-9]+$/i.test(pathname)) {
+              next()
+              return
+            }
+            req.url = `${pathname.replace(/\/+$/, '')}/index.html`
+            next()
+          })
+        },
+      },
+    ],
   })
   server.printUrls()
 }
