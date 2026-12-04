@@ -1,7 +1,7 @@
 import MarkdownIt from 'markdown-it'
 import { createHighlighter, type Highlighter } from 'shiki'
 import type { DocBlock, DocsPlugin, MarkdownConfig, TocItem } from '../types'
-import { slugify } from '../slug'
+import { createSlugger } from '../slug'
 import { sortPlugins } from './plugins'
 
 export type { DocBlock, TocItem } from '../types'
@@ -75,6 +75,7 @@ const containerPlugin = (md: MarkdownIt, names: string[]): void => {
 }
 
 const headingPlugin = (md: MarkdownIt, toc: TocItem[], levels: [number, number]): void => {
+  const slug = createSlugger()
   md.core.ruler.push('ew_heading_ids', state => {
     for (let index = 0; index < state.tokens.length; index++) {
       const token = state.tokens[index] as unknown as MdToken
@@ -82,7 +83,7 @@ const headingPlugin = (md: MarkdownIt, toc: TocItem[], levels: [number, number])
       const inline = state.tokens[index + 1] as unknown as MdToken | undefined
       const text = (inline?.content ?? '').replace(/\s+/g, ' ').trim()
       const level = Number(token.tag.slice(1))
-      const id = slugify(text, toc.length)
+      const id = slug(text, toc.length)
       token.attrSet('id', id)
       if (level >= levels[0] && level <= levels[1]) {
         toc.push({ id, level, text: text.replace(/[*_`]/g, '') })

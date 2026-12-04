@@ -92,6 +92,21 @@ describe('scanContent', () => {
     expect(searchDocs.every(doc => doc.id.startsWith(`${doc.locale}:`))).toBe(true)
   })
 
+  it('deduplicates anchors for repeated headings', () => {
+    const root = createSite()
+    write(
+      root,
+      'content/en/guide/changelog.md',
+      '---\ntitle: Changelog\n---\n\n## Fixes\n\nold fix\n\n## Fixes\n\nnew fix\n',
+    )
+    const { searchDocs } = scanContent(resolveConfig(config, root))
+    const paths = searchDocs.map(doc => doc.path)
+
+    expect(paths).toContain('/guide/changelog#fixes')
+    expect(paths).toContain('/guide/changelog#fixes-1')
+    expect(new Set(searchDocs.map(doc => doc.id)).size).toBe(searchDocs.length)
+  })
+
   it('indexes markdown sections with heading anchors', () => {
     const root = createSite()
     write(

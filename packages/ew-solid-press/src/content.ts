@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { relative, resolve, sep } from 'node:path'
 import matter from 'gray-matter'
 import type { ContentScan, ResolvedDocsConfig, RouteRecord, SearchDoc } from './types'
-import { slugify } from './slug'
+import { createSlugger } from './slug'
 
 const MD_EXT = /\.md$/i
 const TSX_EXT = /\.tsx$/i
@@ -91,6 +91,7 @@ const indexSections = (
     lines: [],
   }
   let slugIndex = 0
+  const slug = createSlugger()
 
   for (const line of body.split(/\r?\n/)) {
     const match = SECTION_HEADING.exec(line)
@@ -100,7 +101,7 @@ const indexSections = (
     }
     sections.push(current)
     const text = headingText(match[2])
-    current = { title: text || pageTitle, anchor: slugify(text, slugIndex), lines: [] }
+    current = { title: text || pageTitle, anchor: slug(text, slugIndex), lines: [] }
     slugIndex += 1
   }
   sections.push(current)

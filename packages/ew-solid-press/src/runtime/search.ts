@@ -36,7 +36,11 @@ export const tokenize = (text: string): string[] => {
   return normalized.split(/[^\p{L}\p{N}]+/u).filter(Boolean)
 }
 
-/** 构建本地搜索索引；标题权重高于正文 */
+/**
+ * 构建本地搜索索引；标题权重高于正文。
+ * 重复 id 会让 MiniSearch 直接抛错，这里先去重，避免一个坏条目拖垮整个搜索。
+ * Duplicate ids make MiniSearch throw, so dedupe first.
+ */
 export const createSearchEngine = (docs: SearchDoc[]): MiniSearch<SearchDoc> => {
   const index = new MiniSearch<SearchDoc>({
     fields: ['title', 'titles', 'text'],
@@ -44,7 +48,8 @@ export const createSearchEngine = (docs: SearchDoc[]): MiniSearch<SearchDoc> => 
     tokenize,
     searchOptions: { prefix: true, fuzzy: 0.2, boost: { title: 3, titles: 2 } },
   })
-  index.addAll(docs)
+  const seen = new Set<string>()
+  index.addAll(docs.filter(doc => (seen.has(doc.id) ? false : seen.add(doc.id))))
   return index
 }
 
