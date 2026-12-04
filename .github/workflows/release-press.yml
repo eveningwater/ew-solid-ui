@@ -97,5 +97,11 @@ jobs:
             echo "skip $PKG_NAME@$VERSION (already published)"
             exit 0
           fi
+          # 预发布版本发到 beta 标签，避免覆盖 latest
+          # Prereleases go to the beta dist-tag so latest stays on the stable version.
+          DIST_TAG=latest
+          if [[ "$VERSION" == *-* ]]; then
+            DIST_TAG=beta
+          fi
           cd "$PKG_DIR"
-          pnpm publish --access public --no-git-checks
+          pnpm publish --access public --no-git-checks --tag "$DIST_TAG"
