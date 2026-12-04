@@ -1,7 +1,8 @@
 import { For, Show, createEffect, createMemo, createSignal } from 'solid-js'
-import MiniSearch from 'minisearch'
+import type MiniSearch from 'minisearch'
 import { Button, InputField, Modal } from 'ew-solid-ui'
 import { normalizePath, useDocs, withBase, type SearchDoc } from 'ew-solid-press/runtime'
+import { createSearchEngine, createSnippet } from 'ew-solid-press/runtime/search'
 
 /**
  * 本地搜索：构建期生成 search-index.json，运行时按需加载。
@@ -22,14 +23,8 @@ export const Search = (props: { open: boolean; onClose: () => void }) => {
     try {
       const response = await fetch(withBase(docs.config.base, 'search-index.json'))
       const list = (await response.json()) as SearchDoc[]
-      const index = new MiniSearch<SearchDoc>({
-        fields: ['title', 'text'],
-        storeFields: ['title', 'path', 'locale'],
-        searchOptions: { prefix: true, fuzzy: 0.2, boost: { title: 2 } },
-      })
-      index.addAll(list)
       setItems(list)
-      setEngine(index)
+      setEngine(createSearchEngine(list))
     } finally {
       setLoading(false)
     }
@@ -108,6 +103,9 @@ export const Search = (props: { open: boolean; onClose: () => void }) => {
                     onClick={() => go(doc)}
                   >
                     <span class="ew-doc-search__title">{doc.title}</span>
+                    <Show when={createSnippet(doc.text, query())}>
+                      {snippet => <span class="ew-doc-search__snippet">{snippet()}</span>}
+                    </Show>
                     <span class="ew-doc-search__path">{doc.path}</span>
                   </Button>
                 )}

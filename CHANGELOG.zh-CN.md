@@ -31,6 +31,9 @@
 
 ### 变更
 
+- 搜索改为按正文命中并展示命中片段，分词走 `Intl.Segmenter`，中文按词切分后可以搜到具体内容，
+  不再只匹配标题；两套主题共用 `ew-solid-press/runtime/search` 的
+  `createSearchEngine` / `createSnippet`
 - 脚手架生成 `tsconfig.json`（bundler 解析 + `skipLibCheck`），`@types/markdown-it` 改为随包依赖，
   编辑器打开 `ew-solid-press.config.ts` 不再出现声明缺失或第三方声明报错
 - `ew-solid-press init --theme ew-solid-ui` 生成的项目改为安装

@@ -36,6 +36,9 @@ All notable changes to this project are documented in this file. Versions follow
 
 ### Changed
 
+- Search now matches body text and shows a hit snippet; tokenization uses `Intl.Segmenter` so CJK
+  queries match by word instead of titles only. Both themes share `createSearchEngine` /
+  `createSnippet` from `ew-solid-press/runtime/search`
 - Scaffolded sites include a `tsconfig.json` (bundler resolution + `skipLibCheck`) and
   `@types/markdown-it` ships as a dependency, so editors no longer report missing declarations in
   `ew-solid-press.config.ts`

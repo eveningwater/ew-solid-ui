@@ -1,6 +1,6 @@
 {
   "name": "ew-solid-press",
-  "version": "0.0.4-beta.4",
+  "version": "0.0.4-beta.5",
   "description": "VitePress-like static documentation framework for Solid.js: markdown content, SSG, local search and a component-docs layout",
   "keywords": [
     "solid-js",
@@ -34,6 +34,7 @@
       "import": "./dist/plugin.mjs"
     },
     "./runtime": "./src/runtime/index.tsx",
+    "./runtime/search": "./src/runtime/search.ts",
     "./runtime/client": "./src/runtime/entry-client.tsx",
     "./runtime/server": "./src/runtime/entry-server.tsx",
     "./theme-default": "./src/theme-default/index.ts",
