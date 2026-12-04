@@ -6,7 +6,7 @@ import solid from 'vite-plugin-solid'
 import { scanContent } from '../content'
 import type { ResolvedDocsConfig, RouteRecord, SearchDoc } from '../types'
 import { createDocsPlugin } from './index'
-import { absolutePageUrl, createPageHtml, pageAssetsFromManifest, stripHtml, type PageAssets } from './html'
+import { absolutePageUrl, createPageHtml, pageAssetsFromManifest, type PageAssets } from './html'
 import {
   applyConfigResolved,
   applyExtendRoutes,
@@ -27,11 +27,6 @@ const outputFile = (outDir: string, path: string): string =>
 const readTitle = (head: string, fallback: string): string => {
   const match = head.match(/<title[^>]*>([\s\S]*?)<\/title>/i)
   return match ? match[1].trim() : fallback
-}
-
-const extractMainHtml = (app: string): string => {
-  const match = app.match(/<main[\s\S]*?<\/main>/i)
-  return match ? match[0] : app
 }
 
 const writeSearchIndex = async (outDir: string, docs: SearchDoc[]): Promise<void> => {
@@ -58,7 +53,7 @@ export const buildSite = async (config: ResolvedDocsConfig): Promise<BuildResult
   const startedAt = Date.now()
   applyConfigResolved(config)
   await runBuildStart(config)
-  const { routes: scanned } = scanContent(config)
+  const { routes: scanned, searchDocs } = scanContent(config)
   const routes = applyExtendRoutes(config, scanned)
   if (!routes.length) throw new Error('[ew-solid-press] 没有扫描到任何内容，请检查 srcDir 与 locales.dir')
 
@@ -107,8 +102,6 @@ export const buildSite = async (config: ResolvedDocsConfig): Promise<BuildResult
     render: (path: string) => Promise<{ app: string; head: string; hydration: string }>
   }
 
-  const searchDocs: SearchDoc[] = []
-
   for (const route of routes) {
     const { app, head, hydration } = await server.render(route.path)
     const title = readTitle(head, route.title ? `${route.title} · ${config.title}` : config.title)
@@ -132,17 +125,6 @@ export const buildSite = async (config: ResolvedDocsConfig): Promise<BuildResult
     const file = outputFile(config.outDir, route.path)
     await mkdir(dirname(file), { recursive: true })
     await writeFile(file, html, 'utf-8')
-
-    const content = stripHtml(extractMainHtml(app))
-    if (content) {
-      searchDocs.push({
-        id: `${route.locale}:${route.path}`,
-        path: route.path,
-        locale: route.locale,
-        title: route.title ?? title,
-        text: content.slice(0, 2000),
-      })
-    }
   }
 
   const notFound = applyTransformHtml(
