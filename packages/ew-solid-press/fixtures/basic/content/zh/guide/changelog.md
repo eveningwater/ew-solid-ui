@@ -1,0 +1,50 @@
+---
+title: 更新日志
+description: ew-solid-press 的版本记录与版本策略。
+---
+
+## 版本策略
+
+`ew-solid-press` 遵循语义化版本，但在 API 收敛到稳定前停留在 `0.0.x`：补丁版本也可能包含破坏性
+变更，主题包与框架分开计版本。预发布版本发布到 `beta` 标签，所以 `latest` 始终指向最新的稳定版。
+
+```bash
+pnpm add -D ew-solid-press            # 最新稳定版
+pnpm add -D ew-solid-press@beta       # 最新预发布版
+pnpm add -D ew-solid-press@0.0.4 ew-solid-press-theme-ew-solid-ui@0.0.6  # 两个包一起锁定
+```
+
+## 怎么跟进更新
+
+- 每次发布对应一个 git tag：框架是 `ew-solid-press-vX.Y.Z`，ew-solid-ui 主题是
+  `ew-solid-press-theme-vX.Y.Z`
+- 仓库里的 `CHANGELOG.md` / `CHANGELOG.zh-CN.md` 是唯一来源，与改动在同一个提交里更新
+- `npm view ew-solid-press versions --json` 可以列出全部已发布版本
+- 破坏性变更写在「变更 / Changed」分类下，跨 `0.0.x` 小版本升级前先看这一段
+
+## 0.0.4 — 2026-12-04
+
+- 搜索按 `h2`–`h4` 分节建索引：结果显示「页面 > 小节」面包屑，带 `#锚点` 并滚动到对应标题
+- 搜索支持正文命中与片段展示，分词走 `Intl.Segmenter`，中文按词匹配而不是只匹配标题
+- 重复标题生成唯一锚点（`fixes` / `fixes-1`），搜索条目 id 同步去重，避免 MiniSearch 初始化失败
+- 新增 `createContentPlugin`：把 Markdown / HTML 中的站内链接改写成带 `base` 的绝对路径，
+  去掉 `.md` 并把 `/index` 归一成目录地址
+- `ew-solid-press preview` 的深链按 `path/index.html` 返回预渲染页面，不再回退首页
+- `ew-solid-press dev` 改为返回生成的 HTML 外壳并预构建主题依赖，修复主题以源码安装时的空白页与 404
+- CLI 与脚手架声明 Node.js `^20.19.0 || >=22.12.0`，声明文件通过 `exports` 的 `types` 条件发布
+
+## 0.0.3 — 2026-12-03
+
+- `socialLinks` 从页脚移到顶部导航右侧，不再被「回到顶部」按钮遮挡
+- `init --theme ew-solid-ui` 生成的项目直接安装主题包依赖
+- 独立发版流水线支持主题 tag，`ew-solid-press` 与主题可以脱离组件库单独发布
+
+## 0.0.2 — 2026-12-03
+
+- 框架可以独立发版，不再需要跟着组件库升版本
+- 声明 Node.js `^20.19.0 || >=22.12.0`，并由 CLI 在加载 Vite 前校验
+
+## 0.0.1 — 2026-12-03
+
+- 首个版本：Markdown 内容、逐路由预渲染、多语言目录、组件文档页、本地搜索，以及
+  `default` 与 `ew-solid-ui` 两套主题

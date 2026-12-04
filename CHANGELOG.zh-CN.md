@@ -52,6 +52,8 @@
 
 - ew-solid-press 演示站新增案例页（`/guide/showcase`）：收录用框架构建的文档站，并提供基于
   `use-case-press.yml` issue 模板的提交入口；首页补充框架定位说明与官方 ew-solid-ui 主题的描述
+- ew-solid-press 演示站新增更新日志页（`/guide/changelog`）：说明 `0.0.x` 阶段的版本策略、
+  `beta` 标签用法与 0.0.1 到 0.0.4 的发布要点
 - 框架指南与 ew-solid-press 页面标注脚手架和构建所需的 Node.js 版本，生成的站点也会写入
   `engines.node` 字段
 - 配置参考补充 `themeConfig.socialLinks` 在顶部导航渲染社交图标的说明

@@ -63,6 +63,8 @@ All notable changes to this project are documented in this file. Versions follow
 - The ew-solid-press demo site gains a showcase page listing docs sites built with the framework,
   with a submit entry backed by a new `use-case-press.yml` issue template; the home page states what
   the framework is and that an official ew-solid-ui theme ships with it
+- The ew-solid-press demo site gains a changelog page (`/guide/changelog`) covering the `0.0.x`
+  versioning policy, the `beta` dist-tag and the highlights of 0.0.1 through 0.0.4
 - The framework guide and the ew-solid-press page state the required Node.js range for scaffolding
   and building, and generated projects carry an `engines.node` field
 - The configuration reference notes that `themeConfig.socialLinks` renders social icons in the top nav
