@@ -73,13 +73,18 @@ export const App = (props: AppProps) => {
     document.documentElement.lang = lang()
   })
 
-  const scrollToHash = (hash: string): void => {
+  const scrollToHash = (hash: string, tries = 20): void => {
     if (!hash) {
       window.scrollTo({ top: 0 })
       return
     }
     const target = document.getElementById(decodeURIComponent(hash.slice(1)))
-    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      return
+    }
+    // SPA 切换后页面内容可能还没挂载，等几帧再试
+    if (tries > 0) window.setTimeout(() => scrollToHash(hash, tries - 1), 50)
   }
 
   const navigate = async (href: string): Promise<void> => {
@@ -94,6 +99,8 @@ export const App = (props: AppProps) => {
   }
 
   onMount(() => {
+    // 直接访问带 #锚点 的地址时，等首屏渲染后再定位
+    scrollToHash(location.hash)
     const onClick = (event: MouseEvent): void => {
       if (event.defaultPrevented || event.button !== 0) return
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
@@ -112,7 +119,10 @@ export const App = (props: AppProps) => {
 
     const onPopState = (): void => {
       const path = normalizePath(stripBase(location.pathname, props.config.base))
-      void loadView(path, props.routes).then(setView)
+      void loadView(path, props.routes).then(next => {
+        setView(next)
+        scrollToHash(location.hash)
+      })
     }
 
     const onKeydown = (event: KeyboardEvent): void => {
