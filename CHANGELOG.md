@@ -6,6 +6,15 @@ All notable changes to this project are documented in this file. Versions follow
 
 ## [Unreleased]
 
+### Added
+
+- Content scanning maps chapter `index.md` files to their directory (`guide/index.md` → `/guide`)
+  instead of collapsing every chapter index onto the site root; the locale root index stays the home
+  page and the search index follows the same rule
+- `createContentPlugin` rewrites in-site links in Markdown and HTML to base-prefixed absolute paths,
+  strips `.md` and normalizes `/index`, and can replace legacy components from older docs sites
+  (such as `<PlaygroundEntry />`) with static links
+
 ### Fixed
 
 - `ew-solid-press dev` pre-bundles the theme's runtime dependencies, fixing a blank page with

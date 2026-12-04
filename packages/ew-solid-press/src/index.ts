@@ -5,6 +5,8 @@ export { createDocsPlugin } from './plugin/index'
 export { buildSite, devSite, previewSite } from './plugin/ssr'
 export { compileMarkdown } from './plugin/markdown'
 export { scanContent } from './content'
+export { createContentPlugin } from './plugins/content'
+export type { ContentComponentLink, ContentPluginOptions } from './plugins/content'
 export type { DocsTheme, DocsLayoutProps, DocsPageProps } from './theme'
 export type {
   DocsThemeOption,

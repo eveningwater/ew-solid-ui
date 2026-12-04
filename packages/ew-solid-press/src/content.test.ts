@@ -64,6 +64,22 @@ describe('scanContent', () => {
     expect(byPath.get('/zh')).toMatchObject({ locale: 'zh', title: '首页' })
   })
 
+  it('maps chapter index files to their directory instead of the site root', () => {
+    const root = createSite()
+    createRoute(root)
+    write(root, 'content/en/guide/index.md', '---\ntitle: Guide\n---\n\n# Guide\n')
+    write(root, 'content/zh/guide/index.md', '---\ntitle: 指南\n---\n\n# 指南\n')
+    const { routes, searchDocs } = scanContent(resolveConfig(config, root))
+    const byPath = new Map(routes.map(route => [route.path, route]))
+
+    expect(byPath.get('/guide')?.title).toBe('Guide')
+    expect(byPath.get('/zh/guide')?.title).toBe('指南')
+    // 语言根目录的 index 仍然是首页
+    expect(byPath.get('/')?.title).toBe('Home')
+    expect(byPath.get('/zh')?.title).toBe('首页')
+    expect(searchDocs.filter(doc => doc.path === '/guide' || doc.path === '/zh/guide')).toHaveLength(2)
+  })
+
   it('collects search docs from markdown and component pages only', () => {
     const root = createSite()
     createRoute(root)

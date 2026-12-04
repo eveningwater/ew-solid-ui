@@ -5,6 +5,14 @@
 
 ## [Unreleased]
 
+### 新增
+
+- 内容扫描把章节 `index.md` 映射到所在目录（`guide/index.md` → `/guide`），不再全部挤到站点根；
+  语言根目录的 index 仍然作为首页，搜索索引同步修正
+- 新增 `createContentPlugin`：把 Markdown / HTML 中的站内链接改写成带 `base` 的绝对路径，
+  自动去掉 `.md`、把 `/index` 归一成目录地址，并可按配置把旧文档站的自定义组件
+  （如 `<PlaygroundEntry />`）替换成静态链接
+
 ### 修复
 
 - `ew-solid-press dev` 预构建主题的运行时依赖，修复主题以源码形式装在 `node_modules` 时

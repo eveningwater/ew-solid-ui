@@ -47,8 +47,13 @@ const firstHeading = (raw: string): string | undefined => {
 const toSiteRelative = (config: ResolvedDocsConfig, file: string): string =>
   `/${relative(config.root, file).split(sep).join('/')}`
 
-const resolveRoutePath = (localeBase: string, relativePath: string, isIndex: boolean): string => {
-  const withoutIndex = isIndex ? '' : relativePath.replace(/\/index$/i, '')
+/**
+ * 语言根目录的 index 是首页，其余 index 归到所在目录，例如 guide/index.md -> /guide，
+ * 避免所有章节首页都被映射成站点根路由。
+ * The locale root index is the home page; nested index files map to their own directory.
+ */
+const resolveRoutePath = (localeBase: string, relativePath: string): string => {
+  const withoutIndex = relativePath === 'index' ? '' : relativePath.replace(/\/index$/i, '')
   return normalizeRoute(`${localeBase}${withoutIndex}`)
 }
 
@@ -81,8 +86,7 @@ export const scanContent = (config: ResolvedDocsConfig): ContentScan => {
       if (!isMarkdown && !isPage) continue
 
       const withoutExt = rel.replace(MD_EXT, '').replace(TSX_EXT, '')
-      const isIndex = /(^|\/)index$/i.test(withoutExt)
-      const path = resolveRoutePath(locale.base, withoutExt, isIndex)
+      const path = resolveRoutePath(locale.base, withoutExt)
       const source = readFileSync(file, 'utf-8')
       const frontmatter = isMarkdown ? matter(source).data : {}
       const layout = (frontmatter.layout as RouteRecord['layout']) ?? (isPage ? 'page' : 'doc')
