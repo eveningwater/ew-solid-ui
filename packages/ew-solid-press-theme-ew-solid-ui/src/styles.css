@@ -664,6 +664,9 @@ pre {
   flex-wrap: wrap;
   gap: 8px 16px;
   margin-left: auto;
+  /* 给右下角的回到顶部按钮留出空间，避免遮挡最后一个友情链接 */
+  /* Reserve room for the bottom-right back-to-top button so it never covers footer links. */
+  padding-right: 76px;
 }
 
 .ew-doc-footer__links-label {

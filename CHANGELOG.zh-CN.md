@@ -15,6 +15,7 @@
 
 ### 修复
 
+- 返回顶部按钮不再遮挡页脚的友情链接：两套主题都给页脚链接区预留右侧空间
 - `ew-solid-press dev` 预构建主题的运行时依赖，修复主题以源码形式装在 `node_modules` 时
   `highlight.js` 等 CJS 包在浏览器报 `does not provide an export named 'default'`、页面空白
 - `ew-solid-press dev` 现在能在浏览器正常打开：站点根目录没有 `index.html`，开发服务器改为在

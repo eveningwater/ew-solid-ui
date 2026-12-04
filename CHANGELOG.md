@@ -17,6 +17,8 @@ All notable changes to this project are documented in this file. Versions follow
 
 ### Fixed
 
+- The back-to-top button no longer covers footer friend links: both themes reserve space on the
+  right of the footer link row
 - `ew-solid-press dev` pre-bundles the theme's runtime dependencies, fixing a blank page with
   `does not provide an export named 'default'` from CJS packages such as `highlight.js` when the
   theme is installed from source inside `node_modules`
