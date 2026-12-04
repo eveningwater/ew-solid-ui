@@ -45,7 +45,13 @@ jobs:
         # tag 前缀决定发哪个包：ew-solid-press-v* -> 框架，ew-solid-press-theme-v* -> 主题
         # The tag prefix selects the package to publish.
         run: |
-          TAG=$(git describe --tags --exact-match 2>/dev/null || true)
+          # 同一提交可能同时打了框架与主题两个 tag，git describe 只会随机返回一个，
+          # 因此优先用触发本次运行的 tag（GITHUB_REF_NAME）。
+          # Use the triggering tag: a commit may carry both framework and theme tags.
+          TAG="$GITHUB_REF_NAME"
+          if [ "$GITHUB_REF_TYPE" != "tag" ]; then
+            TAG=$(git describe --tags --exact-match 2>/dev/null || true)
+          fi
           if [ -z "$TAG" ]; then
             echo "::error::HEAD 不是 tag 提交，请从 ew-solid-press-v* 或 ew-solid-press-theme-v* tag 触发"
             exit 1
