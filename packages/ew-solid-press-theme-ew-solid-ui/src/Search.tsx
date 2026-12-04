@@ -10,16 +10,6 @@ import { createSearchEngine, createSnippet } from 'ew-solid-press/runtime/search
  * Local search: the index is generated at build time and loaded on demand. The
  * dialog, input and result rows reuse ew-solid-ui's Modal / InputField / Button.
  */
-/** 结果带锚点时，等目标页渲染后滚动到对应标题 */
-const scrollToAnchor = (id: string, tries = 12): void => {
-  const target = document.getElementById(id)
-  if (target) {
-    target.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    return
-  }
-  if (tries > 0) window.setTimeout(() => scrollToAnchor(id, tries - 1), 50)
-}
-
 export const Search = (props: { open: boolean; onClose: () => void }) => {
   const docs = useDocs()
   const [query, setQuery] = createSignal('')
@@ -61,9 +51,8 @@ export const Search = (props: { open: boolean; onClose: () => void }) => {
 
   const go = (doc: SearchDoc): void => {
     close()
-    const [path, hash] = doc.path.split('#')
-    docs.navigate(normalizePath(path))
-    if (hash) scrollToAnchor(hash)
+    // navigate 内部会处理 #锚点：等目标页渲染后滚动到对应标题
+    docs.navigate(normalizePath(doc.path))
   }
 
   createEffect(() => {

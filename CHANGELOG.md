@@ -17,6 +17,9 @@ All notable changes to this project are documented in this file. Versions follow
 
 ### Fixed
 
+- Repeated headings get unique anchors (`fixes` / `fixes-1`) and search entries dedupe ids, so
+  MiniSearch no longer fails to initialize; clicking a section result keeps the `#anchor` and
+  scrolls to that heading
 - The back-to-top button no longer covers footer friend links: both themes reserve space on the
   right of the footer link row
 - `ew-solid-press dev` pre-bundles the theme's runtime dependencies, fixing a blank page with
