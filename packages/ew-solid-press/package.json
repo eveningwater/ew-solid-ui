@@ -1,7 +1,7 @@
 {
   "name": "ew-solid-press",
-  "version": "0.0.4-beta.12",
-  "description": "VitePress-like static documentation framework for Solid.js: markdown content, SSG, local search and a component-docs layout",
+  "version": "0.0.4",
+  "description": "VitePress-like static documentation framework for Solid.js: markdown content, SSG, local search, component-docs layout and an official ew-solid-ui theme",
   "keywords": [
     "solid-js",
     "documentation",

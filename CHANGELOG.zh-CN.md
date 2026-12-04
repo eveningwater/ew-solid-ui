@@ -15,6 +15,8 @@
 
 ### 修复
 
+- 演示站的正文链接按站点 `base` 补前缀，部署在 `/ew-solid-press/` 子路径下时「快速开始」等
+  Markdown 链接不再跳出站点
 - `ew-solid-press preview` 的深链直达不再回退到首页，按目录下的 `index.html` 返回预渲染页面
 - 搜索结果的分节锚点改为即时定位（页面挂载后重试），SPA 切换正文时不会再被平滑滚动打断
 - 重复标题生成唯一锚点（`fixes` / `fixes-1`），搜索条目 id 同步去重，避免 MiniSearch 因重复 id
@@ -48,6 +50,8 @@
 
 ### 文档
 
+- ew-solid-press 演示站新增案例页（`/guide/showcase`）：收录用框架构建的文档站，并提供基于
+  `use-case-press.yml` issue 模板的提交入口；首页补充框架定位说明与官方 ew-solid-ui 主题的描述
 - 框架指南与 ew-solid-press 页面标注脚手架和构建所需的 Node.js 版本，生成的站点也会写入
   `engines.node` 字段
 - 配置参考补充 `themeConfig.socialLinks` 在顶部导航渲染社交图标的说明

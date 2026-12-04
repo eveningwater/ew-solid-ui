@@ -17,6 +17,8 @@ All notable changes to this project are documented in this file. Versions follow
 
 ### Fixed
 
+- Markdown body links on the demo site carry the site base, so links such as "Getting started" no
+  longer point outside `/ew-solid-press/` when the site is served from a sub-path
 - `ew-solid-press preview` serves deep links from their `path/index.html` instead of falling back to
   the home page
 - Section anchors from search scroll instantly (retrying after mount) so SPA content swaps no longer
@@ -58,6 +60,9 @@ All notable changes to this project are documented in this file. Versions follow
 
 ### Docs
 
+- The ew-solid-press demo site gains a showcase page listing docs sites built with the framework,
+  with a submit entry backed by a new `use-case-press.yml` issue template; the home page states what
+  the framework is and that an official ew-solid-ui theme ships with it
 - The framework guide and the ew-solid-press page state the required Node.js range for scaffolding
   and building, and generated projects carry an `engines.node` field
 - The configuration reference notes that `themeConfig.socialLinks` renders social icons in the top nav

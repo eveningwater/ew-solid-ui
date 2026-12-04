@@ -1,0 +1,84 @@
+/*
+ * ew-solid-press 演示站：案例页样式。
+ * 只服务 fixtures/basic/content 下的 showcase 页面，不进入任何发布的包。
+ * Demo-site styles for the showcase page; not shipped in any published package.
+ */
+
+.ew-doc-content .ew-case-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  margin: 20px 0 8px;
+}
+
+.ew-doc-content .ew-case-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  border: 1px solid var(--ew-doc-border);
+  border-radius: var(--ew-doc-radius);
+  background: var(--ew-doc-surface);
+}
+
+.ew-doc-content .ew-case-card h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.ew-doc-content .ew-case-card p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ew-doc-muted);
+}
+
+.ew-doc-content .ew-case-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ew-doc-content .ew-case-card__tags span {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--ew-doc-accent-weak);
+  color: var(--ew-doc-accent);
+  font-size: 12px;
+}
+
+.ew-doc-content .ew-case-card__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: auto;
+  font-size: 13px;
+}
+
+.ew-doc-content .ew-case-card__author {
+  margin-left: auto;
+  color: var(--ew-doc-muted);
+}
+
+.ew-doc-content .ew-case-card--submit {
+  border-style: dashed;
+  background: transparent;
+}
+
+.ew-case-submit {
+  display: inline-block;
+  margin: 4px 0 8px;
+  padding: 8px 18px;
+  border-radius: var(--ew-radius-sm);
+  background: var(--ew-doc-accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: var(--ew-font-weight-medium);
+}
+
+.ew-case-submit:hover {
+  color: #fff;
+  text-decoration: none;
+  opacity: 0.9;
+}

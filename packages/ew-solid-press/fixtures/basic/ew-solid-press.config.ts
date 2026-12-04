@@ -21,6 +21,8 @@ export default defineDocsConfig({
   srcDir: 'content',
   outDir: 'dist',
   siteUrl: 'https://example.com/',
+  // 案例页的卡片样式只属于演示站，走 public 静态资源引入
+  head: ['<link rel="stylesheet" href="/showcase.css">'],
   // 直接消费组件库源码，SSR 构建时才能按服务端模式编译演示组件
   vite: {
     resolve: {
@@ -45,6 +47,7 @@ export default defineDocsConfig({
       themeConfig: {
         nav: [
           { text: '指南', link: '/guide/getting-started' },
+          { text: '案例', link: '/guide/showcase' },
           { text: '演示', link: '/components/button' },
         ],
         sidebar: {
@@ -58,6 +61,7 @@ export default defineDocsConfig({
                 { text: '组件文档页', link: '/guide/component-pages' },
                 { text: '主题', link: '/guide/theming' },
                 { text: '插件', link: '/guide/plugins' },
+                { text: '案例', link: '/guide/showcase' },
               ],
             },
           ],
@@ -70,6 +74,7 @@ export default defineDocsConfig({
   themeConfig: {
     nav: [
       { text: 'Guide', link: '/guide/getting-started' },
+      { text: 'Showcase', link: '/guide/showcase' },
       { text: 'Demo', link: '/components/button' },
     ],
     sidebar: {
@@ -83,6 +88,7 @@ export default defineDocsConfig({
             { text: 'Component pages', link: '/guide/component-pages' },
             { text: 'Theming', link: '/guide/theming' },
             { text: 'Plugins', link: '/guide/plugins' },
+            { text: 'Showcase', link: '/guide/showcase' },
           ],
         },
       ],

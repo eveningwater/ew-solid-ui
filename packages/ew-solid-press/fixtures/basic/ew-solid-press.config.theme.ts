@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url'
-import { defineDocsConfig } from 'ew-solid-press'
+import { createContentPlugin, defineDocsConfig } from 'ew-solid-press'
 
 const repoRoot = fileURLToPath(new URL('../../../../', import.meta.url))
 const themeSrc = fileURLToPath(new URL('../../../ew-solid-press-theme-ew-solid-ui/src/', import.meta.url))
@@ -29,6 +29,10 @@ export default defineDocsConfig({
   outDir: 'dist-theme',
   siteUrl: 'https://example.com/',
   theme: { entry: `${themeSrc}index.ts`, css: `${themeSrc}styles.css` },
+  // 案例页的卡片样式只属于演示站，走 public 静态资源引入
+  head: ['<link rel="stylesheet" href="/showcase.css">'],
+  // 演示站的正文链接同样需要按 base 补前缀，否则部署在子路径下会跳出站点
+  plugins: [createContentPlugin()],
   // 直接消费组件库与框架运行时源码，SSR 构建时才能按服务端模式编译
   vite: {
     resolve: {
@@ -57,6 +61,7 @@ export default defineDocsConfig({
       themeConfig: {
         nav: [
           { text: '指南', link: '/guide/getting-started' },
+          { text: '案例', link: '/guide/showcase' },
           { text: '演示', link: '/components/button' },
         ],
         sidebar: {
@@ -70,6 +75,7 @@ export default defineDocsConfig({
                 { text: '组件文档页', link: '/guide/component-pages' },
                 { text: '主题', link: '/guide/theming' },
                 { text: '插件', link: '/guide/plugins' },
+                { text: '案例', link: '/guide/showcase' },
               ],
             },
           ],
@@ -84,6 +90,7 @@ export default defineDocsConfig({
     darkTheme: 'ink',
     nav: [
       { text: 'Guide', link: '/guide/getting-started' },
+      { text: 'Showcase', link: '/guide/showcase' },
       { text: 'Demo', link: '/components/button' },
     ],
     sidebar: {
@@ -97,6 +104,7 @@ export default defineDocsConfig({
             { text: 'Component pages', link: '/guide/component-pages' },
             { text: 'Theming', link: '/guide/theming' },
             { text: 'Plugins', link: '/guide/plugins' },
+            { text: 'Showcase', link: '/guide/showcase' },
           ],
         },
       ],

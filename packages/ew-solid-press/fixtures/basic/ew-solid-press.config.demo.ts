@@ -18,4 +18,6 @@ export default defineDocsConfig({
   ...themeConfig,
   base,
   siteUrl,
+  // 主题配置里的 /showcase.css 是本地根路径，线上挂在子路径下要带上 base
+  head: [`<link rel="stylesheet" href="${base}showcase.css">`],
 })

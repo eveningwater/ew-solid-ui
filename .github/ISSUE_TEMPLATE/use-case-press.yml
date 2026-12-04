@@ -1,0 +1,71 @@
+name: 提交 ew-solid-press 案例 / Submit an ew-solid-press showcase
+description: 把用 ew-solid-press 构建的文档站展示到官网案例页 / Show a docs site built with ew-solid-press on the framework site
+title: '[Showcase] '
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢分享！维护者会确认信息，把案例整理进 `packages/ew-solid-press/fixtures/basic/content/**/guide/showcase.md`，随文档站一起发布。
+        Thanks for sharing! A maintainer will add the case to `fixtures/basic/content/**/guide/showcase.md` and ship it with the docs site.
+
+  - type: input
+    id: site-name
+    attributes:
+      label: 站点名称 / Site name
+      placeholder: 我的组件库文档 / My component docs
+    validations:
+      required: true
+
+  - type: input
+    id: summary
+    attributes:
+      label: 一句话简介 / One-line summary
+      description: 会显示在案例卡片上，建议 60 字以内 / Shown on the card, keep it under 60 words
+      placeholder: 基于 ew-solid-press 的组件文档，含 API 表格与按小节命中的本地搜索
+    validations:
+      required: true
+
+  - type: input
+    id: site
+    attributes:
+      label: 在线地址 / Live URL
+      description: 与仓库地址至少填一个 / Provide at least one of live URL or repository
+      placeholder: https://your-docs.com
+
+  - type: input
+    id: repo
+    attributes:
+      label: 仓库地址 / Repository URL
+      placeholder: https://github.com/you/your-project
+
+  - type: input
+    id: author
+    attributes:
+      label: 作者署名 / Author
+      description: GitHub 用户名或昵称 / GitHub handle or display name
+      placeholder: your-github-name
+    validations:
+      required: true
+
+  - type: input
+    id: tags
+    attributes:
+      label: 标签 / Tags
+      description: 逗号分隔，例如 Migration, Component docs, i18n / Comma separated, e.g. Migration, Component docs, i18n
+      placeholder: Migration, Component docs, i18n
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: 补充说明 / Notes
+      description: 是否从其它工具迁移、用到了哪些能力（插件、主题、组件文档页等），可选 / Migration source, features used — optional
+      placeholder: |
+        从 VitePress 迁移，使用了 createContentPlugin 改写旧链接。
+
+  - type: checkboxes
+    id: permission
+    attributes:
+      label: 授权确认 / Permission
+      options:
+        - label: 我同意将该案例展示在 ew-solid-press 官网与仓库中。
+          required: true

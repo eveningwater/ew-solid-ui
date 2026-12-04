@@ -4,7 +4,7 @@ title: ew-solid-press
 hero:
   name: ew-solid-press
   text: Static documentation for Solid.js
-  tagline: Markdown content · prerendered pages · local search
+  tagline: Markdown content · prerendered pages · local search · official ew-solid-ui theme
   actions:
     - text: Get started
       link: /guide/getting-started
@@ -22,6 +22,18 @@ features:
   - title: Themeable
     details: Use the built-in theme, install the ew-solid-ui theme, or provide your own theme entry.
 ---
+
+## Overview
+
+`ew-solid-press` is a static documentation framework for Solid.js, built in the spirit of VitePress. It
+turns your markdown into a fast, fully prerendered docs site with zero runtime framework of its own:
+SSG build with per-page HTML, file-based routing driven by directories, i18n locales, auto-generated
+sidebar and TOC, prev/next navigation, and a built-in local search index (MiniSearch) that matches per
+section and jumps straight to the anchor. Themes are pluggable, including a component-docs layout for
+API tables, demos and source links — so UI library authors can publish documentation without
+maintaining a separate site stack. An official ew-solid-ui theme
+(`ew-solid-press-theme-ew-solid-ui`) is available out of the box, built on ew-solid-ui components and
+design tokens.
 
 ## Why another docs framework
 
@@ -51,3 +63,10 @@ export default defineDocsConfig({
 ::: tip
 Continue with [Getting started](/guide/getting-started) to install the CLI and build your first site.
 :::
+
+## Showcase
+
+Documentation sites built with `ew-solid-press` — including the ew-color-picker docs migrated from
+VitePress — are collected on the [showcase page](/guide/showcase).
+[Submit your site](https://github.com/eveningwater/ew-solid-ui/issues/new?template=use-case-press.yml)
+and it ships with the next deploy.
