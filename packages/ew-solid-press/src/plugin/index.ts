@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { isAbsolute, join, relative, resolve, sep } from 'node:path'
@@ -56,6 +57,31 @@ const createDevShell = (config: ResolvedDocsConfig): string => {
 /** 从站点根目录解析主题包，保证用户项目安装的主题能被找到 */
 const resolveFromRoot = (root: string, specifier: string): string =>
   createRequire(join(root, 'package.json')).resolve(specifier)
+
+/**
+ * 主题包的运行时依赖。主题以源码发布、直接从 node_modules 运行，Vite 不会预构建它们的依赖，
+ * CJS 包（如 highlight.js）在浏览器里会缺少 default 导出；显式加入依赖预构建即可解决。
+ * Theme packages run from source inside node_modules, so Vite never optimizes their dependencies.
+ * Pre-bundling them keeps CJS packages such as highlight.js working in the browser.
+ */
+const themeRuntimeDeps = (config: ResolvedDocsConfig): string[] => {
+  const theme = config.theme
+  // 内置主题跟包一起安装，浏览器侧只用到 minisearch
+  if (theme === 'default') return ['minisearch']
+  if (typeof theme !== 'string') return []
+  try {
+    const file = resolveFromRoot(config.root, `${theme}/package.json`)
+    const pkg = JSON.parse(readFileSync(file, 'utf-8')) as {
+      dependencies?: Record<string, string>
+      peerDependencies?: Record<string, string>
+    }
+    return [...Object.keys(pkg.dependencies ?? {}), ...Object.keys(pkg.peerDependencies ?? {})].filter(
+      name => name !== 'ew-solid-press' && name !== 'solid-js',
+    )
+  } catch {
+    return []
+  }
+}
 
 /** 主题解析：default 走内置主题，包名从站点解析，对象形态直接使用入口路径 */
 const resolveTheme = (config: ResolvedDocsConfig): DocsThemeRef => {
@@ -156,11 +182,22 @@ export const createDocsPlugin = (config: ResolvedDocsConfig, options: DocsPlugin
             ...(conditions.length ? { resolve: { ...userSsrResolve, conditions } } : {}),
           }
         : userSsr
+      // 主题依赖以源码运行在 node_modules 里，需要显式参与依赖预构建
+      const themeDeps = themeRuntimeDeps(config)
+      const userOptimize = (userVite.optimizeDeps ?? {}) as { include?: string[] }
+      const optimizeDeps = themeDeps.length
+        ? {
+            ...userOptimize,
+            include: [...new Set([...(userOptimize.include ?? []), ...themeDeps])],
+          }
+        : undefined
+
       return {
         base: config.base,
         publicDir: 'public',
         ...userVite,
         ...(Object.keys(ssr).length ? { ssr } : {}),
+        ...(optimizeDeps ? { optimizeDeps } : {}),
       }
     },
 

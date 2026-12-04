@@ -8,6 +8,9 @@ All notable changes to this project are documented in this file. Versions follow
 
 ### Fixed
 
+- `ew-solid-press dev` pre-bundles the theme's runtime dependencies, fixing a blank page with
+  `does not provide an export named 'default'` from CJS packages such as `highlight.js` when the
+  theme is installed from source inside `node_modules`
 - `ew-solid-press dev` renders in the browser again: sites have no `index.html` on disk, so the dev
   server now serves a generated HTML shell for navigation requests and points the dependency
   optimizer at the client entry instead of returning 404

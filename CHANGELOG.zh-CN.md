@@ -7,6 +7,8 @@
 
 ### 修复
 
+- `ew-solid-press dev` 预构建主题的运行时依赖，修复主题以源码形式装在 `node_modules` 时
+  `highlight.js` 等 CJS 包在浏览器报 `does not provide an export named 'default'`、页面空白
 - `ew-solid-press dev` 现在能在浏览器正常打开：站点根目录没有 `index.html`，开发服务器改为在
   导航请求时返回 HTML 外壳，并显式指向客户端入口做依赖预构建，不再返回 404
 - `ew-solid-press` 发布声明文件并在 `exports` 标注 `types`，脚手架生成的 `ew-solid-press.config.ts`
