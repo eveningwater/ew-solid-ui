@@ -13,5 +13,5 @@
       "ew-solid-press/theme-default": ["./src/theme-default/index.ts"]
     }
   },
-  "include": ["src", "types", "fixtures"]
+  "include": ["src", "types", "fixtures", "tsup.config.ts"]
 }

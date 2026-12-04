@@ -1,6 +1,6 @@
 {
   "name": "ew-solid-press",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "description": "VitePress-like static documentation framework for Solid.js: markdown content, SSG, local search and a component-docs layout",
   "keywords": [
     "solid-js",
@@ -10,6 +10,7 @@
     "ssg"
   ],
   "type": "module",
+  "types": "./dist/index.d.ts",
   "license": "MIT",
   "author": "eveningwater",
   "files": [
@@ -25,9 +26,11 @@
   },
   "exports": {
     ".": {
+      "types": "./dist/index.d.ts",
       "import": "./dist/index.mjs"
     },
     "./plugin": {
+      "types": "./dist/plugin.d.ts",
       "import": "./dist/plugin.mjs"
     },
     "./runtime": "./src/runtime/index.tsx",

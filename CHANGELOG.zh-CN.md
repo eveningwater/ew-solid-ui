@@ -7,6 +7,12 @@
 
 ### 修复
 
+- `ew-solid-press dev` 现在能在浏览器正常打开：站点根目录没有 `index.html`，开发服务器改为在
+  导航请求时返回 HTML 外壳，并显式指向客户端入口做依赖预构建，不再返回 404
+- `ew-solid-press` 发布声明文件并在 `exports` 标注 `types`，脚手架生成的 `ew-solid-press.config.ts`
+  在 `strict` 下不再报 TS7016（隐式 `any`）
+- `ew-solid-press` 的 CLI 遇到原生绑定缺失（通常是 pnpm dlx 缓存损坏）时给出清理缓存的命令，
+  不再直接抛出 rolldown 堆栈
 - `ew-solid-press` 默认主题与 `ew-solid-ui` 主题把 `socialLinks` 从页脚移到顶部导航右侧（与
   VitePress 一致），不再被「回到顶部」按钮遮挡；页脚只保留文案与友情链接
 - `ew-solid-press` 0.0.2 声明 Node.js `^20.19.0 || >=22.12.0`，CLI 在加载 Vite 前先校验运行时版本，

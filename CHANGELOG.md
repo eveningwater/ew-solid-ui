@@ -8,6 +8,13 @@ All notable changes to this project are documented in this file. Versions follow
 
 ### Fixed
 
+- `ew-solid-press dev` renders in the browser again: sites have no `index.html` on disk, so the dev
+  server now serves a generated HTML shell for navigation requests and points the dependency
+  optimizer at the client entry instead of returning 404
+- `ew-solid-press` ships declaration files behind `types` export conditions, so the scaffolded
+  `ew-solid-press.config.ts` no longer reports TS7016 (implicit `any`) under `strict`
+- The `ew-solid-press` CLI prints pnpm dlx cache cleanup commands when a native binding is missing,
+  instead of surfacing a raw rolldown stack trace
 - Both ew-solid-press themes (`default` and `ew-solid-ui`) render `socialLinks` in the top nav
   actions instead of the footer, matching VitePress and keeping the icons clear of the back-to-top
   button; the footer now only holds the message, copyright and friend links

@@ -174,8 +174,13 @@ export const devSite = async (config: ResolvedDocsConfig, port?: number): Promis
     configFile: false,
     root: config.root,
     base: config.base,
+    // 站点没有 index.html，由 docs 插件在导航请求时补 HTML 外壳
+    // No index.html exists; the docs plugin serves the shell for navigation requests.
+    appType: 'custom',
     logLevel: 'info',
     plugins: [createDocsPlugin(config), solid()],
+    // 没有 index.html 可扫描，显式告诉 Vite 依赖预构建的入口
+    optimizeDeps: { entries: [clientEntry()] },
     server: { port: port ?? 5173 },
   })
   await server.listen()

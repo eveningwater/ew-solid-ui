@@ -14,7 +14,27 @@ if (!supported) {
   process.exit(1)
 }
 
-const { run } = await import('../dist/cli.mjs')
+let run
+
+try {
+  ;({ run } = await import('../dist/cli.mjs'))
+} catch (error) {
+  const message = String(error?.message ?? error)
+  // rolldown / Vite 的原生绑定缺失，通常是 pnpm dlx 缓存跨 Node 版本复用后残缺。
+  // A missing native binding usually means a broken pnpm dlx cache.
+  if (/Cannot find native binding|@rolldown\/binding|rolldown-binding/.test(message)) {
+    console.error(
+      '[ew-solid-press] 依赖的原生模块缺失，通常是 pnpm dlx 缓存损坏（切换 Node 版本后尤其常见）。\n' +
+        '  清理缓存后重试：\n' +
+        '    macOS:   rm -rf ~/Library/Caches/pnpm/dlx\n' +
+        '    Linux:   rm -rf ~/.cache/pnpm/dlx\n' +
+        '    Windows: 删除 %LOCALAPPDATA%\\pnpm-cache\\dlx\n' +
+        `  原始错误：${message}`,
+    )
+    process.exit(1)
+  }
+  throw error
+}
 
 run(process.argv.slice(2)).catch(error => {
   console.error(`[ew-solid-press] ${error?.message ?? error}`)

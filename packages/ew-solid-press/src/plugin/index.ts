@@ -8,12 +8,14 @@ import { scanContent } from '../content'
 import { toRuntimeConfig } from '../config/schema'
 import type { DocsThemeRef, ResolvedDocsConfig, RouteRecord } from '../types'
 import { compileMarkdown } from './markdown'
+import { redirectBootstrap, themeBootstrap } from './html'
 import { applyExtendRoutes } from './plugins'
 
 const VIRTUAL_CONFIG = 'virtual:ew-solid-press/config'
 const VIRTUAL_ROUTES = 'virtual:ew-solid-press/routes'
 const VIRTUAL_DEMOS = 'virtual:ew-solid-press/demos'
 const VIRTUAL_THEME = 'virtual:ew-solid-press/theme'
+const VIRTUAL_CLIENT = 'virtual:ew-solid-press/client'
 const RESOLVED_PREFIX = '\0ew-solid-press:'
 
 const toImportPath = (file: string): string => file.replace(/\\/g, '/')
@@ -23,6 +25,33 @@ const builtInTheme = (): DocsThemeRef => ({
   entry: fileURLToPath(new URL('../src/theme-default/index.ts', import.meta.url)),
   css: fileURLToPath(new URL('../src/theme-default/styles.css', import.meta.url)),
 })
+
+/** 客户端入口同样以源码发布，由 vite-plugin-solid 在开发期编译 */
+const clientEntry = (): string => fileURLToPath(new URL('../src/runtime/entry-client.tsx', import.meta.url))
+
+/**
+ * 开发期 HTML 外壳：站点根目录没有物理 index.html，导航请求由插件补一份。
+ * 与构建产物保持同样的首屏脚本（主题、旧链接跳转、自定义 head）。
+ * Dev HTML shell: sites have no index.html on disk, so navigation requests get one from the plugin.
+ */
+const createDevShell = (config: ResolvedDocsConfig): string => {
+  const lang = config.locales[0]?.lang ?? 'en'
+  return `<!doctype html>
+<html lang="${lang}">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${config.title}</title>
+    <script>${themeBootstrap(config.themeConfig.darkTheme ?? 'dark')}</script>
+    <script>${redirectBootstrap(config)}</script>
+    ${config.head.join('\n    ')}
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/@id/${VIRTUAL_CLIENT}"></script>
+  </body>
+</html>`
+}
 
 /** 从站点根目录解析主题包，保证用户项目安装的主题能被找到 */
 const resolveFromRoot = (root: string, specifier: string): string =>
@@ -140,6 +169,8 @@ export const createDocsPlugin = (config: ResolvedDocsConfig, options: DocsPlugin
       if (id === VIRTUAL_ROUTES) return `${RESOLVED_PREFIX}routes`
       if (id === VIRTUAL_DEMOS) return `${RESOLVED_PREFIX}demos`
       if (id === VIRTUAL_THEME) return `${RESOLVED_PREFIX}theme`
+      // 开发期入口直接指向包内的源码，交给 Vite 编译
+      if (id === VIRTUAL_CLIENT) return clientEntry()
       return null
     },
 
@@ -183,10 +214,24 @@ export const createDocsPlugin = (config: ResolvedDocsConfig, options: DocsPlugin
         if (!req.url) return next()
         const url = req.url.split('?')[0]
         const target = `${config.base}search-index.json`.replace(/\/+/g, '/')
-        if (url !== target && url !== '/search-index.json') return next()
-        const { searchDocs } = scanContent(config)
-        res.setHeader('Content-Type', 'application/json; charset=utf-8')
-        res.end(JSON.stringify(searchDocs))
+        if (url === target || url === '/search-index.json') {
+          const { searchDocs } = scanContent(config)
+          res.setHeader('Content-Type', 'application/json; charset=utf-8')
+          res.end(JSON.stringify(searchDocs))
+          return
+        }
+        // 站点没有物理 index.html：带 html 的导航请求补一份外壳，静态资源仍交给 Vite
+        // Sites have no index.html on disk: serve a generated shell for navigations and let Vite
+        // handle asset requests.
+        if (req.method !== 'GET' || !(req.headers.accept ?? '').includes('text/html')) return next()
+        if (/\.[^/]+$/.test(url)) return next()
+        try {
+          const html = await devServer.transformIndexHtml(url, createDevShell(config))
+          res.setHeader('Content-Type', 'text/html; charset=utf-8')
+          res.end(html)
+        } catch (error) {
+          next(error)
+        }
       })
     },
 

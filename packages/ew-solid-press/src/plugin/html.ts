@@ -48,10 +48,11 @@ export const absolutePageUrl = (siteUrl: string, base: string, path: string): st
 }
 
 /** 首屏防闪烁：主题包可以通过 themeConfig.darkTheme 指定暗色令牌的 data-theme 取值 */
-const themeBootstrap = (darkTheme: string): string =>
+export const themeBootstrap = (darkTheme: string): string =>
   `(function(){try{var n=${JSON.stringify(darkTheme)};var s=localStorage.getItem('ew-solid-press-theme');var d=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;if(s==='dark'||s===n||(!s&&d)){document.documentElement.dataset.theme=n}}catch(e){}})()`
 
-const redirectBootstrap = (config: ResolvedDocsConfig): string => {
+/** 兼容旧 hash 链接：把 #/en/guide 之类的地址替换成正式路径 */
+export const redirectBootstrap = (config: ResolvedDocsConfig): string => {
   const map = JSON.stringify(config.redirects)
   const base = JSON.stringify(config.base)
   return `(function(){var m=${map};var base=${base};var h=location.hash;if(!h)return;if(m[h]){location.replace(base+m[h].replace(/^\\/+/, ''));return}var r=h.match(/^#\\/(en|zh)\\/([\\w-]+)/);if(!r)return;location.replace(base+(r[1]==='zh'?'zh/':'')+r[2]+'/')})()`

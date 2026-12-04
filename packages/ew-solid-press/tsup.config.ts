@@ -1,4 +1,4 @@
-import { defineConfig } from 'tsup'
+import { defineConfig, type Options } from 'tsup'
 
 /**
  * ew-solid-press 的构建：
@@ -10,8 +10,8 @@ import { defineConfig } from 'tsup'
  * vite-plugin-solid for each mode; Solid JSX output is mode-specific, so a
  * prebuilt artifact cannot serve both the client and SSR.
  */
-const shared = {
-  format: ['esm'] as const,
+const shared: Options = {
+  format: ['esm'],
   target: 'es2020',
   sourcemap: true,
   clean: false,
@@ -28,6 +28,9 @@ export default defineConfig([
     entry: { index: 'src/index.ts', plugin: 'src/plugin/index.ts' },
     platform: 'node',
     clean: true,
+    // 发布声明文件，消费方在 noImplicitAny 下引用配置时不会退化成 any
+    // Ship declarations so consumers importing the config under noImplicitAny get real types.
+    dts: true,
   },
   {
     ...shared,
