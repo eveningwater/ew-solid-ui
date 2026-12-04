@@ -1,6 +1,7 @@
 import MarkdownIt from 'markdown-it'
 import { createHighlighter, type Highlighter } from 'shiki'
 import type { DocBlock, DocsPlugin, MarkdownConfig, TocItem } from '../types'
+import { slugify } from '../slug'
 import { sortPlugins } from './plugins'
 
 export type { DocBlock, TocItem } from '../types'
@@ -24,16 +25,6 @@ export interface CompiledMarkdown {
   toc: TocItem[]
   title?: string
   blocks: DocBlock[]
-}
-
-const slugify = (input: string, index: number): string => {
-  const slug = input
-    .toLowerCase()
-    .replace(/<[^>]+>/g, '')
-    .replace(/[^\p{L}\p{N}\s-]/gu, '')
-    .trim()
-    .replace(/\s+/g, '-')
-  return slug || `section-${index + 1}`
 }
 
 /** 语义容器：::: tip / warning / danger / details */

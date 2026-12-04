@@ -92,6 +92,25 @@ describe('scanContent', () => {
     expect(searchDocs.every(doc => doc.id.startsWith(`${doc.locale}:`))).toBe(true)
   })
 
+  it('indexes markdown sections with heading anchors', () => {
+    const root = createSite()
+    write(
+      root,
+      'content/en/guide/sections.md',
+      '---\ntitle: Sections\n---\n\nIntro text.\n\n## Install\n\nRun pnpm add.\n\n### Options\n\nSome options here.\n',
+    )
+    const { searchDocs } = scanContent(resolveConfig(config, root))
+    const paths = searchDocs.map(doc => doc.path)
+
+    expect(paths).toContain('/guide/sections')
+    expect(paths).toContain('/guide/sections#install')
+    expect(paths).toContain('/guide/sections#options')
+    const install = searchDocs.find(doc => doc.path === '/guide/sections#install')
+    expect(install?.title).toBe('Install')
+    expect(install?.titles).toBe('Sections > Install')
+    expect(install?.text).toContain('pnpm add')
+  })
+
   it('groups component pages per locale and uses the route prefix', () => {
     const root = createSite()
     createRoute(root)

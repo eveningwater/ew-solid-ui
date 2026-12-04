@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { relative, resolve, sep } from 'node:path'
 import matter from 'gray-matter'
 import type { ContentScan, ResolvedDocsConfig, RouteRecord, SearchDoc } from './types'
+import { slugify } from './slug'
 
 const MD_EXT = /\.md$/i
 const TSX_EXT = /\.tsx$/i
@@ -65,6 +66,63 @@ const scanComponentIds = (file: string): string[] => {
 }
 
 /**
+ * 把页面按二级到四级标题切成搜索条目，命中后可以直接跳到对应锚点。
+ * VitePress 的本地搜索同样按小节建索引，这里保持一致的粒度。
+ * Split a page into search entries by h2–h4 headings so results can jump to an anchor.
+ */
+const SECTION_HEADING = /^(#{2,4})\s+(.+?)\s*#*\s*$/
+const SEARCH_TEXT_LIMIT = 3000
+
+const headingText = (raw: string): string =>
+  raw
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/[*_`~]/g, '')
+    .trim()
+
+const indexSections = (
+  path: string,
+  localeKey: string,
+  pageTitle: string,
+  body: string,
+): SearchDoc[] => {
+  const sections: { title: string; anchor?: string; lines: string[] }[] = []
+  let current: { title: string; anchor?: string; lines: string[] } = {
+    title: pageTitle,
+    lines: [],
+  }
+  let slugIndex = 0
+
+  for (const line of body.split(/\r?\n/)) {
+    const match = SECTION_HEADING.exec(line)
+    if (!match) {
+      current.lines.push(line)
+      continue
+    }
+    sections.push(current)
+    const text = headingText(match[2])
+    current = { title: text || pageTitle, anchor: slugify(text, slugIndex), lines: [] }
+    slugIndex += 1
+  }
+  sections.push(current)
+
+  return sections.flatMap(section => {
+    const text = stripMarkdown(section.lines.join('\n')).slice(0, SEARCH_TEXT_LIMIT)
+    // 第一个标题前没有正文时，不单独生成页面级条目
+    if (!text && section.anchor) return []
+    return [
+      {
+        id: `${localeKey}:${section.anchor ? `${path}#${section.anchor}` : path}`,
+        path: section.anchor ? `${path}#${section.anchor}` : path,
+        locale: localeKey,
+        title: section.title,
+        titles: section.anchor ? `${pageTitle} > ${section.title}` : pageTitle,
+        text,
+      },
+    ]
+  })
+}
+
+/**
  * 扫描内容目录与组件数据目录，产出路由清单与开发期搜索文档。
  * 约定：
  * - content/<locale.dir>/**.md            -> layout: doc（可被 frontmatter 覆盖）
@@ -106,13 +164,7 @@ export const scanContent = (config: ResolvedDocsConfig): ContentScan => {
 
       if (isMarkdown) {
         const body = matter(source).content
-        searchDocs.push({
-          id: `${locale.key}:${path}`,
-          path,
-          locale: locale.key,
-          title: (frontmatter.title as string | undefined) ?? title,
-          text: stripMarkdown(body).slice(0, 3000),
-        })
+        searchDocs.push(...indexSections(path, locale.key, title, body))
       }
     }
   }

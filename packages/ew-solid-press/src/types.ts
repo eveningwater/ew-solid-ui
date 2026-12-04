@@ -201,9 +201,13 @@ export interface RouteRecord {
 
 export interface SearchDoc {
   id: string
+  /** 页面路径，分节条目会带 #锚点 */
   path: string
   locale: string
+  /** 小节标题；页面没有小节时就是页面标题 */
   title: string
+  /** 面包屑：页面标题 > 小节标题 */
+  titles?: string
   text: string
 }
 

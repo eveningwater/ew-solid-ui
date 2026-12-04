@@ -32,6 +32,8 @@
 
 ### 变更
 
+- 搜索索引按二级到四级标题分节建立，结果带 `#锚点` 并显示「页面 > 小节」面包屑，点击后自动滚动到
+  对应小节，与 VitePress 本地搜索的粒度一致
 - 搜索改为按正文命中并展示命中片段，分词走 `Intl.Segmenter`，中文按词切分后可以搜到具体内容，
   不再只匹配标题；两套主题共用 `ew-solid-press/runtime/search` 的
   `createSearchEngine` / `createSnippet`

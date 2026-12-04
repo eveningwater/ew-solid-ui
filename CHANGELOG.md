@@ -38,6 +38,8 @@ All notable changes to this project are documented in this file. Versions follow
 
 ### Changed
 
+- Search indexes h2–h4 sections: results carry an `#anchor`, show a "page > section" breadcrumb and
+  scroll to the matching heading, matching VitePress local search granularity
 - Search now matches body text and shows a hit snippet; tokenization uses `Intl.Segmenter` so CJK
   queries match by word instead of titles only. Both themes share `createSearchEngine` /
   `createSnippet` from `ew-solid-press/runtime/search`

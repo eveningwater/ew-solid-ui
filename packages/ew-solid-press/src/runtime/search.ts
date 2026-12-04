@@ -39,10 +39,10 @@ export const tokenize = (text: string): string[] => {
 /** 构建本地搜索索引；标题权重高于正文 */
 export const createSearchEngine = (docs: SearchDoc[]): MiniSearch<SearchDoc> => {
   const index = new MiniSearch<SearchDoc>({
-    fields: ['title', 'text'],
-    storeFields: ['title', 'path', 'locale'],
+    fields: ['title', 'titles', 'text'],
+    storeFields: ['title', 'titles', 'path', 'locale'],
     tokenize,
-    searchOptions: { prefix: true, fuzzy: 0.2, boost: { title: 3 } },
+    searchOptions: { prefix: true, fuzzy: 0.2, boost: { title: 3, titles: 2 } },
   })
   index.addAll(docs)
   return index
