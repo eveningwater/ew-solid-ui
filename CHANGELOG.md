@@ -20,6 +20,10 @@ All notable changes to this project are documented in this file. Versions follow
 
 ### Fixed
 
+- The minimal theme now maps shiki's `--shiki-*` variables to colors, so code blocks are syntax
+  highlighted instead of showing only a background
+- The demo site's Button example imports `ew-solid-ui/styles.css` itself, so buttons no longer fall
+  back to browser defaults when the minimal or default theme renders the page
 - The runtime no longer intercepts links to static folders or files inside the site and lets the
   browser navigate instead, so pages such as the theme previews are no longer rendered as an in-app
   404

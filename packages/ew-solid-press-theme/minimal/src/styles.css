@@ -273,6 +273,23 @@ a:hover {
   font-family: inherit;
 }
 
+/* 语法高亮：shiki 只输出 --shiki-light / --shiki-dark 变量，主题要负责映射成实际颜色 */
+.shiki {
+  background: var(--shiki-light-bg, var(--ewp-surface)) !important;
+}
+
+.shiki span {
+  color: var(--shiki-light, inherit);
+}
+
+[data-theme='dark'] .shiki {
+  background: var(--shiki-dark-bg, var(--ewp-surface)) !important;
+}
+
+[data-theme='dark'] .shiki span {
+  color: var(--shiki-dark, inherit);
+}
+
 .ewp-main table {
   width: 100%;
   margin: 16px 0;
