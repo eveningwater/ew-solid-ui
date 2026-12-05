@@ -51,4 +51,26 @@ describe('Sender', () => {
     fireEvent.click(getByRole('button', { name: '发送' }))
     expect(onSubmit).not.toHaveBeenCalled()
   })
+
+  it('status 与 footer 渲染在输入区与工具条之间、工具条之后', () => {
+    const { container } = render(() => (
+      <Sender
+        value=""
+        onChange={() => {}}
+        status={<span>附件 2 个</span>}
+        footer={<span>今日剩余 8 次</span>}
+      />
+    ))
+
+    const root = container.querySelector('.ew-sender') as HTMLElement
+    const status = root.querySelector('.ew-sender__status') as HTMLElement
+    const footer = root.querySelector('.ew-sender__footer') as HTMLElement
+    const extra = root.querySelector('.ew-sender__extra') as HTMLElement
+
+    expect(status.textContent).toContain('附件 2 个')
+    expect(extra.textContent).toContain('今日剩余 8 次')
+    // 状态行在输入区之后、工具条之前；extra 在工具条之后
+    expect(status.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(footer.compareDocumentPosition(extra) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
 })

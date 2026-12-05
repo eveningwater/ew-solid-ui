@@ -38,6 +38,10 @@ export interface FieldCommonProps {
   variant?: FieldVariant
   /** 外层 class / Class for the outer wrapper */
   class?: string
+  /** 输入框容器 class（描边与背景所在层），避免业务方去记 .ew-field__control
+   *  Class for the control container (the border/background layer), so product code
+   *  does not have to depend on `.ew-field__control` */
+  controlClass?: string
   /** 原生控件 class / Class for the native control */
   inputClass?: string
   /** 受控值 / Controlled value */
@@ -129,6 +133,7 @@ export function InputField(props: InputFieldProps) {
     'size',
     'variant',
     'class',
+    'controlClass',
     'inputClass',
     'value',
     'full',
@@ -252,7 +257,7 @@ export function InputField(props: InputFieldProps) {
           {local.label}
         </label>
       </Show>
-      <div class="ew-field__control">
+      <div class={cn('ew-field__control', local.controlClass)}>
         <Show when={local.prefix}>
           <span class="ew-field__prefix">{local.prefix}</span>
         </Show>
@@ -362,6 +367,9 @@ export interface TextareaFieldProps extends FieldCommonProps {
   maxRows?: number
   /** 内容变化时自动增高，默认 true / Auto-grow as content changes; defaults to true */
   autoResize?: boolean
+  /** 拿到原生 textarea 元素，便于聚焦、测量或与第三方库集成
+   *  Exposes the native textarea element for focus, measurement or third-party integration */
+  ref?: (el: HTMLTextAreaElement) => void
   onInput?: (value: string, event: Event) => void
   onChange?: (value: string, event: Event) => void
   onFocus?: (event: FocusEvent) => void
@@ -383,6 +391,7 @@ export function TextareaField(props: TextareaFieldProps) {
     'size',
     'variant',
     'class',
+    'controlClass',
     'inputClass',
     'value',
     'full',
@@ -393,6 +402,7 @@ export function TextareaField(props: TextareaFieldProps) {
     'minRows',
     'maxRows',
     'autoResize',
+    'ref',
     'onInput',
     'onChange',
     'onFocus',
@@ -448,13 +458,14 @@ export function TextareaField(props: TextareaFieldProps) {
           {local.label}
         </label>
       </Show>
-      <div class="ew-field__control">
+      <div class={cn('ew-field__control', local.controlClass)}>
         {/* vendor 没有 textarea 组件，多行输入保留原生 textarea / The vendor has no textarea component, so the multi-line input keeps a native textarea */}
         <textarea
           {...(rest as Record<string, unknown>)}
           ref={el => {
             textareaEl = el
             queueMicrotask(resize)
+            local.ref?.(el)
           }}
           id={controlId()}
           class={cn('ew-field__input', 'ew-field__textarea', local.inputClass)}

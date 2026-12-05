@@ -57,11 +57,28 @@
   line-height: var(--ew-line-height);
 }
 
+.ew-sender__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ew-space-1);
+  min-width: 0;
+  color: var(--ew-muted);
+  font-size: var(--ew-font-size-xs);
+}
+
 .ew-sender__footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--ew-space-2);
+}
+
+.ew-sender__extra {
+  padding-top: var(--ew-space-1);
+  border-top: 1px solid var(--ew-line);
+  color: var(--ew-muted);
+  font-size: var(--ew-font-size-xs);
 }
 
 .ew-sender__tools,

@@ -100,6 +100,27 @@ All notable changes to this project are documented in this file. Versions follow
   and building, and generated projects carry an `engines.node` field
 - The configuration reference notes that `themeConfig.socialLinks` renders social icons in the top nav
 
+## [0.0.11] - 2026-12-05
+
+### Added
+
+- Field components (`InputField` / `PasswordField` / `TextareaField`) gain `controlClass` for the
+  container that owns the border and background, so product code no longer targets internal names
+  such as `.ew-field__control`
+- `TextareaField` gains `ref`, which hands back the native `textarea` for focusing, measuring or
+  third-party integration instead of a `querySelector('textarea')` fallback
+- `Sender` gains `status` and `footer` slots: `status` sits below the input and above the toolbar
+  (attachments, counters, model hints), and `footer` renders after the toolbar, so a real chat
+  composer has fixed places for its status row and extra area
+
+### Fixed
+
+- The `--ewcp-*` bridge moved from `:root` down to the vendor mount points (`.ew-btn-host`,
+  `.ew-checkbox-host`, `.ew-field`, `.ewcp-scope`): custom properties are substituted on the element
+  that declares them, so aliases resolved on `:root` snapshotted the root values and a scoped
+  `--ew-accent` override never reached vendor components, which kept rendering default brown
+  buttons and checkboxes
+
 ## [0.0.10] - 2026-12-03
 
 ### Added

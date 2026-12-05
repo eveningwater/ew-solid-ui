@@ -6,8 +6,22 @@
  * 必须放在 vendor CSS 之后、组件 CSS 之前。
  * ========================================================================== */
 
+/**
+ * 变量桥接必须声明在「vendor 组件挂载点」上，而不是只在 :root。
+ * 自定义属性在声明它的元素上求值，写在 :root 时 var(--ew-accent) 会在 html 上被解析成具体颜色，
+ * 后代继承的是这个快照；业务方在某个容器上覆盖 --ew-accent 就不会生效
+ * （典型症状：「按钮怎么还是棕色」）。挂到挂载点上则每次都在最近的祖先作用域内重新解析。
+ *
+ * The bridge must be declared on the vendor mount points, not only on :root. A custom property is
+ * substituted on the element that declares it, so aliases declared on :root snapshot the root
+ * values; a scoped `--ew-accent` override deeper in the tree would never reach the vendor component.
+ * Declaring them on the mount points re-resolves the aliases against the nearest scope.
+ */
 :root,
-.ewcp-scope {
+.ewcp-scope,
+.ew-btn-host,
+.ew-checkbox-host,
+.ew-field {
   /* 主色与语义色 */
   --ewcp-color-primary: var(--ew-accent);
   --ewcp-color-primary-hover: var(--ew-accent-strong);

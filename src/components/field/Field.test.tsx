@@ -48,6 +48,24 @@ describe('TextareaField', () => {
     expect(onInput.mock.calls[0][0]).toBe('abc')
     expect(getByText('2 / 10')).toBeTruthy()
   })
+
+  it('ref 交回原生 textarea，controlClass 落在容器上', () => {
+    let el: HTMLTextAreaElement | undefined
+    const { container, getByRole } = render(() => (
+      <TextareaField
+        value=""
+        ref={node => {
+          el = node
+        }}
+        controlClass="custom-control"
+      />
+    ))
+    expect(el).toBe(getByRole('textbox'))
+    expect(el?.tagName).toBe('TEXTAREA')
+    expect(container.querySelector('.ew-field__control')?.classList.contains('custom-control')).toBe(
+      true,
+    )
+  })
 })
 
 describe('PasswordField', () => {

@@ -1278,6 +1278,8 @@ const [items, setItems] = createSignal<BubbleItem[]>(full)
       { name: 'allowSpeech', type: 'boolean', default: 'false', desc: { zh: '支持语音时才渲染麦克风按钮', en: 'Render mic only when speech API exists' } },
       { name: 'autoSize', type: 'boolean | { minRows?: number; maxRows?: number }', default: 'true', desc: { zh: '自动增高范围', en: 'Auto-size range' } },
       { name: 'header / prefix / attachments', type: 'JSX.Element', desc: { zh: '顶部与工具条插槽', en: 'Header and toolbar slots' } },
+      { name: 'status', type: 'JSX.Element', desc: { zh: '输入区下方的状态行，放附件列表、字数统计或模型提示', en: 'Status row below the input for attachments, counters or model hints' } },
+      { name: 'footer', type: 'JSX.Element', desc: { zh: '工具条下方的自定义内容', en: 'Custom content below the toolbar' } },
       { name: 'actions', type: 'JSX.Element | ((info: { loading: boolean }) => JSX.Element)', desc: { zh: '发送按钮前的自定义操作', en: 'Actions before the send button' } },
     ],
   },

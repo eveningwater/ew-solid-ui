@@ -3166,6 +3166,22 @@ const [value, setValue] = createSignal('')
         type: '(value: string) => void',
         desc: { zh: '输入回调（已剥离事件对象）', en: 'Input handler with raw value' },
       },
+      {
+        name: 'controlClass',
+        type: 'string',
+        desc: {
+          zh: '输入框容器 class（描边与背景所在层），不必依赖 .ew-field__control 这类内部类名',
+          en: 'Class for the control container (the border and background layer), so you do not target internal class names such as .ew-field__control',
+        },
+      },
+      {
+        name: 'ref',
+        type: '(el: HTMLTextAreaElement) => void',
+        desc: {
+          zh: 'TextareaField 专有：拿到原生 textarea，便于聚焦、测量或接入第三方库',
+          en: 'TextareaField only: receives the native textarea for focusing, measuring or third-party integration',
+        },
+      },
       { name: 'hint', type: 'string', desc: { zh: '辅助说明', en: 'Helper text' } },
       { name: 'error', type: 'string', desc: { zh: '错误文案，优先于 hint', en: 'Error text, takes precedence over hint' } },
       {

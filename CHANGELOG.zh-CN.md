@@ -15,7 +15,7 @@
   自动去掉 `.md`、把 `/index` 归一成目录地址，并可按配置把旧文档站的自定义组件
   （如 `<PlaygroundEntry />`）替换成静态链接
 
-#- 新增 `ew-solid-press-theme-skins` 主题包：在内置主题外壳上叠加六套配色皮肤（aurora / ocean /
+- 新增 `ew-solid-press-theme-skins` 主题包：在内置主题外壳上叠加六套配色皮肤（aurora / ocean /
   forest / sunset / sakura / graphite），也可用取色器自定义背景色与字体色，选择存在 `localStorage`
 - `ew-solid-press-theme-skins` 的取色器与样式按需加载，不进首屏包
 
@@ -78,6 +78,23 @@
 - 框架指南与 ew-solid-press 页面标注脚手架和构建所需的 Node.js 版本，生成的站点也会写入
   `engines.node` 字段
 - 配置参考补充 `themeConfig.socialLinks` 在顶部导航渲染社交图标的说明
+
+## [0.0.11] - 2026-12-05
+
+### 新增
+
+- 字段组件新增 `controlClass`（`InputField` / `PasswordField` / `TextareaField`）：直接定制描边与背景所在的
+  容器，不必再依赖 `.ew-field__control` 这类内部类名
+- `TextareaField` 新增 `ref`，交回原生 `textarea` 元素，便于聚焦、测量或接入第三方库，不必再用
+  `querySelector('textarea')` 兜底
+- `Sender` 新增 `status` 与 `footer` 插槽：`status` 位于输入区下方、工具条上方（附件列表、字数统计、
+  模型提示），`footer` 位于工具条之后，真实聊天输入区的状态行与扩展区有了固定位置
+
+### 修复
+
+- `--ewcp-*` 主题变量桥接从 `:root` 下沉到 vendor 挂载点（`.ew-btn-host` / `.ew-checkbox-host` /
+  `.ew-field` / `.ewcp-scope`）：自定义属性在声明它的元素上求值，写在 `:root` 会快照根值，
+  业务方在局部容器覆盖 `--ew-accent` 等令牌时底层按钮、复选框不再保持默认棕色
 
 ## [0.0.10] - 2026-12-03
 

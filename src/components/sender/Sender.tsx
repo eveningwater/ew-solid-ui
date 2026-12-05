@@ -20,6 +20,12 @@ export interface SenderProps {
   allowSpeech?: boolean
   autoSize?: boolean | { minRows?: number; maxRows?: number }
   header?: JSX.Element
+  /** 输入区下方的状态行，例如附件列表、字数统计、模型提示
+   *  Status row below the input, e.g. attachments, counters or model hints */
+  status?: JSX.Element
+  /** 工具条下方的自定义内容，用于放真实聊天输入区里超出工具条的区域
+   *  Custom content below the toolbar, for areas a real chat composer needs beyond the toolbar */
+  footer?: JSX.Element
   /** 工具条左侧内容，例如附件、模型选择 / Content on the left of the toolbar, e.g. attachments or model picker */
   prefix?: JSX.Element
   attachments?: JSX.Element
@@ -68,6 +74,8 @@ export function Sender(props: SenderProps) {
     'allowSpeech',
     'autoSize',
     'header',
+    'status',
+    'footer',
     'prefix',
     'attachments',
     'actions',
@@ -141,6 +149,9 @@ export function Sender(props: SenderProps) {
           onKeyDown={onKeyDown}
         />
       </div>
+      <Show when={local.status}>
+        <div class="ew-sender__status">{local.status}</div>
+      </Show>
       <div class="ew-sender__footer">
         <div class="ew-sender__tools">
           {local.prefix}
@@ -186,6 +197,9 @@ export function Sender(props: SenderProps) {
           </Show>
         </div>
       </div>
+      <Show when={local.footer}>
+        <div class="ew-sender__extra">{local.footer}</div>
+      </Show>
     </div>
   )
 }
