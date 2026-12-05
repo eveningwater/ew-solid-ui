@@ -39,3 +39,8 @@ export {
   WEEK_DAYS,
   type CalendarCell,
 } from './date'
+export {
+  ServerSentEventDecoder,
+  readServerSentEvents,
+  type ServerSentEvent,
+} from './sse'

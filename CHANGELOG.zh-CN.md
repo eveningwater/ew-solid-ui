@@ -97,6 +97,10 @@
   `MediaRecorder` 录音并计时，转写交给 `transcribe` 适配器；权限被拒、无设备、非安全上下文、空结果与
   转写失败按 `reason` 统一回调，到达 `maxDuration` 自动结束，`recorder` 可替换为自定义编码（如 16kHz
   WAV），`getAnalyser` 供波形绘制使用
+- headless 新增 `useThrottleMarkdownRender`：流式过程中按上次渲染耗时自适应节流 Markdown 内容，
+  突发增量合并为最新值；关闭节流时直接返回最新内容，重新开启后立即同步到最新文本，不会闪回旧文本
+- 新增 `readServerSentEvents` / `ServerSentEventDecoder`（从 `ew-solid-ui` 引入）：按 WHATWG 规范增量解析
+  `text/event-stream`，处理多行 `data`、注释行、CRLF 跨分片与多字节字符，中止时取消读取以释放连接
 
 ### 修复
 

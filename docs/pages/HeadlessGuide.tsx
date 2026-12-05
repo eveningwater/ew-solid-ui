@@ -16,6 +16,7 @@ import {
   useImageCompress,
   useFileView,
   useVoiceInput,
+  useThrottleMarkdownRender,
 } from 'ew-solid-ui/headless'`
 
 const COPY_CODE = `import { toast } from 'ew-solid-ui'
@@ -133,6 +134,21 @@ const voice = useVoiceInput({
 <button type="button" onClick={voice.toggle}>
   {voice.status() === 'recording' ? \`\${voice.seconds()}s\` : 'Voice'}
 </button>`
+
+const SSE_CODE = `import { readServerSentEvents } from 'ew-solid-ui'
+
+const response = await fetch('/api/chat', { method: 'POST', body, signal })
+for await (const event of readServerSentEvents(response.body!, signal)) {
+  if (event.event === 'delta') append(event.data)
+}
+
+// 只需要解析已有文本时：new ServerSentEventDecoder().push(text)`
+
+const THROTTLE_CODE = `import { useThrottleMarkdownRender } from 'ew-solid-ui/headless'
+
+const rendered = useThrottleMarkdownRender(content, () => streaming())
+
+<Markdown content={rendered()} />`
 
 const MEMORY_STORE_CODE = `import { createEffect } from 'solid-js'
 import { createMemoryStore } from 'ew-solid-ui/headless'
@@ -462,6 +478,15 @@ const HOOKS: Array<{ name: string; use: Desc; api: string; since: string }> = [
     },
     api: 'status、seconds、available、toggle、start、stop、cancel、getAnalyser',
   },
+  {
+    name: 'useThrottleMarkdownRender',
+    since: '0.0.11',
+    use: {
+      zh: '流式内容节流：按上次渲染耗时决定下一次更新时机，突发增量合并为最新值',
+      en: 'Streaming throttle: the next update waits for the last render cost, and bursts collapse into the latest value',
+    },
+    api: 'rendered',
+  },
 ]
 
 type HookRow = (typeof HOOKS)[number]
@@ -622,6 +647,15 @@ export function HeadlessGuide(props: { lang: Lang }) {
         )}
       </p>
       <CodeBlock language="tsx" code={VOICE_INPUT_CODE} />
+
+      <p class="doc-lead">
+        {t(
+          '流式对话还需要两件基础设施：SSE 解析与 Markdown 渲染节流。前者按 WHATWG 规范把 text/event-stream 拆成事件，支持多行 data、注释行、CRLF 跨分片与中止取消；后者按上次渲染耗时决定下一次提交时机，连续增量合并为最新内容，关闭节流时直接返回最新值。',
+          'Streaming chat needs two more building blocks: SSE parsing and Markdown render throttling. The former turns text/event-stream into events per the WHATWG spec, handling multi-line data, comment lines, CRLF across chunks and cancellation; the latter commits based on the last render cost, collapses bursts into the latest value and returns the latest content directly when throttling is off.',
+        )}
+      </p>
+      <CodeBlock language="ts" code={SSE_CODE} />
+      <CodeBlock language="tsx" code={THROTTLE_CODE} />
 
       <h2>06 {t('什么时候用', 'When to use')}</h2>
       <p class="doc-lead">

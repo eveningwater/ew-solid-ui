@@ -85,6 +85,10 @@ export {
   type UseVoiceInputReturn,
 } from './useVoiceInput'
 export {
+  useThrottleMarkdownRender,
+  type UseThrottleMarkdownOptions,
+} from './useThrottleMarkdownRender'
+export {
   StoreType,
   ParseStrType,
   getStorageManager,
