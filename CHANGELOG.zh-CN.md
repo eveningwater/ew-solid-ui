@@ -7,6 +7,8 @@
 
 ### 新增
 
+- 新增 `ew-solid-press-theme-minimal@0.0.1`：不依赖组件库的极简主题，使用原生元素与一份样式表，
+  自带明暗令牌，同时作为自建主题包的参考实现
 - 内容扫描把章节 `index.md` 映射到所在目录（`guide/index.md` → `/guide`），不再全部挤到站点根；
   语言根目录的 index 仍然作为首页，搜索索引同步修正
 - 新增 `createContentPlugin`：把 Markdown / HTML 中的站内链接改写成带 `base` 的绝对路径，
@@ -38,6 +40,10 @@
 
 ### 变更
 
+- 主题包统一迁入 `packages/ew-solid-press-theme/`，`ew-solid-press-theme-ew-solid-ui` 移到该目录下，
+  后续新增主题与之平级，便于用户替换或自建主题包
+- 独立发版 tag 支持 `ew-solid-press-theme-<名称>-v*`，旧的 `ew-solid-press-theme-v*` 继续指向
+  ew-solid-ui 主题
 - 搜索索引按二级到四级标题分节建立，结果带 `#锚点` 并显示「页面 > 小节」面包屑，点击后自动滚动到
   对应小节，与 VitePress 本地搜索的粒度一致
 - 搜索改为按正文命中并展示命中片段，分词走 `Intl.Segmenter`，中文按词切分后可以搜到具体内容，
@@ -52,6 +58,7 @@
 
 - ew-solid-press 演示站新增案例页（`/guide/showcase`）：收录用框架构建的文档站，并提供基于
   `use-case-press.yml` issue 模板的提交入口；首页补充框架定位说明与官方 ew-solid-ui 主题的描述
+- 主题指南补充官方主题对照表与极简主题的接入方式
 - ew-solid-press 演示站新增更新日志页（`/guide/changelog`）：说明 `0.0.x` 阶段的版本策略、
   `beta` 标签用法与 0.0.1 到 0.0.4 的发布要点
 - 框架指南与 ew-solid-press 页面标注脚手架和构建所需的 Node.js 版本，生成的站点也会写入

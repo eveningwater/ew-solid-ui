@@ -288,7 +288,7 @@ importers:
         specifier: ^6.3.1
         version: 6.4.6(@types/node@26.6.11)(jiti@2.7.0)
 
-  packages/ew-solid-press-theme-ew-solid-ui:
+  packages/ew-solid-press-theme/ew-solid-ui:
     dependencies:
       minisearch:
         specifier: ^7.1.2
@@ -296,10 +296,26 @@ importers:
     devDependencies:
       ew-solid-press:
         specifier: workspace:*
-        version: link:../ew-solid-press
+        version: link:../../ew-solid-press
       ew-solid-ui:
         specifier: workspace:*
-        version: link:../..
+        version: link:../../..
+      solid-js:
+        specifier: ^1.9.5
+        version: 1.9.20
+      typescript:
+        specifier: ~5.7.2
+        version: 5.7.3
+
+  packages/ew-solid-press-theme/minimal:
+    dependencies:
+      minisearch:
+        specifier: ^7.1.2
+        version: 7.2.0
+    devDependencies:
+      ew-solid-press:
+        specifier: workspace:*
+        version: link:../../ew-solid-press
       solid-js:
         specifier: ^1.9.5
         version: 1.9.20

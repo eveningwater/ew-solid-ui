@@ -8,6 +8,9 @@ All notable changes to this project are documented in this file. Versions follow
 
 ### Added
 
+- New `ew-solid-press-theme-minimal@0.0.1`: a theme with no UI-library dependency, built from native
+  elements and a single stylesheet with light and dark tokens, and the reference implementation for
+  writing your own theme package
 - Content scanning maps chapter `index.md` files to their directory (`guide/index.md` → `/guide`)
   instead of collapsing every chapter index onto the site root; the locale root index stays the home
   page and the search index follows the same rule
@@ -47,6 +50,11 @@ All notable changes to this project are documented in this file. Versions follow
 
 ### Changed
 
+- Theme packages live under `packages/ew-solid-press-theme/`: `ew-solid-press-theme-ew-solid-ui`
+  moved into that folder and future themes sit beside it, so sites can swap or author their own
+  theme package
+- Standalone releases accept `ew-solid-press-theme-<name>-v*` tags, while the older
+  `ew-solid-press-theme-v*` prefix keeps pointing at the ew-solid-ui theme
 - Search indexes h2–h4 sections: results carry an `#anchor`, show a "page > section" breadcrumb and
   scroll to the matching heading, matching VitePress local search granularity
 - Search now matches body text and shows a hit snippet; tokenization uses `Intl.Segmenter` so CJK
@@ -60,6 +68,8 @@ All notable changes to this project are documented in this file. Versions follow
 
 ### Docs
 
+- The theming guide gains an official-theme comparison table and installation notes for the minimal
+  theme
 - The ew-solid-press demo site gains a showcase page listing docs sites built with the framework,
   with a submit entry backed by a new `use-case-press.yml` issue template; the home page states what
   the framework is and that an official ew-solid-ui theme ships with it

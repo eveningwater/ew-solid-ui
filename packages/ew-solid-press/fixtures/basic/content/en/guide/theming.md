@@ -18,7 +18,18 @@ export default defineDocsConfig({
 `socialLinks` and `darkTheme`. Layout styles use tokens (`--ew-doc-*`), so overriding them is a matter
 of setting CSS variables.
 
-## ew-solid-ui theme
+## Official themes
+
+| Package | Look | Runtime dependencies |
+| --- | --- | --- |
+| `ew-solid-press-theme-ew-solid-ui` | Component-library chrome built on ew-solid-ui | `ew-solid-ui`, `minisearch` |
+| `ew-solid-press-theme-minimal` | System fonts, one accent color, native elements | `minisearch` |
+
+Both live under `packages/ew-solid-press-theme/` in the repository, each shipped as its own npm
+package. Install the one you want and point `theme` at its package name — the framework resolves its
+`package.json` from your project root.
+
+### ew-solid-ui theme
 
 The official theme reuses ew-solid-ui components (Button, Icon, Anchor, BackTop, Card, Modal…) and
 design tokens:
@@ -38,6 +49,23 @@ export default defineDocsConfig({
 
 `darkTheme: 'ink'` reuses the library's dark tokens; `ssr.noExternal` makes the server build compile
 ew-solid-ui in SSR mode instead of consuming the client artifact.
+
+### minimal theme
+
+`ew-solid-press-theme-minimal` depends on nothing but the framework: native header, content and
+outline, one stylesheet, light and dark tokens. It also doubles as the reference implementation when
+you write your own theme package.
+
+```bash
+pnpm add -D ew-solid-press-theme-minimal
+```
+
+```ts
+export default defineDocsConfig({
+  title: 'My docs',
+  theme: 'ew-solid-press-theme-minimal',
+})
+```
 
 ## Custom theme
 

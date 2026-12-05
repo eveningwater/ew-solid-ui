@@ -1,0 +1,14 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "preserve",
+    "jsxImportSource": "solid-js",
+    "noEmit": true,
+    "types": [],
+    "baseUrl": ".",
+    "paths": {
+      "ew-solid-press/runtime": ["../../ew-solid-press/src/runtime/index.tsx"]
+    }
+  },
+  "include": ["src", "../../ew-solid-press/types/virtual.d.ts"]
+}

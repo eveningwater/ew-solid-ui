@@ -1,7 +1,8 @@
 name: Release docs packages
 
 # 单独发布文档框架或主题，不涉及主包版本。
-# 触发方式：推送 ew-solid-press-v* 或 ew-solid-press-theme-v* tag，
+# 触发方式：推送 ew-solid-press-v*、ew-solid-press-theme-ew-solid-ui-v*（兼容旧前缀
+# ew-solid-press-theme-v*）或 ew-solid-press-theme-minimal-v* tag，
 # 或在 Actions 里手动运行（需从对应 tag 提交触发）。
 # 需要仓库 Secret：NPM_TOKEN（npm Automation token）
 on:
@@ -9,6 +10,8 @@ on:
     tags:
       - 'ew-solid-press-v*'
       - 'ew-solid-press-theme-v*'
+      - 'ew-solid-press-theme-ew-solid-ui-v*'
+      - 'ew-solid-press-theme-minimal-v*'
   workflow_dispatch:
 
 permissions:
@@ -42,7 +45,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Verify release tag
-        # tag 前缀决定发哪个包：ew-solid-press-v* -> 框架，ew-solid-press-theme-v* -> 主题
+        # tag 前缀决定发哪个包：ew-solid-press-v* -> 框架，ew-solid-press-theme-*-v* -> 对应主题
         # The tag prefix selects the package to publish.
         run: |
           # 同一提交可能同时打了框架与主题两个 tag，git describe 只会随机返回一个，
@@ -53,12 +56,21 @@ jobs:
             TAG=$(git describe --tags --exact-match 2>/dev/null || true)
           fi
           if [ -z "$TAG" ]; then
-            echo "::error::HEAD 不是 tag 提交，请从 ew-solid-press-v* 或 ew-solid-press-theme-v* tag 触发"
+            echo "::error::HEAD 不是 tag 提交，请从 ew-solid-press-v* 或主题 tag 触发"
             exit 1
           fi
-          if [[ "$TAG" == ew-solid-press-theme-v* ]]; then
+          if [[ "$TAG" == ew-solid-press-theme-minimal-v* ]]; then
+            PKG_NAME=ew-solid-press-theme-minimal
+            PKG_DIR=packages/ew-solid-press-theme/minimal
+            PREFIX=ew-solid-press-theme-minimal-v
+          elif [[ "$TAG" == ew-solid-press-theme-ew-solid-ui-v* ]]; then
             PKG_NAME=ew-solid-press-theme-ew-solid-ui
-            PKG_DIR=packages/ew-solid-press-theme-ew-solid-ui
+            PKG_DIR=packages/ew-solid-press-theme/ew-solid-ui
+            PREFIX=ew-solid-press-theme-ew-solid-ui-v
+          elif [[ "$TAG" == ew-solid-press-theme-v* ]]; then
+            # 兼容早期主题 tag 前缀，仍指向 ew-solid-ui 主题
+            PKG_NAME=ew-solid-press-theme-ew-solid-ui
+            PKG_DIR=packages/ew-solid-press-theme/ew-solid-ui
             PREFIX=ew-solid-press-theme-v
           elif [[ "$TAG" == ew-solid-press-v* ]]; then
             PKG_NAME=ew-solid-press

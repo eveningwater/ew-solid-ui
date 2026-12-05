@@ -1,2 +1,3 @@
 packages:
   - 'packages/*'
+  - 'packages/ew-solid-press-theme/*'

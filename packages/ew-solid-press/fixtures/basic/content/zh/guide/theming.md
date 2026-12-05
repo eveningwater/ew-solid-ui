@@ -17,7 +17,17 @@ export default defineDocsConfig({
 `themeConfig` 控制外壳：`logo`、`nav`、`sidebar`、`outline`、`search`、`footer`、`socialLinks`、
 `darkTheme`。布局样式基于令牌（`--ew-doc-*`），覆盖时只需设置 CSS 变量。
 
-## ew-solid-ui 主题
+## 官方主题
+
+| 包名 | 外观 | 运行时依赖 |
+| --- | --- | --- |
+| `ew-solid-press-theme-ew-solid-ui` | 基于 ew-solid-ui 的组件库外观 | `ew-solid-ui`、`minisearch` |
+| `ew-solid-press-theme-minimal` | 系统字体、单一强调色、原生元素 | 仅 `minisearch` |
+
+两个主题都放在仓库的 `packages/ew-solid-press-theme/` 下，各自独立发布到 npm。按需安装后把
+`theme` 指向包名即可，框架会从项目根开始解析它的 `package.json`。
+
+### ew-solid-ui 主题
 
 官方主题复用 ew-solid-ui 的基础组件（Button、Icon、Anchor、BackTop、Card、Modal 等）与设计令牌：
 
@@ -36,6 +46,22 @@ export default defineDocsConfig({
 
 `darkTheme: 'ink'` 复用组件库的暗色令牌；`ssr.noExternal` 让服务端构建以 SSR 模式编译
 ew-solid-ui，而不是使用客户端产物。
+
+### 极简主题
+
+`ew-solid-press-theme-minimal` 除框架本身外不依赖任何包：原生导航、正文与大纲，一份样式表，
+自带明暗两套令牌。它同时是自建主题包时的参考实现。
+
+```bash
+pnpm add -D ew-solid-press-theme-minimal
+```
+
+```ts
+export default defineDocsConfig({
+  title: '我的文档',
+  theme: 'ew-solid-press-theme-minimal',
+})
+```
 
 ## 自定义主题
 

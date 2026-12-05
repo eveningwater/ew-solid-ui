@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -11,9 +11,22 @@ const rootPkg = readJson('package.json')
 versions[rootPkg.name] = rootPkg.version
 
 const packagesDir = resolve(rootDir, 'packages')
-const packageDirs = readdirSync(packagesDir).filter(entry =>
-  statSync(resolve(packagesDir, entry)).isDirectory(),
-)
+
+/** 收集 packages/* 与 packages/<分组>/<包> 两级目录，主题等分组目录不能漏掉 */
+const packageDirs = []
+for (const entry of readdirSync(packagesDir)) {
+  if (entry === 'node_modules') continue
+  const abs = resolve(packagesDir, entry)
+  if (!statSync(abs).isDirectory()) continue
+  if (existsSync(resolve(abs, 'package.json'))) packageDirs.push(entry)
+  for (const nested of readdirSync(abs)) {
+    if (nested === 'node_modules') continue
+    const nestedAbs = resolve(abs, nested)
+    if (statSync(nestedAbs).isDirectory() && existsSync(resolve(nestedAbs, 'package.json'))) {
+      packageDirs.push(`${entry}/${nested}`)
+    }
+  }
+}
 
 for (const entry of packageDirs) {
   try {
