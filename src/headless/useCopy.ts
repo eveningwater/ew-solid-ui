@@ -1,5 +1,5 @@
 import { createSignal, onCleanup } from 'solid-js'
-import { copyText } from '../utils/clipboard'
+import { copyText } from '@ew-color-picker/utils'
 
 export interface UseCopyOptions {
   /** 复制成功后「已复制」状态的保持时长，默认 1600ms */

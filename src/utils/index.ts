@@ -1,6 +1,7 @@
 export { cn, type ClassValue } from './cn'
 export { logger, devWarn } from './logger'
-export { copyText } from './clipboard'
+// 剪贴板实现直接复用 @ew-color-picker/utils，避免维护两份环境差异处理
+export { copyText } from '@ew-color-picker/utils'
 export {
   normalizeHex,
   isValidHex,

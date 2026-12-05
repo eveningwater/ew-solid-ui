@@ -37,10 +37,10 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@ew-color-picker/utils": "^2.0.24"
+    "@ew-color-picker/utils": "^2.0.25"
   },
   "peerDependencies": {
-    "@ew-color-picker/utils": "^2.0.24"
+    "@ew-color-picker/utils": "^2.0.25"
   },
   "keywords": [
     "viewer",

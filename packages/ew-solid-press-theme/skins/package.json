@@ -25,8 +25,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@ew-color-picker/ew-color-picker": "^2.0.24",
-    "@ew-color-picker/style": "^2.0.24"
+    "@ew-color-picker/ew-color-picker": "^2.0.25",
+    "@ew-color-picker/style": "^2.0.25"
   },
   "peerDependencies": {
     "ew-solid-press": ">=0.0.1 <0.1.0",
