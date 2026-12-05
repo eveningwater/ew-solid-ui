@@ -93,6 +93,10 @@
   `a.href` 的 object URL，按扩展名判断图片与 PDF，默认给出新标签打开或下载链接；object URL 在来源切换
   与卸载时自动回收，SVG 走 `data:` 地址与页面隔离。原件读取交给 `resolver` 适配器，类型判断与链接策略
   可用 `resolveType` / `openInTab` / `toLink` 覆盖
+- headless 新增 `useVoiceInput`：一次性语音输入的状态机（idle / recording / transcribing），默认用
+  `MediaRecorder` 录音并计时，转写交给 `transcribe` 适配器；权限被拒、无设备、非安全上下文、空结果与
+  转写失败按 `reason` 统一回调，到达 `maxDuration` 自动结束，`recorder` 可替换为自定义编码（如 16kHz
+  WAV），`getAnalyser` 供波形绘制使用
 
 ### 修复
 

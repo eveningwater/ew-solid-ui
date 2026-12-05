@@ -117,6 +117,11 @@ All notable changes to this project are documented in this file. Versions follow
   open-or-download link. Object URLs are revoked on source changes and unmount, and SVG goes through a
   `data:` URL isolated from the page. A `resolver` adapter supplies business originals, while
   `resolveType` / `openInTab` / `toLink` override type detection and link policy
+- New headless `useVoiceInput`: a one-shot voice input state machine (idle / recording / transcribing)
+  that records with `MediaRecorder` by default and keeps the elapsed time while transcription goes
+  through a `transcribe` adapter. Denied permission, missing devices, insecure contexts, empty results
+  and failed transcription all report a `reason`; recording stops at `maxDuration`, a `recorder`
+  adapter replaces the default encoding (e.g. 16kHz WAV), and `getAnalyser` drives waveforms
 
 ### Fixed
 

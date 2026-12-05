@@ -73,6 +73,18 @@ export {
   type UseFileViewReturn,
 } from './useFileView'
 export {
+  useVoiceInput,
+  type VoiceInputStatus,
+  type VoiceInputErrorReason,
+  type VoiceInputError,
+  type VoiceTranscribeContext,
+  type VoiceTranscriber,
+  type VoiceRecorder,
+  type VoiceRecorderFactory,
+  type UseVoiceInputOptions,
+  type UseVoiceInputReturn,
+} from './useVoiceInput'
+export {
   StoreType,
   ParseStrType,
   getStorageManager,
