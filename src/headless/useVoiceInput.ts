@@ -11,6 +11,7 @@ export type VoiceInputErrorReason =
   | 'device'
   | 'recording'
   | 'empty'
+  | 'no-audio'
   | 'transcribe'
 
 export interface VoiceInputError {
@@ -264,7 +265,12 @@ export function useVoiceInput(options: UseVoiceInputOptions): UseVoiceInputRetur
       } finally {
         current.cancel()
       }
-      if (operation !== currentOperation || !audio) return
+      if (operation !== currentOperation) return
+      // 没录到声音（设备无输入或只有静音）时给出明确反馈，而不是静默回到 idle / Report explicitly when nothing was captured (no input or silence only) instead of silently returning to idle
+      if (!audio) {
+        fail('no-audio')
+        return
+      }
       nextController = new AbortController()
       controller = nextController
       setStatus('transcribing')

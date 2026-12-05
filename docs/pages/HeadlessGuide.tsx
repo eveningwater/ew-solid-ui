@@ -485,7 +485,7 @@ const HOOKS: Array<{ name: string; use: Desc; api: string; since: string }> = [
     name: 'useVoiceInput',
     since: '0.0.11',
     use: {
-      zh: '语音输入：录音、计时与取消，转写走适配器；权限、设备、时长上限与空结果统一归因',
+      zh: '语音输入：录音、计时与取消，转写走适配器；权限、设备、未录到声音、时长上限与空结果统一归因',
       en: 'Voice input: recording, elapsed time and cancellation with a transcription adapter; permission, device, time-limit and empty-result errors are classified',
     },
     api: 'status、seconds、available、toggle、start、stop、cancel、getAnalyser',
@@ -802,8 +802,8 @@ export function HeadlessGuide(props: { lang: Lang }) {
 
       <p class="doc-lead">
         {t(
-          '语音输入只提供状态机：默认用 MediaRecorder 录音，需要指定编码（如 16kHz WAV）时用 recorder 适配器替换；转写交给 transcribe 适配器，权限被拒、无设备、空结果、转写失败都会带 reason 回调，另提供 getAnalyser 画波形。',
-          'Voice input only ships the state machine: MediaRecorder records by default, and a recorder adapter replaces it when a specific encoding is needed (say 16kHz WAV). Transcription goes through the transcribe adapter; denied permission, missing devices, empty results and failed transcription all report a reason, and getAnalyser drives waveforms.',
+          '语音输入只提供状态机：默认用 MediaRecorder 录音，需要指定编码（如 16kHz WAV）时用 recorder 适配器替换；转写交给 transcribe 适配器，权限被拒、无设备、未录到声音（no-audio）、空结果与转写失败都会带 reason 回调，另提供 getAnalyser 画波形。',
+          'Voice input only ships the state machine: MediaRecorder records by default, and a recorder adapter replaces it when a specific encoding is needed (say 16kHz WAV). Transcription goes through the transcribe adapter; denied permission, missing devices, no captured audio (no-audio), empty results and failed transcription all report a reason, and getAnalyser drives waveforms.',
         )}
       </p>
       <CodeBlock language="tsx" code={VOICE_INPUT_CODE} />

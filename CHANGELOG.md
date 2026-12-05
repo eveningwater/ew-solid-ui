@@ -122,9 +122,10 @@ All notable changes to this project are documented in this file. Versions follow
   `resolveType` / `openInTab` / `toLink` override type detection and link policy
 - New headless `useVoiceInput`: a one-shot voice input state machine (idle / recording / transcribing)
   that records with `MediaRecorder` by default and keeps the elapsed time while transcription goes
-  through a `transcribe` adapter. Denied permission, missing devices, insecure contexts, empty results
-  and failed transcription all report a `reason`; recording stops at `maxDuration`, a `recorder`
-  adapter replaces the default encoding (e.g. 16kHz WAV), and `getAnalyser` drives waveforms
+  through a `transcribe` adapter. Denied permission, missing devices, insecure contexts, no captured
+  audio (`no-audio`), empty results and failed transcription all report a `reason`; recording stops at
+  `maxDuration`, a `recorder` adapter replaces the default encoding (e.g. 16kHz WAV), and
+  `getAnalyser` drives waveforms
 - New headless `useThrottleMarkdownRender`: throttles Markdown updates by the last render cost while
   streaming and collapses bursts into the latest value; with throttling off the latest content is
   returned directly, and re-enabling syncs to the latest text instead of flashing older content

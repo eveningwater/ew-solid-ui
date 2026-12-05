@@ -110,6 +110,24 @@ describe('useVoiceInput', () => {
     expect(empty.view.error()?.reason).toBe('empty')
   })
 
+  it('没有录到声音时报告 no-audio 且不调用转写', async () => {
+    const transcribe = vi.fn()
+    const onError = vi.fn()
+    const { view } = mount({
+      transcribe,
+      onError,
+      recorder: async () => createRecorder(null),
+    })
+
+    await view.start()
+    await view.stop()
+
+    expect(view.error()?.reason).toBe('no-audio')
+    expect(onError).toHaveBeenCalledTimes(1)
+    expect(transcribe).not.toHaveBeenCalled()
+    expect(view.status()).toBe('idle')
+  })
+
   it('录音失败按 DOMException 归因权限与设备', async () => {
     const onError = vi.fn()
     const denied = mount({
