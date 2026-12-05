@@ -81,6 +81,9 @@ All notable changes to this project are documented in this file. Versions follow
   `ew-solid-press.config.ts`
 - Projects scaffolded with `ew-solid-press init --theme ew-solid-ui` now install
   `ew-solid-press-theme-ew-solid-ui@^0.0.2`
+- `ew-solid-press-theme-ew-solid-ui` bumps to `0.0.7` so the navigation static-link,
+  404 centering and locale-fallback fixes actually ship (0.0.6 on npm predates them)
+- `create-ew-solid-ui` bumps to `0.0.7` and scaffolds `ew-solid-ui@^0.0.11`
 
 ### Docs
 
@@ -150,6 +153,9 @@ All notable changes to this project are documented in this file. Versions follow
   and other vendor-backed components); `useCopy` now reuses `copyText` from
   `@ew-color-picker/utils` instead of a local clipboard implementation, so fallback behavior matches
   upstream
+- Shipped in the same release: `ew-solid-press-theme-ew-solid-ui@0.0.7` (navigation static-link,
+  404 centering and locale fallback fixes) and `create-ew-solid-ui@0.0.7` (scaffolds
+  `ew-solid-ui@^0.0.11`)
 
 ## [0.0.10] - 2026-12-03
 

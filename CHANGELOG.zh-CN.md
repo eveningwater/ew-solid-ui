@@ -64,6 +64,9 @@
   编辑器打开 `ew-solid-press.config.ts` 不再出现声明缺失或第三方声明报错
 - `ew-solid-press init --theme ew-solid-ui` 生成的项目改为安装
   `ew-solid-press-theme-ew-solid-ui@^0.0.2`
+- `ew-solid-press-theme-ew-solid-ui` 升到 `0.0.7`，把导航静态链接整页跳转、404 居中与语言切换
+  回退的修复随包发布（此前只在仓库内，npm 上的 0.0.6 不含这些改动）
+- `create-ew-solid-ui` 升到 `0.0.7`，生成项目改为安装 `ew-solid-ui@^0.0.11`
 
 ### 文档
 
@@ -118,6 +121,8 @@
 - `@ew-color-picker/*` 升级到 `2.0.25`（Button / Checkbox / Field / ColorPicker / Select / Tooltip
   等底层组件），`useCopy` 的剪贴板实现改为复用 `@ew-color-picker/utils` 的 `copyText`，
   删除库内重复实现，降级行为与上游保持一致
+- 随本次发布：`ew-solid-press-theme-ew-solid-ui@0.0.7`（导航静态链接、404 居中与语言回退修复）
+  与 `create-ew-solid-ui@0.0.7`（脚手架安装 `ew-solid-ui@^0.0.11`）
 
 ## [0.0.10] - 2026-12-03
 
