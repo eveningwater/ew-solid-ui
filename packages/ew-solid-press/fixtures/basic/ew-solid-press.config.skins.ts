@@ -22,7 +22,7 @@ export default defineDocsConfig({
   base,
   siteUrl: `${siteUrl}themes/skins/`,
   outDir: 'dist-theme-skins',
-  theme: { entry: `${themeSrc}index.tsx` },
+  theme: { entry: `${themeSrc}index.ts` },
   plugins: [
     ...(themeConfig.plugins ?? []),
     { name: 'ew-solid-press:preview-no-gallery', transformHtml: html => stripGallery(html) },
