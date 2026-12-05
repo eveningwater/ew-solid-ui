@@ -24,20 +24,22 @@ of setting CSS variables.
 | --- | --- | --- |
 | `ew-solid-press-theme-ew-solid-ui` | Component-library chrome built on ew-solid-ui | `ew-solid-ui`, `minisearch` |
 | `ew-solid-press-theme-minimal` | System fonts, one accent color, native elements | `minisearch` |
+| `ew-solid-press-theme-skins` | Six color skins plus a picker-driven custom palette | `minisearch`, `@ew-color-picker/*` (lazy) |
 
-Both live under `packages/ew-solid-press-theme/` in the repository, each shipped as its own npm
+All three live under `packages/ew-solid-press-theme/` in the repository, each shipped as its own npm
 package. Install the one you want and point `theme` at its package name — the framework resolves its
 `package.json` from your project root.
 
 ### Live preview
 
-The same component page (Button) rendered with all three themes. Every card links to that build in
+The same component page (Button) rendered with all four themes. Every card links to that build in
 a new tab, so you can click through the full navigation and search.
 
 <div class="ew-theme-gallery">
 <figure class="ew-theme-preview"><figcaption><strong>ew-solid-ui</strong><span>Component-library chrome built on ew-solid-ui</span><a href="/components/button" target="_blank" rel="noopener">Open in new tab ↗</a></figcaption><iframe src="/components/button" title="ew-solid-ui theme preview" loading="lazy"></iframe></figure>
 <figure class="ew-theme-preview"><figcaption><strong>minimal</strong><span>System fonts, one accent color, no UI library</span><a href="/themes/minimal/components/button" target="_blank" rel="noopener">Open in new tab ↗</a></figcaption><iframe src="/themes/minimal/components/button" title="minimal theme preview" loading="lazy"></iframe></figure>
 <figure class="ew-theme-preview"><figcaption><strong>default</strong><span>The built-in theme shipped with the framework</span><a href="/themes/default/components/button" target="_blank" rel="noopener">Open in new tab ↗</a></figcaption><iframe src="/themes/default/components/button" title="default theme preview" loading="lazy"></iframe></figure>
+<figure class="ew-theme-preview"><figcaption><strong>skins</strong><span>Six color skins with a custom palette picker</span><a href="/themes/skins/components/button" target="_blank" rel="noopener">Open in new tab ↗</a></figcaption><iframe src="/themes/skins/components/button" title="skins theme preview" loading="lazy"></iframe></figure>
 </div>
 
 ::: tip
@@ -82,6 +84,27 @@ export default defineDocsConfig({
   theme: 'ew-solid-press-theme-minimal',
 })
 ```
+
+### skins theme
+
+`ew-solid-press-theme-skins` keeps the theme-default shell and adds a palette switcher: the palette
+panel in the header offers six skins, and the color picker can generate a custom palette from a
+background and a text color. The choice is persisted in `localStorage`.
+
+```bash
+pnpm add -D ew-solid-press-theme-skins
+```
+
+```ts
+export default defineDocsConfig({
+  title: 'My docs',
+  theme: 'ew-solid-press-theme-skins',
+})
+```
+
+Built-in skins: `aurora` (default), `ocean`, `forest`, `sunset`, `sakura`, `graphite`. Each skin is a
+CSS file overriding the `--ew-doc-*` / `--ew-brand-*` tokens through `html[data-skin='<id>']`; the
+color picker is only loaded when the panel opens.
 
 ## Custom theme
 

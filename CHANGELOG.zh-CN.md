@@ -15,7 +15,11 @@
   自动去掉 `.md`、把 `/index` 归一成目录地址，并可按配置把旧文档站的自定义组件
   （如 `<PlaygroundEntry />`）替换成静态链接
 
-### 修复
+#- 新增 `ew-solid-press-theme-skins` 主题包：在内置主题外壳上叠加六套配色皮肤（aurora / ocean /
+  forest / sunset / sakura / graphite），也可用取色器自定义背景色与字体色，选择存在 `localStorage`
+- `ew-solid-press-theme-skins` 的取色器与样式按需加载，不进首屏包
+
+## 修复
 
 - 极简主题补上 shiki 语法高亮配色：shiki 只输出 `--shiki-*` 变量，主题未映射时代码块只有底色
 - 演示站的 Button 示例自行引入 `ew-solid-ui/styles.css`，换用极简或内置主题时按钮不再退化成
@@ -65,6 +69,7 @@
 
 - ew-solid-press 演示站新增案例页（`/guide/showcase`）：收录用框架构建的文档站，并提供基于
   `use-case-press.yml` issue 模板的提交入口；首页补充框架定位说明与官方 ew-solid-ui 主题的描述
+- 主题指南补充多配色主题的安装、皮肤列表与自定义配色说明，实时预览增加 skins 卡片
 - 主题指南新增「实时预览」：内置 default、`ew-solid-press-theme-minimal` 与 ew-solid-ui 三套主题
   各构建一份挂在 `/themes/<名称>/` 下，整宽卡片里用 iframe 对比 Button 组件页，卡片可在新窗口打开
 - 主题指南补充官方主题对照表与极简主题的接入方式

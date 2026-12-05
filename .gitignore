@@ -3,6 +3,7 @@ dist
 dist-theme
 dist-theme-default
 dist-theme-minimal
+dist-theme-skins
 examples-dist
 admin-dist
 docs-dist

@@ -18,6 +18,11 @@ All notable changes to this project are documented in this file. Versions follow
   strips `.md` and normalizes `/index`, and can replace legacy components from older docs sites
   (such as `<PlaygroundEntry />`) with static links
 
+- New `ew-solid-press-theme-skins` package: the theme-default shell plus six color skins (aurora,
+  ocean, forest, sunset, sakura, graphite) and a picker-driven custom palette persisted in
+  `localStorage`
+- The skins theme loads its color picker and styles on demand, keeping them out of the initial bundle
+
 ### Fixed
 
 - The minimal theme now maps shiki's `--shiki-*` variables to colors, so code blocks are syntax
@@ -79,6 +84,8 @@ All notable changes to this project are documented in this file. Versions follow
 
 ### Docs
 
+- The theming guide documents the skins theme (install, skins, custom palette) and its live preview
+  card
 - The theming guide gains a "Live preview" section: the built-in `default` theme,
   `ew-solid-press-theme-minimal` and the ew-solid-ui theme each build the same Button component page
   under `/themes/<name>/`, shown in full-width iframes and openable in a new tab

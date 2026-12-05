@@ -136,6 +136,7 @@ jobs:
             publish packages/ew-solid-press
             publish packages/ew-solid-press-theme/ew-solid-ui
             publish packages/ew-solid-press-theme/minimal
+            publish packages/ew-solid-press-theme/skins
           fi
 
   # 发布后冒烟：在干净目录安装 npm 上的真实产物，跑 tsc + vite build，

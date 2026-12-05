@@ -2,7 +2,7 @@ name: Release docs packages
 
 # 单独发布文档框架或主题，不涉及主包版本。
 # 触发方式：推送 ew-solid-press-v*、ew-solid-press-theme-ew-solid-ui-v*（兼容旧前缀
-# ew-solid-press-theme-v*）或 ew-solid-press-theme-minimal-v* tag，
+# ew-solid-press-theme-v*）、ew-solid-press-theme-minimal-v* 或 ew-solid-press-theme-skins-v* tag，
 # 或在 Actions 里手动运行（需从对应 tag 提交触发）。
 # 需要仓库 Secret：NPM_TOKEN（npm Automation token）
 on:
@@ -12,6 +12,7 @@ on:
       - 'ew-solid-press-theme-v*'
       - 'ew-solid-press-theme-ew-solid-ui-v*'
       - 'ew-solid-press-theme-minimal-v*'
+      - 'ew-solid-press-theme-skins-v*'
   workflow_dispatch:
 
 permissions:
@@ -59,7 +60,11 @@ jobs:
             echo "::error::HEAD 不是 tag 提交，请从 ew-solid-press-v* 或主题 tag 触发"
             exit 1
           fi
-          if [[ "$TAG" == ew-solid-press-theme-minimal-v* ]]; then
+          if [[ "$TAG" == ew-solid-press-theme-skins-v* ]]; then
+            PKG_NAME=ew-solid-press-theme-skins
+            PKG_DIR=packages/ew-solid-press-theme/skins
+            PREFIX=ew-solid-press-theme-skins-v
+          elif [[ "$TAG" == ew-solid-press-theme-minimal-v* ]]; then
             PKG_NAME=ew-solid-press-theme-minimal
             PKG_DIR=packages/ew-solid-press-theme/minimal
             PREFIX=ew-solid-press-theme-minimal-v

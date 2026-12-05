@@ -1,0 +1,40 @@
+{
+  "name": "ew-solid-press-theme-skins",
+  "version": "0.0.1",
+  "description": "Multi-palette theme for ew-solid-press: six color skins plus a custom palette built with ew-color-picker",
+  "keywords": [
+    "ew-solid-press",
+    "theme",
+    "skins",
+    "documentation",
+    "color"
+  ],
+  "type": "module",
+  "license": "MIT",
+  "author": "eveningwater",
+  "files": [
+    "src",
+    "types"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./theme.css": "./src/styles.css",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ew-color-picker/ew-color-picker": "^2.0.24",
+    "@ew-color-picker/style": "^2.0.24"
+  },
+  "peerDependencies": {
+    "ew-solid-press": ">=0.0.1 <0.1.0",
+    "solid-js": "^1.9.0"
+  },
+  "devDependencies": {
+    "ew-solid-press": "workspace:*",
+    "solid-js": "^1.9.5",
+    "typescript": "~5.7.2"
+  }
+}

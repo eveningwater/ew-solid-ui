@@ -21,6 +21,7 @@ const uiPkg = readPkg('package.json')
 const proPkg = readPkg('packages/pro-components/package.json')
 const pressPkg = readPkg('packages/ew-solid-press/package.json')
 const minimalPkg = readPkg('packages/ew-solid-press-theme/minimal/package.json')
+const skinsPkg = readPkg('packages/ew-solid-press-theme/skins/package.json')
 const local = process.argv.includes('--local')
 const workDir = mkdtempSync(join(tmpdir(), 'ew-ui-smoke-'))
 
@@ -75,6 +76,7 @@ let uiSpec
 let proSpec
 let pressSpec
 let minimalSpec
+let skinsSpec
 
 try {
   if (local) {
@@ -87,18 +89,21 @@ try {
     proSpec = pack(join(rootDir, 'packages/pro-components'), proPkg)
     pressSpec = pack(join(rootDir, 'packages/ew-solid-press'), pressPkg)
     minimalSpec = pack(join(rootDir, 'packages/ew-solid-press-theme/minimal'), minimalPkg)
+    skinsSpec = pack(join(rootDir, 'packages/ew-solid-press-theme/skins'), skinsPkg)
   } else {
     await waitForRegistry(uiPkg.name, uiPkg.version)
     await waitForRegistry(proPkg.name, proPkg.version)
     await waitForRegistry(pressPkg.name, pressPkg.version)
     await waitForRegistry(minimalPkg.name, minimalPkg.version)
+    await waitForRegistry(skinsPkg.name, skinsPkg.version)
     uiSpec = `${uiPkg.name}@${uiPkg.version}`
     proSpec = `${proPkg.name}@${proPkg.version}`
     pressSpec = `${pressPkg.name}@${pressPkg.version}`
     minimalSpec = `${minimalPkg.name}@${minimalPkg.version}`
+    skinsSpec = `${skinsPkg.name}@${skinsPkg.version}`
   }
 
-  console.log(`smoke: ${uiSpec} + ${proSpec} + ${pressSpec} + ${minimalSpec}`)
+  console.log(`smoke: ${uiSpec} + ${proSpec} + ${pressSpec} + ${minimalSpec} + ${skinsSpec}`)
 
   writeFileSync(
     join(workDir, 'package.json'),
@@ -164,9 +169,11 @@ import { Button, ReadAloud } from 'ew-solid-ui'
 import { useReadAloud, useImageCompress } from 'ew-solid-ui/headless'
 import { ProDutyRoster } from 'ew-solid-pro'
 import { Layout as MinimalLayout, NotFound as MinimalNotFound } from 'ew-solid-press-theme-minimal'
+import { Layout as SkinsLayout, Home as SkinsHome } from 'ew-solid-press-theme-skins'
 import 'ew-solid-ui/styles.css'
 import 'ew-solid-pro/styles.css'
 import 'ew-solid-press-theme-minimal/theme.css'
+import 'ew-solid-press-theme-skins/theme.css'
 
 const [text] = createSignal('发布冒烟 / release smoke')
 const speech = useReadAloud({ text })
@@ -187,6 +194,8 @@ void compressor
 // 主题契约：Layout 与 NotFound 必须能从主题包导出
 void MinimalLayout
 void MinimalNotFound
+void SkinsLayout
+void SkinsHome
 render(() => <App />, document.getElementById('root')!)
 `,
   )
@@ -210,6 +219,7 @@ render(() => <App />, document.getElementById('root')!)
     proSpec,
     pressSpec,
     minimalSpec,
+    skinsSpec,
   ]
 
   // registry 同步延迟时 npm 会短暂报 ERESOLVE / pkg@undefined，清理后重试
@@ -246,6 +256,11 @@ render(() => <App />, document.getElementById('root')!)
     // 极简主题以源码发布，入口与样式都必须进包
     'ew-solid-press-theme-minimal/src/index.ts',
     'ew-solid-press-theme-minimal/src/styles.css',
+    // 多配色主题：入口、样式与皮肤文件都要进包（types/ 供动态 CSS 导入的类型声明）
+    'ew-solid-press-theme-skins/src/index.tsx',
+    'ew-solid-press-theme-skins/src/styles.css',
+    'ew-solid-press-theme-skins/src/skins/aurora.css',
+    'ew-solid-press-theme-skins/types/css.d.ts',
   ]
   for (const file of required) {
     if (!existsSync(join(workDir, 'node_modules', file))) fail(`产物缺少 ${file}`)
