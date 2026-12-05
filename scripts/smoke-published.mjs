@@ -257,7 +257,7 @@ render(() => <App />, document.getElementById('root')!)
     'ew-solid-press-theme-minimal/src/index.ts',
     'ew-solid-press-theme-minimal/src/styles.css',
     // 多配色主题：入口、样式与皮肤文件都要进包（types/ 供动态 CSS 导入的类型声明）
-    'ew-solid-press-theme-skins/src/index.tsx',
+    'ew-solid-press-theme-skins/src/index.ts',
     'ew-solid-press-theme-skins/src/styles.css',
     'ew-solid-press-theme-skins/src/skins/aurora.css',
     'ew-solid-press-theme-skins/types/css.d.ts',
