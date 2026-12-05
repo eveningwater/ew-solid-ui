@@ -29,12 +29,13 @@ export default defineDocsConfig({
 
 ### 实时预览
 
-同一份内容分别用三套主题渲染，点标题可在新标签页打开该构建。
+同一个组件文档页（Button）分别用三套主题渲染。每张卡片都可以在新窗口打开该构建，完整浏览导航与
+搜索。
 
 <div class="ew-theme-gallery">
-<figure class="ew-theme-preview"><figcaption><span>ew-solid-ui</span><a href="/">打开</a></figcaption><iframe src="/" title="ew-solid-ui 主题预览" loading="lazy"></iframe></figure>
-<figure class="ew-theme-preview"><figcaption><span>minimal</span><a href="/themes/minimal/">打开</a></figcaption><iframe src="/themes/minimal/" title="极简主题预览" loading="lazy"></iframe></figure>
-<figure class="ew-theme-preview"><figcaption><span>default</span><a href="/themes/default/">打开</a></figcaption><iframe src="/themes/default/" title="内置主题预览" loading="lazy"></iframe></figure>
+<figure class="ew-theme-preview"><figcaption><strong>ew-solid-ui</strong><span>基于 ew-solid-ui 的组件库外观</span><a href="/zh/components/button" target="_blank" rel="noopener">新窗口打开 ↗</a></figcaption><iframe src="/zh/components/button" title="ew-solid-ui 主题预览" loading="lazy"></iframe></figure>
+<figure class="ew-theme-preview"><figcaption><strong>minimal</strong><span>系统字体、单一强调色、不依赖组件库</span><a href="/themes/minimal/zh/components/button" target="_blank" rel="noopener">新窗口打开 ↗</a></figcaption><iframe src="/themes/minimal/zh/components/button" title="极简主题预览" loading="lazy"></iframe></figure>
+<figure class="ew-theme-preview"><figcaption><strong>default</strong><span>框架内置主题</span><a href="/themes/default/zh/components/button" target="_blank" rel="noopener">新窗口打开 ↗</a></figcaption><iframe src="/themes/default/zh/components/button" title="内置主题预览" loading="lazy"></iframe></figure>
 </div>
 
 ::: tip

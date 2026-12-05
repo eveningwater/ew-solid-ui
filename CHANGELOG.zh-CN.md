@@ -63,7 +63,7 @@
 - ew-solid-press 演示站新增案例页（`/guide/showcase`）：收录用框架构建的文档站，并提供基于
   `use-case-press.yml` issue 模板的提交入口；首页补充框架定位说明与官方 ew-solid-ui 主题的描述
 - 主题指南新增「实时预览」：内置 default、`ew-solid-press-theme-minimal` 与 ew-solid-ui 三套主题
-  各构建一份挂在 `/themes/<名称>/` 下，页面内用 iframe 直接对比外观，也可单独打开浏览
+  各构建一份挂在 `/themes/<名称>/` 下，整宽卡片里用 iframe 对比 Button 组件页，卡片可在新窗口打开
 - 主题指南补充官方主题对照表与极简主题的接入方式
 - ew-solid-press 演示站新增更新日志页（`/guide/changelog`）：说明 `0.0.x` 阶段的版本策略、
   `beta` 标签用法与 0.0.1 到 0.0.4 的发布要点

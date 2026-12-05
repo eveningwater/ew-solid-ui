@@ -76,8 +76,8 @@ All notable changes to this project are documented in this file. Versions follow
 ### Docs
 
 - The theming guide gains a "Live preview" section: the built-in `default` theme,
-  `ew-solid-press-theme-minimal` and the ew-solid-ui theme each build the same content under
-  `/themes/<name>/`, embedded side by side in iframes and openable on their own
+  `ew-solid-press-theme-minimal` and the ew-solid-ui theme each build the same Button component page
+  under `/themes/<name>/`, shown in full-width iframes and openable in a new tab
 - The theming guide gains an official-theme comparison table and installation notes for the minimal
   theme
 - The ew-solid-press demo site gains a showcase page listing docs sites built with the framework,

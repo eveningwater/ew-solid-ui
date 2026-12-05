@@ -31,12 +31,13 @@ package. Install the one you want and point `theme` at its package name — the 
 
 ### Live preview
 
-The same content rendered with all three themes. Click a title to open that build in a new tab.
+The same component page (Button) rendered with all three themes. Every card links to that build in
+a new tab, so you can click through the full navigation and search.
 
 <div class="ew-theme-gallery">
-<figure class="ew-theme-preview"><figcaption><span>ew-solid-ui</span><a href="/">open</a></figcaption><iframe src="/" title="ew-solid-ui theme preview" loading="lazy"></iframe></figure>
-<figure class="ew-theme-preview"><figcaption><span>minimal</span><a href="/themes/minimal/">open</a></figcaption><iframe src="/themes/minimal/" title="minimal theme preview" loading="lazy"></iframe></figure>
-<figure class="ew-theme-preview"><figcaption><span>default</span><a href="/themes/default/">open</a></figcaption><iframe src="/themes/default/" title="default theme preview" loading="lazy"></iframe></figure>
+<figure class="ew-theme-preview"><figcaption><strong>ew-solid-ui</strong><span>Component-library chrome built on ew-solid-ui</span><a href="/components/button" target="_blank" rel="noopener">Open in new tab ↗</a></figcaption><iframe src="/components/button" title="ew-solid-ui theme preview" loading="lazy"></iframe></figure>
+<figure class="ew-theme-preview"><figcaption><strong>minimal</strong><span>System fonts, one accent color, no UI library</span><a href="/themes/minimal/components/button" target="_blank" rel="noopener">Open in new tab ↗</a></figcaption><iframe src="/themes/minimal/components/button" title="minimal theme preview" loading="lazy"></iframe></figure>
+<figure class="ew-theme-preview"><figcaption><strong>default</strong><span>The built-in theme shipped with the framework</span><a href="/themes/default/components/button" target="_blank" rel="noopener">Open in new tab ↗</a></figcaption><iframe src="/themes/default/components/button" title="default theme preview" loading="lazy"></iframe></figure>
 </div>
 
 ::: tip
