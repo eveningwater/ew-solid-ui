@@ -1,6 +1,6 @@
 import { Show, createSignal, onCleanup } from 'solid-js'
 import { Button, CodeBlock, Markdown, Text, type TableColumn } from 'ew-solid-ui'
-import { useFileDrop, useFileView, useThrottleMarkdownRender } from 'ew-solid-ui/headless'
+import { useFileDrop, useFileView, useThrottleMarkdownRender, useVoiceInput } from 'ew-solid-ui/headless'
 import { ApiTable, GuideTable } from '../components/GuideTable'
 import type { Lang } from '../types'
 
@@ -614,6 +614,43 @@ function ThrottleDemo() {
   )
 }
 
+function VoiceInputDemo() {
+  const [detail, setDetail] = createSignal('')
+  const [text, setText] = createSignal('')
+  const voice = useVoiceInput({
+    transcribe: async (audio, { duration }) => {
+      setDetail(`${audio.type || 'audio'} · ${(audio.size / 1024).toFixed(1)}KB · ${duration}s`)
+      await new Promise(resolve => setTimeout(resolve, 600))
+      return `模拟转写：录到 ${duration} 秒音频`
+    },
+    onText: setText,
+    onError: ({ reason }) => setDetail(`失败：${reason}`),
+  })
+
+  return (
+    <div class="doc-col">
+      <div class="doc-row">
+        <Button size="sm" onClick={voice.toggle}>
+          {voice.status() === 'recording'
+            ? `停止录音 (${voice.seconds()}s)`
+            : voice.status() === 'transcribing'
+              ? '转写中…'
+              : '开始录音 / Record'}
+        </Button>
+        <Text type="secondary">
+          {voice.available ? '环境可用 / Available' : '环境不可用 / Unavailable'}
+        </Text>
+      </div>
+      <Show when={detail()}>
+        <Text type="secondary">{detail()}</Text>
+      </Show>
+      <Show when={text()}>
+        <Text>{text()}</Text>
+      </Show>
+    </div>
+  )
+}
+
 export function HeadlessGuide(props: { lang: Lang }) {
   const t = (zh: string, en: string) => (props.lang === 'zh' ? zh : en)
 
@@ -791,14 +828,15 @@ export function HeadlessGuide(props: { lang: Lang }) {
       <h2>06 {t('在线试试', 'Try it')}</h2>
       <p class="doc-lead">
         {t(
-          '三个示例直接跑在文档页上：选一个文件看预览与链接策略，把文件拖到页面任意位置看拖拽态，点按钮看流式 Markdown 的节流效果。',
-          'Three demos run on this page: pick a file to see the preview and link policy, drag files anywhere to watch the dragging state, or press the button to see throttled streaming Markdown.',
+          '四个示例直接跑在文档页上：选一个文件看预览与链接策略，把文件拖到页面任意位置看拖拽态，点按钮看流式 Markdown 的节流效果，录一段音走完录音到转写的状态机（转写为模拟结果）。',
+          'Four demos run on this page: pick a file for preview and link policy, drag files anywhere, press the button for throttled streaming Markdown, or record a clip to walk the recording-to-transcription state machine (transcription is mocked).',
         )}
       </p>
       <div class="doc-grid">
         <FileViewDemo />
         <FileDropDemo />
         <ThrottleDemo />
+        <VoiceInputDemo />
       </div>
 
       <h2>07 {t('什么时候用', 'When to use')}</h2>
