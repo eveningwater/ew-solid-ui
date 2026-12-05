@@ -160,6 +160,59 @@ function FieldVendorOptionsDemo() {
   )
 }
 
+function FieldControlDemo() {
+  const t = useDocT()
+  const [value, setValue] = createSignal('')
+  const [action, setAction] = createSignal('')
+  let textarea: HTMLTextAreaElement | undefined
+
+  return (
+    <div class="doc-col">
+      <TextareaField
+        label={t('Custom control and native ref', '自定义容器与原生 ref')}
+        placeholder={t('Type something', '输入一些内容')}
+        rows={2}
+        value={value()}
+        onInput={setValue}
+        controlClass="demo-field-accent"
+        ref={el => {
+          textarea = el
+        }}
+        hint={
+          action() ||
+          t(
+            'controlClass styles the container; ref is the native textarea',
+            'controlClass 作用在容器上，ref 拿到的就是原生 textarea',
+          )
+        }
+      />
+      <div class="doc-row">
+        <Button
+          size="sm"
+          onClick={() => {
+            textarea?.focus()
+            setAction(t('Native textarea focused', '已聚焦原生 textarea'))
+          }}
+        >
+          {t('Focus', '聚焦')}
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => {
+            if (!textarea) return
+            textarea.focus()
+            textarea.setSelectionRange(0, textarea.value.length)
+            setAction(t('Selected all text through ref', '已通过 ref 全选内容'))
+          }}
+        >
+          {t('Select all', '全选')}
+        </Button>
+      </div>
+    </div>
+  )
+}
+
 function CheckboxGroupDemo() {
   const t = useDocT()
   const items = () => [t('Email', '邮件通知'), t('SMS', '短信通知'), t('In-app message', '站内信')]
@@ -3148,6 +3201,29 @@ const [value, setValue] = createSignal('')
   onChange={setValue}
   options={{ clearable: true, onEnter: text => console.log(text) }}
 />`,
+      },
+      {
+        title: { zh: '原生 ref 与容器 class', en: 'Native ref and control class' },
+        since: '0.0.11',
+        desc: {
+          zh: 'ref 直接拿到原生 textarea，可用于聚焦、选区与测量；controlClass 落在描边与背景所在的容器上，不必依赖内部类名。',
+          en: 'ref exposes the native textarea for focusing, selecting or measuring, while controlClass lands on the border/background container so internal class names are not needed.',
+        },
+        demo: () => <FieldControlDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { Button, TextareaField } from 'ew-solid-ui'
+
+let textarea: HTMLTextAreaElement | undefined
+const [value, setValue] = createSignal('')
+
+<TextareaField
+  value={value()}
+  onInput={setValue}
+  controlClass="my-control"
+  ref={el => (textarea = el)}
+/>
+<Button size="sm" onClick={() => textarea?.focus()}>Focus</Button>
+<Button size="sm" variant="ghost" onClick={() => textarea?.select()}>Select all</Button>`,
       },
     ],
     props: [

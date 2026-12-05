@@ -136,6 +136,27 @@ function ButtonPlainDemo() {
   )
 }
 
+function ButtonScopedThemeDemo() {
+  const t = useDocT()
+  return (
+    <div class="doc-col">
+      <div class="doc-row">
+        <Button variant="primary">{t('Default accent', '默认主题色')}</Button>
+      </div>
+      <div
+        class="doc-row"
+        style={{
+          '--ew-accent': '#0055ff',
+          '--ew-accent-soft': 'rgba(0, 85, 255, 0.16)',
+        }}
+      >
+        <Button variant="primary">{t('Scoped --ew-accent', '局部覆盖 --ew-accent')}</Button>
+        <Button>{t('Plain button follows', '普通按钮同步')}</Button>
+      </div>
+    </div>
+  )
+}
+
 /* ---------------- Icon ---------------- */
 
 /** progress-ring 是 100 网格的图形原语，供 Progress 内部使用，不列入图标总览 */
@@ -1372,6 +1393,22 @@ const types = ['default', 'secondary', 'success', 'warning', 'danger'] as const
 <Button variant="plain" class="my-cell">Day</Button>
 <Button variant="plain" class="my-cell my-cell--active">Week</Button>
 <Button variant="plain" class="my-cell">Month</Button>`,
+      },
+      {
+        title: { zh: '局部覆盖主题色', en: 'Scoped accent override' },
+        since: '0.0.11',
+        desc: {
+          zh: '在任意容器上覆盖 --ew-accent，内部的按钮、复选框等底层组件会跟着变；此前桥接写在 :root 上，局部覆盖不生效。',
+          en: 'Override --ew-accent on any container and the buttons, checkboxes and other vendor-backed components inside follow; previously the bridge lived on :root and scoped overrides were ignored.',
+        },
+        demo: () => <ButtonScopedThemeDemo />,
+        code: `import { Button } from 'ew-solid-ui'
+
+<Button variant="primary">Default accent</Button>
+
+<div style={{ '--ew-accent': '#0055ff', '--ew-accent-soft': 'rgba(0, 85, 255, 0.16)' }}>
+  <Button variant="primary">Scoped accent</Button>
+</div>`,
       },
     ],
     props: [

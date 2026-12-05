@@ -1,4 +1,6 @@
-import { CodeBlock, type TableColumn } from 'ew-solid-ui'
+import { Show, createSignal, onCleanup } from 'solid-js'
+import { Button, CodeBlock, Markdown, Text, type TableColumn } from 'ew-solid-ui'
+import { useFileDrop, useFileView, useThrottleMarkdownRender } from 'ew-solid-ui/headless'
 import { ApiTable, GuideTable } from '../components/GuideTable'
 import type { Lang } from '../types'
 
@@ -510,6 +512,108 @@ const HOOKS: Array<{ name: string; use: Desc; api: string; since: string }> = [
 
 type HookRow = (typeof HOOKS)[number]
 
+/* ---------------- 在线示例 / Live demos ---------------- */
+
+function FileViewDemo() {
+  const [file, setFile] = createSignal<File | null>(null)
+  const view = useFileView(file)
+
+  return (
+    <div class="doc-col">
+      <input
+        type="file"
+        accept="image/*,application/pdf"
+        onChange={event => setFile(event.currentTarget.files?.[0] ?? null)}
+      />
+      <Show when={file()}>
+        {current => (
+          <div class="doc-row">
+            <Text type="secondary">{`${current().name} · ${view.type() || 'unknown'}`}</Text>
+            <Show when={view.image() && view.url()}>
+              {url => (
+                <img
+                  src={url()}
+                  alt={current().name}
+                  style={{ height: '96px', 'object-fit': 'contain', 'border-radius': '8px' }}
+                />
+              )}
+            </Show>
+            <Show when={view.link()}>
+              {link => (
+                <a href={link().href} target={link().target} rel={link().rel} download={link().download}>
+                  {link().download ? 'Download' : 'Open'}
+                </a>
+              )}
+            </Show>
+          </div>
+        )}
+      </Show>
+    </div>
+  )
+}
+
+function FileDropDemo() {
+  const [names, setNames] = createSignal<string[]>([])
+  const drop = useFileDrop({ onDrop: files => setNames(files.map(file => file.name)) })
+
+  return (
+    <div class="doc-col">
+      <div
+        style={{
+          padding: '28px',
+          border: '1px dashed var(--ew-border-color)',
+          'border-radius': '12px',
+          'text-align': 'center',
+          background: drop.dragging() ? 'var(--ew-accent-soft)' : 'transparent',
+        }}
+      >
+        {drop.dragging() ? '松手即可识别文件 / Drop to read files' : '把文件拖到页面任意位置 / Drag files anywhere'}
+      </div>
+      <Show when={names().length}>
+        <Text type="secondary">{names().join(' / ')}</Text>
+      </Show>
+    </div>
+  )
+}
+
+function ThrottleDemo() {
+  const text = '流式输出会不断追加内容，节流把多次更新合并成一次提交，避免每个 token 都重排整棵树。'
+  const [content, setContent] = createSignal('')
+  const [streaming, setStreaming] = createSignal(false)
+  const rendered = useThrottleMarkdownRender(content, () => streaming())
+  let timer: ReturnType<typeof setInterval> | undefined
+
+  onCleanup(() => {
+    if (timer) clearInterval(timer)
+  })
+
+  const start = () => {
+    if (streaming()) return
+    setContent('')
+    setStreaming(true)
+    let index = 0
+    timer = setInterval(() => {
+      index += 1
+      setContent(text.slice(0, index))
+      if (index >= text.length) {
+        clearInterval(timer)
+        setStreaming(false)
+      }
+    }, 16)
+  }
+
+  return (
+    <div class="doc-col">
+      <Button size="sm" onClick={start} disabled={streaming()}>
+        {streaming() ? 'Streaming…' : '模拟流式输出 / Simulate stream'}
+      </Button>
+      <div class="doc-note">
+        <Markdown content={rendered()} />
+      </div>
+    </div>
+  )
+}
+
 export function HeadlessGuide(props: { lang: Lang }) {
   const t = (zh: string, en: string) => (props.lang === 'zh' ? zh : en)
 
@@ -684,7 +788,20 @@ export function HeadlessGuide(props: { lang: Lang }) {
       </p>
       <CodeBlock language="tsx" code={FILE_DROP_CODE} />
 
-      <h2>06 {t('什么时候用', 'When to use')}</h2>
+      <h2>06 {t('在线试试', 'Try it')}</h2>
+      <p class="doc-lead">
+        {t(
+          '三个示例直接跑在文档页上：选一个文件看预览与链接策略，把文件拖到页面任意位置看拖拽态，点按钮看流式 Markdown 的节流效果。',
+          'Three demos run on this page: pick a file to see the preview and link policy, drag files anywhere to watch the dragging state, or press the button to see throttled streaming Markdown.',
+        )}
+      </p>
+      <div class="doc-grid">
+        <FileViewDemo />
+        <FileDropDemo />
+        <ThrottleDemo />
+      </div>
+
+      <h2>07 {t('什么时候用', 'When to use')}</h2>
       <p class="doc-lead">
         {t(
           '需要改结构、改样式，或者要接自己的设计系统时用 headless；只是常规用法时直接用组件，能少写键盘导航、焦点管理和 a11y 属性。',

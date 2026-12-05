@@ -399,6 +399,45 @@ function SenderLoadingDemo() {
   )
 }
 
+function SenderSlotsDemo() {
+  const t = useDocT()
+  const [value, setValue] = createSignal('')
+  const [attachments, setAttachments] = createSignal(['report.pdf', 'chart.png'])
+
+  return (
+    <div class="doc-col">
+      <Sender
+        value={value()}
+        onChange={setValue}
+        onSubmit={() => setValue('')}
+        status={
+          <div class="doc-row">
+            <Text type="secondary">
+              {t('Attachments:', '附件：')}
+              {attachments().join(' / ') || '—'}
+            </Text>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => setAttachments(list => [...list, `file-${list.length + 1}.pdf`])}
+            >
+              {t('Add', '添加')}
+            </Button>
+            <Button size="sm" variant="ghost" onClick={() => setAttachments([])}>
+              {t('Clear', '清空')}
+            </Button>
+          </div>
+        }
+        footer={
+          <Text type="secondary">
+            {t('Shift + Enter for a new line · 8 turns left today', 'Shift + Enter 换行 · 今日剩余 8 次')}
+          </Text>
+        }
+      />
+    </div>
+  )
+}
+
 function ConversationsDemo() {
   const t = useDocT()
   const [active, setActive] = createSignal('c1')
@@ -1267,6 +1306,34 @@ const [items, setItems] = createSignal<BubbleItem[]>(full)
 />
 
 <Button size="sm" onClick={() => setLoading(v => !v)}>Toggle loading</Button>`,
+      },
+      {
+        title: { zh: '状态行与底部扩展', en: 'Status row and footer' },
+        since: '0.0.11',
+        desc: {
+          zh: 'status 渲染在输入区下方、工具条上方，适合放附件、字数与模型提示；footer 渲染在工具条之后，放计数或额度提示。',
+          en: 'status renders below the input and above the toolbar for attachments, counters or model hints; footer renders after the toolbar for quotas or other hints.',
+        },
+        demo: () => <SenderSlotsDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { Button, Sender, Text } from 'ew-solid-ui'
+
+const [attachments, setAttachments] = createSignal(['report.pdf'])
+
+<Sender
+  value={value()}
+  onChange={setValue}
+  onSubmit={text => send(text)}
+  status={
+    <>
+      <Text type="secondary">Attachments: {attachments().join(', ') || '—'}</Text>
+      <Button size="sm" variant="ghost" onClick={() => setAttachments(list => [...list, 'new.pdf'])}>
+        Add
+      </Button>
+    </>
+  }
+  footer={<Text type="secondary">Shift + Enter for a new line · 8 turns left today</Text>}
+/>`,
       },
     ],
     props: [

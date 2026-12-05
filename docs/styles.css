@@ -2244,3 +2244,10 @@ pre {
   padding: 0;
   background: transparent;
 }
+
+/* Field 示例：controlClass 直接作用在描边与背景层 / Field demo: controlClass styles the border and background layer */
+.ew-field .demo-field-accent {
+  border-color: #0055ff;
+  border-radius: 14px;
+  box-shadow: 0 0 0 3px rgb(0 85 255 / 12%);
+}
