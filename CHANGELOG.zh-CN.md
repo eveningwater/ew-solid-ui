@@ -115,6 +115,9 @@
 
 - `ew-message` 升级到 `0.1.13`：toast 的类型图标改为 CSS mask 渲染，颜色跟随文案，消息结构与
   选项保持不变；同步重新生成 `src/styles/vendor/ew-message.css`
+- `@ew-color-picker/*` 升级到 `2.0.25`（Button / Checkbox / Field / ColorPicker / Select / Tooltip
+  等底层组件），`useCopy` 的剪贴板实现改为复用 `@ew-color-picker/utils` 的 `copyText`，
+  删除库内重复实现，降级行为与上游保持一致
 
 ## [0.0.10] - 2026-12-03
 

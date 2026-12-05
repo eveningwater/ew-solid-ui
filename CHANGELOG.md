@@ -146,6 +146,10 @@ All notable changes to this project are documented in this file. Versions follow
 - Upgraded `ew-message` to `0.1.13`: toast type icons now render through a CSS mask and follow the
   text color, while the message markup and options stay the same; the vendored
   `src/styles/vendor/ew-message.css` was regenerated
+- Upgraded `@ew-color-picker/*` to `2.0.25` (Button, Checkbox, Field, ColorPicker, Select, Tooltip
+  and other vendor-backed components); `useCopy` now reuses `copyText` from
+  `@ew-color-picker/utils` instead of a local clipboard implementation, so fallback behavior matches
+  upstream
 
 ## [0.0.10] - 2026-12-03
 
