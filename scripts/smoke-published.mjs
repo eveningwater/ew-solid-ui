@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 /**
  * 发布后冒烟：临时目录安装 npm 上的真实产物，跑 tsc + vite build。
+ * 覆盖主包、pro 包、文档框架与随主包发布的主题包。
  * Post-publish smoke: install the published packages in a temp dir, then run tsc + vite build.
+ * Covers the root package, pro, the docs framework and the themes shipped with it.
  *
  * 用法 / Usage:
  *   node scripts/smoke-published.mjs          # 校验 npm 上的当前版本
@@ -17,6 +19,8 @@ const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const readPkg = path => JSON.parse(readFileSync(join(rootDir, path), 'utf8'))
 const uiPkg = readPkg('package.json')
 const proPkg = readPkg('packages/pro-components/package.json')
+const pressPkg = readPkg('packages/ew-solid-press/package.json')
+const minimalPkg = readPkg('packages/ew-solid-press-theme/minimal/package.json')
 const local = process.argv.includes('--local')
 const workDir = mkdtempSync(join(tmpdir(), 'ew-ui-smoke-'))
 
@@ -69,24 +73,32 @@ const readInstalled = file => readFileSync(join(workDir, 'node_modules', file), 
 
 let uiSpec
 let proSpec
+let pressSpec
+let minimalSpec
 
 try {
   if (local) {
-    for (const dir of ['dist', 'packages/pro-components/dist']) {
+    for (const dir of ['dist', 'packages/pro-components/dist', 'packages/ew-solid-press/dist']) {
       if (!existsSync(join(rootDir, dir))) {
         fail(`缺少 ${dir}，请先运行 pnpm build / run pnpm build first`)
       }
     }
     uiSpec = pack(rootDir, uiPkg)
     proSpec = pack(join(rootDir, 'packages/pro-components'), proPkg)
+    pressSpec = pack(join(rootDir, 'packages/ew-solid-press'), pressPkg)
+    minimalSpec = pack(join(rootDir, 'packages/ew-solid-press-theme/minimal'), minimalPkg)
   } else {
     await waitForRegistry(uiPkg.name, uiPkg.version)
     await waitForRegistry(proPkg.name, proPkg.version)
+    await waitForRegistry(pressPkg.name, pressPkg.version)
+    await waitForRegistry(minimalPkg.name, minimalPkg.version)
     uiSpec = `${uiPkg.name}@${uiPkg.version}`
     proSpec = `${proPkg.name}@${proPkg.version}`
+    pressSpec = `${pressPkg.name}@${pressPkg.version}`
+    minimalSpec = `${minimalPkg.name}@${minimalPkg.version}`
   }
 
-  console.log(`smoke: ${uiSpec} + ${proSpec}`)
+  console.log(`smoke: ${uiSpec} + ${proSpec} + ${pressSpec} + ${minimalSpec}`)
 
   writeFileSync(
     join(workDir, 'package.json'),
@@ -119,9 +131,31 @@ try {
   )
   writeFileSync(
     join(workDir, 'vite.config.ts'),
-    "import { defineConfig } from 'vite'\nimport solid from 'vite-plugin-solid'\n\nexport default defineConfig({ plugins: [solid()] })\n",
+    "import { fileURLToPath } from 'node:url'\nimport { defineConfig } from 'vite'\nimport solid from 'vite-plugin-solid'\n\nexport default defineConfig({\n  plugins: [solid()],\n  resolve: {\n    // 宿主站点的 ew-solid-press 插件会提供这个虚拟模块，冒烟里用空实现代替\n    alias: {\n      'virtual:ew-solid-press/demos': fileURLToPath(new URL('./src/virtual-demos.ts', import.meta.url)),\n    },\n  },\n})\n",
   )
+  // 主题包引用框架的虚拟模块，宿主插件在真实站点里解析它；冒烟用一个空注册表替代
   mkdirSync(join(workDir, 'src'), { recursive: true })
+  writeFileSync(
+    join(workDir, 'src/virtual-demos.ts'),
+    "export const loadDemoModule = (_name: string) => undefined\nexport const demoSource = (_name: string) => undefined\n",
+  )
+  // 主题包以源码发布，会引用框架的虚拟模块；宿主项目的 Vite 插件负责真正提供它，
+  // 这里补一份最小声明，让 tsc 能校验主题包的导出。
+  // Themes ship as source and reference the framework's virtual modules; declare them
+  // here so tsc can typecheck the theme exports the way a host site would.
+  writeFileSync(
+    join(workDir, 'src/env.d.ts'),
+    `declare module 'virtual:ew-solid-press/demos' {
+  import type { Component } from 'solid-js'
+  export const loadDemoModule: (name: string) => (() => Promise<{ default: Component }>) | undefined
+  export const demoSource: (name: string) => string | undefined
+}
+
+interface ImportMeta {
+  readonly env: Record<string, string | undefined>
+}
+`,
+  )
   writeFileSync(
     join(workDir, 'src/main.tsx'),
     `import { createSignal } from 'solid-js'
@@ -129,8 +163,10 @@ import { render } from 'solid-js/web'
 import { Button, ReadAloud } from 'ew-solid-ui'
 import { useReadAloud, useImageCompress } from 'ew-solid-ui/headless'
 import { ProDutyRoster } from 'ew-solid-pro'
+import { Layout as MinimalLayout, NotFound as MinimalNotFound } from 'ew-solid-press-theme-minimal'
 import 'ew-solid-ui/styles.css'
 import 'ew-solid-pro/styles.css'
+import 'ew-solid-press-theme-minimal/theme.css'
 
 const [text] = createSignal('发布冒烟 / release smoke')
 const speech = useReadAloud({ text })
@@ -148,6 +184,9 @@ function App() {
 // 只验证导出存在，不构造具体 props
 void ProDutyRoster
 void compressor
+// 主题契约：Layout 与 NotFound 必须能从主题包导出
+void MinimalLayout
+void MinimalNotFound
 render(() => <App />, document.getElementById('root')!)
 `,
   )
@@ -169,6 +208,8 @@ render(() => <App />, document.getElementById('root')!)
     'vite-plugin-solid@^2.11.6',
     uiSpec,
     proSpec,
+    pressSpec,
+    minimalSpec,
   ]
 
   // registry 同步延迟时 npm 会短暂报 ERESOLVE / pkg@undefined，清理后重试
@@ -196,6 +237,15 @@ render(() => <App />, document.getElementById('root')!)
     'ew-solid-ui/dist/styles.css',
     'ew-solid-pro/dist/index.mjs',
     'ew-solid-pro/dist/pro.css',
+    // 文档框架：入口、声明、内置主题与运行时源码（主题包从这里取组件契约）
+    'ew-solid-press/dist/index.mjs',
+    'ew-solid-press/dist/index.d.ts',
+    'ew-solid-press/src/runtime/index.tsx',
+    'ew-solid-press/src/theme-default/index.ts',
+    'ew-solid-press/src/theme-default/styles.css',
+    // 极简主题以源码发布，入口与样式都必须进包
+    'ew-solid-press-theme-minimal/src/index.ts',
+    'ew-solid-press-theme-minimal/src/styles.css',
   ]
   for (const file of required) {
     if (!existsSync(join(workDir, 'node_modules', file))) fail(`产物缺少 ${file}`)
