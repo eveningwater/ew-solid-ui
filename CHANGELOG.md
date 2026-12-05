@@ -25,6 +25,10 @@ All notable changes to this project are documented in this file. Versions follow
 
 ### Fixed
 
+- `ew-solid-press` no longer fails to build when `siteUrl` is not an absolute address: a missing
+  protocol is completed with `https://`, while path-only or malformed values skip canonical and
+  `sitemap.xml` instead of throwing `Invalid URL` (common when a deploy environment fills
+  `EW_SOLID_PRESS_SITE_URL` with a mount path)
 - The minimal theme now maps shiki's `--shiki-*` variables to colors, so code blocks are syntax
   highlighted instead of showing only a background
 - The demo site's Button example imports `ew-solid-ui/styles.css` itself, so buttons no longer fall

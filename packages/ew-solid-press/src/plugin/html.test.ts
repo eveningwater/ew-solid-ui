@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import type { ResolvedDocsConfig } from '../types'
-import { absolutePageUrl, createPageHtml, pageAssetsFromManifest, stripHtml } from './html'
+import {
+  absolutePageUrl,
+  createPageHtml,
+  pageAssetsFromManifest,
+  resolveSiteUrl,
+  stripHtml,
+} from './html'
 
 const config = (overrides: Partial<ResolvedDocsConfig> = {}): ResolvedDocsConfig => ({
   root: '/tmp/site',
@@ -189,5 +195,29 @@ describe('absolutePageUrl', () => {
 
   it('keeps the trailing slash of the home page', () => {
     expect(absolutePageUrl('https://example.com/', '/docs/', '/')).toBe('https://example.com/docs/')
+  })
+
+  it('assumes https when the protocol is missing', () => {
+    expect(resolveSiteUrl('example.com/docs')?.origin).toBe('https://example.com')
+  })
+
+  it('skips path-only or malformed siteUrl instead of throwing', () => {
+    expect(resolveSiteUrl('/ew-solid-press/')).toBeUndefined()
+    expect(resolveSiteUrl('https://')).toBeUndefined()
+    expect(resolveSiteUrl('')).toBeUndefined()
+  })
+
+  it('omits canonical when siteUrl is not an absolute address', () => {
+    const html = createPageHtml({
+      config: config({ siteUrl: '/ew-solid-press/' }),
+      title: 'Start',
+      description: 'Start page',
+      head: '',
+      app: '',
+      assets,
+      path: '/guide/start',
+    })
+
+    expect(html).not.toContain('rel="canonical"')
   })
 })

@@ -6,7 +6,13 @@ import solid from 'vite-plugin-solid'
 import { scanContent } from '../content'
 import type { ResolvedDocsConfig, RouteRecord, SearchDoc } from '../types'
 import { createDocsPlugin } from './index'
-import { absolutePageUrl, createPageHtml, pageAssetsFromManifest, type PageAssets } from './html'
+import {
+  absolutePageUrl,
+  createPageHtml,
+  pageAssetsFromManifest,
+  resolveSiteUrl,
+  type PageAssets,
+} from './html'
 import {
   applyConfigResolved,
   applyExtendRoutes,
@@ -34,7 +40,8 @@ const writeSearchIndex = async (outDir: string, docs: SearchDoc[]): Promise<void
 }
 
 const writeSitemap = async (config: ResolvedDocsConfig, routes: RouteRecord[]): Promise<void> => {
-  if (!config.siteUrl) return
+  // siteUrl 缺失或不是绝对地址时跳过 sitemap，不阻断构建 / Skip when siteUrl is missing or not absolute
+  if (!resolveSiteUrl(config.siteUrl)) return
   const urls = routes
     .map(route => `  <url><loc>${absolutePageUrl(config.siteUrl, config.base, route.path)}</loc></url>`)
     .join('\n')

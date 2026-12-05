@@ -30,13 +30,38 @@ const withBase = (base: string, path: string): string =>
   `${base}${path.replace(/^\/+/, '')}`.replace(/([^:]\/)\/+/g, '$1')
 
 /**
+ * 解析站点地址：允许省略协议（按 https 补全），非法或只有路径时返回 undefined。
+ * siteUrl 常来自部署环境变量，缺协议、空值或误填成挂载路径都不该让整次构建失败。
+ * Resolve the site URL, assuming https when the protocol is missing. Returns
+ * undefined for malformed or path-only values so canonical/sitemap can be skipped.
+ */
+export const resolveSiteUrl = (siteUrl: string): URL | undefined => {
+  const value = siteUrl.trim()
+  if (!value) return undefined
+  // 已带协议或只有路径时不再补 https，避免把 `https://` 拼成 `https://https://`
+  // Do not prepend https when a scheme or a bare path is already present
+  const hasScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(value)
+  const candidates = hasScheme || value.startsWith('/') ? [value] : [`https://${value}`]
+  for (const candidate of candidates) {
+    try {
+      const url = new URL(candidate)
+      if (url.protocol === 'http:' || url.protocol === 'https:') return url
+    } catch {
+      // 换下一个候选 / try the next candidate
+    }
+  }
+  return undefined
+}
+
+/**
  * 站点绝对地址：siteUrl 只取 origin，路径由 base + 页面路径组成。
  * 这样站点挂在子路径时 canonical 与 sitemap 不会丢掉 base。
  * Absolute page URL: take the origin from siteUrl and build the path from
  * base + route, so sub-path deployments keep their prefix.
  */
 export const absolutePageUrl = (siteUrl: string, base: string, path: string): string => {
-  const origin = new URL(siteUrl).origin
+  const origin = resolveSiteUrl(siteUrl)?.origin
+  if (!origin) throw new Error(`[ew-solid-press] siteUrl 不是合法的绝对地址：${siteUrl}`)
   const basePath = base.startsWith('/') ? base : `/${base}`
   const prefix = basePath.replace(/^\/+|\/+$/g, '')
   let relative = path.replace(/^\/+/, '')
@@ -67,7 +92,7 @@ export const createPageHtml = (options: PageHtmlOptions): string => {
   const preloadTags = assets.preloads
     .map(href => `<link rel="modulepreload" href="${escapeHtml(href)}">`)
     .join('\n    ')
-  const canonical = config.siteUrl
+  const canonical = resolveSiteUrl(config.siteUrl)
     ? `<link rel="canonical" href="${escapeHtml(absolutePageUrl(config.siteUrl, config.base, path))}">`
     : ''
   // 预渲染页面的 head 已包含 <title>，避免重复输出

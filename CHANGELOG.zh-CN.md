@@ -21,6 +21,9 @@
 
 ## 修复
 
+- `ew-solid-press` 不再因 `siteUrl` 不是绝对地址而构建失败：缺少协议时按 `https://` 补全，只有路径或
+  非法值则跳过 canonical 与 `sitemap.xml`；部署环境把挂载路径误填进 `EW_SOLID_PRESS_SITE_URL` 时
+  不会再抛 `Invalid URL`
 - 极简主题补上 shiki 语法高亮配色：shiki 只输出 `--shiki-*` 变量，主题未映射时代码块只有底色
 - 演示站的 Button 示例自行引入 `ew-solid-ui/styles.css`，换用极简或内置主题时按钮不再退化成
   浏览器原生样式
