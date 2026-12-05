@@ -17,6 +17,7 @@ import {
   useFileView,
   useVoiceInput,
   useThrottleMarkdownRender,
+  useFileDrop,
 } from 'ew-solid-ui/headless'`
 
 const COPY_CODE = `import { toast } from 'ew-solid-ui'
@@ -149,6 +150,15 @@ const THROTTLE_CODE = `import { useThrottleMarkdownRender } from 'ew-solid-ui/he
 const rendered = useThrottleMarkdownRender(content, () => streaming())
 
 <Markdown content={rendered()} />`
+
+const FILE_DROP_CODE = `import { Show } from 'solid-js'
+import { useFileDrop } from 'ew-solid-ui/headless'
+
+const drop = useFileDrop({ onDrop: files => files.forEach(upload) })
+
+<Show when={drop.dragging()}>
+  <div class="drop-mask">松手即可上传</div>
+</Show>`
 
 const MEMORY_STORE_CODE = `import { createEffect } from 'solid-js'
 import { createMemoryStore } from 'ew-solid-ui/headless'
@@ -487,6 +497,15 @@ const HOOKS: Array<{ name: string; use: Desc; api: string; since: string }> = [
     },
     api: 'rendered',
   },
+  {
+    name: 'useFileDrop',
+    since: '0.0.11',
+    use: {
+      zh: '页面级拖拽上传：监听目标上的拖入与松手，深度计数判断是否真正离开，只认带 Files 的拖拽',
+      en: 'Page-level drag and drop: watches a target for drag and drop, counts enter/leave depth and only accepts drags carrying Files',
+    },
+    api: 'dragging、setHandler',
+  },
 ]
 
 type HookRow = (typeof HOOKS)[number]
@@ -656,6 +675,14 @@ export function HeadlessGuide(props: { lang: Lang }) {
       </p>
       <CodeBlock language="ts" code={SSE_CODE} />
       <CodeBlock language="tsx" code={THROTTLE_CODE} />
+
+      <p class="doc-lead">
+        {t(
+          '拖拽上传是页面级能力：默认监听 document，用深度计数避免子元素来回触发 enter / leave，只接受带 Files 的拖拽，松手时把文件列表交出；enabled 可随时关闭，target 可换成某个容器，setHandler 用来替换回调。',
+          'Drag and drop here is page-level: it listens on document by default, counts enter / leave depth so child elements do not flicker the state, accepts only drags carrying Files and hands over the file list on drop; enabled turns it off, target points at a container and setHandler replaces the callback.',
+        )}
+      </p>
+      <CodeBlock language="tsx" code={FILE_DROP_CODE} />
 
       <h2>06 {t('什么时候用', 'When to use')}</h2>
       <p class="doc-lead">

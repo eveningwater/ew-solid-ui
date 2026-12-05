@@ -89,6 +89,11 @@ export {
   type UseThrottleMarkdownOptions,
 } from './useThrottleMarkdownRender'
 export {
+  useFileDrop,
+  type UseFileDropOptions,
+  type UseFileDropReturn,
+} from './useFileDrop'
+export {
   StoreType,
   ParseStrType,
   getStorageManager,

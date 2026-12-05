@@ -101,6 +101,9 @@
   突发增量合并为最新值；关闭节流时直接返回最新内容，重新开启后立即同步到最新文本，不会闪回旧文本
 - 新增 `readServerSentEvents` / `ServerSentEventDecoder`（从 `ew-solid-ui` 引入）：按 WHATWG 规范增量解析
   `text/event-stream`，处理多行 `data`、注释行、CRLF 跨分片与多字节字符，中止时取消读取以释放连接
+- headless 新增 `useFileDrop`：页面级拖拽上传，默认监听 document，用深度计数判断是否真正离开，
+  只接受带 `Files` 的拖拽，松手回调文件列表；`enabled` 可关闭、`target` 可换成容器、`setHandler`
+  可替换回调，卸载时自动移除监听
 
 ### 修复
 

@@ -128,6 +128,10 @@ All notable changes to this project are documented in this file. Versions follow
 - New `readServerSentEvents` / `ServerSentEventDecoder` (imported from `ew-solid-ui`): incremental
   `text/event-stream` parsing per the WHATWG spec, covering multi-line `data`, comment lines, CRLF
   across chunks, multi-byte characters and reader cancellation on abort
+- New headless `useFileDrop`: page-level drag and drop that listens on document by default, counts
+  enter/leave depth so children do not flicker the state, accepts only drags carrying `Files` and
+  hands the file list to a callback. `enabled` turns it off, `target` points at a container,
+  `setHandler` replaces the callback, and listeners are removed on dispose
 
 ### Fixed
 
