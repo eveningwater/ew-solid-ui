@@ -112,6 +112,11 @@ All notable changes to this project are documented in this file. Versions follow
 - `Sender` gains `status` and `footer` slots: `status` sits below the input and above the toolbar
   (attachments, counters, model hints), and `footer` renders after the toolbar, so a real chat
   composer has fixed places for its status row and extra area
+- New headless `useFileView`: resolves a `File` or a business key (such as an IndexedDB record id) into
+  an object URL ready for `img.src` / `a.href`, classifies images and PDFs by extension and returns an
+  open-or-download link. Object URLs are revoked on source changes and unmount, and SVG goes through a
+  `data:` URL isolated from the page. A `resolver` adapter supplies business originals, while
+  `resolveType` / `openInTab` / `toLink` override type detection and link policy
 
 ### Fixed
 

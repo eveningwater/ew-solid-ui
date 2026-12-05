@@ -14,6 +14,7 @@ import {
   createMemoryStore,
   useReadAloud,
   useImageCompress,
+  useFileView,
 } from 'ew-solid-ui/headless'`
 
 const COPY_CODE = `import { toast } from 'ew-solid-ui'
@@ -96,6 +97,22 @@ async function onChange(event: Event) {
   const compressed = await compress(file)
   await upload(new File([compressed.blob], compressed.filename, { type: compressed.mime }))
 }`
+
+const FILE_VIEW_CODE = `import { Show } from 'solid-js'
+import { useFileView } from 'ew-solid-ui/headless'
+
+// 已落库的附件传业务标识，由 resolver 取回原件
+const view = useFileView(() => attachment.id, {
+  name: () => attachment.name,
+  resolver: ({ source }) => loadFile(source), // IndexedDB / 远端 / 任意存储
+})
+
+// 草稿直接传 File，不需要 resolver
+const draft = useFileView(() => props.file)
+
+<Show when={view.image()} fallback={<a {...view.link()}>{attachment.name}</a>}>
+  <Show when={view.url()}>{url => <img src={url()} alt={attachment.name} />}</Show>
+</Show>`
 
 const MEMORY_STORE_CODE = `import { createEffect } from 'solid-js'
 import { createMemoryStore } from 'ew-solid-ui/headless'
@@ -407,6 +424,15 @@ const HOOKS: Array<{ name: string; use: Desc; api: string; since: string }> = [
     },
     api: 'compress、compressing、error、result',
   },
+  {
+    name: 'useFileView',
+    since: '0.0.11',
+    use: {
+      zh: '附件预览：把 File 或业务标识解析成 object URL，按扩展名判断图片 / PDF，并给出打开或下载链接',
+      en: 'Attachment preview: resolve a File or a business key into an object URL, classify images / PDFs by extension and return an open-or-download link',
+    },
+    api: 'url、type、image、loading、error、link、reload',
+  },
 ]
 
 type HookRow = (typeof HOOKS)[number]
@@ -551,6 +577,14 @@ export function HeadlessGuide(props: { lang: Lang }) {
       </p>
       <CodeBlock language="tsx" code={READ_ALOUD_CODE} />
       <CodeBlock language="tsx" code={IMAGE_COMPRESS_CODE} />
+
+      <p class="doc-lead">
+        {t(
+          '附件预览同样只有逻辑：File 或业务标识交给 resolver 换回原件，object URL 在来源切换与卸载时自动回收；SVG 走 data: 地址，单独打开时不与页面同源。链接默认让 PDF 与位图新标签打开、其余下载，可用 toLink / openInTab 接管。',
+          'Attachment preview stays logic-only: hand a File or a business key to the resolver and get the original back, while object URLs are revoked on source changes and unmount. SVG goes through a data: URL so opening it directly is not same-origin with the page. Links open PDFs and bitmaps in a new tab and download the rest; toLink / openInTab take over.',
+        )}
+      </p>
+      <CodeBlock language="tsx" code={FILE_VIEW_CODE} />
 
       <h2>06 {t('什么时候用', 'When to use')}</h2>
       <p class="doc-lead">

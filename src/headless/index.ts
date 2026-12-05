@@ -62,6 +62,17 @@ export {
   type MemoryStoreOptions,
 } from './createMemoryStore'
 export {
+  useFileView,
+  type FileViewSource,
+  type FileViewResolver,
+  type FileViewResolveContext,
+  type FileViewTypeContext,
+  type FileViewLink,
+  type FileViewLinkContext,
+  type UseFileViewOptions,
+  type UseFileViewReturn,
+} from './useFileView'
+export {
   StoreType,
   ParseStrType,
   getStorageManager,

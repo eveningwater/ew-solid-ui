@@ -89,6 +89,10 @@
   `querySelector('textarea')` 兜底
 - `Sender` 新增 `status` 与 `footer` 插槽：`status` 位于输入区下方、工具条上方（附件列表、字数统计、
   模型提示），`footer` 位于工具条之后，真实聊天输入区的状态行与扩展区有了固定位置
+- headless 新增 `useFileView`：把 `File` 或业务标识（如 IndexedDB 主键）解析成可直接用于 `img.src` /
+  `a.href` 的 object URL，按扩展名判断图片与 PDF，默认给出新标签打开或下载链接；object URL 在来源切换
+  与卸载时自动回收，SVG 走 `data:` 地址与页面隔离。原件读取交给 `resolver` 适配器，类型判断与链接策略
+  可用 `resolveType` / `openInTab` / `toLink` 覆盖
 
 ### 修复
 

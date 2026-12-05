@@ -717,7 +717,7 @@ src/
 ├── index.ts                # public entry
 ├── theme/                  # tokens, preset themes, ThemeProvider, useTheme
 ├── locale/                 # LocaleProvider / useLocale / zhCN / enUS
-├── headless/               # useSelect / useModal / useDatePicker / useDismiss / createChat
+├── headless/               # useSelect / useModal / useDatePicker / useDismiss / createChat / useFileView
 ├── components/             # styled components (xxx.tsx + xxx.css + index.ts)
 ├── utils/                  # cn / color / date pure functions
 └── styles/                 # tokens.css / themes.css / reset.css
