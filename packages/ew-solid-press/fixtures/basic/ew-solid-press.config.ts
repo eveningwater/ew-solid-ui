@@ -22,7 +22,7 @@ export default defineDocsConfig({
   outDir: 'dist',
   siteUrl: 'https://example.com/',
   // 案例页的卡片样式只属于演示站，走 public 静态资源引入
-  head: ['<link rel="stylesheet" href="/showcase.css">'],
+  head: ['<link rel="stylesheet" href="/demo.css">'],
   // 直接消费组件库源码，SSR 构建时才能按服务端模式编译演示组件
   vite: {
     resolve: {

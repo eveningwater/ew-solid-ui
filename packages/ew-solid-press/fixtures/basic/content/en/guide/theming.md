@@ -29,6 +29,21 @@ Both live under `packages/ew-solid-press-theme/` in the repository, each shipped
 package. Install the one you want and point `theme` at its package name — the framework resolves its
 `package.json` from your project root.
 
+### Live preview
+
+The same content rendered with all three themes. Click a title to open that build in a new tab.
+
+<div class="ew-theme-gallery">
+<figure class="ew-theme-preview"><figcaption><span>ew-solid-ui</span><a href="/">open</a></figcaption><iframe src="/" title="ew-solid-ui theme preview" loading="lazy"></iframe></figure>
+<figure class="ew-theme-preview"><figcaption><span>minimal</span><a href="/themes/minimal/">open</a></figcaption><iframe src="/themes/minimal/" title="minimal theme preview" loading="lazy"></iframe></figure>
+<figure class="ew-theme-preview"><figcaption><span>default</span><a href="/themes/default/">open</a></figcaption><iframe src="/themes/default/" title="default theme preview" loading="lazy"></iframe></figure>
+</div>
+
+::: tip
+Previews are standalone builds mounted under `/themes/<name>/`, so they are only available on a
+built site — not in `ew-solid-press dev`.
+:::
+
 ### ew-solid-ui theme
 
 The official theme reuses ew-solid-ui components (Button, Icon, Anchor, BackTop, Card, Modal…) and

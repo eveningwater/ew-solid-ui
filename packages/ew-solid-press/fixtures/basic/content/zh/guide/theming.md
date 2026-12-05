@@ -27,6 +27,21 @@ export default defineDocsConfig({
 两个主题都放在仓库的 `packages/ew-solid-press-theme/` 下，各自独立发布到 npm。按需安装后把
 `theme` 指向包名即可，框架会从项目根开始解析它的 `package.json`。
 
+### 实时预览
+
+同一份内容分别用三套主题渲染，点标题可在新标签页打开该构建。
+
+<div class="ew-theme-gallery">
+<figure class="ew-theme-preview"><figcaption><span>ew-solid-ui</span><a href="/">打开</a></figcaption><iframe src="/" title="ew-solid-ui 主题预览" loading="lazy"></iframe></figure>
+<figure class="ew-theme-preview"><figcaption><span>minimal</span><a href="/themes/minimal/">打开</a></figcaption><iframe src="/themes/minimal/" title="极简主题预览" loading="lazy"></iframe></figure>
+<figure class="ew-theme-preview"><figcaption><span>default</span><a href="/themes/default/">打开</a></figcaption><iframe src="/themes/default/" title="内置主题预览" loading="lazy"></iframe></figure>
+</div>
+
+::: tip
+预览是挂在 `/themes/<名称>/` 下的独立构建，只在完整构建的站点上可用，`ew-solid-press dev`
+下打不开。
+:::
+
 ### ew-solid-ui 主题
 
 官方主题复用 ew-solid-ui 的基础组件（Button、Icon、Anchor、BackTop、Card、Modal 等）与设计令牌：

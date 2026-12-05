@@ -1,6 +1,8 @@
 node_modules
 dist
 dist-theme
+dist-theme-default
+dist-theme-minimal
 examples-dist
 admin-dist
 docs-dist

@@ -30,7 +30,7 @@ export default defineDocsConfig({
   siteUrl: 'https://example.com/',
   theme: { entry: `${themeSrc}index.ts`, css: `${themeSrc}styles.css` },
   // 案例页的卡片样式只属于演示站，走 public 静态资源引入
-  head: ['<link rel="stylesheet" href="/showcase.css">'],
+  head: ['<link rel="stylesheet" href="/demo.css">'],
   // 演示站的正文链接同样需要按 base 补前缀，否则部署在子路径下会跳出站点
   plugins: [createContentPlugin()],
   // 直接消费组件库与框架运行时源码，SSR 构建时才能按服务端模式编译

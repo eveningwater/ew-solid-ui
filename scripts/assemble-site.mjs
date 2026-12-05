@@ -7,6 +7,7 @@ import { join } from 'node:path'
  * docs-dist/examples/       交互示例站
  * docs-dist/admin/          后台演示（构建时 ADMIN_DEMO_BASE=/admin/）
  * docs-dist/ew-solid-press/ ew-solid-press 演示站（demo 配置已指向 /ew-solid-ui/ew-solid-press/）
+ * docs-dist/ew-solid-press/themes/{default,minimal}/ 主题预览（同一内容换主题构建）
  * docs-dist/404.html        后台入口的副本，兜住 GitHub Pages 上 /admin/xxx 的刷新
  */
 const root = process.cwd()
@@ -30,6 +31,15 @@ await copyInto('admin-dist', join(dist, 'admin'))
 await copyInto(
   'packages/ew-solid-press/fixtures/basic/dist-theme',
   join(dist, 'ew-solid-press'),
+)
+// 主题预览：同一份内容用内置主题与极简主题各构建一次
+await copyInto(
+  'packages/ew-solid-press/fixtures/basic/dist-theme-default',
+  join(dist, 'ew-solid-press/themes/default'),
+)
+await copyInto(
+  'packages/ew-solid-press/fixtures/basic/dist-theme-minimal',
+  join(dist, 'ew-solid-press/themes/minimal'),
 )
 
 // GitHub Pages 的 404 回退：刷新 /admin/xxx 时返回后台入口，由 history 路由接管
