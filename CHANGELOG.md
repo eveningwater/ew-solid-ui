@@ -155,7 +155,8 @@ All notable changes to this project are documented in this file. Versions follow
   `@ew-color-picker/utils` instead of a local clipboard implementation, so fallback behavior matches
   upstream
 - Shipped in the same release: `ew-solid-press-theme-ew-solid-ui@0.0.7` (navigation static-link,
-  404 centering and locale fallback fixes) and `create-ew-solid-ui@0.0.7` (scaffolds
+  404 centering and locale fallback fixes), the first releases of `ew-solid-press-theme-minimal@0.0.1`
+  and `ew-solid-press-theme-skins@0.0.1`, and `create-ew-solid-ui@0.0.7` (scaffolds
   `ew-solid-ui@^0.0.11`)
 
 ## [0.0.10] - 2026-12-03

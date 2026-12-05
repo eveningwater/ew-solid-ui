@@ -653,7 +653,7 @@ src/
 ├── index.ts                # 统一出口
 ├── theme/                  # 令牌、预设主题、ThemeProvider、useTheme
 ├── locale/                 # LocaleProvider / useLocale / zhCN / enUS
-├── headless/               # useSelect / useModal / useDatePicker / useDismiss / createChat / useFileView
+├── headless/               # useSelect / useModal / useDatePicker / useDismiss / createChat / useFileView / useFileDrop / useVoiceInput
 ├── components/             # 有样式组件（每个目录含 xxx.tsx + xxx.css + index.ts）
 ├── utils/                  # cn / color / date 纯函数
 └── styles/                 # tokens.css / themes.css / reset.css

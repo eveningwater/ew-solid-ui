@@ -121,8 +121,9 @@
 - `@ew-color-picker/*` 升级到 `2.0.25`（Button / Checkbox / Field / ColorPicker / Select / Tooltip
   等底层组件），`useCopy` 的剪贴板实现改为复用 `@ew-color-picker/utils` 的 `copyText`，
   删除库内重复实现，降级行为与上游保持一致
-- 随本次发布：`ew-solid-press-theme-ew-solid-ui@0.0.7`（导航静态链接、404 居中与语言回退修复）
-  与 `create-ew-solid-ui@0.0.7`（脚手架安装 `ew-solid-ui@^0.0.11`）
+- 随本次发布：`ew-solid-press-theme-ew-solid-ui@0.0.7`（导航静态链接、404 居中与语言回退修复）、
+  `ew-solid-press-theme-minimal@0.0.1` 与 `ew-solid-press-theme-skins@0.0.1`（首发），以及
+  `create-ew-solid-ui@0.0.7`（脚手架安装 `ew-solid-ui@^0.0.11`）
 
 ## [0.0.10] - 2026-12-03
 
