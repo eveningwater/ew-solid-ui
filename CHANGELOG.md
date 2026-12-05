@@ -20,6 +20,13 @@ All notable changes to this project are documented in this file. Versions follow
 
 ### Fixed
 
+- The runtime no longer intercepts links to static folders or files inside the site and lets the
+  browser navigate instead, so pages such as the theme previews are no longer rendered as an in-app
+  404
+- The 404 page uses the page layout, no longer reserving a sidebar and outline column, and its
+  content is horizontally centered
+- On pages without a matched route (404), the locale switch falls back to the target language home
+  instead of staying on the same page
 - Markdown body links on the demo site carry the site base, so links such as "Getting started" no
   longer point outside `/ew-solid-press/` when the site is served from a sub-path
 - `ew-solid-press preview` serves deep links from their `path/index.html` instead of falling back to

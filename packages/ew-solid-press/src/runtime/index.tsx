@@ -113,6 +113,9 @@ export const App = (props: AppProps) => {
       const url = new URL(anchor.href, location.href)
       if (url.origin !== location.origin) return
       const path = normalizePath(stripBase(url.pathname, props.config.base))
+      // 站内静态目录或文件（主题预览、附件等）不在路由表里，交给浏览器整页跳转
+      // Static folders/files outside the route table (theme previews, assets) get a full page load.
+      if (!matchRoute(props.routes, path)) return
       if (path === view().path && url.hash) return
       event.preventDefault()
       void navigate(url.pathname + url.search + url.hash)
@@ -143,7 +146,8 @@ export const App = (props: AppProps) => {
     })
   })
 
-  const layout = () => view().route?.layout ?? 'doc'
+  // 404 也走 page 布局：没有路由时不该给侧栏和大纲留列宽
+  const layout = () => view().route?.layout ?? 'page'
 
   return (
     <DocsProvider

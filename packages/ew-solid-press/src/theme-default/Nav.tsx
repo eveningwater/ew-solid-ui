@@ -100,17 +100,21 @@ export const Nav = (props: { onMenu: () => void }) => {
         <div class="ew-doc-nav__actions">
           <For each={docs.config.locales}>
             {locale => (
-              <Show when={locale.key !== docs.route?.locale}>
+              // 404 等没有路由的页面按 localeBase 判断当前语言，链接回退到目标语言首页
+              <Show
+                when={
+                  locale.key !==
+                  (docs.route?.locale ??
+                    docs.config.locales.find(item => item.base === docs.localeBase)?.key)
+                }
+              >
                 <a
                   class="ew-doc-nav__locale"
                   href={withBase(
                     docs.config.base,
-                    alternateLocalePath(
-                      docs.routes,
-                      docs.route ?? docs.routes[0],
-                      locale.base,
-                      docs.localeBase,
-                    ),
+                    docs.route
+                      ? alternateLocalePath(docs.routes, docs.route, locale.base, docs.localeBase)
+                      : localeLink('/', locale.base, docs.config.locales),
                   )}
                 >
                   {locale.label}

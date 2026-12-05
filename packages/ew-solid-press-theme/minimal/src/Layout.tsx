@@ -18,8 +18,12 @@ export const Layout = (props: DocsLayoutProps) => {
     if (outline) return outline.label ?? (isZh(docs.lang) ? '本页目录' : 'On this page')
     return isZh(docs.lang) ? '本页目录' : 'On this page'
   }
+  // 当前语言：有路由时取路由语言，404 时按 localeBase 推断
+  const currentLocaleKey = () =>
+    docs.route?.locale ??
+    docs.config.locales.find(locale => locale.base === docs.localeBase)?.key
   // 当前语言之外的语言，渲染成切换链接
-  const otherLocales = () => docs.config.locales.filter(locale => locale.key !== docs.route?.locale)
+  const otherLocales = () => docs.config.locales.filter(locale => locale.key !== currentLocaleKey())
 
   return (
     <div class="ewp-shell">
@@ -50,14 +54,17 @@ export const Layout = (props: DocsLayoutProps) => {
               </a>
             )}
           </For>
-          <Show when={docs.route && otherLocales().length}>
+          <Show when={otherLocales().length}>
             <For each={otherLocales()}>
               {locale => (
                 <a
                   class="ewp-nav__locale"
                   href={withBase(
                     docs.config.base,
-                    alternateLocalePath(docs.routes, docs.route!, locale.base, docs.localeBase),
+                    // 404 等无路由页面回退到目标语言首页
+                    docs.route
+                      ? alternateLocalePath(docs.routes, docs.route, locale.base, docs.localeBase)
+                      : localeLink('/', locale.base, docs.config.locales),
                   )}
                 >
                   {locale.label}
