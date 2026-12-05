@@ -121,6 +121,12 @@ All notable changes to this project are documented in this file. Versions follow
   `--ew-accent` override never reached vendor components, which kept rendering default brown
   buttons and checkboxes
 
+### Changed
+
+- Upgraded `ew-message` to `0.1.13`: toast type icons now render through a CSS mask and follow the
+  text color, while the message markup and options stay the same; the vendored
+  `src/styles/vendor/ew-message.css` was regenerated
+
 ## [0.0.10] - 2026-12-03
 
 ### Added

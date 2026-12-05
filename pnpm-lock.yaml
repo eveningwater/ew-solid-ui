@@ -45,8 +45,8 @@ importers:
         specifier: workspace:*
         version: link:packages/auto-image
       ew-message:
-        specifier: ^0.1.10
-        version: 0.1.10(@ew-color-picker/core@2.0.25)
+        specifier: ^0.1.13
+        version: 0.1.13(@ew-color-picker/utils@2.0.25(@ew-color-picker/core@2.0.25))
       ew-responsive-store:
         specifier: ^0.0.5
         version: 0.0.5(@vue/shared@3.5.46)(solid-js@1.9.20)
@@ -899,14 +899,6 @@ packages:
   '@ew-color-picker/tooltip@2.0.25':
     resolution: {integrity: sha512-YzPi/8BDSnbB95NMY9v3XJCnudx9GDWcVPaWfBks4sMG8YDPgResgwMo6YBuZ8Veo+c1I5z6QL49iTNn//xR7w==}
 
-  '@ew-color-picker/utils@2.0.16':
-    resolution: {integrity: sha512-YUvT9P9b+DNJKFC0BhIqulfAbdyp4C6cCTRlFVGImext7LtzoqZmlKhTomwvS8tI6EjqRNv90ZXTV3qhwlX3uw==}
-    peerDependencies:
-      '@ew-color-picker/core': ^2.0.16
-    peerDependenciesMeta:
-      '@ew-color-picker/core':
-        optional: true
-
   '@ew-color-picker/utils@2.0.25':
     resolution: {integrity: sha512-9O8Sqh4Po/zl2BUS4VFuK3Ra6ZQS9agfeQgRXKYi/CEmzyu0SrRgWucGmolqXhOuVuNe6EaJnUFzKjdPFnwf6Q==}
     peerDependencies:
@@ -1595,8 +1587,10 @@ packages:
   ew-iframe-editor@0.0.3:
     resolution: {integrity: sha512-niosEPKsq7WoIk5YhMCJOXzV2sKNIq6rUKfCC/Nk6/yEo1U/AExtJtQzRw0m9EEIuflOHCJWbDWhgKgS2NDolQ==}
 
-  ew-message@0.1.10:
-    resolution: {integrity: sha512-JPDpCfGpFlSTwjtUqnWm4rl4+OEJMhW5WiNkNjCCZoNmTvayEe8xXRuLzGlyjJ2cnMy5M4DByFxIHbVy44GS+A==}
+  ew-message@0.1.13:
+    resolution: {integrity: sha512-wgCEN9VTZysLoy3DCMcYKhWITAH7D248kK+7OTMT1VWlmrjypeDAkt/muKNYspJSlz8OfejIBYfuB73s/6LhZw==}
+    peerDependencies:
+      '@ew-color-picker/utils': ^2.0.25
 
   ew-responsive-store@0.0.5:
     resolution: {integrity: sha512-BJ2fn7h9+RkuRe930wMzmz3Gepd9zbUDHacfYz5O+8uATAjnWUQhSiIJdC5DRVnf0PpiVogY5Y7SYm9UL3EvBA==}
@@ -2949,10 +2943,6 @@ snapshots:
     transitivePeerDependencies:
       - '@ew-color-picker/core'
 
-  '@ew-color-picker/utils@2.0.16(@ew-color-picker/core@2.0.25)':
-    optionalDependencies:
-      '@ew-color-picker/core': 2.0.25
-
   '@ew-color-picker/utils@2.0.25(@ew-color-picker/core@2.0.25)':
     optionalDependencies:
       '@ew-color-picker/core': 2.0.25
@@ -3725,11 +3715,9 @@ snapshots:
 
   ew-iframe-editor@0.0.3: {}
 
-  ew-message@0.1.10(@ew-color-picker/core@2.0.25):
+  ew-message@0.1.13(@ew-color-picker/utils@2.0.25(@ew-color-picker/core@2.0.25)):
     dependencies:
-      '@ew-color-picker/utils': 2.0.16(@ew-color-picker/core@2.0.25)
-    transitivePeerDependencies:
-      - '@ew-color-picker/core'
+      '@ew-color-picker/utils': 2.0.25(@ew-color-picker/core@2.0.25)
 
   ew-responsive-store@0.0.5(@vue/shared@3.5.46)(solid-js@1.9.20):
     optionalDependencies:

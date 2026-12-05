@@ -163,7 +163,7 @@
     "@ew-color-picker/utils": "^2.0.25",
     "ew-audio-player": "workspace:*",
     "ew-auto-image": "workspace:*",
-    "ew-message": "^0.1.10",
+    "ew-message": "^0.1.13",
     "ew-responsive-store": "^0.0.5",
     "ew-video-player-pro": "workspace:*",
     "ew-viewer": "workspace:*",
