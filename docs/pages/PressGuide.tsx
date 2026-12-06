@@ -104,8 +104,8 @@ export function PressGuide(props: { lang: Lang }) {
       <h2>01 {t('创建站点', 'Create a site')}</h2>
       <p class="doc-lead">
         {t(
-          '用脚手架生成一个带 ew-solid-ui 主题的文档站，再按需替换内容目录与配置。需要 Node.js ^20.19.0 或 >=22.12.0。',
-          'Scaffold a docs site wired with the ew-solid-ui theme, then replace the content and config as needed. Requires Node.js ^20.19.0 or >=22.12.0.',
+          '用脚手架生成一个带 ew-solid-ui 主题的文档站，再按需替换内容目录与配置。需要 Node.js ^20.10.0 或 >=22.12.0；使用 Vite 7/8 时需 ^20.19.0 或 >=22.12.0。',
+          'Scaffold a docs site wired with the ew-solid-ui theme, then replace the content and config as needed. Requires Node.js ^20.10.0 or >=22.12.0; with Vite 7/8 use ^20.19.0 or >=22.12.0.',
         )}
       </p>
       <CodeBlock language="bash" code={QUICK_START_CODE} />

@@ -26,6 +26,15 @@
 - `Upload` 隐藏的 `input[type=file]` 补充可访问名称，默认取上传文案，也可由子节点文案覆盖，
   读屏不再读出一个没有标签的文件控件
 
+## [ew-solid-press@0.0.6-beta.2] - 2026-12-06
+
+### 变更
+
+- `ew-solid-press` 最低 Node.js 版本从 20.19 降到 20.10：使用 Vite 6 时可直接在 Node 20.10 下
+  构建与预览；CLI 会检测项目实际安装的 Vite 主版本，Vite 7/8 仍要求 `^20.19.0 || >=22.12.0`
+  并给出明确提示
+- 脚手架生成的 `engines` 同步调整为 `^20.10.0 || >=22.12.0`
+
 ## [ew-solid-press@0.0.6-beta.1] - 2026-12-06
 
 > 同批发布主题包：`ew-solid-press-theme-ew-solid-ui@0.0.8-beta.1`、

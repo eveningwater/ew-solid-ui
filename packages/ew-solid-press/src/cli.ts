@@ -214,7 +214,7 @@ const initSite = async (options: CliOptions): Promise<void> => {
     name: title,
     private: true,
     type: 'module',
-    engines: { node: '^20.19.0 || >=22.12.0' },
+    engines: { node: '^20.10.0 || >=22.12.0' },
     scripts: {
       dev: 'ew-solid-press dev',
       build: 'ew-solid-press build',

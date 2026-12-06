@@ -1,6 +1,6 @@
 {
   "name": "ew-solid-press",
-  "version": "0.0.6-beta.1",
+  "version": "0.0.6-beta.2",
   "description": "VitePress-like static documentation framework for Solid.js: markdown content, SSG, local search, component-docs layout and an official ew-solid-ui theme",
   "keywords": [
     "solid-js",
@@ -19,7 +19,7 @@
     "src"
   ],
   "engines": {
-    "node": "^20.19.0 || >=22.12.0"
+    "node": "^20.10.0 || >=22.12.0"
   },
   "bin": {
     "ew-solid-press": "./bin/ew-solid-press.mjs"
