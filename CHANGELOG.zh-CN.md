@@ -5,6 +5,8 @@
 
 ## [Unreleased]
 
+## [0.0.12-beta.3] - 2026-12-06
+
 ### 新增
 
 - `Canvas` 新增 `onResize`、`paused` 与 `overlay`，分别用于同步相机/渲染器尺寸、暂停渲染循环、常驻叠加载入态

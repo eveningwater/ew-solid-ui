@@ -6,6 +6,8 @@ All notable changes to this project are documented in this file. Versions follow
 
 ## [Unreleased]
 
+## [0.0.12-beta.3] - 2026-12-06
+
 ### Added
 
 - `Canvas` adds `onResize`, `paused` and `overlay` for syncing camera/renderer size, pausing the render loop and hosting a persistent loading layer
