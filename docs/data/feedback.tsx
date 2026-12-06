@@ -2430,7 +2430,7 @@ const start = () => {
     props: [
       { name: 'visible', type: 'boolean', default: 'true', desc: { zh: '是否展示遮罩；false 时淡出并禁用交互', en: 'Whether the overlay shows; false fades it out and allows interaction' } },
       { name: 'progress', type: 'number', desc: { zh: '0-100 的确定进度，超出范围会被收敛；不传为不确定进度', en: 'Determinate progress from 0 to 100, clamped; omit for indeterminate progress' } },
-      { name: 'label', type: 'string', default: "'Loading'", desc: { zh: '遮罩文案，同时作为 progressbar 的可访问名称', en: 'Label text, also the accessible name of the progressbar' } },
+      { name: 'label', type: 'string', default: 'locale.loadingOverlay.label', desc: { zh: '遮罩文案，同时作为 progressbar 的可访问名称', en: 'Label text, also the accessible name of the progressbar' } },
       { name: 'children', type: 'JSX.Element', desc: { zh: '可选附加内容（如骨架）', en: 'Optional extra content such as a skeleton' } },
       { name: 'class', type: 'string', desc: { zh: '根节点类名', en: 'Root class name' } },
     ],

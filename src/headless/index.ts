@@ -155,3 +155,19 @@ export {
 } from './createPerformanceMonitor'
 export { createIdle, type IdleOptions, type IdleReturn } from './createIdle'
 export { createPageVisible } from './createPageVisible'
+export {
+  createAssetProgress,
+  type AssetProgressOptions,
+  type AssetProgressReturn,
+} from './createAssetProgress'
+export {
+  createPointer,
+  type PointerOptions,
+  type PointerReturn,
+} from './createPointer'
+export {
+  createDisposeScope,
+  type DisposableLike,
+  type DisposeScopeOptions,
+  type DisposeScopeReturn,
+} from './createDisposeScope'

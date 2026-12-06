@@ -1,6 +1,7 @@
 import { Show, createEffect, createSignal, onCleanup, onMount, splitProps, type JSX } from 'solid-js'
 import { createElementSize } from '../../headless/createElementSize'
 import { createAnimationLoop } from '../../headless/createAnimationLoop'
+import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
 
 /** 一帧的计时信息，与 createAnimationLoop 的回调参数一致 / Per-frame timing, matching createAnimationLoop's callback */
@@ -27,15 +28,38 @@ export interface CanvasContext {
 
 export type CanvasContextType = 'webgl2' | 'webgl' | '2d'
 
+/** 容器尺寸与像素比 / Container size and pixel ratio */
+export interface CanvasSize {
+  /** CSS 宽度（px） / CSS width in pixels */
+  width: number
+  /** CSS 高度（px） / CSS height in pixels */
+  height: number
+  /** 夹取后的像素比 / Clamped device pixel ratio */
+  dpr: number
+}
+
 export interface CanvasProps {
   /** devicePixelRatio 的夹取区间，默认 [1, 2] / Clamp range for devicePixelRatio, defaults to [1, 2] */
   dpr?: [number, number]
+  /**
+   * 绘制缓冲区由谁管理：'canvas' 由组件写入 canvas.width/height；
+   * 'external' 只测量尺寸，交给 three 等渲染器自己 setSize/setPixelRatio。默认 'canvas'。
+   * Who owns the drawing buffer: 'canvas' writes canvas.width/height; 'external' only measures
+   * and leaves sizing to a renderer such as three. Defaults to 'canvas'.
+   */
+  bufferMode?: 'canvas' | 'external'
   /** 上下文类型，默认 'webgl2'，创建失败回退 'webgl' / Context type, defaults to 'webgl2' and falls back to 'webgl' */
   contextType?: CanvasContextType
   /** 上下文首次创建与 webglcontextrestored 之后触发 / Fired on first creation and after webglcontextrestored */
   onCreated?: (context: CanvasContext) => void
   /** 每帧回调；存在时才启动渲染循环 / Per-frame callback; the loop only runs when provided */
   onFrame?: (frame: CanvasFrameInfo) => void
+  /** 容器尺寸或像素比变化后触发，用于同步相机 aspect / renderer.setSize */
+  onResize?: (size: CanvasSize) => void
+  /** 暂停渲染循环并保留最后一帧，默认 false / Pause the loop and keep the last frame, defaults to false */
+  paused?: boolean
+  /** 常驻叠层，始终显示在画布上方（如 LoadingOverlay）/ Always-on overlay above the canvas, e.g. LoadingOverlay */
+  overlay?: JSX.Element
   /** 无法创建上下文（或上下文丢失）时的占位 / Placeholder when no context can be created or after context loss */
   fallback?: JSX.Element
   ariaLabel?: string
@@ -45,8 +69,7 @@ export interface CanvasProps {
   children?: JSX.Element
 }
 
-/** 无法创建上下文时的默认提示 / Default hint when the context cannot be created */
-const DEFAULT_FALLBACK = 'Canvas is not available'
+/** 无法创建上下文时的默认提示由 locale.canvas.fallback 提供 / The default hint comes from locale.canvas.fallback */
 
 /**
  * 画布：负责容器尺寸、像素比、上下文生命周期与渲染循环，绘制逻辑交给 onCreated / onFrame。
@@ -56,15 +79,21 @@ const DEFAULT_FALLBACK = 'Canvas is not available'
 export function Canvas(props: CanvasProps) {
   const [local] = splitProps(props, [
     'dpr',
+    'bufferMode',
     'contextType',
     'onCreated',
     'onFrame',
+    'onResize',
+    'paused',
+    'overlay',
     'fallback',
     'ariaLabel',
     'class',
     'style',
     'children',
   ])
+
+  const t = useLocale()
 
   let containerEl: HTMLDivElement | undefined
   let surfaceEl: HTMLCanvasElement | undefined
@@ -89,10 +118,12 @@ export function Canvas(props: CanvasProps) {
     return Math.min(Math.max(size.dpr() || 1, min), max)
   }
 
-  /** 用容器 CSS 尺寸 × 像素比设置绘制缓冲区 / Size the drawing buffer from the container's CSS size times the pixel ratio */
+  /** 用容器 CSS 尺寸 × 像素比设置绘制缓冲区；'external' 模式下交给渲染器 / Size the buffer from the CSS size times the pixel ratio; 'external' leaves it to the renderer */
   const syncSurface = () => {
     const canvas = surfaceEl
     if (!canvas) return
+    // external 模式只测量不写 buffer，避免与 renderer.setSize 双重记账 / Only measure in external mode to avoid double bookkeeping with renderer.setSize
+    if (local.bufferMode === 'external') return
     const ratio = pixelRatio()
     canvas.width = Math.max(1, Math.round(size.width() * ratio))
     canvas.height = Math.max(1, Math.round(size.height() * ratio))
@@ -132,7 +163,7 @@ export function Canvas(props: CanvasProps) {
     setLost(false)
     setContext(next)
     local.onCreated?.(next)
-    loop?.start()
+    if (!local.paused) loop?.start()
   }
 
   const handleLost = (event: Event) => {
@@ -155,13 +186,21 @@ export function Canvas(props: CanvasProps) {
     attach()
   })
 
-  // 容器尺寸或像素比变化时重建绘制缓冲区 / Rebuild the drawing buffer when the container size or pixel ratio changes
+  // 容器尺寸或像素比变化时重建绘制缓冲区并通知使用方
+  // Rebuild the drawing buffer and notify the consumer when the container size or pixel ratio changes
   createEffect(() => {
-    // 读取依赖，保证尺寸变化能被追踪 / Read the dependencies so size changes are tracked
-    size.width()
-    size.height()
-    pixelRatio()
+    const width = size.width()
+    const height = size.height()
+    const dpr = pixelRatio()
     syncSurface()
+    if (width > 0 && height > 0) local.onResize?.({ width, height, dpr })
+  })
+
+  // paused 只启停循环，不销毁上下文，保留最后一帧 / paused only toggles the loop and keeps the last frame
+  createEffect(() => {
+    if (!loop) return
+    if (local.paused) loop.stop()
+    else loop.start()
   })
 
   onCleanup(() => {
@@ -188,6 +227,9 @@ export function Canvas(props: CanvasProps) {
         role="img"
         aria-label={local.ariaLabel ?? 'Canvas'}
       />
+      <Show when={local.overlay}>
+        <div class="ew-canvas__slot">{local.overlay}</div>
+      </Show>
       <Show
         when={failed() || lost()}
         fallback={
@@ -197,7 +239,7 @@ export function Canvas(props: CanvasProps) {
         }
       >
         <div class="ew-canvas__overlay ew-canvas__overlay--fallback">
-          {local.fallback ?? <span class="ew-canvas__hint">{DEFAULT_FALLBACK}</span>}
+          {local.fallback ?? <span class="ew-canvas__hint">{t.canvas.fallback}</span>}
         </div>
       </Show>
     </div>

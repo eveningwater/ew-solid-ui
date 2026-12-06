@@ -254,6 +254,9 @@ import {
   createPerformanceMonitor,
   createIdle,
   createPageVisible,
+  createAssetProgress,
+  createPointer,
+  createDisposeScope,
 } from 'ew-solid-ui/headless'`
 
 const SCENE_LOOP_CODE = `import { createElementSize, createAnimationLoop } from 'ew-solid-ui/headless'
@@ -322,6 +325,37 @@ const { idle, reset } = createIdle({ timeout: 3000 })
 
 // 页面可见性：SSR 下恒为 true
 const visible = createPageVisible()`
+
+const ASSET_PROGRESS_CODE = `import { createAssetProgress } from 'ew-solid-ui/headless'
+
+const assets = createAssetProgress({
+  total: 2,
+  onComplete: () => overlay.hide(),
+})
+
+loader.load('scene.glb', gltf => assets.complete('scene.glb'), event => {
+  assets.track('scene.glb', event.loaded, event.total)
+})
+
+// 字节数未知时也可只标记完成，进度按数量收敛
+assets.complete('env.hdr')
+
+assets.progress()   // 0-100
+assets.done()       // 全部完成
+assets.failed()     // 是否出现过失败`
+
+const POINTER_DISPOSE_CODE = `import { createPointer, createDisposeScope } from 'ew-solid-ui/headless'
+
+const pointer = createPointer(() => canvasEl)
+pointer.ndcX()    // -1..1，顶部 y 为 1
+pointer.ndcY()
+pointer.inside()  // 指针是否在画布内
+pointer.isDown()
+
+// 统一收集资源，逆序释放，dispose 幂等
+const scope = createDisposeScope()
+scope.add(texture, material, geometry, renderer)
+scope.dispose()`
 
 const IMMERSIVE_APIS: Array<{ name: string; use: Desc; api: string; since: string }> = [
   {
@@ -413,6 +447,33 @@ const IMMERSIVE_APIS: Array<{ name: string; use: Desc; api: string; since: strin
       en: 'Page visibility based on document.visibilityState, always true on SSR',
     },
     api: 'Accessor<boolean>',
+  },
+  {
+    name: 'createAssetProgress',
+    since: '0.0.12',
+    use: {
+      zh: '聚合多资源加载进度，字节数未知时按完成数量收敛，可直接喂给 LoadingOverlay.progress',
+      en: 'Aggregate asset loading progress, converging by count when bytes are unknown, ready for LoadingOverlay.progress',
+    },
+    api: 'progress、loaded、total、done、failed、track、complete、fail、reset',
+  },
+  {
+    name: 'createPointer',
+    since: '0.0.12',
+    use: {
+      zh: '追踪指针的相对坐标与 NDC，只读事件、不 preventDefault，触摸与鼠标统一处理',
+      en: 'Track pointer coordinates and NDC by reading events only, without preventing default, for mouse and touch alike',
+    },
+    api: 'x、y、ndcX、ndcY、inside、isDown',
+  },
+  {
+    name: 'createDisposeScope',
+    since: '0.0.12',
+    use: {
+      zh: '资源释放作用域：统一收集 renderer / geometry / material / texture，逆序释放且幂等',
+      en: 'Disposal scope collecting renderers, geometries, materials and textures, releasing them in reverse order idempotently',
+    },
+    api: 'add、dispose、disposed',
   },
 ]
 
@@ -1030,7 +1091,7 @@ export function HeadlessGuide(props: { lang: Lang }) {
       </p>
       <CodeBlock language="ts" code={IMMERSIVE_IMPORT_CODE} />
 
-      <p class="doc-note">{t('十个 API 一览：', 'All ten APIs at a glance:')}</p>
+      <p class="doc-note">{t('十三个 API 一览：', 'All thirteen APIs at a glance:')}</p>
       <GuideTable columns={immersiveColumns()} rows={IMMERSIVE_APIS} rowKey={row => row.name} />
 
       <p class="doc-lead">
@@ -1056,6 +1117,22 @@ export function HeadlessGuide(props: { lang: Lang }) {
         )}
       </p>
       <CodeBlock language="ts" code={SCENE_FRAME_CODE} />
+
+      <p class="doc-lead">
+        {t(
+          '资产链路只差一张进度表：createAssetProgress 聚合多个资源的字节进度，字节数未知时按完成数量收敛，track / complete / fail 覆盖加载中、完成与失败三种状态，progress 可直接喂给 LoadingOverlay。',
+          'Assets only need one progress table: createAssetProgress aggregates byte progress across resources and converges by count when sizes are unknown; track / complete / fail cover loading, done and failed, and progress feeds LoadingOverlay directly.',
+        )}
+      </p>
+      <CodeBlock language="ts" code={ASSET_PROGRESS_CODE} />
+
+      <p class="doc-lead">
+        {t(
+          '交互与清理同样不需要样板代码：createPointer 把指针换算成相对坐标与 NDC，只读事件、不抢控制器；createDisposeScope 收集全部 GPU 资源并在卸载时逆序释放，避免漏掉 WebGL 上下文。',
+          'Interaction and cleanup need no boilerplate either: createPointer converts the pointer into local coordinates and NDC without stealing events from controllers, while createDisposeScope collects GPU resources and releases them in reverse order on unmount.',
+        )}
+      </p>
+      <CodeBlock language="ts" code={POINTER_DISPOSE_CODE} />
 
       <h2>07 {t('在线试试', 'Try it')}</h2>
       <p class="doc-lead">

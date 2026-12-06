@@ -55,6 +55,22 @@ describe('ControlPanel', () => {
     expect(container.querySelector('.ew-control-panel__kbd')?.textContent).toBe('S')
   })
 
+  it('action 行的 hotkey 注册快捷键并拿到当前快照', () => {
+    const onClick = vi.fn()
+    render(() => (
+      <ControlPanel
+        schema={[
+          { type: 'toggle', key: 'shadows', label: '阴影', value: true },
+          { type: 'action', label: '截图', hotkey: 's', onClick },
+        ]}
+      />
+    ))
+
+    fireEvent.keyDown(document, { key: 's' })
+
+    expect(onClick).toHaveBeenCalledWith(expect.objectContaining({ shadows: true }))
+  })
+
   it('切换开关触发 onChange，reset 恢复默认值', () => {
     const onChange = vi.fn()
     const { getByRole } = render(() => <ControlPanel schema={createSchema()} onChange={onChange} />)
@@ -63,7 +79,7 @@ describe('ControlPanel', () => {
     expect(onChange).toHaveBeenCalledWith('shadows', false)
     expect(getByRole('switch').getAttribute('aria-checked')).toBe('false')
 
-    fireEvent.click(getByRole('button', { name: 'Reset' }))
+    fireEvent.click(getByRole('button', { name: '重置' }))
     expect(getByRole('switch').getAttribute('aria-checked')).toBe('true')
   })
 
@@ -98,7 +114,7 @@ describe('ControlPanel', () => {
       quality: 'low',
     })
 
-    fireEvent.click(getByRole('button', { name: 'Reset' }))
+    fireEvent.click(getByRole('button', { name: '重置' }))
     expect(localStorage.getItem(key)).toBeNull()
 
     localStorage.removeItem(key)

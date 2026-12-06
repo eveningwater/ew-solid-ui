@@ -330,4 +330,13 @@ export const zhCN: LocaleMessages = {
     dutyRosterEditHint: '单击可以对班次信息进行修改',
     dutyRosterDeleteShift: '删除班次信息',
   },
+  canvas: {
+    fallback: '当前环境不支持画布',
+  },
+  loadingOverlay: {
+    label: '加载中…',
+  },
+  controlPanel: {
+    reset: '重置',
+  },
 }

@@ -327,4 +327,17 @@ export interface LocaleMessages {
     dutyRosterEditHint: string
     dutyRosterDeleteShift: string
   }
+  /** 画布 / Canvas */
+  canvas: {
+    /** 无法创建上下文或上下文丢失时的兜底文案 */
+    fallback: string
+  }
+  /** 加载遮罩 / Loading overlay */
+  loadingOverlay: {
+    label: string
+  }
+  /** 调参面板 / Control panel */
+  controlPanel: {
+    reset: string
+  }
 }

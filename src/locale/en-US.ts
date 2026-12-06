@@ -330,4 +330,13 @@ export const enUS: LocaleMessages = {
     dutyRosterEditHint: 'Click to edit this shift',
     dutyRosterDeleteShift: 'Delete this shift',
   },
+  canvas: {
+    fallback: 'Canvas is not available',
+  },
+  loadingOverlay: {
+    label: 'Loading',
+  },
+  controlPanel: {
+    reset: 'Reset',
+  },
 }

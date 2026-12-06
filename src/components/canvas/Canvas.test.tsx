@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { render } from '@solidjs/testing-library'
+import { LocaleProvider } from '../../locale'
+import { enUS } from '../../locale/en-US'
 import { Canvas } from './Canvas'
 
 type GetContext = typeof HTMLCanvasElement.prototype.getContext
@@ -18,6 +20,7 @@ const stubContext = (factory: (type: string) => unknown) => {
 
 afterEach(() => {
   HTMLCanvasElement.prototype.getContext = originalGetContext
+  vi.restoreAllMocks()
 })
 
 describe('Canvas', () => {
@@ -65,11 +68,17 @@ describe('Canvas', () => {
     expect(onCreated).not.toHaveBeenCalled()
   })
 
-  it('未提供 fallback 时使用默认提示文案', () => {
+  it('未提供 fallback 时使用 locale 默认文案', () => {
     stubContext(() => null)
-    const { getByText } = render(() => <Canvas />)
+    const zh = render(() => <Canvas />)
+    expect(zh.getByText('当前环境不支持画布')).toBeTruthy()
 
-    expect(getByText('Canvas is not available')).toBeTruthy()
+    const en = render(() => (
+      <LocaleProvider locale={enUS}>
+        <Canvas />
+      </LocaleProvider>
+    ))
+    expect(en.getByText('Canvas is not available')).toBeTruthy()
   })
 
   it('contextType 为 2d 时只请求 2d 上下文', () => {
@@ -107,5 +116,70 @@ describe('Canvas', () => {
 
     canvas.dispatchEvent(new Event('webglcontextrestored'))
     expect(onCreated).toHaveBeenCalledTimes(2)
+  })
+
+  it('测量到尺寸后回调 onResize', () => {
+    stubContext(() => ({}))
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+      width: 320,
+      height: 200,
+      x: 0,
+      y: 0,
+      top: 0,
+      left: 0,
+      right: 320,
+      bottom: 200,
+      toJSON: () => ({}),
+    } as DOMRect)
+    const onResize = vi.fn()
+    render(() => <Canvas onResize={onResize} />)
+
+    expect(onResize).toHaveBeenCalledWith(
+      expect.objectContaining({ width: 320, height: 200, dpr: expect.any(Number) }),
+    )
+  })
+
+  it('overlay 常驻显示在画布上方', () => {
+    stubContext(() => ({}))
+    const { container, getByText } = render(() => (
+      <Canvas overlay={<span>资产加载中</span>}>
+        <span>装载中…</span>
+      </Canvas>
+    ))
+
+    expect(getByText('资产加载中')).toBeTruthy()
+    expect(container.querySelector('.ew-canvas__slot')).toBeTruthy()
+  })
+
+  it('paused 时不启动渲染循环', () => {
+    stubContext(() => ({}))
+    const raf = vi.spyOn(globalThis, 'requestAnimationFrame').mockReturnValue(1)
+    render(() => <Canvas paused onFrame={() => {}} />)
+
+    expect(raf).not.toHaveBeenCalled()
+  })
+
+  it('bufferMode 为 external 时不写绘制缓冲区，但仍回调尺寸', () => {
+    stubContext(() => ({}))
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+      width: 320,
+      height: 200,
+      x: 0,
+      y: 0,
+      top: 0,
+      left: 0,
+      right: 320,
+      bottom: 200,
+      toJSON: () => ({}),
+    } as DOMRect)
+    const onResize = vi.fn()
+    const { container } = render(() => <Canvas bufferMode="external" onResize={onResize} />)
+    const canvas = container.querySelector('canvas')!
+
+    expect(canvas.width).toBe(300)
+    expect(canvas.height).toBe(150)
+    expect(onResize).toHaveBeenCalledWith(
+      expect.objectContaining({ width: 320, height: 200 }),
+    )
   })
 })

@@ -5,6 +5,18 @@
 
 ## [Unreleased]
 
+### 新增
+
+- `Canvas` 新增 `onResize`、`paused` 与 `overlay`，分别用于同步相机/渲染器尺寸、暂停渲染循环、常驻叠加载入态
+- `Canvas` 新增 `bufferMode`；`external` 模式只测量容器，把绘制缓冲区交给 three 等渲染器
+- 新增 headless `createAssetProgress`，聚合多资源加载进度并输出 `progress` / `done` / `failed`
+- `ControlPanel` 的 action 行新增 `hotkey`，通过 `useHotkey` 绑定；`kbd` 仍只负责展示
+- 新增 headless `createPointer`（相对坐标与 NDC）与 `createDisposeScope`（逆序释放 GPU 资源）
+
+### 变更
+
+- `Canvas`、`LoadingOverlay`、`ControlPanel` 的默认兜底文案改为读取 `useLocale`（`canvas.fallback`、`loadingOverlay.label`、`controlPanel.reset`），仍可用 props 覆盖
+
 ### 文档
 
 - `CodeEditor` 文档示例改用默认的 ew-code-editor iframe 适配器，不再使用本地 textarea 适配器，并移除已废弃的 textarea 样式

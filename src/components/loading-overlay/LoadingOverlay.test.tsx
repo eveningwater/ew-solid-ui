@@ -3,12 +3,12 @@ import { render } from '@solidjs/testing-library'
 import { LoadingOverlay } from './LoadingOverlay'
 
 describe('LoadingOverlay', () => {
-  it('默认渲染遮罩、Loading 文案与不确定进度条', () => {
+  it('默认渲染遮罩、locale 文案与不确定进度条', () => {
     const { container, getByText } = render(() => <LoadingOverlay />)
     const root = container.querySelector('.ew-loading-overlay')
     expect(root?.getAttribute('role')).toBe('status')
     expect(root?.getAttribute('aria-live')).toBe('polite')
-    expect(getByText('Loading')).toBeTruthy()
+    expect(getByText('加载中…')).toBeTruthy()
 
     const progress = container.querySelector('.ew-loading-overlay__progress')
     expect(progress?.classList.contains('ew-loading-overlay__progress--indeterminate')).toBe(true)

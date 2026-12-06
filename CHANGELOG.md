@@ -6,6 +6,19 @@ All notable changes to this project are documented in this file. Versions follow
 
 ## [Unreleased]
 
+### Added
+
+- `Canvas` adds `onResize`, `paused` and `overlay` for syncing camera/renderer size, pausing the render loop and hosting a persistent loading layer
+- `Canvas` adds `bufferMode`; `external` only measures the container and leaves the drawing buffer to renderers such as three
+- Adds headless `createAssetProgress` to aggregate multi-asset loading into `progress` / `done` / `failed`
+- `ControlPanel` action rows accept `hotkey`, bound through `useHotkey`, while `kbd` stays display-only
+- Adds headless `createPointer` for local coordinates / NDC and `createDisposeScope` for reverse-order GPU cleanup
+
+### Changed
+
+- The default fallback text of `Canvas`, `LoadingOverlay` and `ControlPanel` now comes from `useLocale`
+  (`canvas.fallback`, `loadingOverlay.label`, `controlPanel.reset`) and can still be overridden by props
+
 ### Docs
 
 - The `CodeEditor` docs demo now uses the default ew-code-editor iframe adapter instead of a local

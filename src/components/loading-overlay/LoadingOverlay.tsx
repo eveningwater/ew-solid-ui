@@ -1,5 +1,6 @@
 import { Show, splitProps, type JSX } from 'solid-js'
 import { Spin } from '../spin'
+import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
 
 export interface LoadingOverlayProps {
@@ -7,7 +8,7 @@ export interface LoadingOverlayProps {
   visible?: boolean
   /** 0-100 的确定进度；不传为不确定进度 / Determinate progress from 0 to 100; omit for indeterminate progress */
   progress?: number
-  /** 文案，默认 'Loading' / Label text, defaults to 'Loading' */
+  /** 文案，默认取 locale.loadingOverlay.label / Label text, defaulting to locale.loadingOverlay.label */
   label?: string
   class?: string
   /** 可选附加内容（如骨架） / Optional extra content such as a skeleton */
@@ -25,9 +26,10 @@ const clampPercent = (value: number) => Math.min(100, Math.max(0, value))
  */
 export function LoadingOverlay(props: LoadingOverlayProps) {
   const [local] = splitProps(props, ['visible', 'progress', 'label', 'class', 'children'])
+  const t = useLocale()
   const visible = () => local.visible !== false
   const percent = () => (local.progress === undefined ? undefined : clampPercent(local.progress))
-  const label = () => local.label ?? 'Loading'
+  const label = () => local.label ?? t.loadingOverlay.label
 
   return (
     <div

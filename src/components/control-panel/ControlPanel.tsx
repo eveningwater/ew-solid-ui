@@ -1,9 +1,11 @@
-import { For, Show, createSignal, splitProps } from 'solid-js'
+import { For, Show, createEffect, createSignal, splitProps } from 'solid-js'
 import { Button } from '../button'
 import { Switch } from '../switch'
 import { Slider } from '../slider'
 import { Select } from '../select'
 import { useStorage } from '../../headless/useStorage'
+import { useHotkey } from '../../headless/useHotkey'
+import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
 
 /** 控制面板里单个字段的值 / Value of a single control field */
@@ -34,7 +36,10 @@ export type ControlPanelRow =
       type: 'action'
       key?: string
       label: string
+      /** 仅展示的按键提示 / Display-only key hint */
       kbd?: string
+      /** 实际绑定的快捷键，如 'mod+k'、's'；与 kbd 分开维护 / Bound hotkey such as 'mod+k' or 's', separate from kbd */
+      hotkey?: string
       onClick?: (values: Record<string, ControlPanelValue>) => void
     }
 
@@ -46,7 +51,7 @@ export interface ControlPanelProps {
   /** 传入后才持久化；属于创建期选项 / Only persists when provided; a creation-time option */
   storageKey?: string
   title?: string
-  /** 重置按钮文案，默认 'Reset' / Reset button text, defaults to 'Reset' */
+  /** 重置按钮文案，默认取 locale.controlPanel.reset / Reset button text, defaulting to locale.controlPanel.reset */
   resetLabel?: string
   class?: string
 }
@@ -88,6 +93,8 @@ export function ControlPanel(props: ControlPanelProps) {
     'class',
   ])
 
+  const t = useLocale()
+
   const defaults = () => collectDefaults(local.schema)
   // ew-responsive-store 没有禁用选项，因此没有 storageKey 时用实例唯一 key 且不主动写值
   // ew-responsive-store has no disable option, so without storageKey a unique per-instance key is used and never written
@@ -123,6 +130,19 @@ export function ControlPanel(props: ControlPanelProps) {
     if (local.storageKey) storage.setValue({ ...stored(), [key]: value })
     local.onChange?.(key, value)
   }
+
+  // action 行的 hotkey：kbd 只负责展示，绑定交给 useHotkey，避免两处维护
+  // Action row hotkeys: kbd is display-only while useHotkey owns the actual binding
+  const hotkeys: Record<string, () => void> = {}
+  useHotkey(hotkeys, { preventDefault: true })
+  createEffect(() => {
+    for (const key of Object.keys(hotkeys)) delete hotkeys[key]
+    for (const row of local.schema) {
+      if (row.type === 'action' && row.hotkey) {
+        hotkeys[row.hotkey] = () => row.onClick?.(snapshot())
+      }
+    }
+  })
 
   const reset = () => {
     setInner({})
@@ -230,7 +250,7 @@ export function ControlPanel(props: ControlPanelProps) {
           class="ew-control-panel__reset"
           onClick={reset}
         >
-          {local.resetLabel ?? 'Reset'}
+          {local.resetLabel ?? t.controlPanel.reset}
         </Button>
       </div>
     </div>
