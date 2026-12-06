@@ -90,6 +90,8 @@ export interface MarkdownConfig {
   theme?: { light?: string; dark?: string }
   containers?: string[]
   lineNumbers?: boolean
+  /** 开启 $...$ / $$...$$ 公式，需要安装可选 peer katex / Enable math; requires the optional katex peer */
+  math?: boolean
 }
 
 export interface ComponentDocsConfig {

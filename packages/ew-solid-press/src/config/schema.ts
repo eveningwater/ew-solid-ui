@@ -187,6 +187,7 @@ export const resolveConfig = (config: DocsConfig, root: string): ResolvedDocsCon
       },
       containers: config.markdown?.containers ?? ['tip', 'warning', 'danger', 'details'],
       lineNumbers: config.markdown?.lineNumbers ?? false,
+      math: config.markdown?.math ?? false,
     },
     componentDocs,
     extraHtml: config.extraHtml ?? [],

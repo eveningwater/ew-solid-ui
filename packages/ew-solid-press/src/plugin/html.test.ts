@@ -43,6 +43,7 @@ const config = (overrides: Partial<ResolvedDocsConfig> = {}): ResolvedDocsConfig
     theme: { light: 'github-light', dark: 'github-dark' },
     containers: ['tip', 'warning', 'danger', 'details'],
     lineNumbers: false,
+    math: false,
   },
   componentDocs: {
     dataDir: 'data',

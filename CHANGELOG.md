@@ -6,6 +6,15 @@ All notable changes to this project are documented in this file. Versions follow
 
 ## [Unreleased]
 
+### Fixed
+
+- `ew-solid-press@0.0.6-beta.4`: container titles now render as real DOM (`.custom-block-title`), and `::: details` outputs native `<details>/<summary>` instead of relying on site-side renderer overrides
+- `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.2` and the default press theme now style `.custom-block-title` for both `<p>` and `<summary>`
+
+### Added
+
+- `ew-solid-press@0.0.6-beta.4`: `markdown.math` enables `$...$` / `$$...$$`; katex is an optional peer and only imported when the switch is on
+
 ## [0.0.12-beta.3] - 2026-12-06
 
 ### Added

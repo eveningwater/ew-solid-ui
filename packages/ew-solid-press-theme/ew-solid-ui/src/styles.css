@@ -407,6 +407,14 @@ pre {
   font-weight: var(--ew-font-weight-semibold);
 }
 
+.custom-block > summary.custom-block-title {
+  cursor: pointer;
+}
+
+.custom-block[open] > summary.custom-block-title {
+  margin-bottom: 8px;
+}
+
 .custom-block.tip {
   border-left-color: var(--ew-ok);
 }

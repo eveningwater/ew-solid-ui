@@ -542,12 +542,19 @@ pre {
   background: var(--ew-doc-surface);
 }
 
-.custom-block[data-title]::before {
-  content: attr(data-title);
+.custom-block-title {
   display: block;
-  margin-bottom: 4px;
+  margin: 0 0 4px;
   font-weight: 650;
   font-size: 13px;
+}
+
+.custom-block > summary.custom-block-title {
+  cursor: pointer;
+}
+
+.custom-block[open] > summary.custom-block-title {
+  margin-bottom: 8px;
 }
 
 .custom-block.tip {

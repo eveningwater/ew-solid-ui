@@ -71,6 +71,24 @@ Collapsed content.
 
 Container names come from `markdown.containers`.
 
+Titles render as real DOM, and `details` outputs a native collapsible element:
+
+::: tip Titled tip
+The title comes from the container argument and no longer relies on `data-title`.
+:::
+
+::: details Click to expand
+Collapsed content rendered with native `<details>` / `<summary>`.
+:::
+
+## Math
+
+With `markdown.math` enabled, KaTeX handles inline math such as $E = mc^2$ and blocks:
+
+$$
+\int_0^1 x^2 \, dx = \frac{1}{3}
+$$
+
 ## Code blocks
 
 Fenced blocks are highlighted at build time with Shiki and support light/dark themes; no client-side

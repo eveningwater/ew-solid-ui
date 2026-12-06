@@ -21,8 +21,11 @@ export default defineDocsConfig({
   srcDir: 'content',
   outDir: 'dist',
   siteUrl: 'https://example.com/',
-  // 案例页的卡片样式只属于演示站，走 public 静态资源引入
-  head: ['<link rel="stylesheet" href="/demo.css">'],
+  // 案例页的卡片样式只属于演示站，走 public 静态资源引入；公式样式用 katex 官方 CDN
+  head: [
+    '<link rel="stylesheet" href="/demo.css">',
+    '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">',
+  ],
   // 直接消费组件库源码，SSR 构建时才能按服务端模式编译演示组件
   vite: {
     resolve: {
@@ -117,5 +120,9 @@ export default defineDocsConfig({
     dataDir: 'data',
     demosDir: 'demos',
     routePrefix: '/components/',
+  },
+  markdown: {
+    // 演示容器标题与 KaTeX 公式 / Demo container titles and KaTeX math
+    math: true,
   },
 })

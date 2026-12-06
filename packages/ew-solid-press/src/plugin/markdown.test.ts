@@ -31,7 +31,43 @@ describe('compileMarkdown', () => {
 
     expect(blocks[0].type).toBe('html')
     expect(blocks[0]).toHaveProperty('html', expect.stringContaining('custom-block tip'))
-    expect(blocks[0]).toHaveProperty('html', expect.stringContaining('data-title="Note"'))
+    expect(blocks[0]).toHaveProperty(
+      'html',
+      expect.stringContaining('<p class="custom-block-title">Note</p>'),
+    )
+  })
+
+  it('renders details as native details/summary', async () => {
+    const { blocks } = await compile('::: details 更多\n隐藏内容\n:::\n')
+    const html = blocks.map(block => ('html' in block ? block.html : '')).join('\n')
+
+    expect(html).toContain('<details class="custom-block details">')
+    expect(html).toContain('<summary class="custom-block-title">更多</summary>')
+    expect(html).toContain('隐藏内容')
+    expect(html).toContain('</details>')
+  })
+
+  it('keeps nested container tags balanced', async () => {
+    const { blocks } = await compile('::: tip 外层\n::: details 内层\n内容\n:::\n:::\n')
+    const html = blocks.map(block => ('html' in block ? block.html : '')).join('\n')
+
+    expect(html).toContain('<div class="custom-block tip">')
+    expect(html).toContain('<p class="custom-block-title">外层</p>')
+    expect(html).toContain('<details class="custom-block details">')
+    expect(html).toContain('</details>')
+    expect(html.indexOf('</details>')).toBeLessThan(html.lastIndexOf('</div>'))
+  })
+
+  it('renders math when markdown.math is enabled', async () => {
+    const { blocks } = await compileMarkdown(
+      'Inline $E=mc^2$\n\n$$\na^2 + b^2 = c^2\n$$\n',
+      { ...config, math: true },
+      { file: '/content/guide/math.md' },
+    )
+    const html = blocks.map(block => ('html' in block ? block.html : '')).join('\n')
+
+    expect(html).toContain('class="katex"')
+    expect(html).toContain('math-display')
   })
 
   it('highlights fenced code with shiki', async () => {

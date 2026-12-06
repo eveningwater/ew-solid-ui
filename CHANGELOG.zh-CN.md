@@ -5,6 +5,15 @@
 
 ## [Unreleased]
 
+### 修复
+
+- `ew-solid-press@0.0.6-beta.4`：容器标题渲染为真实 DOM（`.custom-block-title`），`::: details` 直接输出原生 `<details>/<summary>`，使用方不再需要自己覆写 renderer
+- `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.2` 与默认主题同步适配 `.custom-block-title`，同时覆盖 `<p>` 与 `<summary>`
+
+### 新增
+
+- `ew-solid-press@0.0.6-beta.4`：新增 `markdown.math` 开关，支持 `$...$` / `$$...$$`；katex 作为可选 peer，仅在开关打开时动态导入
+
 ## [0.0.12-beta.3] - 2026-12-06
 
 ### 新增

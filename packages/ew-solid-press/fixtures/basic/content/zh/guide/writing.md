@@ -71,6 +71,24 @@ features:
 
 容器名称来自 `markdown.containers`。
 
+容器标题会渲染成真实 DOM，`details` 直接输出原生折叠结构：
+
+::: tip 带标题的提示
+标题来自容器参数，不再依赖 `data-title`。
+:::
+
+::: details 点击展开
+这里是折叠内容，使用原生 `<details>` / `<summary>`。
+:::
+
+## 公式
+
+开启 `markdown.math` 后支持 KaTeX，行内公式 $E = mc^2$，块级公式：
+
+$$
+\int_0^1 x^2 \, dx = \frac{1}{3}
+$$
+
 ## 代码块
 
 围栏代码块在构建期用 Shiki 高亮，支持明暗双主题，不向客户端发送高亮器。

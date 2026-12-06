@@ -2,6 +2,7 @@ import MarkdownIt from 'markdown-it'
 import { createHighlighter, type Highlighter } from 'shiki'
 import type { DocBlock, DocsPlugin, MarkdownConfig, TocItem } from '../types'
 import { createSlugger } from '../slug'
+import { applyMath } from './math'
 import { sortPlugins } from './plugins'
 
 export type { DocBlock, TocItem } from '../types'
@@ -25,6 +26,42 @@ export interface CompiledMarkdown {
   toc: TocItem[]
   title?: string
   blocks: DocBlock[]
+}
+
+interface ContainerEnv {
+  __ewContainerStack?: boolean[]
+}
+
+/**
+ * 容器标题输出为真实 DOM，::: details 输出原生 <details>/<summary>，
+ * 使用方不再需要自己覆写 renderer。
+ * Containers render their title as real DOM; ::: details becomes native <details>/<summary>,
+ * so sites no longer have to override the renderer themselves.
+ */
+const containerRenderer = (md: MarkdownIt): void => {
+  md.renderer.rules.container_open = (tokens, idx, _options, env) => {
+    const token = tokens[idx]
+    const className = token.attrGet('class') ?? 'custom-block'
+    const title = token.attrGet('data-title') ?? ''
+    const isDetails = className.split(/\s+/).includes('details')
+    const stack = ((env as ContainerEnv).__ewContainerStack ??= [])
+    stack.push(isDetails)
+    const classAttr = ` class="${md.utils.escapeHtml(className)}"`
+    if (isDetails) {
+      return `<details${classAttr}><summary class="custom-block-title">${md.utils.escapeHtml(
+        title || '详情',
+      )}</summary>\n`
+    }
+    const heading = title
+      ? `<p class="custom-block-title">${md.utils.escapeHtml(title)}</p>`
+      : ''
+    return `<div${classAttr}>${heading}\n`
+  }
+  md.renderer.rules.container_close = (_tokens, _idx, _options, env) => {
+    const stack = (env as ContainerEnv).__ewContainerStack
+    const isDetails = stack?.length ? stack.pop() : false
+    return isDetails ? '</details>\n' : '</div>\n'
+  }
 }
 
 /** 语义容器：::: tip / warning / danger / details */
@@ -72,6 +109,7 @@ const containerPlugin = (md: MarkdownIt, names: string[]): void => {
     state.line = nextLine + (autoClosed ? 1 : 0)
     return true
   })
+  containerRenderer(md)
 }
 
 const headingPlugin = (md: MarkdownIt, toc: TocItem[], levels: [number, number]): void => {
@@ -92,10 +130,15 @@ const headingPlugin = (md: MarkdownIt, toc: TocItem[], levels: [number, number])
   })
 }
 
-const createMarkdown = (config: MarkdownConfig, toc: TocItem[], plugins: DocsPlugin[] = []): MarkdownIt => {
+const createMarkdown = async (
+  config: MarkdownConfig,
+  toc: TocItem[],
+  plugins: DocsPlugin[] = [],
+): Promise<MarkdownIt> => {
   const md = new MarkdownIt({ html: true, linkify: true })
   containerPlugin(md, config.containers ?? [])
   headingPlugin(md, toc, [2, 4])
+  if (config.math) await applyMath(md)
   // 插件最后注册，保证可以覆盖内置规则
   for (const plugin of sortPlugins(plugins)) plugin.markdownIt?.(md)
   return md
@@ -180,7 +223,7 @@ export const compileMarkdown = async (
   options: { file: string; plugins?: DocsPlugin[] },
 ): Promise<CompiledMarkdown> => {
   const toc: TocItem[] = []
-  const md = createMarkdown(config, toc, options.plugins)
+  const md = await createMarkdown(config, toc, options.plugins)
   const env: Record<string, unknown> = { file: options.file }
   const tokens = md.parse(normalizeDemoTags(source), env) as unknown as MdToken[]
   const blocks = groupBlocks(tokens)
