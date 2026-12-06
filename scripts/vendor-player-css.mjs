@@ -15,22 +15,22 @@ const files = [
   {
     pkg: 'ew-video-player-pro',
     // 播放器 / 图片查看器源码已迁入本仓库 packages/，直接读本地构建产物
-    from: 'packages/video-player/dist/style.css',
+    from: 'packages/ew-video-player/dist/style.css',
     to: 'ew-video-player.css',
   },
   {
     pkg: 'ew-audio-player',
-    from: 'packages/audio-player/dist/style.css',
+    from: 'packages/ew-audio-player/dist/style.css',
     to: 'ew-audio-player.css',
   },
   {
     pkg: 'ew-viewer',
-    from: 'packages/viewer/dist/style.css',
+    from: 'packages/ew-viewer/dist/style.css',
     to: 'ew-viewer.css',
   },
   {
     pkg: 'ew-auto-image',
-    from: 'packages/auto-image/dist/style.css',
+    from: 'packages/ew-auto-image/dist/style.css',
     to: 'ew-auto-image.css',
   },
 ]

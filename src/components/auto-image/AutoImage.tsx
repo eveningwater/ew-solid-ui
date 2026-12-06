@@ -1,5 +1,5 @@
 import { createEffect, onCleanup, splitProps } from 'solid-js'
-import EWAutoImage from 'ew-auto-image'
+import EWAutoImage from '../../../packages/ew-auto-image/dist'
 import { cn } from '../../utils/cn'
 
 export interface AutoImageProps {

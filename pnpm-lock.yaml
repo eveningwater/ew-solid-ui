@@ -40,10 +40,10 @@ importers:
         version: 2.0.26(@ew-color-picker/core@2.0.26)
       ew-audio-player:
         specifier: workspace:*
-        version: link:packages/audio-player
+        version: link:packages/ew-audio-player
       ew-auto-image:
         specifier: workspace:*
-        version: link:packages/auto-image
+        version: link:packages/ew-auto-image
       ew-message:
         specifier: ^0.1.13
         version: 0.1.13(@ew-color-picker/utils@2.0.26(@ew-color-picker/core@2.0.26))
@@ -52,10 +52,10 @@ importers:
         version: 0.0.5(@vue/shared@3.5.46)(solid-js@1.9.20)
       ew-video-player-pro:
         specifier: workspace:*
-        version: link:packages/video-player
+        version: link:packages/ew-video-player
       ew-viewer:
         specifier: workspace:*
-        version: link:packages/viewer
+        version: link:packages/ew-viewer
       highlight.js:
         specifier: ^11.12.0
         version: 11.12.0
@@ -175,7 +175,19 @@ importers:
         specifier: ^2.11.6
         version: 2.11.17(solid-js@1.9.20)(vite@6.4.6(@types/node@26.6.11)(jiti@2.7.0))
 
-  packages/audio-player:
+  packages/cli:
+    devDependencies:
+      '@types/node':
+        specifier: ^22.10.5
+        version: 22.20.7
+      tsup:
+        specifier: ^8.3.5
+        version: 8.5.1(@microsoft/api-extractor@7.60.2(@types/node@22.20.7))(jiti@2.7.0)(postcss@8.5.34)(typescript@5.7.3)
+      typescript:
+        specifier: ~5.7.2
+        version: 5.7.3
+
+  packages/ew-audio-player:
     devDependencies:
       '@types/node':
         specifier: ^22.10.5
@@ -199,23 +211,11 @@ importers:
         specifier: ^3.0.5
         version: 3.2.7(@types/node@22.20.7)(happy-dom@21.0.4)(jiti@2.7.0)(jsdom@31.0.1)
 
-  packages/auto-image:
+  packages/ew-auto-image:
     devDependencies:
       '@ew-color-picker/utils':
         specifier: ^2.0.26
         version: 2.0.26(@ew-color-picker/core@2.0.26)
-
-  packages/cli:
-    devDependencies:
-      '@types/node':
-        specifier: ^22.10.5
-        version: 22.20.7
-      tsup:
-        specifier: ^8.3.5
-        version: 8.5.1(@microsoft/api-extractor@7.60.2(@types/node@22.20.7))(jiti@2.7.0)(postcss@8.5.34)(typescript@5.7.3)
-      typescript:
-        specifier: ~5.7.2
-        version: 5.7.3
 
   packages/ew-solid-bits:
     dependencies:
@@ -310,7 +310,7 @@ importers:
         version: 2.0.26(@ew-color-picker/core@2.0.26)
       ew-viewer:
         specifier: workspace:*
-        version: link:../../viewer
+        version: link:../../ew-viewer
       minisearch:
         specifier: ^7.1.2
         version: 7.2.0
@@ -363,25 +363,7 @@ importers:
         specifier: ~5.7.2
         version: 5.7.3
 
-  packages/pro-components:
-    devDependencies:
-      esbuild-plugin-solid:
-        specifier: ^0.6.0
-        version: 0.6.0(esbuild@0.27.7)(solid-js@1.9.20)
-      ew-solid-ui:
-        specifier: workspace:*
-        version: link:../..
-      solid-js:
-        specifier: ^1.9.5
-        version: 1.9.20
-      tsup:
-        specifier: ^8.3.5
-        version: 8.5.1(@microsoft/api-extractor@7.60.2(@types/node@26.6.11))(jiti@2.7.0)(postcss@8.5.34)(typescript@5.7.3)
-      typescript:
-        specifier: ~5.7.2
-        version: 5.7.3
-
-  packages/video-player:
+  packages/ew-video-player:
     dependencies:
       hls.js:
         specifier: ^1.7.3
@@ -409,11 +391,29 @@ importers:
         specifier: ^3.0.5
         version: 3.2.7(@types/node@22.20.7)(happy-dom@21.0.4)(jiti@2.7.0)(jsdom@31.0.1)
 
-  packages/viewer:
+  packages/ew-viewer:
     devDependencies:
       '@ew-color-picker/utils':
         specifier: ^2.0.26
         version: 2.0.26(@ew-color-picker/core@2.0.26)
+
+  packages/pro-components:
+    devDependencies:
+      esbuild-plugin-solid:
+        specifier: ^0.6.0
+        version: 0.6.0(esbuild@0.27.7)(solid-js@1.9.20)
+      ew-solid-ui:
+        specifier: workspace:*
+        version: link:../..
+      solid-js:
+        specifier: ^1.9.5
+        version: 1.9.20
+      tsup:
+        specifier: ^8.3.5
+        version: 8.5.1(@microsoft/api-extractor@7.60.2(@types/node@26.6.11))(jiti@2.7.0)(postcss@8.5.34)(typescript@5.7.3)
+      typescript:
+        specifier: ~5.7.2
+        version: 5.7.3
 
 packages:
 
