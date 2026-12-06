@@ -60,7 +60,14 @@ export default defineDocsConfig({
       // 语言内主题配置：站内链接会自动补上 /zh 前缀
       themeConfig: {
         nav: [
-          { text: '指南', link: '/guide/getting-started' },
+          {
+            text: '指南',
+            items: [
+              { text: '开始使用', link: '/guide/getting-started' },
+              { text: '配置', link: '/guide/configuration' },
+              { text: '编写内容', link: '/guide/writing' },
+            ],
+          },
           { text: '案例', link: '/guide/showcase' },
           { text: '演示', link: '/components/button' },
         ],
@@ -90,7 +97,14 @@ export default defineDocsConfig({
     // ew-solid-ui 的深色主题 id
     darkTheme: 'ink',
     nav: [
-      { text: 'Guide', link: '/guide/getting-started' },
+      {
+        text: 'Guide',
+        items: [
+          { text: 'Getting started', link: '/guide/getting-started' },
+          { text: 'Configuration', link: '/guide/configuration' },
+          { text: 'Writing content', link: '/guide/writing' },
+        ],
+      },
       { text: 'Showcase', link: '/guide/showcase' },
       { text: 'Demo', link: '/components/button' },
     ],

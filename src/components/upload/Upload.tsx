@@ -172,6 +172,9 @@ export function Upload(props: UploadProps) {
         accept={local.accept}
         multiple={local.multiple}
         disabled={local.disabled}
+        // 隐藏的 file input 由外层按钮/拖拽区触发，需要可访问名称，否则读屏只读出无标签文件控件
+        // The hidden file input is triggered by the outer button / drop area, so it needs an accessible name
+        aria-label={isString(local.children) ? String(local.children) : t.upload.text}
         onChange={event => {
           void addFiles(event.currentTarget.files)
           event.currentTarget.value = ''

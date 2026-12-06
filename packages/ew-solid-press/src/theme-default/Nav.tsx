@@ -27,6 +27,12 @@ const MenuIcon = () => (
   </svg>
 )
 
+const ChevronIcon = () => (
+  <svg class="ew-doc-nav__chevron" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+    <path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+  </svg>
+)
+
 /** 社交图标：默认主题不依赖组件库，路径直接内联 */
 const SOCIAL_PATHS = {
   github:
@@ -46,8 +52,9 @@ const SocialIcon = (props: { name: 'github' | 'x' | 'discord' }) => (
  * 顶部导航。
  * 说明：默认主题需要在不安装 ew-solid-ui 的项目里也能工作，因此壳层使用原生标签，
  * 样式全部走 --ew-doc-* / --ew-* 令牌回退，不复制组件库的按钮样式。
+ * 带 items 的导航渲染成 CSS :hover / :focus-within 展开的分组下拉。
  */
-export const Nav = (props: { onMenu: () => void }) => {
+export const Nav = (props: { menuOpen?: boolean; onMenu: () => void }) => {
   const docs = useDocs()
   const [dark, setDark] = createSignal(false)
   // 主题可以自定义暗色令牌的 data-theme 取值，默认主题用 dark
@@ -73,13 +80,24 @@ export const Nav = (props: { onMenu: () => void }) => {
   const nav = () => docs.themeConfig.nav ?? []
   const socials = () => docs.themeConfig.socialLinks ?? []
   /** 站内链接按当前语言补全前缀，避免中文页面点回英文 */
-  const href = (link: string): string =>
-    link.startsWith('http') ? link : withBase(docs.config.base, localeLink(link, docs.localeBase, docs.config.locales))
+  const href = (link?: string): string => {
+    if (!link) return '#'
+    return link.startsWith('http')
+      ? link
+      : withBase(docs.config.base, localeLink(link, docs.localeBase, docs.config.locales))
+  }
 
   return (
     <header class="ew-doc-nav">
       <div class="ew-doc-nav__inner">
-        <button type="button" class="ew-doc-iconbtn ew-doc-nav__menu" aria-label={docs.t('menu')} onClick={props.onMenu}>
+        <button
+          type="button"
+          class="ew-doc-iconbtn ew-doc-nav__menu"
+          aria-label={docs.t('menu')}
+          aria-expanded={props.menuOpen ? 'true' : 'false'}
+          aria-controls="ew-doc-mobile-menu"
+          onClick={props.onMenu}
+        >
           <MenuIcon />
         </button>
         <a class="ew-doc-nav__brand" href={withBase(docs.config.base, localeLink('/', docs.localeBase))}>
@@ -91,9 +109,30 @@ export const Nav = (props: { onMenu: () => void }) => {
         <nav class="ew-doc-nav__links">
           <For each={nav()}>
             {item => (
-              <a href={href(item.link)}>
-                {item.text}
-              </a>
+              <Show
+                when={item.items?.length}
+                fallback={
+                  <a href={href(item.link)} target={item.target} rel={item.rel}>
+                    {item.text}
+                  </a>
+                }
+              >
+                <div class="ew-doc-nav__group">
+                  <button type="button" class="ew-doc-nav__trigger" aria-haspopup="true">
+                    {item.text}
+                    <ChevronIcon />
+                  </button>
+                  <div class="ew-doc-nav__dropdown">
+                    <For each={item.items}>
+                      {child => (
+                        <a href={href(child.link)} target={child.target} rel={child.rel}>
+                          {child.text}
+                        </a>
+                      )}
+                    </For>
+                  </div>
+                </div>
+              </Show>
             )}
           </For>
         </nav>
@@ -117,7 +156,11 @@ export const Nav = (props: { onMenu: () => void }) => {
                       : localeLink('/', locale.base, docs.config.locales),
                   )}
                 >
-                  {locale.label}
+                  {/* 窄屏只显示「中 / EN」，避免语言按钮被挤成两行 */}
+                  <span class="ew-doc-nav__locale-full">{locale.label}</span>
+                  <span class="ew-doc-nav__locale-short" aria-hidden="true">
+                    {locale.key === 'zh' ? '中' : (locale.lang.split('-')[0] || locale.key).toUpperCase()}
+                  </span>
                 </a>
               </Show>
             )}

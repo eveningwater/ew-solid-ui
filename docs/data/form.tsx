@@ -213,6 +213,34 @@ function FieldControlDemo() {
   )
 }
 
+function FieldPlainDemo() {
+  const t = useDocT()
+  const [message, setMessage] = createSignal('')
+  return (
+    <div class="doc-col">
+      <div class="demo-chat-box">
+        <TextareaField
+          variant="plain"
+          aria-label={t('Message', '消息')}
+          placeholder={t('Write a message…', '输入消息…')}
+          rows={2}
+          maxRows={4}
+          value={message()}
+          onInput={setMessage}
+        />
+        <Button size="sm" variant="primary" disabled={!message().trim()}>
+          {t('Send', '发送')}
+        </Button>
+      </div>
+      <InputField
+        variant="plain"
+        aria-label={t('Plain single-line input', '无边框单行输入')}
+        placeholder={t('Borderless single-line input', '无边框单行输入')}
+      />
+    </div>
+  )
+}
+
 function CheckboxGroupDemo() {
   const t = useDocT()
   const items = () => [t('Email', '邮件通知'), t('SMS', '短信通知'), t('In-app message', '站内信')]
@@ -3225,6 +3253,18 @@ const [value, setValue] = createSignal('')
 <Button size="sm" onClick={() => textarea?.focus()}>Focus</Button>
 <Button size="sm" variant="ghost" onClick={() => textarea?.select()}>Select all</Button>`,
       },
+      {
+        title: { zh: '无边框输入', en: 'Borderless input' },
+        since: '0.0.12',
+        desc: {
+          zh: 'variant="plain" 去掉描边、圆角与背景，交给外层容器承载样式，适合聊天输入框等场景；文本域的高度与内边距可通过 --ew-field-textarea-* 变量调整。',
+          en: 'variant="plain" removes the border, radius and background so an outer container owns the styling, ideal for chat composers. The textarea height and padding are exposed through --ew-field-textarea-* variables.',
+        },
+        demo: () => <FieldPlainDemo />,
+        code: `import { TextareaField } from 'ew-solid-ui'
+
+<TextareaField variant="plain" rows={2} placeholder="Write a message…" />`,
+      },
     ],
     props: [
       { name: 'label', type: 'string', desc: { zh: '字段标题', en: 'Field label' } },
@@ -3265,6 +3305,15 @@ const [value, setValue] = createSignal('')
         type: "'sm' | 'md' | 'lg'",
         default: "'md'",
         desc: { zh: '控件尺寸', en: 'Control size' },
+      },
+      {
+        name: 'variant',
+        type: "'default' | 'ghost' | 'plain'",
+        default: "'default'",
+        desc: {
+          zh: '外观：描边 / 仅下划线 / 完全无边框',
+          en: 'Appearance: bordered, underline only, or fully borderless',
+        },
       },
     ],
   },

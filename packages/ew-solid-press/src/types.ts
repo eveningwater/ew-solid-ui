@@ -23,9 +23,18 @@ export interface SidebarItem {
 
 export type SidebarConfig = Record<string, SidebarItem[] | 'auto'>
 
+/** 顶部导航条目：没有 items 时渲染成链接，有 items 时渲染成可展开的分组 */
+export interface NavItem {
+  text: string
+  link?: string
+  items?: NavItem[]
+  target?: string
+  rel?: string
+}
+
 export interface ThemeConfig {
   logo?: string
-  nav?: { text: string; link: string }[]
+  nav?: NavItem[]
   sidebar?: SidebarConfig
   outline?: false | { level?: [number, number]; label?: string }
   search?: false | { maxResults?: number }

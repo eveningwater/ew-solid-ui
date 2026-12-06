@@ -9,6 +9,12 @@
   --ew-field-font-size: var(--ew-font-size);
   --ew-field-height: var(--ew-control-md);
   --ew-field-padding-x: 12px;
+  /* 文本域外壳最小高度 / Textarea shell min height */
+  --ew-field-textarea-control-min-height: 80px;
+  /* 文本域输入区最小高度 / Textarea input min height */
+  --ew-field-textarea-min-height: 70px;
+  /* 文本域外壳内边距 / Textarea shell padding */
+  --ew-field-textarea-padding: 8px 10px;
 
   display: flex;
   flex-direction: column;
@@ -176,18 +182,40 @@
   padding: 6px 0;
 }
 
+/* ---------- plain 变体：完全无边框，聊天输入框等场景 / plain variant: fully borderless for chat-like inputs ---------- */
+
+.ew-field--plain .ew-field__control {
+  height: auto;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.ew-field--plain .ew-field__control:focus-within {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.ew-field--plain .ew-field__input {
+  padding: 0;
+}
+
 /* ---------- Textarea ---------- */
 
-.ew-field--textarea .ew-field__control {
+/* :where 把变体类降到 0 优先级，使用方单个类名即可覆盖容器高度与内边距
+   :where keeps the variant class at zero specificity, so a single consumer class can override these */
+:where(.ew-field--textarea) .ew-field__control {
   height: auto;
-  min-height: 80px;
-  padding: 8px 10px;
+  min-height: var(--ew-field-textarea-control-min-height);
+  padding: var(--ew-field-textarea-padding);
   align-items: flex-start;
 }
 
 .ew-field__textarea {
   height: auto;
-  min-height: 70px;
+  min-height: var(--ew-field-textarea-min-height);
   padding: 0;
   line-height: 1.6;
   resize: vertical;

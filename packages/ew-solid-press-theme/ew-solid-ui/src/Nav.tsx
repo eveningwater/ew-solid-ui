@@ -8,7 +8,7 @@ import { alternateLocalePath, localeLink, normalizePath, useDocs, withBase } fro
  * Top navigation: menu, locale, search and theme toggle all reuse ew-solid-ui's
  * Button + Icon; the docs theme only owns layout and sizing.
  */
-export const Nav = (props: { onMenu: () => void }) => {
+export const Nav = (props: { menuOpen?: boolean; onMenu: () => void }) => {
   const docs = useDocs()
   const [dark, setDark] = createSignal(false)
   const darkTheme = (): string => docs.themeConfig.darkTheme ?? 'dark'
@@ -33,8 +33,12 @@ export const Nav = (props: { onMenu: () => void }) => {
   const nav = () => docs.themeConfig.nav ?? []
   const socials = () => docs.themeConfig.socialLinks ?? []
   /** 站内链接按当前语言补全前缀，避免中文页面点回英文 */
-  const href = (link: string): string =>
-    link.startsWith('http') ? link : withBase(docs.config.base, localeLink(link, docs.localeBase, docs.config.locales))
+  const href = (link?: string): string => {
+    if (!link) return '#'
+    return link.startsWith('http')
+      ? link
+      : withBase(docs.config.base, localeLink(link, docs.localeBase, docs.config.locales))
+  }
 
   return (
     <header class="ew-doc-nav">
@@ -44,6 +48,8 @@ export const Nav = (props: { onMenu: () => void }) => {
           size="sm"
           class="ew-doc-nav__menu"
           aria-label={docs.t('menu')}
+          aria-expanded={props.menuOpen ? 'true' : 'false'}
+          aria-controls="ew-doc-mobile-menu"
           onClick={props.onMenu}
         >
           <Icon name="menu" size="sm" />
@@ -85,7 +91,11 @@ export const Nav = (props: { onMenu: () => void }) => {
                       : localeLink('/', locale.base, docs.config.locales),
                   )}
                 >
-                  {locale.label}
+                  {/* 窄屏只显示「中 / EN」，避免语言按钮被挤成两行 */}
+                  <span class="ew-doc-nav__locale-full">{locale.label}</span>
+                  <span class="ew-doc-nav__locale-short" aria-hidden="true">
+                    {locale.key === 'zh' ? '中' : (locale.lang.split('-')[0] || locale.key).toUpperCase()}
+                  </span>
                 </Button>
               </Show>
             )}

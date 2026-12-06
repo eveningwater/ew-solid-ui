@@ -118,6 +118,9 @@ packages/ew-solid-bits/
 
 ## 版本与更新日志
 
+版本线（`0.0.x` 稳定版 / `0.0.x-beta.N` 小功能 / `0.1.x` 适配 solid-js 2.x）的划分与发布方式见
+[VERSIONING.zh-CN.md](./VERSIONING.zh-CN.md)。
+
 本仓库遵循语义化版本与 Keep a Changelog，**功能改动必须同时完成版本与日志**：
 
 1. 修改哪个包就提升哪个包的 `package.json` 补丁版本（如 `0.0.10 → 0.0.11`）；该版本尚未发布时，新改动继续累积进同一个版本段，不重复提升。

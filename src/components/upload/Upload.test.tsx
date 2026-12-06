@@ -21,6 +21,16 @@ describe('Upload', () => {
     expect(queryByText('点击或拖拽文件到此处')).toBeNull()
   })
 
+  it('隐藏的 file input 有可访问名称，自定义文案优先', () => {
+    const { container } = render(() => <Upload />)
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement
+    expect(input.getAttribute('aria-label')).toBe('上传文件')
+
+    const custom = render(() => <Upload>上传图片</Upload>)
+    const customInput = custom.container.querySelector('input[type="file"]') as HTMLInputElement
+    expect(customInput.getAttribute('aria-label')).toBe('上传图片')
+  })
+
   it('选择文件后回填列表并回传 onChange', async () => {
     const onChange = vi.fn()
     const { container, getByText } = render(() => <Upload onChange={onChange} />)

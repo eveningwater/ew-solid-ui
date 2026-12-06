@@ -16,9 +16,11 @@ import { Icon } from '../icon'
 import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
 import { clamp } from '../../utils/number'
+import { useFormItemContext } from '../form/FormItemContext'
 
 export type FieldSize = 'sm' | 'md' | 'lg'
-export type FieldVariant = 'default' | 'ghost'
+/** 外观：default 描边 / ghost 仅下划线 / plain 完全无边框 / Appearance: bordered, underline only, or fully borderless */
+export type FieldVariant = 'default' | 'ghost' | 'plain'
 
 export interface FieldCommonProps {
   /** 标签，显示在输入框上方 / Label displayed above the input */
@@ -113,6 +115,7 @@ const fieldClassName = (local: {
     local.textarea && 'ew-field--textarea',
     `ew-field--${local.size ?? 'md'}`,
     local.variant === 'ghost' && 'ew-field--ghost',
+    local.variant === 'plain' && 'ew-field--plain',
     local.full && 'ew-field--full',
     local.error && 'ew-field--error',
     local.disabled && 'ew-field--disabled',
@@ -155,7 +158,10 @@ export function InputField(props: InputFieldProps) {
   ])
 
   const autoId = createUniqueId()
-  const controlId = () => local.name || `ew-field-${autoId}`
+  // 在 FormItem 内且未显式传 name 时，复用 FormItem 的 id，让外部 label 的 for 能关联到输入框
+  // Inside a FormItem without an explicit name, reuse the FormItem id so the outer label's for targets this input
+  const formItem = useFormItemContext()
+  const controlId = () => local.name || formItem?.controlId || `ew-field-${autoId}`
 
   let hostEl: HTMLSpanElement | undefined
   let instance: RawInput | undefined
@@ -411,7 +417,10 @@ export function TextareaField(props: TextareaFieldProps) {
   ])
 
   const autoId = createUniqueId()
-  const controlId = () => local.name || `ew-field-${autoId}`
+  // 与 InputField 一致：优先 name，其次 FormItem 提供的 id
+  // Same as InputField: prefer name, then the id provided by FormItem
+  const formItem = useFormItemContext()
+  const controlId = () => local.name || formItem?.controlId || `ew-field-${autoId}`
   const autoResize = () => local.autoResize !== false
   const minRows = () => local.minRows ?? local.rows ?? 3
   const maxRows = () => local.maxRows ?? 12

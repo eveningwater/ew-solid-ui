@@ -2251,3 +2251,18 @@ pre {
   border-radius: 14px;
   box-shadow: 0 0 0 3px rgb(0 85 255 / 12%);
 }
+
+/* Field plain 变体示例：模拟聊天输入容器 / Field plain demo: a chat composer shell */
+.demo-chat-box {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--ew-line);
+  border-radius: var(--ew-radius-md);
+  background: var(--ew-card);
+}
+
+.demo-chat-box .ew-field {
+  flex: 1;
+}

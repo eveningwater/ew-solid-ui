@@ -5,9 +5,35 @@
 
 ## [Unreleased]
 
+## [0.0.12-beta.1] - 2026-12-06
+
 ### 新增
 
-- 新增 `ew-solid-press-theme-minimal@0.0.1`：不依赖组件库的极简主题，使用原生元素与一份样式表，
+- `InputField` / `TextareaField` 新增 `variant="plain"` 完全无边框外观，适合聊天输入框等由外层容器
+  承载描边与背景的场景
+
+### 变更
+
+- `TextareaField` 的容器最小高度、容器内边距与输入区最小高度改为
+  `--ew-field-textarea-control-min-height`、`--ew-field-textarea-padding`、
+  `--ew-field-textarea-min-height` 三个变量；文本域容器的规则改用 `:where()` 降低优先级，
+  使用方单个类名即可覆盖
+
+### 修复
+
+- `FormItem` 的标签与内部 `InputField` / `TextareaField` 建立 `for`/`id` 关联：未显式传 `name` 时
+  自动复用 `FormItem` 生成的 id，读屏可以正确朗读字段名称，点击标签也能聚焦到输入框
+- `Upload` 隐藏的 `input[type=file]` 补充可访问名称，默认取上传文案，也可由子节点文案覆盖，
+  读屏不再读出一个没有标签的文件控件
+
+## [ew-solid-press@0.0.6-beta.1] - 2026-12-06
+
+> 同批发布主题包：`ew-solid-press-theme-ew-solid-ui@0.0.8-beta.1`、
+> `ew-solid-press-theme-minimal@0.0.1-beta.1`、`ew-solid-press-theme-skins@0.0.2-beta.1`
+
+### 新增
+
+- 新增 `ew-solid-press-theme-minimal@0.0.1-beta.1`：不依赖组件库的极简主题，使用原生元素与一份样式表，
   自带明暗令牌，同时作为自建主题包的参考实现
 - 内容扫描把章节 `index.md` 映射到所在目录（`guide/index.md` → `/guide`），不再全部挤到站点根；
   语言根目录的 index 仍然作为首页，搜索索引同步修正
@@ -18,8 +44,11 @@
 - 新增 `ew-solid-press-theme-skins` 主题包：在内置主题外壳上叠加六套配色皮肤（aurora / ocean /
   forest / sunset / sakura / graphite），也可用取色器自定义背景色与字体色，选择存在 `localStorage`
 - `ew-solid-press-theme-skins` 的取色器与样式按需加载，不进首屏包
+- `ew-solid-press` 默认主题新增移动端导航抽屉 `MobileMenu`：≤820px 点击汉堡展开顶部导航分组与
+  当前章节侧栏，点击遮罩、按 Esc 或切换路由后自动关闭，并可从 `ew-solid-press/theme-default`
+  单独导出，自定义主题只需覆盖样式；顶部导航同时补回二级分组下拉与公共 `NavItem` 类型
 
-## 修复
+### 修复
 
 - `ew-solid-press` 不再因 `siteUrl` 不是绝对地址而构建失败：缺少协议时按 `https://` 补全，只有路径或
   非法值则跳过 canonical 与 `sitemap.xml`；部署环境把挂载路径误填进 `EW_SOLID_PRESS_SITE_URL` 时
@@ -51,9 +80,21 @@
 - `ew-solid-press` 0.0.2 声明 Node.js `^20.19.0 || >=22.12.0`，CLI 在加载 Vite 前先校验运行时版本，
   `pnpm dlx ew-solid-press init` 在低版本 Node 上会给出明确的升级提示，而不是 `node:util`
   `styleText` 的堆栈错误
+- 默认主题顶栏在窄屏下不再把站点标题挤成两行：标题单行省略，语言入口在 480px 以下显示「中 / EN」，
+  抽屉打开时锁住页面滚动，固定侧栏与抽屉不会叠在一起
+- 默认主题移除了旧的 `is-menu-open` 固定侧栏样式；复制过旧 `Layout` 的自定义主题需要同步移除
+  `is-menu-open` 并改用 `MobileMenu`
+- `ew-solid-press-theme-skins` 同步默认主题的移动端导航：改用 `MobileMenu` 抽屉、移除 `is-menu-open`
+  固定侧栏，并补上菜单按钮的 `aria-expanded` / `aria-controls` 与窄屏语言文案
+- `ew-solid-press-theme-ew-solid-ui` 同步默认主题的移动端导航：改用 `MobileMenu` 抽屉，补齐遮罩、
+  Esc、路由切换关闭、滚动锁、`aria-expanded` / `aria-controls` 与窄屏「中 / EN」，移除
+  `is-menu-open` 固定侧栏
 
 ### 变更
 
+- 随本次发布：`ew-solid-press@0.0.6`（默认主题移动端导航抽屉与窄屏顶栏修复）、
+  `ew-solid-press-theme-ew-solid-ui@0.0.8` 与 `ew-solid-press-theme-skins@0.0.2`（同步抽屉），
+  两个主题的 peer 依赖改为 `ew-solid-press >=0.0.6 <0.1.0`
 - 主题包统一迁入 `packages/ew-solid-press-theme/`，`ew-solid-press-theme-ew-solid-ui` 移到该目录下，
   后续新增主题与之平级，便于用户替换或自建主题包
 - 独立发版 tag 支持 `ew-solid-press-theme-<名称>-v*`，旧的 `ew-solid-press-theme-v*` 继续指向

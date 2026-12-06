@@ -28,6 +28,15 @@ describe('Form', () => {
     expect(container.querySelector('form')?.className).toContain('ew-form--horizontal')
   })
 
+  it('label 的 for 指向内部输入框，未传 name 时复用 FormItem 的 id', () => {
+    const form = createForm({ initialValues: { title: '' } })
+    const { container } = renderForm(form)
+    const label = container.querySelector('.ew-form-item__label') as HTMLLabelElement
+    const input = container.querySelector('input') as HTMLInputElement
+    expect(label.getAttribute('for')).toBeTruthy()
+    expect(label.getAttribute('for')).toBe(input.id)
+  })
+
   it('输入写回 values 并在 blur 后展示必填错误', async () => {
     const form = createForm({
       initialValues: { title: '' },

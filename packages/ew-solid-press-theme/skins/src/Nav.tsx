@@ -1,14 +1,7 @@
 import { For, Show } from 'solid-js'
+import type { NavItem } from 'ew-solid-press'
 import { alternateLocalePath, localeLink, useDocs, withBase } from 'ew-solid-press/runtime'
 import { ThemeSwitcher } from './ThemeSwitcher'
-
-interface NavItem {
-  text: string
-  link?: string
-  items?: NavItem[]
-  target?: string
-  rel?: string
-}
 
 const SearchIcon = () => (
   <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
@@ -48,11 +41,11 @@ const SocialIcon = (props: { name: 'github' | 'x' | 'discord' }) => (
  * 顶部导航：在默认主题基础上补回 VitePress 的分组下拉。
  * 下拉用 CSS :hover / :focus-within 展开，键盘也能进入子项。
  */
-export const Nav = (props: { onMenu: () => void }) => {
+export const Nav = (props: { menuOpen?: boolean; onMenu: () => void }) => {
   const docs = useDocs()
 
   const logo = () => docs.themeConfig.logo
-  const nav = () => (docs.themeConfig.nav ?? []) as unknown as NavItem[]
+  const nav = (): NavItem[] => docs.themeConfig.nav ?? []
   const socials = () => docs.themeConfig.socialLinks ?? []
   const href = (link?: string): string => {
     if (!link) return '#'
@@ -64,7 +57,14 @@ export const Nav = (props: { onMenu: () => void }) => {
   return (
     <header class="ew-doc-nav">
       <div class="ew-doc-nav__inner">
-        <button type="button" class="ew-doc-iconbtn ew-doc-nav__menu" aria-label={docs.t('menu')} onClick={props.onMenu}>
+        <button
+          type="button"
+          class="ew-doc-iconbtn ew-doc-nav__menu"
+          aria-label={docs.t('menu')}
+          aria-expanded={props.menuOpen ? 'true' : 'false'}
+          aria-controls="ew-doc-mobile-menu"
+          onClick={props.onMenu}
+        >
           <MenuIcon />
         </button>
         <a class="ew-doc-nav__brand" href={withBase(docs.config.base, localeLink('/', docs.localeBase))}>
@@ -119,7 +119,11 @@ export const Nav = (props: { onMenu: () => void }) => {
                     ),
                   )}
                 >
-                  {locale.label}
+                  {/* 窄屏只显示「中 / EN」，避免语言按钮被挤成两行 */}
+                  <span class="ew-doc-nav__locale-full">{locale.label}</span>
+                  <span class="ew-doc-nav__locale-short" aria-hidden="true">
+                    {locale.key === 'zh' ? '中' : (locale.lang.split('-')[0] || locale.key).toUpperCase()}
+                  </span>
                 </a>
               </Show>
             )}

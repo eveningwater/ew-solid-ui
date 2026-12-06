@@ -27,6 +27,7 @@ export type {
   PropRow,
   PageLayout,
   SidebarItem,
+  NavItem,
   ThemeConfig,
   LocaleConfig,
   ResolvedDocsConfig,

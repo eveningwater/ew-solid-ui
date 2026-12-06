@@ -1,6 +1,7 @@
-import { Show, splitProps, type JSX } from 'solid-js'
+import { Show, createUniqueId, splitProps, type JSX } from 'solid-js'
 import { cn } from '../../utils/cn'
 import { useFormContext } from './Form'
+import { FormItemContext } from './FormItemContext'
 
 export interface FormItemProps {
   label?: string
@@ -31,44 +32,50 @@ export function FormItem(props: FormItemProps) {
     'children',
   ])
   const ctx = useFormContext()
+  // label 的 for 指向这个 id，内部 InputField / TextareaField 未显式传 name 时复用它
+  // The label's for points at this id; inner InputField / TextareaField reuse it when no name is given
+  const controlId = `ew-form-item-${createUniqueId()}`
 
   const error = () => (local.name ? ctx?.form.errors()[local.name] : undefined)
 
   return (
-    <div
-      class={cn(
-        'ew-form-item',
-        local.status && `ew-form-item--${local.status}`,
-        error() && 'ew-form-item--error',
-        local.class,
-      )}
-    >
-      <Show when={local.label}>
-        <label
-          class="ew-form-item__label"
-          classList={{ 'ew-form-item__label--colon': ctx?.colon() }}
-          style={{ width: local.labelWidth ?? ctx?.labelWidth() }}
-        >
-          {local.label}
-          <Show when={local.required}>
-            <span class="ew-form-item__required" aria-hidden="true">
-              *
-            </span>
+    <FormItemContext.Provider value={{ controlId }}>
+      <div
+        class={cn(
+          'ew-form-item',
+          local.status && `ew-form-item--${local.status}`,
+          error() && 'ew-form-item--error',
+          local.class,
+        )}
+      >
+        <Show when={local.label}>
+          <label
+            class="ew-form-item__label"
+            classList={{ 'ew-form-item__label--colon': ctx?.colon() }}
+            style={{ width: local.labelWidth ?? ctx?.labelWidth() }}
+            for={controlId}
+          >
+            {local.label}
+            <Show when={local.required}>
+              <span class="ew-form-item__required" aria-hidden="true">
+                *
+              </span>
+            </Show>
+          </label>
+        </Show>
+        <div class="ew-form-item__control">
+          {local.children}
+          <Show when={error()}>
+            <div class="ew-form-item__error">{error()}</div>
           </Show>
-        </label>
-      </Show>
-      <div class="ew-form-item__control">
-        {local.children}
-        <Show when={error()}>
-          <div class="ew-form-item__error">{error()}</div>
-        </Show>
-        <Show when={!error() && local.help}>
-          <div class="ew-form-item__help">{local.help}</div>
-        </Show>
-        <Show when={local.extra}>
-          <div class="ew-form-item__extra">{local.extra}</div>
-        </Show>
+          <Show when={!error() && local.help}>
+            <div class="ew-form-item__help">{local.help}</div>
+          </Show>
+          <Show when={local.extra}>
+            <div class="ew-form-item__extra">{local.extra}</div>
+          </Show>
+        </div>
       </div>
-    </div>
+    </FormItemContext.Provider>
   )
 }

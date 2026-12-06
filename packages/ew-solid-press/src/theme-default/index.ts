@@ -1,5 +1,6 @@
 export { Layout } from './Layout'
 export { Nav } from './Nav'
+export { MobileMenu } from './MobileMenu'
 export { Sidebar } from './Sidebar'
 export { Aside, Footer } from './Aside'
 export { Search } from './Search'

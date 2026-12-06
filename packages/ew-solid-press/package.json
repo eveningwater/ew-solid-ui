@@ -1,6 +1,6 @@
 {
   "name": "ew-solid-press",
-  "version": "0.0.5",
+  "version": "0.0.6-beta.1",
   "description": "VitePress-like static documentation framework for Solid.js: markdown content, SSG, local search, component-docs layout and an official ew-solid-ui theme",
   "keywords": [
     "solid-js",
@@ -47,7 +47,9 @@
     "fixture:build": "node bin/ew-solid-press.mjs build --root fixtures/basic",
     "fixture:dev": "node bin/ew-solid-press.mjs dev --root fixtures/basic",
     "fixture:build:theme": "node bin/ew-solid-press.mjs build --root fixtures/basic --config ew-solid-press.config.theme.ts",
-    "fixture:dev:theme": "node bin/ew-solid-press.mjs dev --root fixtures/basic --config ew-solid-press.config.theme.ts"
+    "fixture:dev:theme": "node bin/ew-solid-press.mjs dev --root fixtures/basic --config ew-solid-press.config.theme.ts",
+    "test:e2e": "EW_E2E_THEME=default playwright test && EW_E2E_THEME=skins playwright test && EW_E2E_THEME=theme playwright test",
+    "test:e2e:update": "EW_E2E_THEME=default playwright test --update-snapshots && EW_E2E_THEME=skins playwright test --update-snapshots && EW_E2E_THEME=theme playwright test --update-snapshots"
   },
   "dependencies": {
     "@types/markdown-it": "^14.1.2",
@@ -63,6 +65,7 @@
     "vite": "^6.0.0 || ^7.0.0 || ^8.0.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "esbuild-plugin-solid": "^0.6.0",
     "ew-solid-ui": "workspace:*",
     "solid-js": "^1.9.5",

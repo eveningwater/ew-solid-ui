@@ -47,7 +47,7 @@ export const Layout = (props: DocsLayoutProps) => {
                 class="ewp-nav__link"
                 href={withBase(
                   docs.config.base,
-                  localeLink(item.link, docs.localeBase, docs.config.locales),
+                  item.link ? localeLink(item.link, docs.localeBase, docs.config.locales) : '#',
                 )}
               >
                 {item.text}

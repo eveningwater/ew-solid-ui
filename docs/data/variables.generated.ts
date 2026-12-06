@@ -1205,6 +1205,30 @@ export const componentVariables: VariableGroup[] = [
       {
         "name": "--ew-field-padding-x",
         "value": "12px"
+      },
+      {
+        "name": "--ew-field-textarea-control-min-height",
+        "value": "80px",
+        "note": {
+          "zh": "文本域外壳最小高度",
+          "en": "Textarea shell min height"
+        }
+      },
+      {
+        "name": "--ew-field-textarea-min-height",
+        "value": "70px",
+        "note": {
+          "zh": "文本域输入区最小高度",
+          "en": "Textarea input min height"
+        }
+      },
+      {
+        "name": "--ew-field-textarea-padding",
+        "value": "8px 10px",
+        "note": {
+          "zh": "文本域外壳内边距",
+          "en": "Textarea shell padding"
+        }
       }
     ]
   },

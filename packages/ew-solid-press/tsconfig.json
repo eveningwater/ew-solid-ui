@@ -13,5 +13,5 @@
       "ew-solid-press/theme-default": ["./src/theme-default/index.ts"]
     }
   },
-  "include": ["src", "types", "fixtures", "tsup.config.ts"]
+  "include": ["src", "types", "fixtures", "e2e", "playwright.config.ts", "tsup.config.ts"]
 }

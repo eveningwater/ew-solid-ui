@@ -118,6 +118,9 @@ packages/ew-solid-bits/
 
 ## Versions and changelog
 
+See [VERSIONING.md](./VERSIONING.md) for the version lines (`0.0.x` stable, `0.0.x-beta.N` for
+small features, `0.1.x` for solid-js 2.x support) and how releases are cut.
+
 This repository follows Semantic Versioning and Keep a Changelog. **Feature work must update both the version and the changelog**:
 
 1. Bump the patch version of every package you touch (e.g. `0.0.10 → 0.0.11`). If that version is not released yet, keep accumulating changes in the same section instead of bumping again.

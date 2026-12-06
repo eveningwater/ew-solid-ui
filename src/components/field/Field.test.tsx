@@ -35,6 +35,11 @@ describe('InputField', () => {
     const readonly = render(() => <InputField readonly value="固定内容" />)
     expect((readonly.getByRole('textbox') as HTMLInputElement).readOnly).toBe(true)
   })
+
+  it('variant="plain" 输出无边框外观的类名', () => {
+    const { container } = render(() => <InputField variant="plain" aria-label="消息" />)
+    expect(container.querySelector('.ew-field')?.classList.contains('ew-field--plain')).toBe(true)
+  })
 })
 
 describe('TextareaField', () => {
@@ -65,6 +70,13 @@ describe('TextareaField', () => {
     expect(container.querySelector('.ew-field__control')?.classList.contains('custom-control')).toBe(
       true,
     )
+  })
+
+  it('variant="plain" 与 textarea 修饰类同时存在', () => {
+    const { container } = render(() => <TextareaField variant="plain" aria-label="消息" value="" />)
+    const root = container.querySelector('.ew-field')
+    expect(root?.classList.contains('ew-field--textarea')).toBe(true)
+    expect(root?.classList.contains('ew-field--plain')).toBe(true)
   })
 })
 
