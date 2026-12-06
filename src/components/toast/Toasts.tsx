@@ -61,7 +61,7 @@ export const toastItems = items
 
 const getContainer = (): HTMLElement | undefined => {
   if (containerEl) return containerEl
-  if (!canUseDOM) return undefined
+  if (!canUseDOM()) return undefined
   if (!fallbackEl) {
     fallbackEl = document.createElement('div')
     fallbackEl.className = 'ew-toaster'

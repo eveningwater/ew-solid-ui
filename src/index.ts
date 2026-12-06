@@ -107,6 +107,15 @@ export * from './components/audio-player'
 export * from './components/read-aloud'
 export * from './components/share-poster'
 
+/* 3D / 沉浸式 */
+export * from './components/canvas'
+export * from './components/loading-overlay'
+export * from './components/control-panel'
+
+/* 编辑器 */
+export * from './components/rich-text-editor'
+export * from './components/code-editor'
+
 /* 主题 */
 export * from './theme'
 

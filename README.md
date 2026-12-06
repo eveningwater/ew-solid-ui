@@ -8,7 +8,7 @@
 
 **English | [中文](./README.zh-CN.md)**
 
-A complete Solid.js component library driven by plain CSS design tokens — 85 core components, ProComponents (`ProTable` / `ProForm` / `ProLayout` / `JsonSchemaForm`), bits micro-interactions, ECharts charts, 5 a11y-friendly themes, built-in zh/en copy, a headless hook layer and 123 bundled icons. No CSS-in-JS runtime, no business dependencies.
+A complete Solid.js component library driven by plain CSS design tokens — 90 core components, ProComponents (`ProTable` / `ProForm` / `ProLayout` / `JsonSchemaForm`), bits micro-interactions, ECharts charts, 5 a11y-friendly themes, built-in zh/en copy, a headless hook layer and 127 bundled icons. No CSS-in-JS runtime, no business dependencies.
 
 **[Documentation](https://eveningwater.github.io/ew-solid-ui/)** · **[Domestic mirror](https://ew-solid-ui.eveningwater.com/#/)** · **[Playground](https://eveningwater.github.io/ew-solid-ui/#/en/playground)** · **[Examples](https://eveningwater.github.io/ew-solid-ui/examples/)** · **[Website](https://www.eveningwater.com)**
 
@@ -55,10 +55,10 @@ pnpm add ew-solid-ui solid-js
 ## Features
 
 - **Token-driven theming** — every component CSS rule references `var(--ew-*)`; a theme is just a set of variable values
-- **Complete component set** — 85 core components, plus companion packages: `ew-solid-pro` (ProCard / ProDescriptions / ProTable / ProForm / ProList / ProLayout / JsonSchemaForm), `ew-solid-bits` (effects and animated backgrounds), `ew-solid-charts` (ECharts wrappers) and `ew-solid-ui-admin` (one-stop admin solution)
+- **Complete component set** — 90 core components, plus companion packages: `ew-solid-pro` (ProCard / ProDescriptions / ProTable / ProForm / ProList / ProLayout / JsonSchemaForm), `ew-solid-bits` (effects and animated backgrounds), `ew-solid-charts` (ECharts wrappers) and `ew-solid-ui-admin` (one-stop admin solution)
 - **5 preset themes** — Classic / Ink (dark) / Mint / Sakura / Sky, switched by a single `data-theme` attribute
 - **Built-in i18n** — `zh-CN` and `en-US` dictionaries for tables, pagination, dialogs, date panels, color picker buttons and more
-- **123 bundled icons** — 120 dependency-free line icons plus GitHub / Gitee / GitCode brand marks, with `size` / `color` / `spin` / `ariaLabel`
+- **127 bundled icons** — 124 dependency-free line icons plus GitHub / Gitee / GitCode brand marks, with `size` / `color` / `spin` / `ariaLabel`
 - **Three layers** — pure utilities → headless hooks (`useSelect`, `useModal`, `useDatePicker`, `useStorage`, `createChat`) → styled components
 - **No runtime styling** — plain CSS; import everything or only the components you use
 - **Fully typed** — TypeScript everywhere with shipped declarations
@@ -70,7 +70,7 @@ pnpm add ew-solid-ui solid-js
 
 | Package | What you get | Peer dependencies |
 | --- | --- | --- |
-| `ew-solid-ui` | 85 styled components, 5 themes, zh/en copy, headless hooks, pure utils, icon set | `solid-js` ^1.9 |
+| `ew-solid-ui` | 90 styled components, 5 themes, zh/en copy, headless hooks, pure utils, icon set | `solid-js` ^1.9 |
 | `ew-solid-pro` | `ProCard` / `ProDescriptions` / `ProTable` / `ProForm` / `ProList` / `ProLayout` / `JsonSchemaForm` | `ew-solid-ui`, `solid-js` |
 | `ew-solid-bits` | Text effects, Lottie playback, border beam and four animated backgrounds | `solid-js` (`lottie-web` optional) |
 | `ew-solid-charts` | ECharts wrappers: line / area / bar / pie / donut / scatter | `solid-js` (`echarts` optional) |
@@ -271,14 +271,19 @@ You can also import from `ew-solid-ui/locale` directly: `LocaleProvider`, `useLo
 | `Breadcrumb` | Hierarchy trail with links, click handlers and a custom separator |
 | `Watermark` | Canvas tiled watermark: multi-line text / image, rotation, gap, fullscreen |
 | `Masonry` | Measured masonry: shortest-column placement, fixed column / height, responsive columns & gutter, itemRender and onLayoutChange |
+| `Canvas` | WebGL / 2D container with a DPR cap, responsive sizing, background pause, context-loss recovery, SSR placeholder and loading slot |
 | `QRCode` | QR codes via lazily loaded qrcode: levels, colors, margin, fallback |
 | `Tour` | Step-by-step tour with spotlight, placement-aware panel and controlled step |
+| `LoadingOverlay` | Absolute loading mask with determinate / indeterminate progress, percentage and fade-out |
+| `ControlPanel` | Schema-driven control panel with heading / toggle / range / select / action rows, kbd badges, reset and persistence |
 | `InputField` / `PasswordField` / `TextareaField` | Single-line inputs wrap `@ew-color-picker/input`; textarea stays native for auto-resize; shared shell with prefix/suffix, error and hint |
 | `Checkbox` | Wraps `@ew-color-picker/checkbox`: tri-state (`indeterminate`), JSX label, form attributes |
 | `ChipGroup` | Controlled chip / tab group with counts and `allowEmpty` |
 | `StatusBadge` | Semantic badge (`default` / `muted` / `primary` / `success` / `warning` / `danger`) |
-| `Icon` | 120 bundled 24×24 line icons plus 3 brand marks and 1 multi-color picture, `currentColor`, zero dependencies |
+| `Icon` | 124 bundled 24×24 line icons plus 3 brand marks and 1 multi-color picture, `currentColor`, zero dependencies |
 | `CodeBlock` | highlight.js-based code block (tsx/css/html/json/bash/md), copy button, token-themed |
+| `RichTextEditor` | Adapter-based rich text container: contenteditable fallback, wangEditor adapter factory, controlled value, readOnly / disabled, loading and error slots |
+| `CodeEditor` | Adapter-based code editor: embeds ew-code-editor by default with two-way postMessage, Monaco adapter factory, language / theme switching, auto layout and controlled value |
 | `Markdown` | marked-based renderer where every node renderer can be replaced (images → `EWImage` preview, code → `CodeBlock` highlighting) |
 | `Select` | Wraps `@ew-color-picker/select`: ARIA listbox, keyboard navigation, teleported dropdown |
 | `Tooltip` | Tooltip built on `@ew-color-picker/tooltip`: auto placement, four triggers, themed popper |
@@ -323,7 +328,7 @@ and each entry registers a `viewBox` plus a default size, so the root never tint
 The full gallery lives in the docs site (`#/en/basic` → Icons), and the keys are always the source of truth:
 
 ```ts
-Object.keys(iconPaths)      // 120 line icons
+Object.keys(iconPaths)      // 124 line icons
 Object.keys(brandIconPaths) // github, gitee, gitcode
 Object.keys(picturePaths)   // upload-picture
 ```
@@ -339,10 +344,11 @@ Object.keys(picturePaths)   // upload-picture
 | Devices & network | `phone`*, `mobile`*, `printer`*, `wifi`*, `server`* |
 | Media & files | `play`*, `pause`*, `image`, `empty`, `file`, `folder`, `inbox`*, `archive`*, `clipboard`*, `qr-code`*, `cloud`, `history`* |
 | Theme & color | `sun`, `moon`, `palette`, `droplet`, `contrast`, `eyedropper`, `swap` |
+| Immersive & 3D | `fullscreen`, `fullscreen-exit`, `gyroscope`, `camera-reset` |
 | Brand (filled) | `github`*, `gitee`*, `gitcode`* |
 | Pictures (multi-color) | `upload-picture` |
 
-`*` marks the icons added in **0.0.5** (43 in total: 40 line icons + 3 brand marks); everything else shipped in 0.0.4 and earlier.
+`*` marks the icons added in **0.0.5** (43 in total: 40 line icons + 3 brand marks); everything else shipped in 0.0.4 and earlier. The four immersive icons (`fullscreen`, `fullscreen-exit`, `gyroscope`, `camera-reset`) were added in **0.0.12**.
 
 When `ariaLabel` is omitted the SVG is hidden from assistive technology; provide it for standalone meaningful icons.
 

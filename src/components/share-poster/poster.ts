@@ -68,7 +68,7 @@ const MONO_FALLBACK = "'SF Mono', Menlo, Consolas, monospace"
 
 /** 读取 CSS 变量，非浏览器环境或变量为空时回退 / Read a CSS variable, falling back outside the browser or when the value is empty */
 const cssVar = (name: string, fallback: string): string => {
-  if (!canUseDOM) return fallback
+  if (!canUseDOM()) return fallback
   const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
   return value || fallback
 }
@@ -221,7 +221,7 @@ const drawQrCode = async (
  * tag chips, meta info, QR card and footer. Rejects outside the browser.
  */
 export async function createPosterCanvas(options: SharePosterOptions): Promise<HTMLCanvasElement> {
-  if (!canUseDOM) throw new Error('createPosterCanvas requires a browser environment')
+  if (!canUseDOM()) throw new Error('createPosterCanvas requires a browser environment')
 
   const width = options.width ?? DEFAULT_WIDTH
   const height = options.height ?? DEFAULT_HEIGHT
@@ -403,7 +403,7 @@ export async function createPosterCanvas(options: SharePosterOptions): Promise<H
 
 /** 触发浏览器下载：优先 toBlob，缺失时退回 dataURL / Trigger a browser download via toBlob, falling back to a data URL */
 export function downloadPoster(canvas: HTMLCanvasElement, filename: string): void {
-  if (!canUseDOM) return
+  if (!canUseDOM()) return
 
   const trigger = (href: string) => {
     const link = document.createElement('a')

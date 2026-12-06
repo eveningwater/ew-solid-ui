@@ -242,6 +242,180 @@ off() // 组件内订阅也可以交给 onCleanup(off)
 
 type Desc = { zh: string; en: string }
 
+const IMMERSIVE_IMPORT_CODE = `// 3D 与沉浸式场景能力，同样零样式、零 DOM 结构
+import {
+  createElementSize,
+  createAnimationLoop,
+  createFullscreen,
+  createDeviceOrientation,
+  useHotkey,
+  createWebGLSupport,
+  createReducedMotion,
+  createPerformanceMonitor,
+  createIdle,
+  createPageVisible,
+} from 'ew-solid-ui/headless'`
+
+const SCENE_LOOP_CODE = `import { createElementSize, createAnimationLoop } from 'ew-solid-ui/headless'
+
+// 容器尺寸与像素比：ref 绑定元素，宽高随 ResizeObserver 更新
+const size = createElementSize(() => containerEl, { dpr: true })
+
+// 单个 rAF 循环：delta / elapsed / fps 由内核算好
+const loop = createAnimationLoop(({ delta, elapsed, fps }) => {
+  renderer.setSize(size.width(), size.height(), size.dpr())
+  renderer.render(scene, camera, delta, fps)
+}, { pauseOnHidden: true })
+
+loop.start()
+// onCleanup(() => loop.stop())`
+
+const SCENE_ENV_CODE = `import {
+  createDeviceOrientation,
+  createFullscreen,
+  createReducedMotion,
+  createWebGLSupport,
+} from 'ew-solid-ui/headless'
+
+// 能力探测是一次性同步结果，优先 webgl2
+const webgl = createWebGLSupport()   // { supported, version?, reason? }
+
+// 全屏：默认 documentElement，也可传入自己的画布容器
+const fullscreen = createFullscreen(() => stageEl)
+await fullscreen.toggle()
+
+// 陀螺仪：iOS 13+ 先申请权限，采样值按 damping 指数平滑
+const orientation = createDeviceOrientation({ damping: 0.2 })
+await orientation.request()
+
+// 系统「减少动态效果」：开启时降级成静态首帧
+const reduced = createReducedMotion()
+if (reduced()) skipIntroAnimation()`
+
+const SCENE_FRAME_CODE = `import {
+  createIdle,
+  createPageVisible,
+  createPerformanceMonitor,
+  useHotkey,
+} from 'ew-solid-ui/headless'
+
+// 帧率监控：创建即开始采样；也可用 sample(delta) 喂自己的循环数据
+const monitor = createPerformanceMonitor({
+  targetFps: 60,
+  onQualityChange: level => renderer.setPixelRatio(level === 0 ? 2 : 1),
+})
+monitor.fps()      // 最近一个采样窗口的帧率
+monitor.level()    // 0 最高，2 最低
+
+// 快捷键：mod 在 macOS 映射 ⌘、其余平台映射 Ctrl；输入控件内默认忽略
+useHotkey(
+  {
+    'mod+k': () => palette.open(),
+    'shift+r': () => camera.reset(),
+    Escape: () => selection.clear(),
+  },
+  { preventDefault: true },
+)
+
+// 空闲：3 秒无活动后置为 idle，适合隐藏光标或停掉待机动画
+const { idle, reset } = createIdle({ timeout: 3000 })
+
+// 页面可见性：SSR 下恒为 true
+const visible = createPageVisible()`
+
+const IMMERSIVE_APIS: Array<{ name: string; use: Desc; api: string; since: string }> = [
+  {
+    name: 'createElementSize',
+    since: '0.0.12',
+    use: {
+      zh: '监听容器尺寸与像素比，ResizeObserver 优先，缺失时回退 window resize',
+      en: 'Track container size and pixel ratio with ResizeObserver, falling back to window resize',
+    },
+    api: 'width、height、dpr、ref',
+  },
+  {
+    name: 'createAnimationLoop',
+    since: '0.0.12',
+    use: {
+      zh: '单个 requestAnimationFrame 循环，回调拿到 delta / elapsed / fps；页面隐藏时暂停',
+      en: 'A single requestAnimationFrame loop handing over delta / elapsed / fps; pauses while the page is hidden',
+    },
+    api: 'start、stop、running',
+  },
+  {
+    name: 'createFullscreen',
+    since: '0.0.12',
+    use: {
+      zh: '全屏能力（含 webkit 前缀与 iOS video 兜底），默认作用于 documentElement，状态随 fullscreenchange 同步',
+      en: 'Fullscreen with webkit prefixes and an iOS video fallback, targeting documentElement by default and syncing via fullscreenchange',
+    },
+    api: 'isSupported、isFullscreen、enter、exit、toggle',
+  },
+  {
+    name: 'createDeviceOrientation',
+    since: '0.0.12',
+    use: {
+      zh: '设备朝向：iOS 13+ 需先申请权限，采样值按 damping 指数平滑',
+      en: 'Device orientation: iOS 13+ needs a permission request, samples are exponentially smoothed by damping',
+    },
+    api: 'supported、status、value、request、stop',
+  },
+  {
+    name: 'useHotkey',
+    since: '0.0.12',
+    use: {
+      zh: '组合键绑定：mod 在 macOS 映射 ⌘、其余平台映射 Ctrl，默认忽略输入控件内的事件',
+      en: 'Key combinations where mod maps to ⌘ on macOS and Ctrl elsewhere; events inside editable targets are ignored by default',
+    },
+    api: '无返回，命中即调用回调',
+  },
+  {
+    name: 'createWebGLSupport',
+    since: '0.0.12',
+    use: {
+      zh: 'WebGL 能力探测：一次性同步结果，优先 webgl2、其次 webgl，并给出不可用原因',
+      en: 'One-shot synchronous WebGL probe preferring webgl2, then webgl, and reporting why it is unavailable',
+    },
+    api: 'supported、version、reason',
+  },
+  {
+    name: 'createReducedMotion',
+    since: '0.0.12',
+    use: {
+      zh: '系统「减少动态效果」开关，读取 matchMedia 并监听 change，SSR 下返回默认值',
+      en: 'prefers-reduced-motion as an accessor backed by matchMedia, returning the default value on SSR',
+    },
+    api: 'Accessor<boolean>',
+  },
+  {
+    name: 'createPerformanceMonitor',
+    since: '0.0.12',
+    use: {
+      zh: '帧率与画质档位：低于目标 50% 降到 2 档、75% 降到 1 档，高于 90% 逐级回升',
+      en: 'Frame rate and quality level: drops to level 2 below 50% of the target, to level 1 below 75% and climbs back above 90%',
+    },
+    api: 'fps、level、sample、start、stop、reset',
+  },
+  {
+    name: 'createIdle',
+    since: '0.0.12',
+    use: {
+      zh: '用户空闲检测：任意活动事件重置计时器，超时后置为 idle',
+      en: 'Idle detection: any activity event restarts the timer and the timeout flips it to idle',
+    },
+    api: 'idle、reset',
+  },
+  {
+    name: 'createPageVisible',
+    since: '0.0.12',
+    use: {
+      zh: '页面可见性：基于 document.visibilityState，SSR 下恒为 true',
+      en: 'Page visibility based on document.visibilityState, always true on SSR',
+    },
+    api: 'Accessor<boolean>',
+  },
+]
+
 const COPY_OPTIONS: Array<{ name: string; type: string; default?: string; desc: Desc }> = [
   {
     name: 'duration',
@@ -673,6 +847,25 @@ export function HeadlessGuide(props: { lang: Lang }) {
     },
   ]
 
+  const immersiveColumns = (): TableColumn<(typeof IMMERSIVE_APIS)[number]>[] => [
+    { key: 'name', title: 'API', render: row => <code>{row.name}</code> },
+    {
+      key: 'use',
+      title: t('用途', 'Purpose'),
+      render: row => row.use[props.lang],
+    },
+    {
+      key: 'api',
+      title: t('主要返回', 'Main return'),
+      render: row => <code>{row.api}</code>,
+    },
+    {
+      key: 'since',
+      title: t('新增版本', 'Since'),
+      render: row => <code>{row.since}</code>,
+    },
+  ]
+
   return (
     <div class="doc-page">
       <h1>{t('Headless 无头逻辑', 'Headless')}</h1>
@@ -825,7 +1018,46 @@ export function HeadlessGuide(props: { lang: Lang }) {
       </p>
       <CodeBlock language="tsx" code={FILE_DROP_CODE} />
 
-      <h2>06 {t('在线试试', 'Try it')}</h2>
+      <h2>
+        06 {t('3D 与沉浸式能力', '3D and immersive')}
+        <span class="doc-badge">{t('0.0.12 新增', 'New in 0.0.12')}</span>
+      </h2>
+      <p class="doc-lead">
+        {t(
+          '渲染与沉浸式场景需要的底层能力同样放在 headless：容器尺寸与帧循环、全屏与陀螺仪、WebGL 与「减少动态效果」探测、帧率档位、快捷键、空闲与页面可见性。它们不渲染任何 DOM，Canvas 组件内部用的就是这几个 API。',
+          'The primitives behind rendering and immersive scenes live in headless too: container sizing and the frame loop, fullscreen and device orientation, WebGL and reduced-motion detection, frame-rate quality levels, hotkeys, idle and page visibility. They render no DOM — the Canvas component is built on them.',
+        )}
+      </p>
+      <CodeBlock language="ts" code={IMMERSIVE_IMPORT_CODE} />
+
+      <p class="doc-note">{t('十个 API 一览：', 'All ten APIs at a glance:')}</p>
+      <GuideTable columns={immersiveColumns()} rows={IMMERSIVE_APIS} rowKey={row => row.name} />
+
+      <p class="doc-lead">
+        {t(
+          '尺寸与帧循环是渲染场景的地基：createElementSize 通过 ref 绑定容器并用 ResizeObserver 追踪宽高，dpr 一并给出，方便按像素比设置绘制缓冲区；createAnimationLoop 只跑一个 rAF 循环并把 delta / elapsed / fps 算好，start / stop 幂等，页面隐藏时自动暂停、恢复可见后继续。',
+          'Sizing and the frame loop are the foundation: createElementSize binds a container through ref and tracks its box with ResizeObserver, exposing dpr so you can size the drawing buffer; createAnimationLoop runs a single rAF loop handing over delta / elapsed / fps, with idempotent start / stop and automatic pause while the page is hidden.',
+        )}
+      </p>
+      <CodeBlock language="ts" code={SCENE_LOOP_CODE} />
+
+      <p class="doc-lead">
+        {t(
+          '环境能力各有明确的降级路径：createWebGLSupport 先试 webgl2 再试 webgl，失败时给出 reason；createFullscreen 兼容 webkit 前缀并让 isFullscreen 跟随 fullscreenchange；createDeviceOrientation 在 iOS 13+ 先 requestPermission，采样值按 damping 平滑；createReducedMotion 读取系统偏好，便于把入场动画换成一个静态首帧。',
+          'Environment helpers all degrade explicitly: createWebGLSupport tries webgl2 then webgl and reports a reason on failure; createFullscreen handles webkit prefixes and keeps isFullscreen in sync with fullscreenchange; createDeviceOrientation requests permission on iOS 13+ and smooths samples by damping; createReducedMotion reads the system preference so an intro animation can become a static first frame.',
+        )}
+      </p>
+      <CodeBlock language="ts" code={SCENE_ENV_CODE} />
+
+      <p class="doc-lead">
+        {t(
+          '交互侧同样只给状态：createPerformanceMonitor 按采样窗口算出 fps 并给出 0-2 的画质档位，可直接用来调像素比；useHotkey 支持 mod+k、shift+r、Escape 这类组合，输入控件内默认忽略；createIdle 在无活动超时后置为 idle；createPageVisible 跟随 document.visibilityState，SSR 下恒为 true。',
+          'Interaction helpers only expose state as well: createPerformanceMonitor aggregates sample windows into fps plus a 0-2 quality level you can map to pixel ratio; useHotkey accepts combinations such as mod+k, shift+r or Escape and ignores editable targets; createIdle flips to idle after the timeout; createPageVisible follows document.visibilityState and is always true on SSR.',
+        )}
+      </p>
+      <CodeBlock language="ts" code={SCENE_FRAME_CODE} />
+
+      <h2>07 {t('在线试试', 'Try it')}</h2>
       <p class="doc-lead">
         {t(
           '四个示例直接跑在文档页上：选一个文件看预览与链接策略，把文件拖到页面任意位置看拖拽态，点按钮看流式 Markdown 的节流效果，录一段音走完录音到转写的状态机（转写为模拟结果）。',
@@ -839,7 +1071,7 @@ export function HeadlessGuide(props: { lang: Lang }) {
         <VoiceInputDemo />
       </div>
 
-      <h2>07 {t('什么时候用', 'When to use')}</h2>
+      <h2>08 {t('什么时候用', 'When to use')}</h2>
       <p class="doc-lead">
         {t(
           '需要改结构、改样式，或者要接自己的设计系统时用 headless；只是常规用法时直接用组件，能少写键盘导航、焦点管理和 a11y 属性。',

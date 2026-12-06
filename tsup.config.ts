@@ -87,6 +87,11 @@ const componentEntries = [
   'tour',
   'slider-captcha',
   'share-poster',
+  'canvas',
+  'loading-overlay',
+  'control-panel',
+  'rich-text-editor',
+  'code-editor',
 ]
 
 const shared: Options = {

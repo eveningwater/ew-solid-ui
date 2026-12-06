@@ -5,6 +5,34 @@
 
 ## [Unreleased]
 
+## [0.0.12-beta.2] - 2026-12-06
+
+### 新增
+
+- 新增 `Canvas` 组件：WebGL / 2D 容器，支持 DPR 上限、尺寸自适应、后台暂停、`webglcontextlost` / `restored` 恢复、SSR 占位与加载插槽
+- 新增 `LoadingOverlay` 组件：画布加载遮罩，支持确定 / 不确定进度、百分比与淡出
+- 新增 `ControlPanel` 组件：schema 驱动的调参面板，支持 heading / toggle / range / select / action 行、`kbd` 徽标、重置与 `storageKey` 持久化
+- 新增 `RichTextEditor` 组件：adapter 模式富文本容器，内置 contenteditable 兜底与 `createWangEditorAdapter` 工厂，支持受控值、只读 / 禁用、loading 与错误插槽
+- 新增 `CodeEditor` 组件：adapter 模式代码编辑器，默认通过 iframe 嵌入 ew-code-editor 并双向同步，另提供 `createMonacoAdapter` 工厂，支持语言 / 主题切换与自动布局
+- ew-code-editor 新增 `ready` / `change` / `get` / `value` / `readonly` 的 postMessage 协议；`CodeEditor` 不再内置原生 textarea 实现
+- 新增 10 个 headless 能力：`createElementSize`、`createAnimationLoop`、`createFullscreen`、`createDeviceOrientation`、`useHotkey`、`createWebGLSupport`、`createReducedMotion`、`createPerformanceMonitor`、`createIdle`、`createPageVisible`
+- 新增 `fullscreen`、`fullscreen-exit`、`gyroscope`、`camera-reset` 四个图标
+- `Slider` 新增 `ariaLabel` 属性，为无可见文字标签的滑块提供可访问名称
+- `createFullscreen` 增加 iOS video 兜底：无 Fullscreen API 时回退 `webkitEnterFullscreen` /
+  `webkitExitFullscreen`，并静默处理浏览器拒绝，不影响调用方
+- 文档新增三个组件示例与 HeadlessGuide「3D 与沉浸式能力」章节
+
+### 变更
+
+- `Masonry` 的容器尺寸监听迁移到 `createElementSize`；`Mentions`、`BubbleList` 的单帧调度统一走 `createFrameScheduler`
+- 组件总数更新为 90，图标总数更新为 127
+- `canUseDOM` 改为复用 `@ew-color-picker/utils` 的调用期判断（函数形式），`Anchor`、`Confirm`、
+  `Toasts`、`Tour`、`Watermark`、`SharePoster`、`SliderCaptcha` 与主题 Provider 的调用点同步调整：
+  SSR / 测试环境移除 `window` 或 `document` 后判断仍然准确
+- 依赖升级：`@ew-color-picker/*`（`button`、`checkbox`、`core`、`ew-color-picker`、`input`、
+  `input-number`、`select`、`style`、`tooltip`、`utils`）从 2.0.25 升到 2.0.26；
+  `ew-auto-image`、`ew-viewer` 的 dev / peer 依赖与主题皮肤包同步升级到 2.0.26
+
 ## [0.0.12-beta.1] - 2026-12-06
 
 ### 新增

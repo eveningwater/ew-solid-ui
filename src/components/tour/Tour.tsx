@@ -42,7 +42,7 @@ interface Rect {
 const resolveTarget = (target: TourStep['target']) => {
   if (!target) return null
   if (isString(target)) {
-    return canUseDOM ? document.querySelector<HTMLElement>(target) : null
+    return canUseDOM() ? document.querySelector<HTMLElement>(target) : null
   }
   return resolveElement(target)
 }

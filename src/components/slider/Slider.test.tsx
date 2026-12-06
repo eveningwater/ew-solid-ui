@@ -11,6 +11,11 @@ describe('Slider', () => {
     expect(input.value).toBe('30')
   })
 
+  it('ariaLabel 为原生 range 提供可访问名称', () => {
+    const { getByRole } = render(() => <Slider value={30} ariaLabel="音量" />)
+    expect(getByRole('slider', { name: '音量' })).toBeTruthy()
+  })
+
   it('输入时触发 onChange 并回显当前值', () => {
     const onChange = vi.fn()
     const { getByRole, getByText } = render(() => (

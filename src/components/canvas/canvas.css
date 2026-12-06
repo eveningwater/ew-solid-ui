@@ -1,0 +1,47 @@
+/* ===== Canvas ===== */
+
+.ew-canvas {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-canvas-radius: var(--ew-radius-md);
+  --ew-canvas-bg: var(--ew-fill);
+  --ew-canvas-overlay-bg: color-mix(in srgb, var(--ew-card) 72%, transparent);
+  --ew-canvas-hint-color: var(--ew-muted);
+
+  position: relative;
+  display: block;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--ew-canvas-radius);
+  background: var(--ew-canvas-bg);
+  font-family: inherit;
+}
+
+.ew-canvas__surface {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 装载插槽与 fallback 共用一层居中遮罩 / The loading slot and the fallback share one centered overlay */
+.ew-canvas__overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--ew-space-3);
+  border-radius: inherit;
+  color: var(--ew-canvas-hint-color);
+  font-size: var(--ew-font-size-sm);
+  line-height: var(--ew-line-height);
+  text-align: center;
+}
+
+.ew-canvas__overlay--fallback {
+  background: var(--ew-canvas-overlay-bg);
+  backdrop-filter: blur(2px);
+}
+
+.ew-canvas__hint {
+  color: var(--ew-canvas-hint-color);
+}

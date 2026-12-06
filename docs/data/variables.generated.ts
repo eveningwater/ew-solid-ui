@@ -787,6 +787,28 @@ export const componentVariables: VariableGroup[] = [
     ]
   },
   {
+    "component": "canvas",
+    "selector": ".ew-canvas",
+    "vars": [
+      {
+        "name": "--ew-canvas-radius",
+        "value": "var(--ew-radius-md)"
+      },
+      {
+        "name": "--ew-canvas-bg",
+        "value": "var(--ew-fill)"
+      },
+      {
+        "name": "--ew-canvas-overlay-bg",
+        "value": "color-mix(in srgb, var(--ew-card) 72%, transparent)"
+      },
+      {
+        "name": "--ew-canvas-hint-color",
+        "value": "var(--ew-muted)"
+      }
+    ]
+  },
+  {
     "component": "card",
     "selector": ".ew-card",
     "vars": [
@@ -955,6 +977,52 @@ export const componentVariables: VariableGroup[] = [
     ]
   },
   {
+    "component": "code-editor",
+    "selector": ".ew-code-editor",
+    "vars": [
+      {
+        "name": "--ew-code-editor-bg",
+        "value": "var(--ew-card)"
+      },
+      {
+        "name": "--ew-code-editor-border",
+        "value": "var(--ew-line)"
+      },
+      {
+        "name": "--ew-code-editor-radius",
+        "value": "var(--ew-radius-md)"
+      },
+      {
+        "name": "--ew-code-editor-color",
+        "value": "var(--ew-ink)"
+      },
+      {
+        "name": "--ew-code-editor-placeholder",
+        "value": "var(--ew-muted)"
+      },
+      {
+        "name": "--ew-code-editor-accent",
+        "value": "var(--ew-accent)"
+      },
+      {
+        "name": "--ew-code-editor-padding-x",
+        "value": "14px"
+      },
+      {
+        "name": "--ew-code-editor-padding-y",
+        "value": "12px"
+      },
+      {
+        "name": "--ew-code-editor-font-size",
+        "value": "var(--ew-font-size-sm)"
+      },
+      {
+        "name": "--ew-code-editor-min-height",
+        "value": "200px"
+      }
+    ]
+  },
+  {
     "component": "collapse",
     "selector": ".ew-collapse",
     "vars": [
@@ -1005,6 +1073,44 @@ export const componentVariables: VariableGroup[] = [
       {
         "name": "--ew-confirm-color",
         "value": "var(--ew-ink)"
+      }
+    ]
+  },
+  {
+    "component": "control-panel",
+    "selector": ".ew-control-panel",
+    "vars": [
+      {
+        "name": "--ew-control-panel-bg",
+        "value": "var(--ew-card)"
+      },
+      {
+        "name": "--ew-control-panel-border",
+        "value": "var(--ew-line)"
+      },
+      {
+        "name": "--ew-control-panel-radius",
+        "value": "var(--ew-radius-lg)"
+      },
+      {
+        "name": "--ew-control-panel-label",
+        "value": "var(--ew-ink-soft)"
+      },
+      {
+        "name": "--ew-control-panel-heading",
+        "value": "var(--ew-muted)"
+      },
+      {
+        "name": "--ew-control-panel-value",
+        "value": "var(--ew-muted)"
+      },
+      {
+        "name": "--ew-control-panel-kbd-bg",
+        "value": "var(--ew-fill)"
+      },
+      {
+        "name": "--ew-control-panel-kbd-border",
+        "value": "var(--ew-line-strong)"
       }
     ]
   },
@@ -1399,6 +1505,36 @@ export const componentVariables: VariableGroup[] = [
       {
         "name": "--ew-list-padding-x",
         "value": "16px"
+      }
+    ]
+  },
+  {
+    "component": "loading-overlay",
+    "selector": ".ew-loading-overlay",
+    "vars": [
+      {
+        "name": "--ew-loading-overlay-bg",
+        "value": "color-mix(in srgb, var(--ew-card) 82%, transparent)"
+      },
+      {
+        "name": "--ew-loading-overlay-color",
+        "value": "var(--ew-ink)"
+      },
+      {
+        "name": "--ew-loading-overlay-radius",
+        "value": "inherit"
+      },
+      {
+        "name": "--ew-loading-overlay-blur",
+        "value": "2px"
+      },
+      {
+        "name": "--ew-loading-overlay-track",
+        "value": "var(--ew-line-strong)"
+      },
+      {
+        "name": "--ew-loading-overlay-fill",
+        "value": "var(--ew-accent)"
       }
     ]
   },
@@ -2205,6 +2341,52 @@ export const componentVariables: VariableGroup[] = [
           "zh": "状态码字号",
           "en": "Status-code font size"
         }
+      }
+    ]
+  },
+  {
+    "component": "rich-text-editor",
+    "selector": ".ew-rich-text-editor",
+    "vars": [
+      {
+        "name": "--ew-rich-text-editor-bg",
+        "value": "var(--ew-card)"
+      },
+      {
+        "name": "--ew-rich-text-editor-border",
+        "value": "var(--ew-line)"
+      },
+      {
+        "name": "--ew-rich-text-editor-radius",
+        "value": "var(--ew-radius-md)"
+      },
+      {
+        "name": "--ew-rich-text-editor-color",
+        "value": "var(--ew-ink)"
+      },
+      {
+        "name": "--ew-rich-text-editor-placeholder",
+        "value": "var(--ew-muted)"
+      },
+      {
+        "name": "--ew-rich-text-editor-accent",
+        "value": "var(--ew-accent)"
+      },
+      {
+        "name": "--ew-rich-text-editor-padding-x",
+        "value": "12px"
+      },
+      {
+        "name": "--ew-rich-text-editor-padding-y",
+        "value": "10px"
+      },
+      {
+        "name": "--ew-rich-text-editor-font-size",
+        "value": "var(--ew-font-size-sm)"
+      },
+      {
+        "name": "--ew-rich-text-editor-min-height",
+        "value": "160px"
       }
     ]
   },

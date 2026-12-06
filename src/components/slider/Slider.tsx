@@ -12,6 +12,8 @@ export interface SliderProps {
   onChange?: (value: number) => void
   /** 拖动结束（pointerup / keyup）时触发 / Fired when dragging ends (pointerup / keyup) */
   onAfterChange?: (value: number) => void
+  /** 无可见文字标签时提供可访问名称 / Accessible name when no visible text label is present */
+  ariaLabel?: string
   class?: string
 }
 
@@ -26,6 +28,7 @@ export function Slider(props: SliderProps) {
     'showValue',
     'onChange',
     'onAfterChange',
+    'ariaLabel',
     'class',
   ])
   const [inner, setInner] = createSignal(props.value ?? props.min ?? 0)
@@ -50,6 +53,7 @@ export function Slider(props: SliderProps) {
         step={local.step ?? 1}
         value={current()}
         disabled={local.disabled}
+        aria-label={local.ariaLabel}
         style={{ '--ew-slider-percent': `${percent()}%` }}
         onInput={event => update(Number(event.currentTarget.value))}
         onPointerUp={() => local.onAfterChange?.(current())}

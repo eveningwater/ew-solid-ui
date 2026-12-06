@@ -119,3 +119,39 @@ export type {
   StorageReturn,
   IStorageManager,
 } from 'ew-responsive-store/solid'
+
+/* 3D / 沉浸式场景能力 / 3D and immersive capabilities */
+export {
+  createElementSize,
+  type ElementSizeOptions,
+  type ElementSizeReturn,
+} from './createElementSize'
+export {
+  createAnimationLoop,
+  type AnimationLoopFrame,
+  type AnimationLoopOptions,
+  type AnimationLoopReturn,
+} from './createAnimationLoop'
+export { createFullscreen, type FullscreenReturn } from './createFullscreen'
+export {
+  createDeviceOrientation,
+  type DeviceOrientationStatus,
+  type DeviceOrientationValue,
+  type DeviceOrientationOptions,
+  type DeviceOrientationReturn,
+} from './createDeviceOrientation'
+export { useHotkey, type HotkeyOptions } from './useHotkey'
+export {
+  createWebGLSupport,
+  type WebGLSupport,
+  type WebGLSupportOptions,
+} from './createWebGLSupport'
+export { createReducedMotion } from './createReducedMotion'
+export {
+  createPerformanceMonitor,
+  type QualityLevel,
+  type PerformanceMonitorOptions,
+  type PerformanceMonitorReturn,
+} from './createPerformanceMonitor'
+export { createIdle, type IdleOptions, type IdleReturn } from './createIdle'
+export { createPageVisible } from './createPageVisible'

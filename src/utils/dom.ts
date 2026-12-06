@@ -1,4 +1,8 @@
-import { isFunction } from '@ew-color-picker/utils'
+import { canUseDOM, isFunction } from '@ew-color-picker/utils'
+
+// 复用 @ew-color-picker/utils 的调用期判断，SSR / 测试环境移除 window 或 document 后仍能正确返回
+// Reuse the call-time check from @ew-color-picker/utils so removing window or document still works
+export { canUseDOM }
 
 /** 元素，或返回元素的访问器（Solid 中常用函数形式延迟取 DOM） */
 export type ElementTarget = HTMLElement | (() => HTMLElement | null | undefined) | null | undefined
@@ -9,12 +13,9 @@ export const resolveElement = (target: ElementTarget): HTMLElement | undefined =
   return el ?? undefined
 }
 
-/** 当前环境是否同时具备 window 与 document（SSR 下为 false） */
-export const canUseDOM = typeof window !== 'undefined' && typeof document !== 'undefined'
-
 /** 系统是否开启了「减少动态效果」 */
 export const prefersReducedMotion = () =>
-  canUseDOM && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+  canUseDOM() && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
 
 /** 把回调合并到下一帧执行，避免滚动、拖拽等高频事件重复计算 */
 export const createFrameScheduler = (callback: () => void) => {

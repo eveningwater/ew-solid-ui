@@ -9,6 +9,7 @@ import {
 } from 'solid-js'
 import { cn } from '../../utils/cn'
 import { createFrameScheduler } from '../../utils/dom'
+import { createElementSize } from '../../headless/createElementSize'
 
 export type MasonryBreakpoint = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl'
 export type MasonryKey = string | number
@@ -141,6 +142,8 @@ export function Masonry<T = unknown>(props: MasonryProps<T>) {
   const semantic = <V,>(value: MasonrySemanticValue<V> | undefined): V | undefined =>
     typeof value === 'function' ? (value as (info: { props: MasonryProps<T> }) => V)({ props }) : value
   let rootEl: HTMLDivElement | undefined
+  // 顶层统一监听容器尺寸，替代组件内手写 ResizeObserver / Observe the container at the top level instead of a hand-written ResizeObserver
+  const rootSize = createElementSize(() => rootEl, { dpr: false })
   const itemRefs = new Map<MasonryKey, HTMLElement>()
   const [heights, setHeights] = createSignal<Array<[MasonryKey, number]>>([])
 
@@ -190,6 +193,13 @@ export function Masonry<T = unknown>(props: MasonryProps<T>) {
   }
 
   const scheduler = createFrameScheduler(measure)
+
+  // 容器尺寸变化后重新测量 / Re-measure when the container size changes
+  createEffect(() => {
+    rootSize.width()
+    rootSize.height()
+    scheduler.schedule()
+  })
 
   createEffect(() => {
     // items 或列数变化后重新测量 / Re-measure after items or the column count changes
@@ -247,21 +257,15 @@ export function Masonry<T = unknown>(props: MasonryProps<T>) {
     rootEl.addEventListener('load', onAssetLoad, true)
     rootEl.addEventListener('error', onAssetLoad, true)
 
-    let observer: ResizeObserver | undefined
-    if (typeof ResizeObserver !== 'undefined') {
-      observer = new ResizeObserver(() => scheduler.schedule())
-      observer.observe(rootEl)
-    }
-
     onCleanup(() => {
       rootEl?.removeEventListener('load', onAssetLoad, true)
       rootEl?.removeEventListener('error', onAssetLoad, true)
-      observer?.disconnect()
       scheduler.cancel()
     })
   })
 
-  // fresh：持续监听子项尺寸 / fresh: keep observing item sizes
+  // fresh：持续监听子项尺寸；多元素观察无法套用单元素的 createElementSize
+  // fresh: keep observing item sizes; multi-element observation does not fit the single-element createElementSize
   let itemObserver: ResizeObserver | undefined
   createEffect(() => {
     if (!props.fresh || typeof ResizeObserver === 'undefined') return

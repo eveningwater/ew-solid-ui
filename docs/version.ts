@@ -8,4 +8,4 @@ export const VERSION = pkg.version
  * 组件总览页的条目数会更多（含 pro / bits / charts 扩展包，以及日期区间等同一目录拆出的变体页面），
  * 那是「文档页面数」，不要混用。
  */
-export const COMPONENT_COUNT = 85
+export const COMPONENT_COUNT = 90

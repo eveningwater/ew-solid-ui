@@ -1,0 +1,141 @@
+/* ===== CodeEditor ===== */
+
+.ew-code-editor {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-code-editor-bg: var(--ew-card);
+  --ew-code-editor-border: var(--ew-line);
+  --ew-code-editor-radius: var(--ew-radius-md);
+  --ew-code-editor-color: var(--ew-ink);
+  --ew-code-editor-placeholder: var(--ew-muted);
+  --ew-code-editor-accent: var(--ew-accent);
+  --ew-code-editor-padding-x: 14px;
+  --ew-code-editor-padding-y: 12px;
+  --ew-code-editor-font-size: var(--ew-font-size-sm);
+  /* 高度由组件以内联 style 写入，未传时回落到这里的默认值
+   * Height is written inline by the component and falls back to these defaults */
+  --ew-code-editor-min-height: 200px;
+
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: var(--ew-code-editor-min-height, 200px);
+  border: 1px solid var(--ew-code-editor-border);
+  border-radius: var(--ew-code-editor-radius);
+  background: var(--ew-code-editor-bg);
+  color: var(--ew-code-editor-color);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  font-size: var(--ew-code-editor-font-size);
+  transition:
+    border-color var(--ew-duration-fast, 0.15s) var(--ew-ease, ease),
+    box-shadow var(--ew-duration-fast, 0.15s) var(--ew-ease, ease);
+}
+
+/* 焦点环画在容器上，内部编辑器不额外描边 / The focus ring lives on the container so inner editors need none */
+.ew-code-editor:focus-within {
+  border-color: var(--ew-code-editor-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ew-code-editor-accent) 25%, transparent);
+}
+
+.ew-code-editor__body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  max-height: var(--ew-code-editor-max-height, none);
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+/* ---------- 默认 textarea 适配器 / Default textarea adapter ---------- */
+
+.ew-code-editor__textarea {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--ew-code-editor-min-height, 200px);
+  padding: var(--ew-code-editor-padding-y) var(--ew-code-editor-padding-x);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: 1.65;
+  outline: none;
+  resize: none;
+  tab-size: 2;
+}
+
+.ew-code-editor__textarea::placeholder {
+  color: var(--ew-code-editor-placeholder);
+}
+
+.ew-code-editor__textarea:read-only {
+  cursor: default;
+}
+
+/* ---------- 状态 / States ---------- */
+
+.ew-code-editor__loading {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--ew-code-editor-bg) 70%, transparent);
+}
+
+.ew-code-editor__error {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--ew-code-editor-padding-y) var(--ew-code-editor-padding-x);
+  border-radius: inherit;
+  background: var(--ew-code-editor-bg);
+  color: var(--ew-danger);
+  font-family: var(--ew-font-sans);
+  text-align: center;
+}
+
+.ew-code-editor--error {
+  --ew-code-editor-border: var(--ew-danger);
+}
+
+.ew-code-editor--disabled {
+  --ew-code-editor-bg: var(--ew-disabled-bg);
+  --ew-code-editor-color: var(--ew-disabled-color);
+
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.ew-code-editor--readonly {
+  --ew-code-editor-bg: var(--ew-fill);
+}
+
+/* 深色主题：内容区改用更暗的填充，避免整块亮底 / Dark theme: use the darker fill so the surface is not a bright block */
+[data-theme='ink'] .ew-code-editor {
+  --ew-code-editor-bg: var(--ew-fill);
+  --ew-code-editor-border: var(--ew-line-strong);
+}
+
+/* ---------- ew-code-editor iframe 适配器 / ew-code-editor iframe adapter ---------- */
+
+.ew-code-editor__iframe {
+  display: block;
+  flex: 1;
+  width: 100%;
+  min-height: var(--ew-code-editor-min-height, 200px);
+  border: 0;
+  background: var(--ew-color-bg, #fff);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ew-code-editor {
+    transition: none;
+  }
+}

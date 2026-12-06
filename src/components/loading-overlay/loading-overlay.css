@@ -1,0 +1,101 @@
+/* ===== Loading Overlay ===== */
+
+.ew-loading-overlay {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-loading-overlay-bg: color-mix(in srgb, var(--ew-card) 82%, transparent);
+  --ew-loading-overlay-color: var(--ew-ink);
+  --ew-loading-overlay-radius: inherit;
+  --ew-loading-overlay-blur: 2px;
+  --ew-loading-overlay-track: var(--ew-line-strong);
+  --ew-loading-overlay-fill: var(--ew-accent);
+
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--ew-space-4);
+  border-radius: var(--ew-loading-overlay-radius);
+  background: var(--ew-loading-overlay-bg);
+  backdrop-filter: blur(var(--ew-loading-overlay-blur));
+  color: var(--ew-loading-overlay-color);
+  font-family: inherit;
+  /* 淡出与淡入都走同一段过渡 / Both the fade-out and fade-in share this transition */
+  transition:
+    opacity var(--ew-duration-base) var(--ew-ease),
+    visibility var(--ew-duration-base) var(--ew-ease);
+}
+
+/* 隐藏态保留 DOM：只淡出并让出交互 / The hidden state keeps the DOM and only fades out and releases interaction */
+.ew-loading-overlay--hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.ew-loading-overlay__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ew-space-2);
+  width: min(240px, 100%);
+  text-align: center;
+}
+
+.ew-loading-overlay__label {
+  color: var(--ew-ink-soft);
+  font-size: var(--ew-font-size-sm);
+  line-height: var(--ew-line-height);
+}
+
+.ew-loading-overlay__progress {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--ew-radius-full);
+  background: var(--ew-loading-overlay-track);
+}
+
+.ew-loading-overlay__bar {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ew-loading-overlay-fill);
+  transition: width var(--ew-duration-base) var(--ew-ease);
+}
+
+/* 不确定进度：一段循环滑动的色块 / Indeterminate progress: a sliding block on loop */
+.ew-loading-overlay__progress--indeterminate .ew-loading-overlay__bar {
+  width: 40%;
+  animation: ew-loading-overlay-slide 1.2s var(--ew-ease) infinite;
+}
+
+.ew-loading-overlay__percent {
+  color: var(--ew-muted);
+  font-size: var(--ew-font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes ew-loading-overlay-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ew-loading-overlay {
+    transition: none;
+  }
+
+  .ew-loading-overlay__progress--indeterminate .ew-loading-overlay__bar {
+    width: 100%;
+    animation: none;
+    opacity: 0.5;
+  }
+}

@@ -22,7 +22,7 @@ export interface ThemeProviderProps {
 function resolveTarget(target: ThemeProviderProps['target']): HTMLElement | undefined {
   const el = resolveElement(target)
   if (el) return el
-  return canUseDOM ? document.documentElement : undefined
+  return canUseDOM() ? document.documentElement : undefined
 }
 
 /** 把主题应用到目标元素：只切 data-theme / data-ew-dark 两个属性 */

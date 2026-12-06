@@ -66,7 +66,7 @@ const randomBetween = (min: number, max: number) =>
 export const createSliderCaptchaImage = async (
   options: SliderCaptchaLocalOptions,
 ): Promise<SliderCaptchaLocalChallenge> => {
-  if (!canUseDOM) throw new Error('SliderCaptcha: canvas is not available')
+  if (!canUseDOM()) throw new Error('SliderCaptcha: canvas is not available')
   const { src, width, height, pieceSize } = options
   const image = await loadImage(src)
 

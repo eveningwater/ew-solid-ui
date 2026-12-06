@@ -93,7 +93,7 @@ export function Watermark(props: WatermarkProps) {
   }
 
   createEffect(() => {
-    if (!canUseDOM) return
+    if (!canUseDOM()) return
     // 显式读取依赖，保证文本 / 间距 / 角度等变化时重绘 / Read the dependencies explicitly so text, gap, angle and similar changes trigger a repaint
     const source = local.image
     const text = local.text

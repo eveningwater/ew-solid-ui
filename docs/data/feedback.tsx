@@ -8,10 +8,12 @@ import {
   FloatButton,
   Icon,
   InputField,
+  LoadingOverlay,
   Modal,
   Popover,
   Result,
   Skeleton,
+  Slider,
   Spin,
   Text,
   TextareaField,
@@ -1303,6 +1305,141 @@ function TourControlledDemo() {
   )
 }
 
+/* ---------------- LoadingOverlay ---------------- */
+
+function LoadingOverlayDemo() {
+  const t = useDocT()
+  const [visible, setVisible] = createSignal(true)
+  const [progress, setProgress] = createSignal(35)
+
+  return (
+    <div class="doc-col">
+      <div class="doc-row">
+        <Button size="sm" onClick={() => setVisible(value => !value)}>
+          {visible() ? t('Hide overlay', '隐藏遮罩') : t('Show overlay', '显示遮罩')}
+        </Button>
+        <Button size="sm" variant="ghost" onClick={() => setProgress(0)}>
+          {t('Reset progress', '进度归零')}
+        </Button>
+        <div style={{ width: '200px', 'flex-shrink': 0 }}>
+          <Slider
+            value={progress()}
+            min={0}
+            max={100}
+            step={5}
+            showValue
+            ariaLabel={t('Progress', '进度')}
+            onChange={setProgress}
+          />
+        </div>
+      </div>
+      <div
+        style={{
+          position: 'relative',
+          height: '200px',
+          overflow: 'hidden',
+          border: '1px solid var(--ew-line)',
+          'border-radius': 'var(--ew-radius-md)',
+        }}
+      >
+        <div class="doc-col" style={{ padding: '16px' }}>
+          <Text>{t('Quarterly report', '季度报表')}</Text>
+          <Text type="secondary">
+            {t(
+              'The overlay covers this card only — it is absolutely positioned inside the parent.',
+              '遮罩只覆盖这张卡片 —— 它绝对定位在父容器内。',
+            )}
+          </Text>
+          <Text type="secondary">revenue 1,284,000 · churn 2.4%</Text>
+        </div>
+        <LoadingOverlay
+          visible={visible()}
+          progress={progress()}
+          label={t('Loading report', '正在加载报表')}
+        />
+      </div>
+    </div>
+  )
+}
+
+function LoadingOverlayFadeDemo() {
+  const t = useDocT()
+  const [visible, setVisible] = createSignal(false)
+  const [progress, setProgress] = createSignal(0)
+  const [status, setStatus] = createSignal(t('Not started', '尚未开始'))
+  let timer: ReturnType<typeof setInterval> | undefined
+  let fadeTimer: ReturnType<typeof setTimeout> | undefined
+
+  const clear = () => {
+    if (timer) clearInterval(timer)
+    if (fadeTimer) clearTimeout(fadeTimer)
+    timer = undefined
+    fadeTimer = undefined
+  }
+
+  onCleanup(clear)
+
+  const start = () => {
+    clear()
+    setProgress(0)
+    setVisible(true)
+    setStatus(t('Loading…', '加载中…'))
+    timer = setInterval(() => {
+      const next = progress() + 10
+      if (next < 100) {
+        setProgress(next)
+        return
+      }
+      setProgress(100)
+      clear()
+      setStatus(t('Finished, fading out', '已完成，正在淡出'))
+      // 到 100% 后停一拍再淡出，能看到完成态 / Hold at 100% for a beat before fading out
+      fadeTimer = setTimeout(() => {
+        setVisible(false)
+        setStatus(t('Hidden, the DOM stays mounted for a smooth fade', '已隐藏，DOM 保留以便平滑淡出'))
+      }, 500)
+    }, 120)
+  }
+
+  return (
+    <div class="doc-col">
+      <div class="doc-row">
+        <Button size="sm" variant="primary" onClick={start}>
+          {t('Simulate a load', '模拟一次加载')}
+        </Button>
+        <Text type="secondary">{status()}</Text>
+      </div>
+      <div
+        style={{
+          position: 'relative',
+          height: '160px',
+          overflow: 'hidden',
+          border: '1px solid var(--ew-line)',
+          'border-radius': 'var(--ew-radius-md)',
+        }}
+      >
+        <div class="doc-col" style={{ padding: '16px' }}>
+          <Text>{t('Preview card', '预览卡片')}</Text>
+          <Text type="secondary">
+            {t('Everything under the mask stays inert while loading.', '加载期间遮罩下的内容不可交互。')}
+          </Text>
+        </div>
+        <LoadingOverlay
+          visible={visible()}
+          progress={progress()}
+          label={t('Compiling assets', '正在编译资源')}
+        />
+      </div>
+      <div class="doc-note">
+        {t(
+          'Setting visible to false only fades the overlay out: the DOM stays mounted, so showing it again never flickers.',
+          'visible 为 false 时只做淡出：DOM 仍然保留，再次显示不会重新挂载闪烁。',
+        )}
+      </div>
+    </div>
+  )
+}
+
 export const feedbackEntries: DocEntry[] = [
   {
     id: 'drawer',
@@ -2240,6 +2377,62 @@ const [step, setStep] = createSignal(0)
       { name: 'current / onChange', type: 'number / (current: number) => void', desc: { zh: '受控当前步', en: 'Controlled current step' } },
       { name: 'onClose / onFinish', type: '() => void', desc: { zh: '关闭与完成回调', en: 'Close and finish callbacks' } },
       { name: 'maskClosable', type: 'boolean', default: 'true', desc: { zh: '点击遮罩关闭', en: 'Close on mask click' } },
+    ],
+  },
+  {
+    id: 'loading-overlay',
+    group: 'feedback',
+    name: { zh: 'LoadingOverlay 加载遮罩', en: 'LoadingOverlay' },
+    badge: { zh: '0.0.12 新增', en: 'New in 0.0.12' },
+    desc: {
+      zh: '绝对定位铺在父容器上的加载遮罩：居中叠放 Spin、文案与进度条，progress 为确定进度、不传则走不确定进度动画；visible 为 false 时只淡出、DOM 保留，避免重新挂载的闪烁。',
+      en: 'A loading mask that absolutely covers its parent: Spin, label and a progress bar centered together. progress switches to a determinate bar (indeterminate when omitted), and visible={false} only fades the overlay out while keeping the DOM mounted.',
+    },
+    demo: () => <LoadingOverlayDemo />,
+    code: `import { LoadingOverlay } from 'ew-solid-ui'
+
+// 父容器需要 position: relative，遮罩会铺满它
+<div style={{ position: 'relative', height: '200px' }}>
+  <ReportContent />
+  <LoadingOverlay visible={loading()} progress={percent()} label="Loading report" />
+</div>`,
+    demos: [
+      {
+        title: { zh: '加载完成淡出', en: 'Fade out on completion' },
+        desc: {
+          zh: '进度推到 100% 后停一拍再把 visible 置为 false，遮罩淡出但节点仍留在 DOM 里，下一次显示不会闪一下。',
+          en: 'Once progress reaches 100% the demo waits a beat, then sets visible to false: the overlay fades out while its nodes stay in the DOM, so the next show never flashes.',
+        },
+        since: '0.0.12',
+        demo: () => <LoadingOverlayFadeDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { Button, LoadingOverlay } from 'ew-solid-ui'
+
+const [visible, setVisible] = createSignal(false)
+const [progress, setProgress] = createSignal(0)
+
+const start = () => {
+  setProgress(0)
+  setVisible(true)
+  const timer = setInterval(() => {
+    const next = progress() + 10
+    if (next < 100) return setProgress(next)
+    clearInterval(timer)
+    setProgress(100)
+    setTimeout(() => setVisible(false), 500)
+  }, 120)
+}
+
+<Button size="sm" onClick={start}>Simulate a load</Button>
+<LoadingOverlay visible={visible()} progress={progress()} label="Compiling assets" />`,
+      },
+    ],
+    props: [
+      { name: 'visible', type: 'boolean', default: 'true', desc: { zh: '是否展示遮罩；false 时淡出并禁用交互', en: 'Whether the overlay shows; false fades it out and allows interaction' } },
+      { name: 'progress', type: 'number', desc: { zh: '0-100 的确定进度，超出范围会被收敛；不传为不确定进度', en: 'Determinate progress from 0 to 100, clamped; omit for indeterminate progress' } },
+      { name: 'label', type: 'string', default: "'Loading'", desc: { zh: '遮罩文案，同时作为 progressbar 的可访问名称', en: 'Label text, also the accessible name of the progressbar' } },
+      { name: 'children', type: 'JSX.Element', desc: { zh: '可选附加内容（如骨架）', en: 'Optional extra content such as a skeleton' } },
+      { name: 'class', type: 'string', desc: { zh: '根节点类名', en: 'Root class name' } },
     ],
   },
 ]

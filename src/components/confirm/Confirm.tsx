@@ -52,7 +52,7 @@ function settle(ok: boolean) {
  */
 export function confirmDialog(input: ConfirmOptions | string): Promise<boolean> {
   // 服务端没有宿主，直接按「取消」返回，避免 Promise 永远 pending 把渲染挂死 / No host on the server, so resolve as cancelled instead of leaving the Promise pending forever and stalling rendering
-  if (!canUseDOM) return Promise.resolve(false)
+  if (!canUseDOM()) return Promise.resolve(false)
   // 未挂载宿主时直接提示，避免 Promise 永远 pending、调用方无感知 / Warn when no host is mounted so the Promise does not stay pending without the caller noticing
   if (hostCount === 0 && !missingHostWarned) {
     missingHostWarned = true

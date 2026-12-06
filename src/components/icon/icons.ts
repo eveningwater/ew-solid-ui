@@ -513,6 +513,33 @@ export const iconPaths = {
     { d: progressRingPath, className: 'ew-icon-progress-ring__track' },
     { d: progressRingPath, className: 'ew-icon-progress-ring__fill', pathLength: 100 },
   ],
+
+  /* ---------- 0.0.12 新增：3D / 沉浸式场景 / Added in 0.0.12 for 3D & immersive scenes ---------- */
+  fullscreen: [
+    'M4 9.5V4h5.5',
+    'M14.5 4H20v5.5',
+    'M20 14.5V20h-5.5',
+    'M9.5 20H4v-5.5',
+    'M9.5 9.5h5v5h-5z',
+  ],
+  'fullscreen-exit': [
+    'M9.5 4v5.5H4',
+    'M14.5 4v5.5H20',
+    'M20 14.5h-5.5V20',
+    'M4 14.5h5.5V20',
+    'M9.5 9.5h5v5h-5z',
+  ],
+  gyroscope: [
+    'M9.5 5.5A1.5 1.5 0 0 1 11 4h2a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 13 20h-2a1.5 1.5 0 0 1-1.5-1.5z',
+    'M4 12a8 8 0 0 1 3-6.2',
+    'M20 12a8 8 0 0 1-3 6.2',
+    'M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6',
+  ],
+  'camera-reset': [
+    'M4 9.5A1.5 1.5 0 0 1 5.5 8h2.3l1.2-2.2h6L16.2 8h2.3A1.5 1.5 0 0 1 20 9.5v8A1.5 1.5 0 0 1 18.5 19h-13A1.5 1.5 0 0 1 4 17.5z',
+    'M12 9.5a3 3 0 1 0 3 3',
+    'M15 10.1v2.4h-2.4',
+  ],
 } as const satisfies Record<string, readonly IconPart[]>
 
 /**

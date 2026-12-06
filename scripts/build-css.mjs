@@ -94,6 +94,11 @@ const componentNames = [
   'tour',
   'slider-captcha',
   'share-poster',
+  'canvas',
+  'loading-overlay',
+  'control-panel',
+  'rich-text-editor',
+  'code-editor',
 ]
 
 const tokenFiles = ['tokens.css', 'themes.css']

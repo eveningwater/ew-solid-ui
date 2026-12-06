@@ -5,7 +5,7 @@ import type { Lang } from '../types'
 const HERO = {
   zh: {
     title: '一套完整的 Solid.js 组件库',
-    sub: '85 个组件，外加 ProComponents（ProTable / ProForm / ProLayout / JsonSchemaForm）、bits 动效与 charts 图表；5 套主题、内置中英文文案、零 CSS-in-JS 运行时。',
+    sub: '90 个组件，外加 ProComponents（ProTable / ProForm / ProLayout / JsonSchemaForm）、bits 动效与 charts 图表；5 套主题、内置中英文文案、零 CSS-in-JS 运行时。',
     install: '安装',
     quick: '快速开始',
     features: '特性',

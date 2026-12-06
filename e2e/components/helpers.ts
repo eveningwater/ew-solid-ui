@@ -15,6 +15,11 @@ export type ComponentId =
   | 'carousel'
   | 'form'
   | 'calendar'
+  | 'canvas'
+  | 'loading-overlay'
+  | 'control-panel'
+  | 'rich-text-editor'
+  | 'code-editor'
 
 /** 打开英文文档页，并等待组件章节渲染完成 */
 export async function openDoc(page: Page, id: ComponentId): Promise<Locator> {

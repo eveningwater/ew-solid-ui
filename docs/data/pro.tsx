@@ -1,5 +1,15 @@
-import { createMemo, createSignal } from 'solid-js'
-import { Avatar, Button, Icon, Tag, toast, type TableColumn } from 'ew-solid-ui'
+import { For, createMemo, createSignal } from 'solid-js'
+import {
+  Avatar,
+  Button,
+  ControlPanel,
+  Icon,
+  Tag,
+  Text,
+  toast,
+  type ControlPanelValue,
+  type TableColumn,
+} from 'ew-solid-ui'
 import {
   ProDutyRoster,
   ProCard,
@@ -472,6 +482,120 @@ function ProDutyRosterDemo() {
 }
 
 /* ------------------------------------------------------------------ *
+ * ControlPanel
+ * ------------------------------------------------------------------ */
+
+function ControlPanelDemo() {
+  const t = useDocT()
+  const [values, setValues] = createSignal<Record<string, ControlPanelValue>>({
+    grid: true,
+    resolution: 1024,
+    quality: 'high',
+  })
+
+  return (
+    <div class="doc-row" style={{ 'align-items': 'flex-start' }}>
+      <div style={{ width: '320px', 'flex-shrink': 0 }}>
+        <ControlPanel
+          title={t('Scene settings', '场景设置')}
+          schema={[
+            { type: 'heading', label: t('Rendering', '渲染') },
+            {
+              type: 'toggle',
+              key: 'grid',
+              label: t('Show grid', '显示网格'),
+              description: t('Ground helper', '地面辅助线'),
+              value: true,
+            },
+            {
+              type: 'range',
+              key: 'resolution',
+              label: t('Resolution', '分辨率'),
+              min: 256,
+              max: 2048,
+              step: 256,
+              value: 1024,
+              unit: 'px',
+            },
+            {
+              type: 'select',
+              key: 'quality',
+              label: t('Quality', '画质'),
+              options: [
+                { label: t('High', '高'), value: 'high' },
+                { label: t('Balanced', '均衡'), value: 'balanced' },
+                { label: t('Low', '低'), value: 'low' },
+              ],
+              value: 'high',
+            },
+            {
+              type: 'action',
+              key: 'reset-view',
+              label: t('Reset view', '重置视角'),
+              kbd: 'R',
+              // action 行拿到当前全部值的快照 / Action rows receive a snapshot of every value
+              onClick: next => setValues(next),
+            },
+          ]}
+          onChange={(key, value) => setValues(previous => ({ ...previous, [key]: value }))}
+        />
+      </div>
+      <div class="doc-col" style={{ flex: '1', 'min-width': '220px' }}>
+        <Text type="secondary">{t('onChange output', 'onChange 输出')}</Text>
+        <For each={Object.entries(values())}>
+          {([key, value]) => (
+            <Text>
+              {key} = {String(value)}
+            </Text>
+          )}
+        </For>
+      </div>
+    </div>
+  )
+}
+
+function ControlPanelResetDemo() {
+  const t = useDocT()
+  const [applied, setApplied] = createSignal(t('Nothing applied yet', '还没有应用'))
+
+  return (
+    <div class="doc-col" style={{ 'max-width': '340px' }}>
+      <ControlPanel
+        title={t('Playback', '播放设置')}
+        resetLabel={t('Restore defaults', '恢复默认')}
+        schema={[
+          { type: 'heading', label: t('Audio', '音频') },
+          { type: 'toggle', key: 'loop', label: t('Loop', '循环播放'), value: true },
+          {
+            type: 'range',
+            key: 'volume',
+            label: t('Volume', '音量'),
+            min: 0,
+            max: 100,
+            step: 5,
+            value: 60,
+            unit: '%',
+          },
+          {
+            type: 'action',
+            key: 'apply',
+            label: t('Apply', '应用'),
+            onClick: next => setApplied(JSON.stringify(next)),
+          },
+        ]}
+      />
+      <Text type="secondary">{applied()}</Text>
+      <div class="doc-note">
+        {t(
+          'resetLabel only renames the footer button; without storageKey nothing is persisted, so reset just clears the internal state.',
+          'resetLabel 只改页脚按钮文案；不传 storageKey 时不会持久化，重置只是清空内部状态。',
+        )}
+      </div>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ *
  * 文档条目
  * ------------------------------------------------------------------ */
 
@@ -717,6 +841,62 @@ import 'ew-solid-pro/styles.css'
       { name: 'dataSource[].username / name / email / avatar', type: 'string', desc: { zh: '行标识、显示名、次要信息与头像', en: 'Row key, display name, secondary text and avatar' } },
       { name: 'dataSource[].shiftList[].name / time / date', type: 'string / { start, end } / string', desc: { zh: '班次名称、秒级时间戳时段与所属日期', en: 'Shift name, epoch-second range and owning date' } },
       { name: 'shiftList[].isAdd / isShowEdit / isDelete', type: 'boolean', desc: { zh: '变更标记，驱动单元格角标与发布计数', en: 'Change flags driving the cell badge and publish count' } },
+    ],
+  },
+  {
+    id: 'control-panel',
+    group: 'pro',
+    name: { zh: 'ControlPanel 控制面板', en: 'ControlPanel' },
+    badge: { zh: '0.0.12 新增', en: 'New in 0.0.12' },
+    desc: {
+      zh: 'schema 驱动的紧凑调参面板：heading / toggle / range / select / action 五种行，分别复用 Switch、Slider、Select 与 Button；可选 storageKey 持久化，action 行支持快捷键徽标。',
+      en: 'A schema-driven tuning panel with heading / toggle / range / select / action rows that reuse Switch, Slider, Select and Button. An optional storageKey persists values and action rows can show a shortcut badge.',
+    },
+    demo: () => <ControlPanelDemo />,
+    code: `import { ControlPanel } from 'ew-solid-ui'
+
+<ControlPanel
+  title="Scene settings"
+  schema={[
+    { type: 'heading', label: 'Rendering' },
+    { type: 'toggle', key: 'grid', label: 'Show grid', value: true },
+    { type: 'range', key: 'resolution', label: 'Resolution', min: 256, max: 2048, step: 256, unit: 'px' },
+    { type: 'select', key: 'quality', label: 'Quality', options: [{ label: 'High', value: 'high' }] },
+    { type: 'action', label: 'Reset view', kbd: 'R', onClick: values => apply(values) },
+  ]}
+  onChange={(key, value) => console.log(key, value)}
+/>`,
+    demos: [
+      {
+        title: { zh: '自定义标题与重置文案', en: 'Custom title and reset label' },
+        desc: {
+          zh: 'title 渲染面板头部，resetLabel 只改页脚按钮文案；不传 storageKey 时面板不落盘，重置仅清空内部状态。',
+          en: 'title renders the panel header and resetLabel renames the footer button only; without storageKey nothing is persisted, so reset just clears internal state.',
+        },
+        since: '0.0.12',
+        demo: () => <ControlPanelResetDemo />,
+        code: `import { ControlPanel } from 'ew-solid-ui'
+
+<ControlPanel
+  title="Playback"
+  resetLabel="Restore defaults"
+  schema={[
+    { type: 'heading', label: 'Audio' },
+    { type: 'toggle', key: 'loop', label: 'Loop', value: true },
+    { type: 'range', key: 'volume', label: 'Volume', min: 0, max: 100, step: 5, unit: '%' },
+    { type: 'action', key: 'apply', label: 'Apply', onClick: values => setApplied(values) },
+  ]}
+/>`,
+      },
+    ],
+    props: [
+      { name: 'schema', type: 'ControlPanelRow[]', desc: { zh: '行定义：heading { label }、toggle { key, label, value?, description? }、range { key, label, min?, max?, step?, value?, unit? }、select { key, label, options, value? }、action { key?, label, kbd?, onClick? }', en: 'Row definitions: heading { label }, toggle { key, label, value?, description? }, range { key, label, min?, max?, step?, value?, unit? }, select { key, label, options, value? }, action { key?, label, kbd?, onClick? }' } },
+      { name: 'values', type: 'Record<string, ControlPanelValue>', desc: { zh: '外部受控值，优先级高于内部状态与持久值', en: 'Externally controlled values, beating internal state and persisted values' } },
+      { name: 'onChange', type: '(key: string, value: ControlPanelValue) => void', desc: { zh: '任一 toggle / range / select 变化时回调，值类型为 boolean | number | string', en: 'Called when any toggle / range / select changes; the value is boolean | number | string' } },
+      { name: 'storageKey', type: 'string', desc: { zh: '传入后才持久化，属于创建期选项；不传时面板之间互不影响', en: 'Only persists when provided; a creation-time option. Without it panels never share state' } },
+      { name: 'title', type: 'string', desc: { zh: '面板头部标题，不传则没有头部', en: 'Panel header title; omitted means no header' } },
+      { name: 'resetLabel', type: 'string', default: "'Reset'", desc: { zh: '页脚重置按钮文案', en: 'Footer reset button text' } },
+      { name: 'class', type: 'string', desc: { zh: '根节点类名', en: 'Root class name' } },
     ],
   },
 ]

@@ -1,0 +1,136 @@
+/* ===== Control Panel ===== */
+
+.ew-control-panel {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-control-panel-bg: var(--ew-card);
+  --ew-control-panel-border: var(--ew-line);
+  --ew-control-panel-radius: var(--ew-radius-lg);
+  --ew-control-panel-label: var(--ew-ink-soft);
+  --ew-control-panel-heading: var(--ew-muted);
+  --ew-control-panel-value: var(--ew-muted);
+  --ew-control-panel-kbd-bg: var(--ew-fill);
+  --ew-control-panel-kbd-border: var(--ew-line-strong);
+
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--ew-control-panel-border);
+  border-radius: var(--ew-control-panel-radius);
+  background: var(--ew-control-panel-bg);
+  color: var(--ew-ink);
+  font-family: inherit;
+  font-size: var(--ew-font-size-sm);
+  box-shadow: var(--ew-shadow-sm);
+}
+
+.ew-control-panel__header {
+  padding: var(--ew-space-3) var(--ew-space-4) 0;
+}
+
+.ew-control-panel__title {
+  margin: 0;
+  color: var(--ew-ink);
+  font-size: var(--ew-font-size-sm);
+  font-weight: var(--ew-font-weight-semibold);
+  line-height: var(--ew-line-height);
+}
+
+.ew-control-panel__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--ew-space-2);
+}
+
+/* 两列紧凑行：左标题、右控件 / Compact two-column row: label on the left, control on the right */
+.ew-control-panel__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--ew-space-3);
+  padding: var(--ew-space-2);
+  border-radius: var(--ew-radius-sm);
+}
+
+/* 滑杆与下拉需要更宽的控制列 / Sliders and dropdowns need a wider control column */
+.ew-control-panel__row--wide {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+}
+
+.ew-control-panel__row--action {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ew-space-2);
+}
+
+.ew-control-panel__label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  color: var(--ew-control-panel-label);
+  line-height: 1.4;
+}
+
+.ew-control-panel__description {
+  color: var(--ew-control-panel-value);
+  font-size: var(--ew-font-size-2xs);
+}
+
+.ew-control-panel__control {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ew-space-2);
+  min-width: 0;
+}
+
+.ew-control-panel__value {
+  flex-shrink: 0;
+  min-width: 44px;
+  color: var(--ew-control-panel-value);
+  font-size: var(--ew-font-size-xs);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ew-control-panel__unit {
+  margin-left: 2px;
+  color: var(--ew-control-panel-heading);
+}
+
+.ew-control-panel__action {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 快捷键徽标 / Shortcut badge */
+.ew-control-panel__kbd {
+  flex-shrink: 0;
+  padding: 1px var(--ew-space-1);
+  border: 1px solid var(--ew-control-panel-kbd-border);
+  border-radius: var(--ew-radius-xs);
+  background: var(--ew-control-panel-kbd-bg);
+  color: var(--ew-control-panel-heading);
+  font-family: inherit;
+  font-size: var(--ew-font-size-2xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+
+/* 分组标题 / Group heading */
+.ew-control-panel__heading {
+  padding: var(--ew-space-2) var(--ew-space-2) 0;
+  color: var(--ew-control-panel-heading);
+  font-size: var(--ew-font-size-2xs);
+  font-weight: var(--ew-font-weight-medium);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ew-control-panel__footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--ew-space-2) var(--ew-space-3) var(--ew-space-3);
+  border-top: 1px solid var(--ew-control-panel-border);
+}

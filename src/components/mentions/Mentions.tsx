@@ -1,10 +1,11 @@
-import { For, Show, createMemo, createSignal, splitProps, type JSX } from 'solid-js'
+import { For, Show, createMemo, createSignal, onCleanup, splitProps, type JSX } from 'solid-js'
 import { isString } from '@ew-color-picker/utils'
 import { Button } from '../button'
 import { TextareaField } from '../field'
 import { useDismiss } from '../../headless/useDismiss'
 import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
+import { createFrameScheduler } from '../../utils/dom'
 
 export interface MentionItem {
   key: string
@@ -92,6 +93,15 @@ export function Mentions(props: MentionsProps) {
     setOpen(true)
   }
 
+  // 同一帧内的聚焦动作合并处理，统一走 createFrameScheduler / Coalesce focus work into one frame through createFrameScheduler
+  let pendingFocus: (() => void) | undefined
+  const focusScheduler = createFrameScheduler(() => {
+    const action = pendingFocus
+    pendingFocus = undefined
+    action?.()
+  })
+  onCleanup(() => focusScheduler.cancel())
+
   const pick = (item: MentionItem) => {
     if (item.disabled) return
     const el = rootEl?.querySelector('textarea')
@@ -104,11 +114,12 @@ export function Mentions(props: MentionsProps) {
     local.onChange?.(next)
     local.onSelect?.(item, next)
     setOpen(false)
-    requestAnimationFrame(() => {
+    const pos = start + insert.length
+    pendingFocus = () => {
       el.focus()
-      const pos = start + insert.length
       el.setSelectionRange(pos, pos)
-    })
+    }
+    focusScheduler.schedule()
   }
 
   const onKeyDown = (event: KeyboardEvent) => {

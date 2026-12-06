@@ -1,5 +1,14 @@
 import { For, createSignal } from 'solid-js'
-import { AudioPlayer, Button, ReadAloud, SharePoster, Text, VideoPlayer, toast } from 'ew-solid-ui'
+import {
+  AudioPlayer,
+  Button,
+  Canvas,
+  ReadAloud,
+  SharePoster,
+  Text,
+  VideoPlayer,
+  toast,
+} from 'ew-solid-ui'
 import type { DocEntry } from '../types'
 import { useDocT } from '../demo-i18n'
 
@@ -403,6 +412,106 @@ function ReadAloudDemo() {
   )
 }
 
+/* ---------------- Canvas ---------------- */
+
+function CanvasDemo() {
+  const t = useDocT()
+  // contextType="2d" 时 gl 实际是 CanvasRenderingContext2D
+  let context: CanvasRenderingContext2D | null = null
+
+  const draw = (elapsed: number) => {
+    if (!context) return
+    const { width, height } = context.canvas
+    // 每帧先清空绘制缓冲区 / Clear the drawing buffer every frame
+    context.clearRect(0, 0, width, height)
+
+    const radius = Math.min(width, height) * 0.28
+    // 圆心按正弦轨迹缓慢移动，渐变随之一圈圈变化 / The center follows a sine path, so the gradient loops
+    const cx = width / 2 + Math.cos(elapsed / 1200) * width * 0.18
+    const cy = height / 2 + Math.sin(elapsed / 900) * height * 0.18
+    const gradient = context.createRadialGradient(cx, cy, radius * 0.1, cx, cy, radius)
+    gradient.addColorStop(0, 'rgba(124, 156, 255, 0.95)')
+    gradient.addColorStop(0.55, 'rgba(124, 156, 255, 0.35)')
+    gradient.addColorStop(1, 'rgba(124, 156, 255, 0)')
+
+    context.fillStyle = gradient
+    context.beginPath()
+    context.arc(cx, cy, radius, 0, Math.PI * 2)
+    context.fill()
+  }
+
+  return (
+    <div class="doc-col">
+      <Canvas
+        contextType="2d"
+        ariaLabel={t('Animated gradient canvas', '动态渐变画布')}
+        style={{ height: '320px' }}
+        onCreated={({ gl }) => {
+          context = gl as unknown as CanvasRenderingContext2D
+        }}
+        onFrame={({ elapsed }) => draw(elapsed)}
+      >
+        <Text type="secondary">{t('Preparing canvas…', '画布准备中…')}</Text>
+      </Canvas>
+      <Text type="secondary">
+        {t(
+          'contextType="2d" draws a looping radial gradient; the drawing buffer follows the container size multiplied by devicePixelRatio.',
+          'contextType="2d" 绘制循环变化的径向渐变；绘制缓冲区按容器尺寸乘以 devicePixelRatio 设置。',
+        )}
+      </Text>
+    </div>
+  )
+}
+
+function CanvasProfileDemo() {
+  const t = useDocT()
+  const [fps, setFps] = createSignal(0)
+  const [delta, setDelta] = createSignal(0)
+  let context: CanvasRenderingContext2D | null = null
+
+  const draw = (elapsed: number) => {
+    if (!context) return
+    const { width, height } = context.canvas
+    context.clearRect(0, 0, width, height)
+    context.save()
+    context.translate(width / 2, height / 2)
+    context.rotate((elapsed / 1000) * Math.PI * 0.5)
+    context.fillStyle = 'rgba(255, 186, 92, 0.9)'
+    context.fillRect(-36, -36, 72, 72)
+    context.restore()
+  }
+
+  return (
+    <div class="doc-col">
+      <Canvas
+        contextType="2d"
+        dpr={[1, 2]}
+        ariaLabel={t('Frame profiled canvas', '帧率监测画布')}
+        style={{ height: '240px' }}
+        onCreated={({ gl }) => {
+          context = gl as unknown as CanvasRenderingContext2D
+        }}
+        onFrame={({ elapsed, fps: current, delta: interval }) => {
+          // fps 取整后写信号，数值不变时不会触发重渲染 / Rounded fps only re-renders when the value changes
+          setFps(Math.round(current))
+          setDelta(Math.round(interval))
+          draw(elapsed)
+        }}
+      />
+      <Text type="secondary">
+        {t('Current frame rate:', '当前帧率：')} {fps()} fps · {t('frame interval', '帧间隔')}{' '}
+        {delta()} ms
+      </Text>
+      <div class="doc-note">
+        {t(
+          'onFrame receives delta / elapsed / fps. Without onFrame no render loop starts, and hiding the page pauses the loop until it is visible again.',
+          'onFrame 拿到 delta / elapsed / fps；不传 onFrame 就不启动渲染循环，页面隐藏时自动暂停，恢复可见后继续。',
+        )}
+      </div>
+    </div>
+  )
+}
+
 export const mediaEntries: DocEntry[] = [
   {
     id: 'video-player',
@@ -739,6 +848,70 @@ const [trackLog, setTrackLog] = createSignal('No track change yet')
       { name: 'progress / stoppable', type: 'boolean', default: 'true / true', desc: { zh: '是否显示进度条与停止按钮', en: 'Whether to show the progress bar and stop button' } },
       { name: 'children', type: '(api: UseReadAloudReturn) => JSX.Element', desc: { zh: '完全自定义 UI，拿到状态、进度与播放控制', en: 'Fully custom UI receiving state, progress and playback controls' } },
       { name: 'onEnd / onError', type: '() => void / (error: Error) => void', desc: { zh: '朗读结束 / 失败回调', en: 'End and failure callbacks' } },
+    ],
+  },
+  {
+    id: 'canvas',
+    group: 'media',
+    name: { zh: 'Canvas 画布', en: 'Canvas' },
+    badge: { zh: '0.0.12 新增', en: 'New in 0.0.12' },
+    desc: {
+      zh: '一块只管基础设施的画布：容器尺寸、像素比夹取、上下文生命周期与渲染循环都由组件负责，绘制逻辑交给 onCreated / onFrame。contextType 支持 webgl2 / webgl / 2d，webgl2 不可用时回退 webgl，上下文丢失与恢复同样处理。',
+      en: 'A canvas that owns the plumbing: container size, pixel-ratio clamping, context lifecycle and the render loop, leaving drawing to onCreated / onFrame. contextType accepts webgl2 / webgl / 2d, webgl2 falls back to webgl and context loss is handled for you.',
+    },
+    demo: () => <CanvasDemo />,
+    code: `import { Canvas } from 'ew-solid-ui'
+
+let context: CanvasRenderingContext2D | null = null
+
+<Canvas
+  contextType="2d"
+  ariaLabel="Animated gradient"
+  style={{ height: '320px' }}
+  onCreated={({ gl }) => {
+    // contextType="2d" 时 gl 实际是 CanvasRenderingContext2D
+    context = gl as unknown as CanvasRenderingContext2D
+  }}
+  onFrame={({ elapsed }) => draw(elapsed)}
+/>`,
+    demos: [
+      {
+        title: { zh: '帧率监测', en: 'Frame rate readout' },
+        desc: {
+          zh: 'onFrame 每帧回传 delta / elapsed / fps，适合把帧率直接贴到界面上做性能自查；不传 onFrame 时组件不会启动渲染循环。',
+          en: 'onFrame reports delta / elapsed / fps per frame, handy for a visible performance readout; without onFrame no render loop is started.',
+        },
+        since: '0.0.12',
+        demo: () => <CanvasProfileDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { Canvas, Text } from 'ew-solid-ui'
+
+const [fps, setFps] = createSignal(0)
+
+<Canvas
+  contextType="2d"
+  dpr={[1, 2]}
+  style={{ height: '240px' }}
+  onCreated={({ gl }) => {
+    context = gl as unknown as CanvasRenderingContext2D
+  }}
+  onFrame={({ elapsed, fps: current, delta }) => {
+    setFps(Math.round(current))
+    draw(elapsed, delta)
+  }}
+/>
+<Text type="secondary">Current frame rate: {fps()} fps</Text>`,
+      },
+    ],
+    props: [
+      { name: 'contextType', type: "'webgl2' | 'webgl' | '2d'", default: "'webgl2'", desc: { zh: '上下文类型，webgl2 创建失败时回退 webgl', en: 'Context type; webgl2 falls back to webgl when creation fails' } },
+      { name: 'dpr', type: '[number, number]', default: '[1, 2]', desc: { zh: 'devicePixelRatio 的夹取区间，用来限制高分屏的绘制缓冲区大小', en: 'Clamp range for devicePixelRatio, capping the drawing buffer on high-density screens' } },
+      { name: 'onCreated', type: '(context: CanvasContext) => void', desc: { zh: '上下文首次创建与 webglcontextrestored 之后触发，拿到 { canvas, gl }', en: 'Fired on first creation and after webglcontextrestored with { canvas, gl }' } },
+      { name: 'onFrame', type: '(frame: CanvasFrameInfo) => void', desc: { zh: '每帧回调，参数为 { delta, elapsed, fps }；存在时才启动渲染循环', en: 'Per-frame callback receiving { delta, elapsed, fps }; the loop only starts when provided' } },
+      { name: 'fallback', type: 'JSX.Element', default: "'Canvas is not available'", desc: { zh: '无法创建上下文或上下文丢失时的占位内容', en: 'Placeholder when no context can be created or after context loss' } },
+      { name: 'ariaLabel', type: 'string', default: "'Canvas'", desc: { zh: 'canvas 元素的可访问名称（role="img"）', en: 'Accessible name of the canvas element (role="img")' } },
+      { name: 'children', type: 'JSX.Element', desc: { zh: '上下文就绪前显示的内容，相当于 loading 插槽', en: 'Content shown before the context is ready, acting as a loading slot' } },
+      { name: 'class / style', type: 'string / JSX.CSSProperties', desc: { zh: '根容器类名与样式，高度需要由调用方给定', en: 'Root container class and style; the height must be provided by the caller' } },
     ],
   },
 ]

@@ -4,6 +4,7 @@ import {
   Button,
   Cascader,
   Checkbox,
+  CodeEditor,
   ColorPicker,
   DatePicker,
   DateRangePicker,
@@ -20,6 +21,7 @@ import {
   Radio,
   RadioGroup,
   Rate,
+  RichTextEditor,
   Select,
   Slider,
   SliderCaptcha,
@@ -36,6 +38,7 @@ import {
   createForm,
   toast,
   type DateRangeValue,
+  type CodeEditorAdapter,
   type DateTimeRangeValue,
   type SelectOption,
   type SliderCaptchaResult,
@@ -2311,6 +2314,209 @@ function SliderCaptchaResultDemo() {
   )
 }
 
+/* ---------------- RichTextEditor ---------------- */
+
+function RichTextEditorDemo() {
+  const t = useDocT()
+  const [html, setHtml] = createSignal(
+    t(
+      '<p>Hello <strong>ew-solid-ui</strong>, the default contenteditable adapter needs no dependency.</p>',
+      '<p>你好 <strong>ew-solid-ui</strong>，默认 contenteditable 适配器不引入任何依赖。</p>',
+    ),
+  )
+
+  return (
+    <div class="doc-col">
+      <RichTextEditor
+        value={html()}
+        onChange={setHtml}
+        minHeight={160}
+        placeholder={t('Type something…', '输入内容…')}
+        ariaLabel={t('Rich text demo', '富文本示例')}
+      />
+      <div class="doc-note">{html() || t('(empty HTML)', '（空 HTML）')}</div>
+    </div>
+  )
+}
+
+function RichTextEditorReadOnlyDemo() {
+  const t = useDocT()
+  const [readOnly, setReadOnly] = createSignal(false)
+  const [html, setHtml] = createSignal(
+    t(
+      '<p>Edit me, then lock the editor with readOnly.</p>',
+      '<p>先编辑内容，再用 readOnly 锁定编辑器。</p>',
+    ),
+  )
+
+  return (
+    <div class="doc-col">
+      <RichTextEditor
+        value={html()}
+        onChange={setHtml}
+        readOnly={readOnly()}
+        minHeight={160}
+        ariaLabel={t('Controlled rich text', '受控富文本')}
+      />
+      <div class="doc-row">
+        <Button size="sm" variant="ghost" onClick={() => setReadOnly(value => !value)}>
+          {t(`readOnly = ${readOnly()}`, `readOnly = ${readOnly()}`)}
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+function RichTextEditorWangEditorDemo() {
+  const t = useDocT()
+
+  return (
+    <div class="doc-col">
+      <RichTextEditor
+        readOnly
+        minHeight={160}
+        value="<h3>wangEditor</h3><p>The adapter owns both the toolbar and the editable area.</p>"
+        ariaLabel={t('wangEditor content', 'wangEditor 内容')}
+      />
+      <div class="doc-note">
+        {t(
+          '@wangeditor/editor is not installed in this docs site, so the snippet below only shows how the module is handed to createWangEditorAdapter.',
+          '文档站没有安装 @wangeditor/editor，下方片段只展示如何把模块交给 createWangEditorAdapter。',
+        )}
+      </div>
+    </div>
+  )
+}
+
+/* ---------------- CodeEditor ---------------- */
+
+const CODE_SAMPLES: Record<string, string> = {
+  tsx: `import { createSignal } from 'solid-js'
+
+export function Counter() {
+  const [count, setCount] = createSignal(0)
+  return <button onClick={() => setCount(count() + 1)}>{count()}</button>
+}`,
+  ts: `export interface User {
+  id: string
+  name: string
+}
+
+export const greet = (user: User) => 'Hello, ' + user.name`,
+  json: `{
+  "name": "ew-solid-ui",
+  "version": "0.0.12"
+}`,
+  css: `.card {
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--ew-surface);
+}`,
+}
+
+const CODE_LANGUAGES = ['tsx', 'ts', 'json', 'css']
+
+// 文档站为了离线运行使用本地轻量适配器；组件库默认适配器会嵌入 ew-code-editor
+// Docs use a tiny local adapter to stay offline; the library default embeds ew-code-editor
+const docCodeEditorAdapter: CodeEditorAdapter = {
+  name: 'docs-textarea',
+  mount(container, context) {
+    const el = document.createElement('textarea')
+    el.className = 'ew-code-editor__textarea'
+    el.spellcheck = false
+    el.value = context.value
+    el.readOnly = context.readOnly === true
+    el.setAttribute('aria-label', context.ariaLabel ?? 'Code')
+    const handleInput = () => context.onChange(el.value)
+    el.addEventListener('input', handleInput)
+    container.appendChild(el)
+    return {
+      getValue: () => el.value,
+      setValue(value) {
+        if (el.value !== value) el.value = value
+      },
+      setReadOnly(readOnly) {
+        el.readOnly = readOnly
+      },
+      focus() {
+        el.focus()
+      },
+      destroy() {
+        el.removeEventListener('input', handleInput)
+        el.remove()
+      },
+    }
+  },
+}
+
+function CodeEditorDemo() {
+  const t = useDocT()
+  const [language, setLanguage] = createSignal('tsx')
+  const [code, setCode] = createSignal(CODE_SAMPLES.tsx)
+
+  const handleLanguage = (value: string) => {
+    setLanguage(value)
+    setCode(CODE_SAMPLES[value] ?? '')
+  }
+
+  const stats = () => {
+    const text = code()
+    const lines = text ? text.split('\n').length : 0
+    return t(`${lines} lines · ${text.length} characters`, `${lines} 行 · ${text.length} 个字符`)
+  }
+
+  return (
+    <div class="doc-col">
+      <div class="doc-row">
+        <Select
+          size="sm"
+          value={language()}
+          options={CODE_LANGUAGES.map(value => ({ label: value, value }))}
+          onSelect={handleLanguage}
+        />
+        <Text type="secondary">{stats()}</Text>
+      </div>
+      <CodeEditor
+        adapter={docCodeEditorAdapter}
+        value={code()}
+        onChange={setCode}
+        language={language()}
+        minHeight={200}
+        ariaLabel={t('Code demo', '代码示例')}
+      />
+      <div class="doc-note">
+        {t(
+          'The library default embeds ew-code-editor; this docs demo uses a local lightweight adapter to stay offline.',
+          '组件库默认适配器会嵌入 ew-code-editor；文档站为保证离线可运行，使用本地轻量适配器。',
+        )}
+      </div>
+    </div>
+  )
+}
+
+function CodeEditorMonacoDemo() {
+  const t = useDocT()
+
+  return (
+    <div class="doc-col">
+      <CodeEditor
+        adapter={docCodeEditorAdapter}
+        readOnly
+        language="typescript"
+        minHeight={200}
+        value={CODE_SAMPLES.ts}
+        ariaLabel={t('TypeScript sample', 'TypeScript 示例')}
+      />
+      <div class="doc-note">
+        {t(
+          'monaco-editor is injected by the caller, so this library never depends on it; the snippet below wires it through createMonacoAdapter.',
+          'monaco-editor 由使用方注入，组件库本身不依赖它；下方片段展示如何通过 createMonacoAdapter 接入。',
+        )}
+      </div>
+    </div>
+  )
+}
+
 export const formEntries: DocEntry[] = [
   {
     id: 'tree-select',
@@ -3021,6 +3227,7 @@ const [temp, setTemp] = createSignal(24)
       { name: 'min / max / step', type: 'number', default: '0 / 100 / 1', desc: { zh: '范围与步长', en: 'Range and step' } },
       { name: 'showValue', type: 'boolean', default: 'false', desc: { zh: '显示当前值', en: 'Show value' } },
       { name: 'onChange / onAfterChange', type: '(v: number) => void', desc: { zh: '变化 / 拖动结束', en: 'Change / after change' } },
+      { name: 'ariaLabel', type: 'string', desc: { zh: '无可见文字时的可访问名称', en: 'Accessible name when no visible label is present' } },
     ],
   },
   {
@@ -4303,6 +4510,215 @@ const [result, setResult] = createSignal<SliderCaptchaResult | null>(null)
       { name: 'disabled', type: 'boolean', desc: { zh: '禁用拖动', en: 'Disable dragging' } },
       { name: 'onFinish', type: '(result: SliderCaptchaResult) => void', desc: { zh: '松手回调，x 为拼图块左侧偏移', en: 'Release callback, x is the piece offset' } },
       { name: 'onRefresh', type: '() => void', desc: { zh: '点击换图时的额外回调', en: 'Extra callback when refreshing' } },
+    ],
+  },
+  {
+    id: 'rich-text-editor',
+    group: 'form',
+    name: { zh: 'RichTextEditor', en: 'RichTextEditor' },
+    desc: {
+      zh: 'adapter 模式富文本容器；内置 contenteditable 兜底，可通过 createWangEditorAdapter 适配 wangEditor；支持受控值、只读/禁用、loading 与错误插槽。',
+      en: 'Adapter-based rich text container; ships a contenteditable fallback and can host wangEditor through createWangEditorAdapter; supports controlled values, read-only/disabled states, plus loading and error slots.',
+    },
+    demo: () => <RichTextEditorDemo />,
+    code: `import { createSignal } from 'solid-js'
+import { RichTextEditor } from 'ew-solid-ui'
+
+const [html, setHtml] = createSignal('<p>Hello</p>')
+
+<RichTextEditor
+  value={html()}
+  onChange={setHtml}
+  minHeight={160}
+  placeholder="Type something…"
+  ariaLabel="Rich text editor"
+/>`,
+    demos: [
+      {
+        title: { zh: '默认 contenteditable 适配器', en: 'Default contenteditable adapter' },
+        since: '0.0.12',
+        desc: {
+          zh: '不传 adapter 时使用内置的 contenteditable 实现，无需任何第三方依赖；编辑后 onChange 回传 HTML，可直接渲染出来。',
+          en: 'Without adapter the built-in contenteditable implementation takes over with no third-party dependency; onChange reports the HTML, which can be rendered as-is.',
+        },
+        demo: () => <RichTextEditorDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { RichTextEditor } from 'ew-solid-ui'
+
+const [html, setHtml] = createSignal('<p>Hello</p>')
+
+<RichTextEditor value={html()} onChange={setHtml} minHeight={160} />
+<div class="doc-note">{html()}</div>`,
+      },
+      {
+        title: { zh: '受控 + 只读切换', en: 'Controlled with a read-only toggle' },
+        since: '0.0.12',
+        desc: {
+          zh: 'value 完全受控；readOnly 走适配器的 setReadOnly，切换时不会重建实例，内容与光标都保持原位。',
+          en: 'The value is fully controlled; readOnly goes through the adapter setReadOnly, so toggling never rebuilds the instance and the content stays put.',
+        },
+        demo: () => <RichTextEditorReadOnlyDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { Button, RichTextEditor } from 'ew-solid-ui'
+
+const [readOnly, setReadOnly] = createSignal(false)
+const [html, setHtml] = createSignal('<p>Edit me, then lock the editor.</p>')
+
+<RichTextEditor value={html()} onChange={setHtml} readOnly={readOnly()} minHeight={160} />
+<Button size="sm" variant="ghost" onClick={() => setReadOnly(value => !value)}>
+  {readOnly() ? 'readOnly = true' : 'readOnly = false'}
+</Button>`,
+      },
+      {
+        title: { zh: 'wangEditor 适配', en: 'wangEditor adapter' },
+        since: '0.0.12',
+        desc: {
+          zh: '把 @wangeditor/editor 模块交给 createWangEditorAdapter 即可接管编辑区与工具栏；组件本身不依赖 wangEditor，未安装的项目不受影响。',
+          en: 'Hand the @wangeditor/editor module to createWangEditorAdapter to own the editable area and toolbar; the component itself never depends on wangEditor, so projects without it are unaffected.',
+        },
+        demo: () => <RichTextEditorWangEditorDemo />,
+        code: `import * as wangEditor from '@wangeditor/editor'
+import { RichTextEditor, createWangEditorAdapter } from 'ew-solid-ui'
+
+const adapter = createWangEditorAdapter(wangEditor, { toolbar: true })
+
+<RichTextEditor adapter={adapter} value={html()} onChange={setHtml} minHeight={240} />`,
+      },
+    ],
+    props: [
+      {
+        name: 'adapter',
+        type: 'RichTextAdapter',
+        default: 'defaultContentEditableAdapter',
+        desc: { zh: '编辑器适配器，替换内置的 contenteditable 实现', en: 'Editor adapter replacing the built-in contenteditable one' },
+      },
+      { name: 'value', type: 'string', desc: { zh: '受控 HTML', en: 'Controlled HTML' } },
+      { name: 'defaultValue', type: 'string', default: "''", desc: { zh: '非受控初始 HTML', en: 'Initial HTML for uncontrolled usage' } },
+      { name: 'onChange', type: '(value: string) => void', desc: { zh: '内容变化回调', en: 'Change handler' } },
+      { name: 'placeholder', type: 'string', desc: { zh: '占位文案', en: 'Placeholder' } },
+      { name: 'readOnly', type: 'boolean', default: 'false', desc: { zh: '只读，内容保留但不可编辑', en: 'Read-only, content stays visible but locked' } },
+      { name: 'disabled', type: 'boolean', default: 'false', desc: { zh: '禁用，同时应用禁用样式', en: 'Disabled, also applies the disabled style' } },
+      { name: 'minHeight', type: 'number | string', default: '160', desc: { zh: '编辑区最小高度，数字按 px 处理', en: 'Minimum editor height, numbers become px' } },
+      { name: 'maxHeight', type: 'number | string', desc: { zh: '编辑区最大高度，超出后内部滚动', en: 'Maximum height, the editor scrolls beyond it' } },
+      { name: 'ariaLabel', type: 'string', desc: { zh: '编辑区无障碍名称', en: 'Accessible name of the editable area' } },
+      { name: 'loadingFallback', type: 'JSX.Element', default: '<Spin size="sm" />', desc: { zh: '适配器就绪前的占位', en: 'Placeholder before the adapter is ready' } },
+      { name: 'errorFallback', type: 'JSX.Element', desc: { zh: '挂载失败时的占位', en: 'Placeholder when mounting fails' } },
+      { name: 'onReady', type: '(instance: RichTextAdapterInstance) => void', desc: { zh: '适配器就绪后回调，暴露实例供高级操作', en: 'Fired when ready, exposing the instance for advanced use' } },
+      { name: 'onError', type: '(error: unknown) => void', desc: { zh: '挂载异常回调', en: 'Mount error handler' } },
+      { name: 'class', type: 'string', desc: { zh: '根节点类名', en: 'Root class' } },
+      { name: 'style', type: 'JSX.CSSProperties', desc: { zh: '根节点内联样式', en: 'Root inline style' } },
+    ],
+  },
+  {
+    id: 'code-editor',
+    group: 'form',
+    name: { zh: 'CodeEditor', en: 'CodeEditor' },
+    desc: {
+      zh: 'adapter 模式代码编辑器；内置 textarea 兜底，可通过 createEwCodeEditorAdapter 嵌入 ew-code-editor（iframe + postMessage 双向同步），或用 createMonacoAdapter 适配 Monaco；支持语言/主题切换、自动布局与受控值。',
+      en: 'Adapter-based code editor; ships a textarea fallback, can embed ew-code-editor through createEwCodeEditorAdapter (iframe + two-way postMessage) or host Monaco through createMonacoAdapter; supports language/theme switching, automatic layout and controlled values.',
+    },
+    demo: () => <CodeEditorDemo />,
+    code: `import { createSignal } from 'solid-js'
+import { CodeEditor } from 'ew-solid-ui'
+
+const [code, setCode] = createSignal('const answer = 42')
+
+<CodeEditor
+  value={code()}
+  onChange={setCode}
+  language="typescript"
+  theme="light"
+  minHeight={200}
+  ariaLabel="Code editor"
+/>`,
+    demos: [
+      {
+        title: { zh: '语言切换与实时统计', en: 'Language switch with live stats' },
+        since: '0.0.12',
+        desc: {
+          zh: '不传 adapter 时默认嵌入 ew-code-editor；language 变化会走适配器的 setLanguage，值仍由外部状态托管。文档示例为离线运行使用本地轻量适配器。',
+          en: 'Without adapter the editor embeds ew-code-editor by default; a language change goes through the adapter setLanguage while the value stays in your own state. This docs demo uses a local lightweight adapter to stay offline.',
+        },
+        demo: () => <CodeEditorDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { CodeEditor, Select, Text } from 'ew-solid-ui'
+
+const samples = {
+  tsx: 'export const App = () => <div>Hello</div>',
+  ts: 'export type Id = string',
+  json: '{ "name": "ew-solid-ui" }',
+  css: '.card { padding: 16px }',
+}
+
+const [language, setLanguage] = createSignal('tsx')
+const [code, setCode] = createSignal(samples.tsx)
+
+<Select
+  size="sm"
+  value={language()}
+  options={['tsx', 'ts', 'json', 'css'].map(value => ({ label: value, value }))}
+  onSelect={value => {
+    setLanguage(value)
+    setCode(samples[value])
+  }}
+/>
+<CodeEditor value={code()} onChange={setCode} language={language()} minHeight={200} />
+<Text type="secondary">
+  {code().split('\\n').length} lines · {code().length} characters
+</Text>`,
+      },
+      {
+        title: { zh: 'Monaco 适配', en: 'Monaco adapter' },
+        since: '0.0.12',
+        desc: {
+          zh: '把 monaco-editor 命名空间交给 createMonacoAdapter 即可接入；组件监听容器尺寸后调用 layout()，因此适配器里关闭了 automaticLayout。',
+          en: 'Hand the monaco-editor namespace to createMonacoAdapter; the component calls layout() after observing the container, so the adapter turns automaticLayout off.',
+        },
+        demo: () => <CodeEditorMonacoDemo />,
+        code: `import * as monaco from 'monaco-editor'
+import { createSignal } from 'solid-js'
+import { CodeEditor, createMonacoAdapter } from 'ew-solid-ui'
+
+const monacoAdapter = createMonacoAdapter(monaco, {
+  language: 'typescript',
+  theme: 'vs-dark',
+})
+
+const [code, setCode] = createSignal('const answer: number = 42')
+
+<CodeEditor
+  adapter={monacoAdapter}
+  value={code()}
+  onChange={setCode}
+  language="typescript"
+  theme="vs-dark"
+  minHeight={240}
+/>`,
+      },
+    ],
+    props: [
+      {
+        name: 'adapter',
+        type: 'CodeEditorAdapter',
+        default: 'defaultCodeEditorAdapter',
+        desc: { zh: '编辑器适配器，默认为嵌入 ew-code-editor', en: 'Editor adapter, defaults to embedding ew-code-editor' },
+      },
+      { name: 'value', type: 'string', desc: { zh: '受控值', en: 'Controlled value' } },
+      { name: 'defaultValue', type: 'string', default: "''", desc: { zh: '非受控初始值', en: 'Initial value for uncontrolled usage' } },
+      { name: 'onChange', type: '(value: string) => void', desc: { zh: '内容变化回调', en: 'Change handler' } },
+      { name: 'language', type: 'string', default: "'plaintext'", desc: { zh: '语言标识，透传给适配器', en: 'Language identifier forwarded to the adapter' } },
+      { name: 'theme', type: 'string', default: "'light'", desc: { zh: '主题标识，透传给适配器', en: 'Theme identifier forwarded to the adapter' } },
+      { name: 'readOnly', type: 'boolean', default: 'false', desc: { zh: '只读，内容保留但不可编辑', en: 'Read-only, content stays visible but locked' } },
+      { name: 'disabled', type: 'boolean', default: 'false', desc: { zh: '禁用，同时应用禁用样式', en: 'Disabled, also applies the disabled style' } },
+      { name: 'minHeight', type: 'number | string', default: '200', desc: { zh: '编辑区最小高度，数字按 px 处理', en: 'Minimum editor height, numbers become px' } },
+      { name: 'maxHeight', type: 'number | string', desc: { zh: '编辑区最大高度', en: 'Maximum editor height' } },
+      { name: 'ariaLabel', type: 'string', desc: { zh: '编辑区无障碍名称', en: 'Accessible name of the editable area' } },
+      { name: 'loadingFallback', type: 'JSX.Element', default: '<Spin size="sm" />', desc: { zh: '适配器就绪前的占位', en: 'Placeholder before the adapter is ready' } },
+      { name: 'errorFallback', type: 'JSX.Element', desc: { zh: '挂载失败时的占位', en: 'Placeholder when mounting fails' } },
+      { name: 'onReady', type: '(instance: CodeEditorAdapterInstance) => void', desc: { zh: '适配器就绪后回调，暴露实例供高级操作', en: 'Fired when ready, exposing the instance for advanced use' } },
+      { name: 'onError', type: '(error: unknown) => void', desc: { zh: '挂载异常回调', en: 'Mount error handler' } },
+      { name: 'class', type: 'string', desc: { zh: '根节点类名', en: 'Root class' } },
+      { name: 'style', type: 'JSX.CSSProperties', desc: { zh: '根节点内联样式', en: 'Root inline style' } },
     ],
   },
 ]

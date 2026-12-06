@@ -6,6 +6,48 @@ All notable changes to this project are documented in this file. Versions follow
 
 ## [Unreleased]
 
+## [0.0.12-beta.2] - 2026-12-06
+
+### Added
+
+- `Canvas`: a WebGL / 2D container with a DPR cap, responsive sizing, background pause,
+  `webglcontextlost` / `restored` recovery, an SSR placeholder and a loading slot
+- `LoadingOverlay`: a canvas loading mask with determinate / indeterminate progress, percentage
+  text and fade-out
+- `ControlPanel`: a schema-driven control panel with heading / toggle / range / select / action
+  rows, `kbd` badges, reset and `storageKey` persistence
+- `RichTextEditor`: an adapter-based rich text container with a contenteditable fallback, a
+  `createWangEditorAdapter` factory, controlled value, readOnly / disabled states and loading /
+  error slots
+- `CodeEditor`: an adapter-based code editor that embeds ew-code-editor by default with
+  two-way postMessage sync, plus a `createMonacoAdapter` factory, language / theme switching
+  and automatic layout
+- ew-code-editor gains a `ready` / `change` / `get` / `value` / `readonly` postMessage protocol;
+  `CodeEditor` no longer ships a native textarea implementation
+- 10 headless capabilities: `createElementSize`, `createAnimationLoop`, `createFullscreen`,
+  `createDeviceOrientation`, `useHotkey`, `createWebGLSupport`, `createReducedMotion`,
+  `createPerformanceMonitor`, `createIdle` and `createPageVisible`
+- Four icons: `fullscreen`, `fullscreen-exit`, `gyroscope` and `camera-reset`
+- `Slider` gains an `ariaLabel` prop for sliders without a visible text label
+- `createFullscreen` gains an iOS video fallback: without the Fullscreen API it uses
+  `webkitEnterFullscreen` / `webkitExitFullscreen` and silently ignores browser rejections
+- Docs demos for the three components plus a "3D & immersive capabilities" section in the
+  Headless guide
+
+### Changed
+
+- `Masonry` now observes its container through `createElementSize`; `Mentions` and `BubbleList`
+  schedule one-off frames through `createFrameScheduler`
+- The component count is now 90 and the icon count is 127
+- `canUseDOM` now reuses the call-time check from `@ew-color-picker/utils` (a function instead of a
+  boolean constant), with call sites updated in `Anchor`, `Confirm`, `Toasts`, `Tour`, `Watermark`,
+  `SharePoster`, `SliderCaptcha` and the theme provider, so the SSR check stays correct after
+  `window` or `document` is removed
+- Dependency upgrade: `@ew-color-picker/*` (`button`, `checkbox`, `core`, `ew-color-picker`,
+  `input`, `input-number`, `select`, `style`, `tooltip`, `utils`) from 2.0.25 to 2.0.26;
+  `ew-auto-image` and `ew-viewer` dev / peer declarations and the theme skin package follow at
+  2.0.26
+
 ## [0.0.12-beta.1] - 2026-12-06
 
 ### Added

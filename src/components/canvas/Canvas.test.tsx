@@ -1,0 +1,111 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { render } from '@solidjs/testing-library'
+import { Canvas } from './Canvas'
+
+type GetContext = typeof HTMLCanvasElement.prototype.getContext
+
+const originalGetContext = HTMLCanvasElement.prototype.getContext
+
+/** 用假上下文替换 getContext，返回调用记录 / Replace getContext with a fake context and return the call log */
+const stubContext = (factory: (type: string) => unknown) => {
+  const calls: string[] = []
+  HTMLCanvasElement.prototype.getContext = function (type: string) {
+    calls.push(type)
+    return factory(type) as never
+  } as GetContext
+  return calls
+}
+
+afterEach(() => {
+  HTMLCanvasElement.prototype.getContext = originalGetContext
+})
+
+describe('Canvas', () => {
+  it('创建上下文后回调 onCreated，并隐藏 loading 插槽', () => {
+    const calls = stubContext(() => ({}))
+    const onCreated = vi.fn()
+    const { container, queryByText } = render(() => (
+      <Canvas onCreated={onCreated}>
+        <span>装载中…</span>
+      </Canvas>
+    ))
+
+    expect(onCreated).toHaveBeenCalledTimes(1)
+    // 默认优先 webgl2 / webgl2 is requested first by default
+    expect(calls[0]).toBe('webgl2')
+
+    const context = onCreated.mock.calls[0][0]
+    expect(context.canvas).toBe(container.querySelector('canvas'))
+    expect(context.gl).not.toBeNull()
+
+    // 上下文就绪后不再显示 loading 插槽 / The loading slot disappears once the context is ready
+    expect(queryByText('装载中…')).toBeNull()
+  })
+
+  it('webgl2 不可用时回退到 webgl', () => {
+    const calls = stubContext(type => (type === 'webgl2' ? null : {}))
+    const onCreated = vi.fn()
+    render(() => <Canvas onCreated={onCreated} />)
+
+    expect(calls).toEqual(['webgl2', 'webgl'])
+    expect(onCreated).toHaveBeenCalledTimes(1)
+  })
+
+  it('没有可用上下文时渲染 fallback，且不触发 onCreated', () => {
+    stubContext(() => null)
+    const onCreated = vi.fn()
+    const { getByText, queryByText } = render(() => (
+      <Canvas onCreated={onCreated} fallback={<span>浏览器不支持 WebGL</span>}>
+        <span>装载中…</span>
+      </Canvas>
+    ))
+
+    expect(getByText('浏览器不支持 WebGL')).toBeTruthy()
+    expect(queryByText('装载中…')).toBeNull()
+    expect(onCreated).not.toHaveBeenCalled()
+  })
+
+  it('未提供 fallback 时使用默认提示文案', () => {
+    stubContext(() => null)
+    const { getByText } = render(() => <Canvas />)
+
+    expect(getByText('Canvas is not available')).toBeTruthy()
+  })
+
+  it('contextType 为 2d 时只请求 2d 上下文', () => {
+    const calls = stubContext(() => ({}))
+    const onCreated = vi.fn()
+    render(() => <Canvas contextType="2d" onCreated={onCreated} />)
+
+    expect(calls).toEqual(['2d'])
+    expect(onCreated).toHaveBeenCalledTimes(1)
+  })
+
+  it('canvas 带 role=img 与可访问名称', () => {
+    stubContext(() => ({}))
+    const labeled = render(() => <Canvas ariaLabel="场景画布" />)
+    const canvas = labeled.container.querySelector('canvas')
+    expect(canvas?.getAttribute('role')).toBe('img')
+    expect(canvas?.getAttribute('aria-label')).toBe('场景画布')
+
+    const fallbackLabel = render(() => <Canvas />)
+    expect(fallbackLabel.container.querySelector('canvas')?.getAttribute('aria-label')).toBe(
+      'Canvas',
+    )
+  })
+
+  it('上下文丢失后显示 fallback，恢复后重新回调 onCreated', () => {
+    stubContext(() => ({}))
+    const onCreated = vi.fn()
+    const { container, getByText } = render(() => (
+      <Canvas onCreated={onCreated} fallback={<span>上下文已丢失</span>} />
+    ))
+    const canvas = container.querySelector('canvas')!
+
+    canvas.dispatchEvent(new Event('webglcontextlost', { cancelable: true }))
+    expect(getByText('上下文已丢失')).toBeTruthy()
+
+    canvas.dispatchEvent(new Event('webglcontextrestored'))
+    expect(onCreated).toHaveBeenCalledTimes(2)
+  })
+})

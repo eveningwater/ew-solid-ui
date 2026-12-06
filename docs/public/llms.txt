@@ -1,6 +1,6 @@
 # ew-solid-ui
 
-> A complete Solid.js UI library driven by plain CSS design tokens: 85 core components, ProComponents (ProTable / ProForm / ProLayout / JsonSchemaForm), bits effects, ECharts wrappers, 5 accessible themes, zh-CN / en-US copy, a headless hook layer and 123 bundled icons. No CSS-in-JS runtime.
+> A complete Solid.js UI library driven by plain CSS design tokens: 90 core components, ProComponents (ProTable / ProForm / ProLayout / JsonSchemaForm), bits effects, ECharts wrappers, 5 accessible themes, zh-CN / en-US copy, a headless hook layer and 127 bundled icons. No CSS-in-JS runtime.
 
 - Version: 0.0.9
 - Framework: Solid.js >= 1.9 (peer dependency)
@@ -121,18 +121,19 @@ All components, grouped by docs section — every entry has a live demo and API 
 
 - basic: auto-image, badge, button, chip, code-block, icon, image, markdown, tooltip, typography
 - layout: affix, anchor, breadcrumb, divider, flex, grid, layout, masonry, space, splitter
-- form: auto-complete, cascader, checkbox, color-picker, date-picker, date-range-picker, datetime-range-picker, field, form, input-otp, mentions, number-input, radio, rate, select, slider, slider-captcha, slider-pro, switch, time-range-picker, transfer, tree, tree-select, upload
+- form: auto-complete, cascader, checkbox, code-editor, color-picker, date-picker, date-range-picker, datetime-range-picker, field, form, input-otp, mentions, number-input, radio, rate, rich-text-editor, select, slider, slider-captcha, slider-pro, switch, time-range-picker, transfer, tree, tree-select, upload
 - data: avatar, calendar, card, carousel, collapse, descriptions, dropdown, empty, list, menu, pagination, pc-mob-data, progress, qrcode, segmented, statistic, table, tabs, tag, timeline, watermark
-- feedback: alert, back-top, confirm, drawer, float-button, modal, notification, popover, result, skeleton, spin, toast, tour
+- feedback: alert, back-top, confirm, drawer, float-button, loading-overlay, modal, notification, popover, result, skeleton, spin, toast, tour
 - ai: bubble, bubble-list, conversations, create-chat, prompts, sender, suggestion, welcome
-- media: audio-player, share-poster, video-player
+- media: audio-player, canvas, share-poster, video-player
+- pro: control-panel
 - pro (optional package): pro-card, pro-descriptions, pro-form, pro-layout, pro-list, pro-table
 - charts (optional package): chart
 - bits (optional package): bits, border-beam
 
 ## Icons
 
-`<Icon name="check" size="md" color="var(--ew-accent)" spin ariaLabel="Done" />` — 120 line icons plus GitHub / Gitee / GitCode marks and wide illustrations, exposed as `iconPaths`, `brandIconPaths` and `illustrationPaths`. Multi-color pictures live in `picturePaths` with their own `viewBox` / default size and per-node `fill` / `stroke` / `transform` (e.g. `<Icon name="upload-picture" size={84} />`). Non 24×24 graphics pass `viewBox` and are sized with CSS.
+`<Icon name="check" size="md" color="var(--ew-accent)" spin ariaLabel="Done" />` — 124 line icons plus GitHub / Gitee / GitCode marks and wide illustrations, exposed as `iconPaths`, `brandIconPaths` and `illustrationPaths`. Multi-color pictures live in `picturePaths` with their own `viewBox` / default size and per-node `fill` / `stroke` / `transform` (e.g. `<Icon name="upload-picture" size={84} />`). Non 24×24 graphics pass `viewBox` and are sized with CSS.
 
 ## Optional
 

@@ -1,9 +1,18 @@
-import { Index, Show, createEffect, createSignal, onMount, splitProps } from 'solid-js'
+import {
+  Index,
+  Show,
+  createEffect,
+  createSignal,
+  onCleanup,
+  onMount,
+  splitProps,
+} from 'solid-js'
 import { Bubble, type BubbleProps } from '../bubble'
 import { Button } from '../button'
 import { Icon } from '../icon'
 import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
+import { createFrameScheduler } from '../../utils/dom'
 
 export interface BubbleItem extends Omit<BubbleProps, 'class'> {
   key: string
@@ -29,6 +38,10 @@ export function BubbleList(props: BubbleListProps) {
     container?.scrollTo({ top: container.scrollHeight, behavior: smooth ? 'smooth' : 'auto' })
   }
 
+  // 同一帧内只滚动一次，统一走 createFrameScheduler / Scroll at most once per frame through createFrameScheduler
+  const scrollScheduler = createFrameScheduler(() => scrollToBottom(false))
+  onCleanup(() => scrollScheduler.cancel())
+
   const onScroll = () => {
     const el = container
     if (!el) return
@@ -48,7 +61,7 @@ export function BubbleList(props: BubbleListProps) {
     void items.length
     void items[items.length - 1]?.content
     if (local.autoScroll === false || !stick()) return
-    requestAnimationFrame(() => scrollToBottom(false))
+    scrollScheduler.schedule()
   })
 
   return (

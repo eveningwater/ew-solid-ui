@@ -113,3 +113,8 @@
 @import '../components/tour/tour.css';
 @import '../components/slider-captcha/slider-captcha.css';
 @import '../components/share-poster/share-poster.css';
+@import '../components/canvas/canvas.css';
+@import '../components/loading-overlay/loading-overlay.css';
+@import '../components/control-panel/control-panel.css';
+@import '../components/rich-text-editor/rich-text-editor.css';
+@import '../components/code-editor/code-editor.css';

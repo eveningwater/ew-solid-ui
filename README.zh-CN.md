@@ -4,14 +4,14 @@
 
 夕水前端组件库：**Solid.js + TypeScript + 原生 CSS（CSS 变量驱动主题）**，一套完整的组件体系。
 
-- 85 个基础组件，覆盖表单、数据展示、导航、反馈、AI 对话与媒体
+- 90 个基础组件，覆盖表单、数据展示、导航、反馈、AI 对话与媒体
 - 配套扩展包：`ew-solid-pro`（ProTable / ProForm / ProLayout / JsonSchemaForm 等）、`ew-solid-bits`（动效与动态背景）、`ew-solid-charts`（ECharts 图表）、`ew-solid-ui-admin`（一站式后台方案）
 - 零业务依赖，可独立发布到 npm
 - 统一设计令牌、统一 `ew-` 类命名空间
 - 明暗主题 + 5 套预设主题，切换只改一个 `data-theme` 属性
 - 三层架构：纯函数 utils → 无头 hooks → 有样式组件
 - 支持按需引入与 tree-shaking
-- 内置 123 个图标（`Icon`）：120 个 24×24 描边图标 + GitHub / Gitee / GitCode 品牌图标，零运行时依赖
+- 内置 127 个图标（`Icon`）：124 个 24×24 描边图标 + GitHub / Gitee / GitCode 品牌图标，零运行时依赖
 - 组件文案内置中文 / 英文，`LocaleProvider` 一行切换
 
 **文档**（`pnpm docs:dev` 启动的本地文档站） · **[国内访问地址](https://ew-solid-ui.eveningwater.com/#/)** · **[Playground](https://eveningwater.github.io/ew-solid-ui/#/zh/playground)** · **[示例页](https://eveningwater.github.io/ew-solid-ui/examples/)** · **[个人网站](https://www.eveningwater.com)**
@@ -55,7 +55,7 @@
 
 | 包名 | 内容 | peerDependencies |
 | --- | --- | --- |
-| `ew-solid-ui` | 85 个有样式组件、5 套主题、中英文案、无头 hooks、纯函数工具、图标集 | `solid-js` ^1.9 |
+| `ew-solid-ui` | 90 个有样式组件、5 套主题、中英文案、无头 hooks、纯函数工具、图标集 | `solid-js` ^1.9 |
 | `ew-solid-pro` | `ProCard` / `ProDescriptions` / `ProTable` / `ProForm` / `ProList` / `ProLayout` / `JsonSchemaForm` | `ew-solid-ui`、`solid-js` |
 | `ew-solid-bits` | 文字特效、Lottie 播放、边框光束与四种动态背景 | `solid-js`（`lottie-web` 可选） |
 | `ew-solid-charts` | ECharts 封装：line / area / bar / pie / donut / scatter | `solid-js`（`echarts` 可选） |
@@ -248,14 +248,19 @@ const ja: LocaleMessages = {
 | `Breadcrumb` | 面包屑：层级路径，支持链接、点击回调与自定义分隔符 |
 | `Watermark` | Canvas 平铺水印：多行文字 / 图片、角度、间距、全屏 |
 | `Masonry` | JS 测量列高的瀑布流：最短列优先、固定列 / 高度、响应式列数与间距、itemRender 与 onLayoutChange |
+| `Canvas` | WebGL / 2D 容器：DPR 上限、尺寸自适应、后台暂停、上下文丢失恢复、SSR 占位与加载插槽 |
 | `QRCode` | 二维码：qrcode 动态加载，纠错级别、配色、静区、失败降级 |
 | `Tour` | 分步引导：聚光灯高亮、placement 定位、受控步数 |
+| `LoadingOverlay` | 绝对定位加载遮罩：确定 / 不确定进度、百分比与淡出 |
+| `ControlPanel` | schema 驱动的调参面板：heading / toggle / range / select / action 行、kbd 徽标、重置与持久化 |
 | `InputField` / `PasswordField` / `TextareaField` | 单行输入基于 `@ew-color-picker/input`，多行保留原生 textarea 以支持自动增高；共用字段外壳、前后缀、错误与提示 |
 | `Checkbox` | 基于 `@ew-color-picker/checkbox`：三态（`indeterminate`）、JSX label、表单属性 |
 | `ChipGroup` | 受控 Chip / Tab 组，支持角标与 `allowEmpty` |
 | `StatusBadge` | 通用语义徽章（`default` / `muted` / `primary` / `success` / `warning` / `danger`） |
-| `Icon` | 内置 120 个 24×24 描边图标 + 3 个品牌图标 + 1 个多色插画，`name` / `size` / `color` / `spin` / `ariaLabel` |
+| `Icon` | 内置 124 个 24×24 描边图标 + 3 个品牌图标 + 1 个多色插画，`name` / `size` / `color` / `spin` / `ariaLabel` |
 | `CodeBlock` | 基于 highlight.js 的代码高亮块（tsx/css/html/json/bash/md），内置复制按钮，令牌主题 |
+| `RichTextEditor` | adapter 模式富文本容器：contenteditable 兜底、wangEditor 适配器工厂、受控值、readOnly / disabled、loading 与错误插槽 |
+| `CodeEditor` | adapter 模式代码编辑器：默认嵌入 ew-code-editor（postMessage 双向同步）、Monaco 适配器工厂、语言 / 主题切换、自动布局与受控值 |
 | `Markdown` | 基于 marked 的 Markdown 渲染，每种节点的渲染都可替换（图片换 `EWImage` 预览、代码换 `CodeBlock` 高亮） |
 | `Select` | 基于 `@ew-color-picker/select`：ARIA listbox、键盘导航、可 teleport 的下拉浮层 |
 | `Tooltip` | 基于 `@ew-color-picker/tooltip` 的文字提示：自动定位、四种触发、主题化浮层 |
@@ -320,7 +325,7 @@ const paths = iconPaths['chevron-down']
 完整图标总览在文档站（`#/zh/basic` → 图标），`iconPaths` 的 key 始终是唯一来源：
 
 ```ts
-Object.keys(iconPaths)      // 120 个描边图标
+Object.keys(iconPaths)      // 124 个描边图标
 Object.keys(brandIconPaths) // github、gitee、gitcode
 Object.keys(picturePaths)   // upload-picture
 ```
@@ -336,10 +341,11 @@ Object.keys(picturePaths)   // upload-picture
 | 设备网络 | `phone`*、`mobile`*、`printer`*、`wifi`*、`server`* |
 | 媒体文件 | `play`*、`pause`*、`image`、`empty`、`file`、`folder`、`inbox`*、`archive`*、`clipboard`*、`qr-code`*、`cloud`、`history`* |
 | 主题配色 | `sun`、`moon`、`palette`、`droplet`、`contrast`、`eyedropper`、`swap` |
+| 沉浸式与 3D | `fullscreen`、`fullscreen-exit`、`gyroscope`、`camera-reset` |
 | 品牌（实心） | `github`*、`gitee`*、`gitcode`* |
 | 多色插画 | `upload-picture` |
 
-> `*` 标记的是 **0.0.5** 新增的 43 个图标（40 个描边图标 + 3 个品牌图标），其余图标在 0.0.4 及更早版本已提供。
+> `*` 标记的是 **0.0.5** 新增的 43 个图标（40 个描边图标 + 3 个品牌图标），其余图标在 0.0.4 及更早版本已提供。四个沉浸式图标（`fullscreen`、`fullscreen-exit`、`gyroscope`、`camera-reset`）在 **0.0.12** 新增。
 
 不传 `ariaLabel` 时 SVG 对读屏隐藏；单独承载语义的图标请补上可访问名称。
 

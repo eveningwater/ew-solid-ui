@@ -17,6 +17,11 @@ const PAGES: ComponentId[] = [
   'carousel',
   'form',
   'calendar',
+  'canvas',
+  'loading-overlay',
+  'control-panel',
+  'rich-text-editor',
+  'code-editor',
 ]
 
 for (const id of PAGES) {

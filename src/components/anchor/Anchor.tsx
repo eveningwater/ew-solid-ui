@@ -50,7 +50,7 @@ export function Anchor(props: AnchorProps) {
     const containerTop = container?.getBoundingClientRect().top ?? 0
     let current = flat()[0]?.key ?? ''
     for (const item of flat()) {
-      const el = canUseDOM ? document.getElementById(idOf(item.href)) : null
+      const el = canUseDOM() ? document.getElementById(idOf(item.href)) : null
       if (!el) continue
       const top = container ? el.getBoundingClientRect().top - containerTop : el.getBoundingClientRect().top
       if (top - offset <= 1) current = item.key
@@ -76,7 +76,7 @@ export function Anchor(props: AnchorProps) {
   })
 
   const jump = (event: MouseEvent, item: AnchorItem) => {
-    if (!canUseDOM) return
+    if (!canUseDOM()) return
     const el = document.getElementById(idOf(item.href))
     if (!el) return
     event.preventDefault()

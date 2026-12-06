@@ -1,0 +1,135 @@
+/* ===== RichTextEditor ===== */
+
+.ew-rich-text-editor {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-rich-text-editor-bg: var(--ew-card);
+  --ew-rich-text-editor-border: var(--ew-line);
+  --ew-rich-text-editor-radius: var(--ew-radius-md);
+  --ew-rich-text-editor-color: var(--ew-ink);
+  --ew-rich-text-editor-placeholder: var(--ew-muted);
+  --ew-rich-text-editor-accent: var(--ew-accent);
+  --ew-rich-text-editor-padding-x: 12px;
+  --ew-rich-text-editor-padding-y: 10px;
+  --ew-rich-text-editor-font-size: var(--ew-font-size-sm);
+  /* 高度由组件以内联 style 写入，未传时回落到这里的默认值
+   * Height is written inline by the component and falls back to these defaults */
+  --ew-rich-text-editor-min-height: 160px;
+
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: var(--ew-rich-text-editor-min-height, 160px);
+  border: 1px solid var(--ew-rich-text-editor-border);
+  border-radius: var(--ew-rich-text-editor-radius);
+  background: var(--ew-rich-text-editor-bg);
+  color: var(--ew-rich-text-editor-color);
+  font-family: inherit;
+  font-size: var(--ew-rich-text-editor-font-size);
+  transition:
+    border-color var(--ew-duration-fast, 0.15s) var(--ew-ease, ease),
+    box-shadow var(--ew-duration-fast, 0.15s) var(--ew-ease, ease);
+}
+
+/* 焦点环画在容器上，内部编辑器不额外描边 / The focus ring lives on the container so inner editors need none */
+.ew-rich-text-editor:focus-within {
+  border-color: var(--ew-rich-text-editor-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ew-rich-text-editor-accent) 25%, transparent);
+}
+
+.ew-rich-text-editor__body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  max-height: var(--ew-rich-text-editor-max-height, none);
+  overflow: auto;
+  border-radius: inherit;
+}
+
+/* ---------- 默认 contenteditable 适配器 / Default contenteditable adapter ---------- */
+
+.ew-rich-text-editor__content {
+  flex: 1;
+  min-width: 0;
+  padding: var(--ew-rich-text-editor-padding-y) var(--ew-rich-text-editor-padding-x);
+  overflow-wrap: anywhere;
+  outline: none;
+  line-height: 1.65;
+}
+
+.ew-rich-text-editor__content[contenteditable='false'] {
+  cursor: default;
+}
+
+/* 空内容时用 data-placeholder 显示占位文案 / Show the placeholder from data-placeholder while empty */
+.ew-rich-text-editor__content:empty::before {
+  content: attr(data-placeholder);
+  color: var(--ew-rich-text-editor-placeholder);
+  pointer-events: none;
+}
+
+/* ---------- wangEditor 适配器容器 / wangEditor adapter containers ---------- */
+
+.ew-rich-text-editor__toolbar {
+  border-bottom: 1px solid var(--ew-rich-text-editor-border);
+}
+
+.ew-rich-text-editor__editor {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---------- 状态 / States ---------- */
+
+.ew-rich-text-editor__loading {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--ew-rich-text-editor-bg) 70%, transparent);
+}
+
+.ew-rich-text-editor__error {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--ew-rich-text-editor-padding-y) var(--ew-rich-text-editor-padding-x);
+  border-radius: inherit;
+  background: var(--ew-rich-text-editor-bg);
+  color: var(--ew-danger);
+  text-align: center;
+}
+
+.ew-rich-text-editor--error {
+  --ew-rich-text-editor-border: var(--ew-danger);
+}
+
+.ew-rich-text-editor--disabled {
+  --ew-rich-text-editor-bg: var(--ew-disabled-bg);
+  --ew-rich-text-editor-color: var(--ew-disabled-color);
+
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.ew-rich-text-editor--readonly {
+  --ew-rich-text-editor-bg: var(--ew-fill);
+}
+
+/* 深色主题：内容区改用更暗的填充，避免整块亮底 / Dark theme: use the darker fill so the surface is not a bright block */
+[data-theme='ink'] .ew-rich-text-editor {
+  --ew-rich-text-editor-bg: var(--ew-fill);
+  --ew-rich-text-editor-border: var(--ew-line-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ew-rich-text-editor {
+    transition: none;
+  }
+}
