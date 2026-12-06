@@ -45,7 +45,13 @@ jobs:
         # Publishing must start from a tagged commit, so npm never ships code newer than the tag.
         # beta tag 形如 v0.0.10-beta.1，package.json 仍保存稳定版号 0.0.10。
         run: |
-          TAG=$(git describe --tags --exact-match 2>/dev/null || true)
+          # 同一提交可能同时打了主包与 press/主题 tag，git describe 只会随机返回一个，
+          # 因此优先使用触发本次运行的 tag（GITHUB_REF_NAME）。
+          # A commit may carry root, press and theme tags; prefer the triggering tag.
+          TAG="$GITHUB_REF_NAME"
+          if [ "$GITHUB_REF_TYPE" != "tag" ]; then
+            TAG=$(git describe --tags --exact-match 2>/dev/null || true)
+          fi
           if [ -z "$TAG" ]; then
             echo "::error::HEAD 不是 tag 提交，请从 tag 触发发布"
             exit 1
