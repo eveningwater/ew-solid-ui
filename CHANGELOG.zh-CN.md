@@ -17,12 +17,14 @@
 - `LoadingOverlay` 新增 `error` 失败态与 `errorLabel`、`retryLabel`、`onRetry`：加载指示与进度条让位给错误文案和可选的重试按钮，根节点切换为 `role="alert"`；默认文案取自 `locale.loadingOverlay.error` / `retry`
 - `Canvas` 新增 `role`（`'img' | 'application'`）与 `tabindex`，供交互型画布声明应用语义；新增 `touchAction` 覆盖画布默认的 `touch-action: none`
 - 新增 headless `captureCanvas`，把画布导出为图片 Blob（`type` / `quality`），传 `filename` 时顺带触发下载
+- `ew-solid-press@0.0.6-beta.5` 与 `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.3` 新增 `themeConfig.imagePreview`（`true | false | 选项对象`），正文图片点击用 `ew-viewer` 打开；Markdown 块新增 `ew-doc-block--html` / `ew-doc-block--demo` 类名
 - `ew-solid-press@0.0.6-beta.4`：新增 `markdown.math` 开关，支持 `$...$` / `$$...$$`；katex 作为可选 peer，仅在开关打开时动态导入
 
 ### 文档
 
 - three 配方改为把 GLTF 字节进度接到 `assets.track`，并渲染遮罩的失败态与重试入口；单个大模型不再从 0 直接跳到 100，加载失败也不会让遮罩永久卡住
 - three 配方在 `onResize` 中给出 `composer.setPixelRatio` / `setSize` 的同步示例，headless 指南补充 `captureCanvas` 的分享图用法
+- press 演示站更新日志补齐 0.0.5 与 0.0.6-beta.1 至 beta.4
 
 ## [0.0.12-beta.4] - 2026-12-06
 

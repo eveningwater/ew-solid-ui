@@ -5,14 +5,18 @@ import { Demo } from './demo'
 const Block = (props: { block: DocBlock }): JSX.Element => {
   if (props.block.type === 'demo') {
     return (
-      <div class="ew-doc-block">
+      <div class="ew-doc-block ew-doc-block--demo">
         <Demo name={props.block.name} title={props.block.title} since={props.block.since} />
       </div>
     )
   }
   return (
     <div
-      class={props.block.type === 'code' ? 'ew-doc-block ew-doc-code' : 'ew-doc-block'}
+      class={
+        props.block.type === 'code'
+          ? 'ew-doc-block ew-doc-code'
+          : 'ew-doc-block ew-doc-block--html'
+      }
       innerHTML={props.block.html}
     />
   )

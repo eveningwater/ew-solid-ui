@@ -29,6 +29,8 @@ export type {
   SidebarItem,
   NavItem,
   ThemeConfig,
+  ImagePreviewOptions,
+  ImagePreviewConfig,
   LocaleConfig,
   ResolvedDocsConfig,
 } from './types'

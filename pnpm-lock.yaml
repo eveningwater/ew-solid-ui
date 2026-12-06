@@ -305,6 +305,12 @@ importers:
 
   packages/ew-solid-press-theme/ew-solid-ui:
     dependencies:
+      '@ew-color-picker/utils':
+        specifier: ^2.0.26
+        version: 2.0.26(@ew-color-picker/core@2.0.26)
+      ew-viewer:
+        specifier: workspace:*
+        version: link:../../viewer
       minisearch:
         specifier: ^7.1.2
         version: 7.2.0

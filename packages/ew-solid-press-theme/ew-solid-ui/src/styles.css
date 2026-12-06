@@ -287,6 +287,11 @@ pre {
   line-height: 1.85;
 }
 
+/* 正文图片开启预览后给出放大光标 / Content images show a zoom cursor when preview is enabled */
+.ew-doc-page--image-preview .ew-doc-block--html img {
+  cursor: zoom-in;
+}
+
 .ew-doc-content > .ew-doc-block:first-child > :first-child {
   margin-top: 0;
 }

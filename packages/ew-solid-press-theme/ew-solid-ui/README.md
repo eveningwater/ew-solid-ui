@@ -9,7 +9,7 @@
 pnpm add -D ew-solid-press-theme-ew-solid-ui ew-solid-ui
 ```
 
-`ew-solid-ui` 是 peer 依赖，需要一并安装（`>=0.0.8`）。
+`ew-solid-ui` 是 peer 依赖，需要一并安装（`>=0.0.8`）；图片预览需要 `ew-solid-press >=0.0.6-beta.5`。
 
 ## 使用
 
@@ -20,7 +20,11 @@ export default defineDocsConfig({
   title: '我的文档',
   theme: 'ew-solid-press-theme-ew-solid-ui',
   // 可选：换成 ew-solid-ui 的其他暗色主题，默认 dark
-  themeConfig: { darkTheme: 'ink' },
+  themeConfig: {
+    darkTheme: 'ink',
+    // 正文图片点击预览，默认开启；false 关闭，或传选项对象
+    imagePreview: true,
+  },
   // 主题以源码形式发布 Solid JSX，构建时交给项目的打包器处理
   ssr: { noExternal: ['ew-solid-ui'], conditions: ['ssr'] },
 })
@@ -35,7 +39,9 @@ export default defineDocsConfig({
 - 页面：`Home`、`DocPage` / `PageLayout`、`ComponentPage`、`NotFound`；
 - 单独导出的 `Nav`、`Sidebar`、`Aside`、`Footer`、`Search`，需要替换某一块时可以只接管局部；
 - 明暗两套外观：深色由 `theme-config.darkTheme` 指定（如 `dark` / `ink`），写入
-  `document.documentElement.dataset.theme`。
+  `document.documentElement.dataset.theme`；
+- 正文图片预览：`themeConfig.imagePreview` 默认开启，点击 Markdown 图片用 `ew-viewer` 打开，
+  同页图片可左右切换；传 `false` 关闭，或传选项对象调整画廊、工具栏、滚轮缩放与缩放区间。
 
 ## 自定义
 
@@ -63,7 +69,8 @@ export default defineDocsConfig({
 
 ## 版本
 
-`0.0.7` 起包含导航静态链接整页跳转、404 居中与语言切换回退的修复。
+`0.0.7` 起包含导航静态链接整页跳转、404 居中与语言切换回退的修复；`0.0.8-beta.3` 起支持
+`themeConfig.imagePreview`。
 
 ## English
 
@@ -71,7 +78,8 @@ Official `ew-solid-press` theme built on `ew-solid-ui`: navigation, sidebar, out
 home and component pages all use the library's components and design tokens. Install both packages,
 set `theme: 'ew-solid-press-theme-ew-solid-ui'`, optionally pick a `themeConfig.darkTheme`, and add
 `ssr.noExternal: ['ew-solid-ui']` because the theme ships Solid JSX sources. Colors are customized
-through `--ew-*` tokens, layout through `--ew-doc-*` variables.
+through `--ew-*` tokens, layout through `--ew-doc-*` variables. `themeConfig.imagePreview` opens
+content images in `ew-viewer` and is on by default; pass `false` or an options object to tune it.
 
 ## License
 

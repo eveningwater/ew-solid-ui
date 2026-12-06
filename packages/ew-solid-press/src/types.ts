@@ -32,6 +32,28 @@ export interface NavItem {
   rel?: string
 }
 
+/** 图片预览配置：true / false，或传给 ew-viewer 的常用选项 */
+export interface ImagePreviewOptions {
+  /** 预览形态：'img' 按图片展示（默认），'bg' 作为背景铺满 / Preview mode: 'img' (default) or 'bg' */
+  previewMode?: 'img' | 'bg'
+  /** 正文全部图片可左右切换，默认 true / All content images can be switched, defaults to true */
+  gallery?: boolean
+  /** 点击遮罩关闭，默认 true / Close when the mask is clicked, defaults to true */
+  closeOnMask?: boolean
+  /** 预览层 z-index，默认交给 ew-viewer / Preview z-index, delegated to ew-viewer by default */
+  zIndex?: number
+  /** 显示缩放 / 旋转工具栏，默认 true / Show the zoom and rotate toolbar, defaults to true */
+  toolbar?: boolean
+  /** 滚轮缩放，默认 true / Zoom with the wheel, defaults to true */
+  wheelZoom?: boolean
+  /** 最小缩放比例 / Minimum zoom ratio */
+  minScale?: number
+  /** 最大缩放比例 / Maximum zoom ratio */
+  maxScale?: number
+}
+
+export type ImagePreviewConfig = boolean | ImagePreviewOptions
+
 export interface ThemeConfig {
   logo?: string
   nav?: NavItem[]
@@ -40,6 +62,12 @@ export interface ThemeConfig {
   search?: false | { maxResults?: number }
   editLink?: { pattern: string; text?: string }
   lastUpdated?: boolean
+  /**
+   * 正文图片点击预览：true / false 或选项对象。默认开启，仅 ew-solid-ui 主题实现。
+   * Click-to-preview for content images: true / false or an options object. On by default and
+   * implemented by the ew-solid-ui theme only.
+   */
+  imagePreview?: ImagePreviewConfig
   footer?: {
     message?: string
     copyright?: string

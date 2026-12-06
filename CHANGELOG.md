@@ -25,6 +25,9 @@ All notable changes to this project are documented in this file. Versions follow
   `touchAction` to override the surface's default `touch-action: none`
 - Adds headless `captureCanvas` to export a canvas into an image Blob (`type` / `quality`) and download
   it when `filename` is provided
+- `ew-solid-press@0.0.6-beta.5` and `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.3` add
+  `themeConfig.imagePreview` (`true | false | options`) so content images open in `ew-viewer`, and
+  Markdown blocks expose `ew-doc-block--html` / `ew-doc-block--demo` classes
 - `ew-solid-press@0.0.6-beta.4`: `markdown.math` enables `$...$` / `$$...$$`; katex is an optional peer and only imported when the switch is on
 
 ### Docs
@@ -34,6 +37,7 @@ All notable changes to this project are documented in this file. Versions follow
   leaves the mask stuck
 - The three recipe shows `composer.setPixelRatio` / `setSize` inside `onResize`, and the headless guide
   documents `captureCanvas` for share images
+- The press demo changelog is backfilled with 0.0.5 and 0.0.6-beta.1 through beta.4
 
 ## [0.0.12-beta.4] - 2026-12-06
 

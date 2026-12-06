@@ -11,10 +11,12 @@ import {
   type DocBlock,
   type DocsPageProps,
 } from 'ew-solid-press/runtime'
+import { createImagePreview } from './image-preview'
 
 /** Markdown 文档页：正文由框架的 DocContent 渲染，翻页用 Button 的 plain 形态保留链接语义 */
 export const DocPage = (props: DocsPageProps) => {
   const docs = useDocs()
+  const preview = createImagePreview()
   const links = createMemo(() =>
     resolvePrevNext(docs.themeConfig, docs.routes, props.route, docs.localeBase),
   )
@@ -27,7 +29,11 @@ export const DocPage = (props: DocsPageProps) => {
   }
 
   return (
-    <article class="ew-doc-page">
+    <article
+      class="ew-doc-page"
+      classList={{ 'ew-doc-page--image-preview': preview.enabled() }}
+      onClick={preview.onClick}
+    >
       <PageMeta
         title={props.route.title ? `${props.route.title} · ${docs.config.title}` : docs.config.title}
         description={description()}

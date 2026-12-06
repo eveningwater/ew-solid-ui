@@ -25,6 +25,48 @@ pnpm add -D ew-solid-press@0.0.4 ew-solid-press-theme-ew-solid-ui@0.0.6  # pin b
 - Breaking changes are called out under "Changed" in the changelog, so read that section before
   upgrading across a minor `0.0.x` bump
 
+## 0.0.6-beta.5 — 2026-12-06
+
+- The ew-solid-ui theme adds `themeConfig.imagePreview`: content images open in `ew-viewer` by
+  default, configurable with `true | false | options` (gallery, toolbar, wheel zoom, mask close,
+  `zIndex` and zoom range)
+- Markdown blocks now carry `ew-doc-block--html` / `ew-doc-block--demo` classes so themes can tell
+  prose apart from demos
+- `ThemeConfig` exports `ImagePreviewOptions` / `ImagePreviewConfig` for reuse in custom themes
+
+## 0.0.6-beta.4 — 2026-12-06
+
+- Container titles render as real DOM (`.custom-block-title`), and `::: details` outputs native
+  `<details>/<summary>`
+- `markdown.math` enables `$...$` / `$$...$$`; katex is an optional peer and only imported when the
+  switch is on
+- ew-solid-ui theme `0.0.8-beta.2` styles container titles and details
+
+## 0.0.6-beta.3 — 2026-12-06
+
+- Minimum Node.js drops to `20.0`; Vite 7/8 still requires `20.19+` and checks it itself
+
+## 0.0.6-beta.2 — 2026-12-06
+
+- Minimum Node.js drops from `20.19` to `20.10` to fit more CI images
+
+## 0.0.6-beta.1 — 2026-12-06
+
+- The default theme gains a mobile drawer: Esc closes it, route changes collapse it and page
+  scrolling locks while it is open
+- `themeConfig.nav` accepts grouped items (`items`) rendered as expandable dropdowns
+- Adds Playwright E2E and visual regression, running default / skins / ew-solid-ui themes in order
+- ew-solid-ui theme `0.0.8-beta.1` mirrors the mobile drawer, navigation and scroll lock
+
+## 0.0.5 — 2026-12-05
+
+- Adds the `ew-solid-press-theme-skins` package, with every theme moved under
+  `packages/ew-solid-press-theme`
+- Canonical and sitemap generation is skipped when `siteUrl` is not absolute
+- Static directory links navigate fully, the 404 page is centered and language switching falls back
+  when the target locale lacks the page
+- Fixes preview-site button and code-block styles, and the demo site gains a changelog page
+
 ## 0.0.4 — 2026-12-04
 
 - Search indexes `h2`–`h4` sections: results show a "page > section" breadcrumb, carry an `#anchor`

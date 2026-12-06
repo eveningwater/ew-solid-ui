@@ -76,6 +76,7 @@ start with a locale base stay untouched.
 | `theme` | `'default' \| string \| { entry, css }` | Built-in theme, theme package name, or explicit entry |
 | `themeConfig` | `object` | Nav, sidebar, outline, search, footer, social links, logo |
 | `themeConfig.darkTheme` | `string` | `data-theme` value in dark mode, e.g. `ink` for the ew-solid-ui theme |
+| `themeConfig.imagePreview` | `boolean \| object` | Click-to-preview for content images, on by default; pass `false` to disable or an options object |
 
 See [Theming](/guide/theming) for the theme contract.
 
@@ -102,6 +103,29 @@ themeConfig: {
   socialLinks: [{ icon: 'github', link: 'https://github.com/eveningwater/ew-solid-ui' }],
 }
 ```
+
+### Image preview
+
+The ew-solid-ui theme handles Markdown content images by default: clicking one opens it in
+`ew-viewer`, and images on the same page can be switched. Pass `false` to disable it, or an options
+object to tune the gallery, toolbar and zoom:
+
+```ts
+themeConfig: {
+  imagePreview: {
+    previewMode: 'img', // 'img' shows the image, 'bg' fills the background
+    gallery: true,      // switch between images on the page
+    toolbar: true,      // zoom and rotate toolbar
+    wheelZoom: true,    // zoom with the wheel
+    closeOnMask: true,  // close when the mask is clicked
+    zIndex: 2000,
+    minScale: 0.5,
+    maxScale: 4,
+  },
+}
+```
+
+Demo blocks and images inside links are left alone so demo interactions and navigation keep working.
 
 ## Markdown
 

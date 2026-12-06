@@ -22,6 +22,41 @@ pnpm add -D ew-solid-press@0.0.4 ew-solid-press-theme-ew-solid-ui@0.0.6  # 两�
 - `npm view ew-solid-press versions --json` 可以列出全部已发布版本
 - 破坏性变更写在「变更 / Changed」分类下，跨 `0.0.x` 小版本升级前先看这一段
 
+## 0.0.6-beta.5 — 2026-12-06
+
+- ew-solid-ui 主题新增 `themeConfig.imagePreview`：默认接管 Markdown 正文图片，点击用 `ew-viewer`
+  打开大图；支持 `true | false | 选项对象`（画廊、工具栏、滚轮缩放、遮罩关闭、`zIndex` 与缩放区间）
+- Markdown 块新增 `ew-doc-block--html` / `ew-doc-block--demo` 类名，主题可以精确区分正文与示例块
+- `ThemeConfig` 导出 `ImagePreviewOptions` / `ImagePreviewConfig`，便于在自定义主题里复用
+
+## 0.0.6-beta.4 — 2026-12-06
+
+- 容器标题渲染为真实 DOM（`.custom-block-title`），`::: details` 直接输出原生 `<details>/<summary>`
+- 新增 `markdown.math`，支持 `$...$` / `$$...$$`；katex 作为可选 peer，仅在开关打开时动态导入
+- ew-solid-ui 主题 `0.0.8-beta.2` 同步容器标题与 details 的样式
+
+## 0.0.6-beta.3 — 2026-12-06
+
+- 最低 Node.js 版本放宽到 `20.0`；Vite 7/8 仍要求 `20.19+`，由其自身校验
+
+## 0.0.6-beta.2 — 2026-12-06
+
+- 最低 Node.js 版本从 `20.19` 降到 `20.10`，兼容更多 CI 镜像
+
+## 0.0.6-beta.1 — 2026-12-06
+
+- 默认主题新增移动端抽屉导航：Esc 关闭、路由切换自动收起、打开时锁定页面滚动
+- `themeConfig.nav` 支持分组条目（`items`），渲染为可展开的下拉
+- 新增 Playwright E2E 与视觉回归，default / skins / ew-solid-ui 三套主题按顺序运行
+- ew-solid-ui 主题 `0.0.8-beta.1` 同步移动端抽屉、导航与滚动锁行为
+
+## 0.0.5 — 2026-12-05
+
+- 新增 `ew-solid-press-theme-skins` 主题包，主题包统一迁入 `packages/ew-solid-press-theme`
+- `siteUrl` 不是绝对地址时不再生成 canonical 与 sitemap
+- 静态目录链接改为整页跳转，404 页面居中，语言切换在目标语言缺少页面时回退
+- 修复预览站按钮与代码块样式，演示站新增更新日志页
+
 ## 0.0.4 — 2026-12-04
 
 - 搜索按 `h2`–`h4` 分节建索引：结果显示「页面 > 小节」面包屑，带 `#锚点` 并滚动到对应标题

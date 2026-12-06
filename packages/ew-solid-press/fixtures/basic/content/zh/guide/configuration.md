@@ -73,6 +73,7 @@ locales: {
 | `theme` | `'default' \| string \| { entry, css }` | 内置主题、主题包名或显式入口 |
 | `themeConfig` | `object` | 导航、侧栏、大纲、搜索、页脚、社交链接、logo |
 | `themeConfig.darkTheme` | `string` | 暗色模式下的 `data-theme` 值，如 ew-solid-ui 主题用 `ink` |
+| `themeConfig.imagePreview` | `boolean \| object` | 正文图片点击预览，默认开启；传 `false` 关闭，或传选项对象 |
 
 主题契约见[主题](/zh/guide/theming)。
 
@@ -98,6 +99,28 @@ themeConfig: {
   socialLinks: [{ icon: 'github', link: 'https://github.com/eveningwater/ew-solid-ui' }],
 }
 ```
+
+### 图片预览
+
+`ew-solid-ui` 主题默认接管 Markdown 正文里的图片：点击后用 `ew-viewer` 打开大图，同页图片可以
+左右切换。传 `false` 关闭，或传选项对象调整画廊、工具栏与缩放：
+
+```ts
+themeConfig: {
+  imagePreview: {
+    previewMode: 'img', // 'img' 按图片展示，'bg' 作为背景铺满
+    gallery: true,      // 同页图片左右切换
+    toolbar: true,      // 缩放 / 旋转工具栏
+    wheelZoom: true,    // 滚轮缩放
+    closeOnMask: true,  // 点击遮罩关闭
+    zIndex: 2000,
+    minScale: 0.5,
+    maxScale: 4,
+  },
+}
+```
+
+示例块（`demo`）与链接里的图片不会被接管，避免和示例交互、跳转冲突。
 
 ## Markdown
 
