@@ -6,6 +6,14 @@ All notable changes to this project are documented in this file. Versions follow
 
 ## [Unreleased]
 
+### Fixed
+
+- `ew-viewer@0.0.3`: image URLs are escaped before entering templates, `bg` mode assigns
+  `background-image` through CSSOM and titles render via `textContent`, so crafted image entries or
+  file names cannot inject attributes or nodes
+- `ew-viewer@0.0.3`: clicking the blank area around an image now closes the viewer instead of being
+  swallowed by the full-size image box, while the image itself stays clickable
+
 ## [0.0.12-beta.5] - 2026-12-06
 
 ### Fixed

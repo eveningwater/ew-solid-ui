@@ -1,5 +1,6 @@
 import {
   $,
+  $$,
   addClass,
   checkContainer,
   extend,
@@ -31,7 +32,12 @@ import {
   rotateLeftIcon,
   rotateRightIcon,
 } from "./icons";
-import { createElement, handleTemplate } from "./internal/template";
+import {
+  createElement,
+  escapeAttribute,
+  handleTemplate,
+  toCssUrl,
+} from "./internal/template";
 import type {
   EWViewerDocument,
   EWViewerOptions,
@@ -379,8 +385,12 @@ class EWViewer {
       }>
         ${
           previewMode === "bg"
-            ? `<div class="ew-viewer-bg-img" style="background-image:url(${item});"></div>`
-            : `<img src="${item}" class="ew-viewer-img" />`
+            ? `<div class="ew-viewer-bg-img" data-ew-src="${escapeAttribute(
+                item
+              )}"></div>`
+            : `<img src="${escapeAttribute(
+                item
+              )}" class="ew-viewer-img" />`
         }
       </div>`;
 
@@ -407,7 +417,9 @@ class EWViewer {
     const imgThumbListTemplate = this.imageDataList
       .map(
         (item, index) =>
-          `<img src="${item}" class="ew-viewer-thumb-img${handleClassName(
+          `<img src="${escapeAttribute(
+            item
+          )}" class="ew-viewer-thumb-img${handleClassName(
             index === this.currentImageIndex ? "active" : ""
           )}" data-index="${index}"/>`
       )
@@ -418,9 +430,7 @@ class EWViewer {
         <div class="ew-viewer-content" data-ew-role="content">${trackTemplate}</div>
         <div class="ew-viewer-tooltip-ratio hidden" data-ew-role="tooltip">${ratioText}</div>
         <div class="ew-viewer-footer" data-ew-role="footer">
-          <div class="ew-viewer-title" data-ew-role="title">${this.getImageNameFromURL(
-            currentImage
-          )}(${meta.naturalWidth} x ${meta.naturalHeight})</div>
+          <div class="ew-viewer-title" data-ew-role="title"></div>
           ${handleTemplate(
             showToolBar,
             `<div class="ew-viewer-button" data-ew-role="toolbar">${zoomButtonTemplate}</div>`
@@ -452,6 +462,21 @@ class EWViewer {
     this.$dom.$viewerToolbarElement = $(".ew-viewer-button", root);
     this.$dom.$viewerThumbElement = $(".ew-viewer-thumb", root);
     this.$dom.$viewerTitleElement = $(".ew-viewer-title", root);
+    if (this.$dom.$viewerTitleElement) {
+      // 标题只当文本写入，文件名里的标签不会变成节点
+      this.$dom.$viewerTitleElement.textContent = `${this.getImageNameFromURL(
+        currentImage
+      )}(${meta.naturalWidth} x ${meta.naturalHeight})`;
+    }
+    if (previewMode === "bg") {
+      // 背景图通过 CSSOM 赋值，地址里的引号无法逃出 url()
+      $$<HTMLElement>(".ew-viewer-bg-img", root).forEach((element) => {
+        const src = element.dataset.ewSrc;
+        if (src) {
+          element.style.backgroundImage = toCssUrl(src);
+        }
+      });
+    }
 
     this.slidePos = this.indexToPos(this.currentImageIndex);
     this.setTrackPosition(this.slidePos, false);
@@ -874,7 +899,7 @@ class EWViewer {
     const titleEl = this.$dom.$viewerTitleElement;
     if (titleEl) {
       const currentImage = this.imageDataList[this.currentImageIndex] ?? "";
-      titleEl.innerHTML = `${this.getImageNameFromURL(currentImage)}(${
+      titleEl.textContent = `${this.getImageNameFromURL(currentImage)}(${
         meta.naturalWidth
       } x ${meta.naturalHeight})`;
     }

@@ -2,6 +2,7 @@ import { createConsoleLogger } from "@ew-color-picker/utils";
 
 export {
   $,
+  $$,
   addClass,
   checkContainer,
   extend,

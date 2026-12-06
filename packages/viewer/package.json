@@ -1,6 +1,6 @@
 {
   "name": "ew-viewer",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "轻量图片预览插件：缩放、旋转、翻转、全屏、缩略图与自动轮播",
   "type": "module",
   "main": "./dist/index.cjs",

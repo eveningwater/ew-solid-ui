@@ -4,6 +4,13 @@ English | [简体中文](./CHANGELOG.zh-CN.md)
 
 All notable changes to `ew-viewer` are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.3] - 2026-12-07
+
+### Fixed
+
+- Clicking the blank area around an image now closes the viewer: the full-size image box no longer takes pointer hits, while the image itself stays clickable and keeps the viewer open.
+- Image URLs are escaped before entering templates, `bg` mode assigns `background-image` through CSSOM, and titles render via `textContent`, so crafted image entries or file names cannot inject attributes or nodes.
+
 ## [0.0.2] - 2026-12-01
 
 ### Dependencies

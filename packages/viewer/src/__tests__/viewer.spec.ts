@@ -75,6 +75,24 @@ describe("EWViewer 入参解析", () => {
       100, 110, 120,
     ]);
   });
+
+  it("图片地址与标题按文本处理，不注入属性或节点", async () => {
+    const src = 'img-0.png" onerror="window.__viewerXss=1';
+    const viewer = create({ img: [src], container, previewMode: "img" });
+    await flush();
+
+    const root = viewer.$dom.$el!;
+    const image = root.querySelector(".ew-viewer-img") as HTMLImageElement;
+    expect(image.getAttribute("src")).toBe(src);
+    expect(root.querySelector("[onerror]")).toBeNull();
+
+    const title = root.querySelector(".ew-viewer-title")!;
+    expect(title.textContent).toContain(src);
+    expect(title.querySelector("img")).toBeNull();
+    expect(
+      (window as unknown as { __viewerXss?: number }).__viewerXss
+    ).toBeUndefined();
+  });
 });
 
 describe("EWViewer 渲染与多实例", () => {
@@ -126,7 +144,7 @@ describe("EWViewer 渲染与多实例", () => {
     expect(root.classList.contains("hidden")).toBe(true);
   });
 
-  it("点击图片不会关闭、点击遮罩会关闭", async () => {
+  it("点击图片不会关闭、点击图片外的空白会关闭", async () => {
     const viewer = create({
       img: ["img-0.png"],
       container,
@@ -137,13 +155,15 @@ describe("EWViewer 渲染与多实例", () => {
     viewer.open(1);
     await flush(20);
 
-    const imageBox = root.querySelector(".ew-viewer-img-box") as HTMLElement;
-    imageBox.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    const image = root.querySelector(".ew-viewer-img") as HTMLElement;
+    image.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     await flush(20);
     expect(root.classList.contains("hidden")).toBe(false);
 
-    const mask = root.querySelector(".ew-viewer-mask") as HTMLElement;
-    mask.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    // 图片框不参与命中，空白处的点击落到轨道/内容层
+    // The image box does not take hits, so blank clicks land on the track/content
+    const track = root.querySelector(".ew-viewer-track") as HTMLElement;
+    track.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     await flush(260);
     expect(root.classList.contains("hidden")).toBe(true);
   });

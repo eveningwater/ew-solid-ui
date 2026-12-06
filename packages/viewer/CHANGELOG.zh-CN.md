@@ -4,6 +4,13 @@
 
 `ew-viewer` 的重要变更都记录在这里。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.0.3] - 2026-12-07
+
+### 修复
+
+- 点击图片周围的空白可以关闭查看器：铺满内容区的图片框不再参与命中，图片本身仍可点击且不会触发关闭。
+- 图片地址在进入模板前统一转义，`bg` 模式改由 CSSOM 设置 `background-image`，标题改用 `textContent` 渲染，构造过的图片地址或文件名无法注入属性或节点。
+
 ## [0.0.2] - 2026-12-01
 
 ### 依赖

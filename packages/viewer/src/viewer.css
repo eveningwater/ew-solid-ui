@@ -41,10 +41,15 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  /* 图片框铺满内容区但不参与命中：空白处落到遮罩/内容层触发关闭，图片本身单独开启 pointer-events
+   * The box spans the content area without taking hits, so blank clicks fall through to the
+   * mask/content and close the viewer; the image itself opts back in below. */
+  pointer-events: none;
 }
 .ew-viewer-img {
   width: 100%;
   height: 100%;
+  pointer-events: auto;
   transition: width 0.3s, height 0.3s, transform 0.3s;
 }
 .ew-viewer-bg-img {
@@ -53,6 +58,7 @@
   background-size: contain;
   width: 100%;
   height: 100%;
+  pointer-events: auto;
   transition: width 0.3s, height 0.3s, transform 0.3s, background-size 0.3s;
   will-change: background-size;
 }
