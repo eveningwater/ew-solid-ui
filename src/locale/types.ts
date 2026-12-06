@@ -331,6 +331,8 @@ export interface LocaleMessages {
   canvas: {
     /** 无法创建上下文或上下文丢失时的兜底文案 */
     fallback: string
+    /** 画布默认可访问名称 */
+    label: string
   }
   /** 加载遮罩 / Loading overlay */
   loadingOverlay: {
@@ -338,6 +340,8 @@ export interface LocaleMessages {
   }
   /** 调参面板 / Control panel */
   controlPanel: {
+    title: string
+    toggle: string
     reset: string
   }
 }

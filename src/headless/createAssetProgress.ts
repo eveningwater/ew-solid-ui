@@ -22,6 +22,8 @@ export interface AssetProgressReturn {
   done: Accessor<boolean>
   /** 是否出现过失败 / Whether any asset has failed */
   failed: Accessor<boolean>
+  /** 更新预期资源数，用于 LoadingManager 等运行时才拿到总数的场景 / Update the expected asset count when the total is only known at runtime */
+  setExpected: (count: number) => void
   /** 更新某个资源的加载进度 / Update the progress of one asset */
   track: (id: string, loaded: number, total?: number) => void
   /** 标记某个资源完成，可补最终字节数 / Mark one asset as done, optionally with its final size */
@@ -57,6 +59,7 @@ export function createAssetProgress(options: AssetProgressOptions = {}): AssetPr
 
   const entries = new Map<string, AssetEntry>()
   let completedOnce = false
+  let expectedCount = Math.max(0, options.total ?? 0)
 
   const ensure = (id: string) => {
     let entry = entries.get(id)
@@ -88,7 +91,7 @@ export function createAssetProgress(options: AssetProgressOptions = {}): AssetPr
       if (!entry.done) allDone = false
     })
 
-    const expected = Math.max(options.total ?? 0, entries.size)
+    const expected = Math.max(expectedCount, entries.size)
     const next = expected > 0 ? clampPercent(Math.round((ratioSum / expected) * 100)) : 0
 
     setLoaded(loadedBytes)
@@ -135,9 +138,15 @@ export function createAssetProgress(options: AssetProgressOptions = {}): AssetPr
     apply()
   }
 
+  const setExpected = (count: number) => {
+    expectedCount = Math.max(0, count)
+    apply()
+  }
+
   const reset = () => {
     entries.clear()
     completedOnce = false
+    expectedCount = Math.max(0, options.total ?? 0)
     setProgress(0)
     setLoaded(0)
     setTotal(0)
@@ -145,5 +154,5 @@ export function createAssetProgress(options: AssetProgressOptions = {}): AssetPr
     setFailed(false)
   }
 
-  return { progress, loaded, total, done, failed, track, complete, fail, reset }
+  return { progress, loaded, total, done, failed, setExpected, track, complete, fail, reset }
 }

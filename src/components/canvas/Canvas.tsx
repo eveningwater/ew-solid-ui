@@ -48,6 +48,13 @@ export interface CanvasProps {
    * and leaves sizing to a renderer such as three. Defaults to 'canvas'.
    */
   bufferMode?: 'canvas' | 'external'
+  /**
+   * 画质档位：0 不限制、1 上限 1.5、2 上限 1。只降不升，优先级高于 dpr 上限；
+   * 后处理、阴影等开关仍由使用方按同一档位处理。
+   * Quality level capping the pixel ratio at 1.5 or 1. Only lowers and wins over the dpr range;
+   * post-processing and shadows stay consumer-side but can follow the same level.
+   */
+  quality?: 0 | 1 | 2
   /** 上下文类型，默认 'webgl2'，创建失败回退 'webgl' / Context type, defaults to 'webgl2' and falls back to 'webgl' */
   contextType?: CanvasContextType
   /** 上下文首次创建与 webglcontextrestored 之后触发 / Fired on first creation and after webglcontextrestored */
@@ -80,6 +87,7 @@ export function Canvas(props: CanvasProps) {
   const [local] = splitProps(props, [
     'dpr',
     'bufferMode',
+    'quality',
     'contextType',
     'onCreated',
     'onFrame',
@@ -110,12 +118,19 @@ export function Canvas(props: CanvasProps) {
     ? createAnimationLoop(frame => local.onFrame?.(frame), { pauseOnHidden: true })
     : undefined
 
-  /** 把 devicePixelRatio 夹到 dpr 区间内 / Clamp devicePixelRatio into the configured range */
+  /** 画质档位对应的像素比上限 / Pixel ratio cap for each quality level */
+  const qualityMax = () => {
+    if (local.quality === 1) return 1.5
+    if (local.quality === 2) return 1
+    return Infinity
+  }
+
+  /** 把 devicePixelRatio 夹到 dpr 区间与画质上限内 / Clamp devicePixelRatio into the configured range and quality cap */
   const pixelRatio = () => {
     const [a, b] = local.dpr ?? [1, 2]
     const min = Math.min(a, b)
     const max = Math.max(a, b)
-    return Math.min(Math.max(size.dpr() || 1, min), max)
+    return Math.min(Math.max(size.dpr() || 1, min), max, qualityMax())
   }
 
   /** 用容器 CSS 尺寸 × 像素比设置绘制缓冲区；'external' 模式下交给渲染器 / Size the buffer from the CSS size times the pixel ratio; 'external' leaves it to the renderer */
@@ -225,7 +240,7 @@ export function Canvas(props: CanvasProps) {
           surfaceEl = el
         }}
         role="img"
-        aria-label={local.ariaLabel ?? 'Canvas'}
+        aria-label={local.ariaLabel ?? t.canvas.label}
       />
       <Show when={local.overlay}>
         <div class="ew-canvas__slot">{local.overlay}</div>

@@ -1,9 +1,23 @@
-import { For, Show, createEffect, createSignal, splitProps } from 'solid-js'
+import {
+  For,
+  Match,
+  Show,
+  Switch,
+  createEffect,
+  createSignal,
+  onCleanup,
+  onMount,
+  splitProps,
+  type JSX,
+} from 'solid-js'
 import { Button } from '../button'
-import { Switch } from '../switch'
+import { Drawer } from '../drawer'
+import { Popover } from '../popover'
+import { Switch as ToggleSwitch } from '../switch'
 import { Slider } from '../slider'
 import { Select } from '../select'
 import { useStorage } from '../../headless/useStorage'
+import { useDismiss } from '../../headless/useDismiss'
 import { useHotkey } from '../../headless/useHotkey'
 import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
@@ -53,6 +67,14 @@ export interface ControlPanelProps {
   title?: string
   /** 重置按钮文案，默认取 locale.controlPanel.reset / Reset button text, defaulting to locale.controlPanel.reset */
   resetLabel?: string
+  /** 展示形态：inline 静态面板（默认）、popover 浮层、drawer 抽屉 / Display mode: inline (default), popover or drawer */
+  mode?: 'inline' | 'popover' | 'drawer'
+  /** 浮层/抽屉模式下触发按钮的内容，默认使用本地化标题 / Trigger content in popover/drawer modes, defaulting to the localized title */
+  trigger?: JSX.Element
+  /** popover 在窄屏自动切为 drawer，默认 true / Popover switches to a drawer on narrow screens, defaults to true */
+  drawerOnMobile?: boolean
+  /** 窄屏断点（px），默认 640 / Narrow-screen breakpoint in pixels, defaults to 640 */
+  mobileBreakpoint?: number
   class?: string
 }
 
@@ -90,10 +112,36 @@ export function ControlPanel(props: ControlPanelProps) {
     'storageKey',
     'title',
     'resetLabel',
+    'mode',
+    'trigger',
+    'drawerOnMobile',
+    'mobileBreakpoint',
     'class',
   ])
 
   const t = useLocale()
+
+  const [open, setOpen] = createSignal(false)
+  const [narrow, setNarrow] = createSignal(false)
+  const mode = () => local.mode ?? 'inline'
+  const isDrawer = () =>
+    mode() === 'drawer' || (mode() === 'popover' && narrow() && local.drawerOnMobile !== false)
+
+  onMount(() => {
+    if (typeof window.matchMedia !== 'function') return
+    const query = window.matchMedia(`(max-width: ${local.mobileBreakpoint ?? 640}px)`)
+    const sync = () => setNarrow(query.matches)
+    sync()
+    query.addEventListener('change', sync)
+    onCleanup(() => query.removeEventListener('change', sync))
+  })
+
+  const { setRootRef } = useDismiss({
+    enabled: () => mode() === 'popover' && !isDrawer() && open(),
+    onDismiss: () => setOpen(false),
+    // 浮层内容由 Popover portal 到 body，下拉面板也可能挂到 body，按类名一起豁免 / Popover portals its content and Select may portal its dropdown, so exempt both
+    ignoreSelector: '.ew-popover-popper, .ewcp-select',
+  })
 
   const defaults = () => collectDefaults(local.schema)
   // ew-responsive-store 没有禁用选项，因此没有 storageKey 时用实例唯一 key 且不主动写值
@@ -184,7 +232,7 @@ export function ControlPanel(props: ControlPanelProps) {
             </Show>
           </span>
           <span class="ew-control-panel__control">
-            <Switch
+            <ToggleSwitch
               size="sm"
               checked={valueOf(row.key) === true}
               onChange={checked => update(row.key, checked)}
@@ -233,9 +281,16 @@ export function ControlPanel(props: ControlPanelProps) {
     )
   }
 
-  return (
-    <div class={cn('ew-control-panel', local.class)}>
-      <Show when={local.title}>
+  const panel = (showHeader: boolean) => (
+    <div
+      class={cn(
+        'ew-control-panel',
+        mode() !== 'inline' && 'ew-control-panel--overlay',
+        isDrawer() && 'ew-control-panel--drawer',
+        local.class,
+      )}
+    >
+      <Show when={showHeader && local.title}>
         <div class="ew-control-panel__header">
           <h3 class="ew-control-panel__title">{local.title}</h3>
         </div>
@@ -254,5 +309,52 @@ export function ControlPanel(props: ControlPanelProps) {
         </Button>
       </div>
     </div>
+  )
+
+  const triggerButton = () => (
+    <Button
+      variant="default"
+      size="sm"
+      class="ew-control-panel__trigger"
+      aria-haspopup="dialog"
+      aria-expanded={open()}
+      aria-label={t.controlPanel.toggle}
+      onClick={() => {
+        // popover 由 Tooltip 的点击触发负责开合，避免同一次点击被切换两次 / Let Tooltip own the popover toggle so one click is not applied twice
+        if (isDrawer()) setOpen(value => !value)
+      }}
+    >
+      {local.trigger ?? t.controlPanel.title}
+    </Button>
+  )
+
+  return (
+    <Switch>
+      <Match when={mode() === 'inline'}>{panel(true)}</Match>
+      <Match when={isDrawer()}>
+        {triggerButton()}
+        <Drawer
+          open={open()}
+          onClose={() => setOpen(false)}
+          title={local.title ?? t.controlPanel.title}
+          placement="bottom"
+        >
+          {panel(false)}
+        </Drawer>
+      </Match>
+      <Match when={mode() === 'popover'}>
+        <div class="ew-control-panel__anchor" ref={el => setRootRef(el)}>
+          <Popover
+            content={panel(true)}
+            open={open()}
+            onOpenChange={setOpen}
+            placement="bottom"
+            showArrow={false}
+          >
+            {triggerButton()}
+          </Popover>
+        </div>
+      </Match>
+    </Switch>
   )
 }

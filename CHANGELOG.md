@@ -15,6 +15,12 @@ All notable changes to this project are documented in this file. Versions follow
 - Adds headless `createAssetProgress` to aggregate multi-asset loading into `progress` / `done` / `failed`
 - `ControlPanel` action rows accept `hotkey`, bound through `useHotkey`, while `kbd` stays display-only
 - Adds headless `createPointer` for local coordinates / NDC and `createDisposeScope` for reverse-order GPU cleanup
+- `ControlPanel` adds `mode="popover" | "drawer"` with a `trigger` slot, Esc/outside dismissal and an automatic drawer fallback below `mobileBreakpoint`
+- Adds headless `bindLoadingManager` to connect three's LoadingManager by item count, preserving existing callbacks
+- `createAssetProgress` adds `setExpected` for totals only known at runtime
+- `Canvas` adds `quality` to cap DPR by level, and its default `aria-label` now comes from the locale
+- `createWebGLSupport` reports `maxTextureSize`, `maxRenderbufferSize`, `maxSamples`, `maxAnisotropy` and `floatRenderTarget` without losing a caller-provided context
+- Adds headless `createGLTFLoader` with optional Draco / KTX2 / meshopt and unified disposal; `three` is an optional peer and only imported on demand
 
 ### Changed
 

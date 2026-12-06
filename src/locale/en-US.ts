@@ -332,11 +332,14 @@ export const enUS: LocaleMessages = {
   },
   canvas: {
     fallback: 'Canvas is not available',
+    label: 'Canvas',
   },
   loadingOverlay: {
     label: 'Loading',
   },
   controlPanel: {
+    title: 'Controls',
+    toggle: 'Open controls',
     reset: 'Reset',
   },
 }

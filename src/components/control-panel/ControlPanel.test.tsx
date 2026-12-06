@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, render } from '@solidjs/testing-library'
+import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
 import { ControlPanel, type ControlPanelRow } from './ControlPanel'
 
 const createSchema = (onAction = vi.fn()): ControlPanelRow[] => [
@@ -152,5 +152,54 @@ describe('ControlPanel', () => {
     fireEvent.click(getByRole('switch'))
 
     expect(localStorage.length).toBe(before)
+  })
+
+  it('popover 模式点击触发按钮展开，Esc 关闭', async () => {
+    const { getByRole } = render(() => (
+      <ControlPanel mode="popover" title="场景设置" schema={createSchema()} />
+    ))
+    const trigger = getByRole('button', { name: '打开控制面板' })
+
+    expect(trigger.getAttribute('aria-expanded')).toBe('false')
+
+    fireEvent.click(trigger)
+    await waitFor(() => expect(trigger.getAttribute('aria-expanded')).toBe('true'))
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+    await waitFor(() => expect(trigger.getAttribute('aria-expanded')).toBe('false'))
+  })
+
+  it('drawer 模式在抽屉中渲染面板', async () => {
+    const { getByRole } = render(() => (
+      <ControlPanel mode="drawer" title="场景设置" schema={createSchema()} />
+    ))
+
+    fireEvent.click(getByRole('button', { name: '打开控制面板' }))
+
+    await waitFor(() => expect(screen.getByRole('dialog')).toBeTruthy())
+    expect(screen.getByText('阴影')).toBeTruthy()
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  })
+
+  it('popover 在窄屏自动切换为 drawer', async () => {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn((query: string) => ({
+        matches: true,
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    )
+    const { getByRole } = render(() => (
+      <ControlPanel mode="popover" title="场景设置" schema={createSchema()} />
+    ))
+
+    fireEvent.click(getByRole('button', { name: '打开控制面板' }))
+
+    await waitFor(() => expect(screen.getByRole('dialog')).toBeTruthy())
+    vi.unstubAllGlobals()
   })
 })

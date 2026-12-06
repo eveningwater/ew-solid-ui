@@ -7,6 +7,7 @@ import {
   Tag,
   Text,
   toast,
+  type ControlPanelRow,
   type ControlPanelValue,
   type TableColumn,
 } from 'ew-solid-ui'
@@ -595,6 +596,46 @@ function ControlPanelResetDemo() {
   )
 }
 
+function ControlPanelOverlayDemo() {
+  const t = useDocT()
+  const schema: ControlPanelRow[] = [
+    { type: 'toggle', key: 'grid', label: t('Show grid', '显示网格'), value: true },
+    {
+      type: 'range',
+      key: 'resolution',
+      label: t('Resolution', '分辨率'),
+      min: 256,
+      max: 2048,
+      step: 256,
+      value: 1024,
+      unit: 'px',
+    },
+  ]
+
+  return (
+    <div class="doc-row" style={{ 'align-items': 'flex-start' }}>
+      <ControlPanel
+        mode="popover"
+        title={t('Scene settings', '场景设置')}
+        trigger={t('Parameters', '参数')}
+        schema={schema}
+      />
+      <ControlPanel
+        mode="drawer"
+        title={t('Scene settings', '场景设置')}
+        trigger={t('Open drawer', '打开抽屉')}
+        schema={schema}
+      />
+      <div class="doc-note" style={{ flex: '1', 'min-width': '220px' }}>
+        {t(
+          'popover closes on Esc or outside click, and switches to a drawer below 640px; drawer mode always uses the bottom sheet.',
+          'popover 支持 Esc 与点击外部关闭，窄于 640px 时自动切为抽屉；drawer 模式始终使用底部抽屉。',
+        )}
+      </div>
+    </div>
+  )
+}
+
 /* ------------------------------------------------------------------ *
  * 文档条目
  * ------------------------------------------------------------------ */
@@ -888,6 +929,26 @@ import 'ew-solid-pro/styles.css'
   ]}
 />`,
       },
+      {
+        title: { zh: '浮层与抽屉形态', en: 'Popover and drawer modes' },
+        desc: {
+          zh: 'mode 切换 inline / popover / drawer；trigger 自定义触发按钮内容，popover 在窄屏自动切为抽屉。',
+          en: 'mode switches between inline, popover and drawer; trigger customizes the trigger, and popover becomes a drawer on narrow screens.',
+        },
+        since: '0.0.12',
+        demo: () => <ControlPanelOverlayDemo />,
+        code: `import { ControlPanel } from 'ew-solid-ui'
+
+<ControlPanel
+  mode="popover"
+  trigger="Parameters"
+  title="Scene settings"
+  schema={[
+    { type: 'toggle', key: 'grid', label: 'Show grid', value: true },
+    { type: 'range', key: 'resolution', label: 'Resolution', min: 256, max: 2048, step: 256 },
+  ]}
+/>`,
+      },
     ],
     props: [
       { name: 'schema', type: 'ControlPanelRow[]', desc: { zh: '行定义：heading { label }、toggle { key, label, value?, description? }、range { key, label, min?, max?, step?, value?, unit? }、select { key, label, options, value? }、action { key?, label, kbd?, hotkey?, onClick? }；hotkey 参与快捷键绑定，kbd 仅展示', en: 'Row definitions: heading { label }, toggle { key, label, value?, description? }, range { key, label, min?, max?, step?, value?, unit? }, select { key, label, options, value? }, action { key?, label, kbd?, hotkey?, onClick? }; hotkey is bound while kbd is display-only' } },
@@ -896,6 +957,10 @@ import 'ew-solid-pro/styles.css'
       { name: 'storageKey', type: 'string', desc: { zh: '传入后才持久化，属于创建期选项；不传时面板之间互不影响', en: 'Only persists when provided; a creation-time option. Without it panels never share state' } },
       { name: 'title', type: 'string', desc: { zh: '面板头部标题，不传则没有头部', en: 'Panel header title; omitted means no header' } },
       { name: 'resetLabel', type: 'string', default: 'locale.controlPanel.reset', desc: { zh: '页脚重置按钮文案', en: 'Footer reset button text' } },
+      { name: 'mode', type: "'inline' | 'popover' | 'drawer'", default: "'inline'", desc: { zh: '展示形态：静态面板、浮层或抽屉；popover 复用 Popover 定位与 useDismiss 关闭', en: 'Display mode: inline panel, popover or drawer; popover reuses Popover positioning and useDismiss' } },
+      { name: 'trigger', type: 'JSX.Element', desc: { zh: '浮层 / 抽屉模式下触发按钮的内容，默认取 locale.controlPanel.title', en: 'Trigger content in popover/drawer modes, defaulting to locale.controlPanel.title' } },
+      { name: 'drawerOnMobile', type: 'boolean', default: 'true', desc: { zh: 'popover 在窄屏是否自动切换为抽屉', en: 'Whether popover switches to a drawer on narrow screens' } },
+      { name: 'mobileBreakpoint', type: 'number', default: '640', desc: { zh: '窄屏断点（px），仅 popover 模式生效', en: 'Narrow-screen breakpoint in pixels, only used by popover mode' } },
       { name: 'class', type: 'string', desc: { zh: '根节点类名', en: 'Root class name' } },
     ],
   },

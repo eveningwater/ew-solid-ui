@@ -61,4 +61,48 @@ describe('createWebGLSupport', () => {
     vi.stubGlobal('document', undefined)
     expect(createWebGLSupport()).toEqual({ supported: false, reason: 'ssr' })
   })
+
+  it('读取纹理、renderbuffer、MSAA 与浮点渲染目标能力', () => {
+    const loseContext = vi.fn()
+    const gl = {
+      MAX_TEXTURE_SIZE: 0x0d33,
+      MAX_RENDERBUFFER_SIZE: 0x84e8,
+      MAX_SAMPLES: 0x8d57,
+      getParameter: vi.fn((key: number) => {
+        const values: Record<number, number> = { 0x0d33: 8192, 0x84e8: 4096, 0x8d57: 4 }
+        return values[key] ?? 0
+      }),
+      getExtension: vi.fn((name: string) => {
+        if (name === 'WEBGL_lose_context') return { loseContext }
+        if (name === 'EXT_color_buffer_float') return {}
+        return null
+      }),
+    }
+    const { canvas } = createCanvas({ webgl2: gl })
+    vi.spyOn(document, 'createElement').mockReturnValue(canvas)
+
+    expect(createWebGLSupport()).toMatchObject({
+      supported: true,
+      version: 2,
+      maxTextureSize: 8192,
+      maxRenderbufferSize: 4096,
+      maxSamples: 4,
+      floatRenderTarget: true,
+    })
+    expect(loseContext).toHaveBeenCalledTimes(1)
+  })
+
+  it('调用方传入 canvas 时不主动丢失上下文', () => {
+    const loseContext = vi.fn()
+    const gl = {
+      getExtension: vi.fn((name: string) =>
+        name === 'WEBGL_lose_context' ? { loseContext } : null,
+      ),
+    }
+    const { canvas } = createCanvas({ webgl2: gl })
+
+    createWebGLSupport({ canvas: () => canvas })
+
+    expect(loseContext).not.toHaveBeenCalled()
+  })
 })

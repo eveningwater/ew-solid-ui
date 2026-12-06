@@ -332,11 +332,14 @@ export const zhCN: LocaleMessages = {
   },
   canvas: {
     fallback: '当前环境不支持画布',
+    label: '画布',
   },
   loadingOverlay: {
     label: '加载中…',
   },
   controlPanel: {
+    title: '控制面板',
+    toggle: '打开控制面板',
     reset: '重置',
   },
 }

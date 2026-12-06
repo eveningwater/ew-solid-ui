@@ -255,6 +255,8 @@ import {
   createIdle,
   createPageVisible,
   createAssetProgress,
+  bindLoadingManager,
+  createGLTFLoader,
   createPointer,
   createDisposeScope,
 } from 'ew-solid-ui/headless'`
@@ -280,8 +282,8 @@ const SCENE_ENV_CODE = `import {
   createWebGLSupport,
 } from 'ew-solid-ui/headless'
 
-// 能力探测是一次性同步结果，优先 webgl2
-const webgl = createWebGLSupport()   // { supported, version?, reason? }
+// 能力探测是一次性同步结果，优先 webgl2，同时给出纹理 / MSAA / 浮点 RT 上限
+const webgl = createWebGLSupport()   // { supported, version?, reason?, maxTextureSize, ... }
 
 // 全屏：默认 documentElement，也可传入自己的画布容器
 const fullscreen = createFullscreen(() => stageEl)
@@ -326,19 +328,17 @@ const { idle, reset } = createIdle({ timeout: 3000 })
 // 页面可见性：SSR 下恒为 true
 const visible = createPageVisible()`
 
-const ASSET_PROGRESS_CODE = `import { createAssetProgress } from 'ew-solid-ui/headless'
+const ASSET_PROGRESS_CODE = `import { createAssetProgress, bindLoadingManager } from 'ew-solid-ui/headless'
 
 const assets = createAssetProgress({
   total: 2,
   onComplete: () => overlay.hide(),
 })
 
-loader.load('scene.glb', gltf => assets.complete('scene.glb'), event => {
-  assets.track('scene.glb', event.loaded, event.total)
-})
+// three 的 LoadingManager：onStart 注册、onProgress 标记完成、onError 标记失败
+bindLoadingManager(assets, manager)
 
-// 字节数未知时也可只标记完成，进度按数量收敛
-assets.complete('env.hdr')
+loader.load('scene.glb', gltf => scene.add(gltf.scene))
 
 assets.progress()   // 0-100
 assets.done()       // 全部完成
@@ -356,6 +356,83 @@ pointer.isDown()
 const scope = createDisposeScope()
 scope.add(texture, material, geometry, renderer)
 scope.dispose()`
+
+const IMMERSIVE_RECIPE_CODE = `import { Show } from 'solid-js'
+import { createFullscreen, createIdle } from 'ew-solid-ui/headless'
+
+const fullscreen = createFullscreen(() => stageEl)
+const idle = createIdle({ timeout: 2000 })
+
+// 全屏后隐藏 chrome，闲置 2s 淡出，Esc 退出由浏览器原生处理
+<div
+  ref={stageEl}
+  class="stage"
+  classList={{ 'stage--immersive': fullscreen.isFullscreen(), 'stage--idle': idle.idle() }}
+>
+  <Show when={!fullscreen.isFullscreen()}>
+    <button onClick={() => fullscreen.toggle()}>全屏</button>
+  </Show>
+</div>`
+
+const THREE_RECIPE_CODE = `import { onCleanup } from 'solid-js'
+import { Canvas, LoadingOverlay } from 'ew-solid-ui'
+import {
+  bindLoadingManager,
+  createAssetProgress,
+  createDisposeScope,
+  createGLTFLoader,
+  createPerformanceMonitor,
+  createPointer,
+} from 'ew-solid-ui/headless'
+import * as THREE from 'three'
+
+// three 是可选 peer：pnpm add three
+let stageEl: HTMLDivElement | undefined
+let renderer: THREE.WebGLRenderer
+let scene: THREE.Scene
+let camera: THREE.PerspectiveCamera
+
+const scope = createDisposeScope()
+const assets = createAssetProgress()
+const monitor = createPerformanceMonitor()
+const pointer = createPointer(() => stageEl)
+
+<Canvas
+  bufferMode="external"
+  dpr={[1, 2]}
+  quality={monitor.level()}
+  overlay={<LoadingOverlay visible={!assets.done()} progress={assets.progress()} />}
+  onCreated={async ({ canvas, gl }) => {
+    renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: true })
+    scene = new THREE.Scene()
+    camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100)
+    scope.add(renderer)
+
+    const manager = new THREE.LoadingManager()
+    bindLoadingManager(assets, manager)
+    const gltf = await createGLTFLoader({
+      manager,
+      renderer,
+      draco: '/draco/',
+      ktx2: '/ktx2/',
+    })
+    scope.add(gltf)
+    gltf.load('/scene.glb', result => scene.add(result.scene as THREE.Object3D))
+  }}
+  onResize={({ width, height, dpr }) => {
+    renderer.setPixelRatio(dpr)
+    renderer.setSize(width, height, false)
+    camera.aspect = width / height
+    camera.updateProjectionMatrix()
+  }}
+  onFrame={({ delta }) => {
+    monitor.sample(delta)
+    // pointer.ndcX() / pointer.ndcY() 直接交给 Raycaster
+    renderer.render(scene, camera)
+  }}
+/>
+
+onCleanup(() => scope.dispose())`
 
 const IMMERSIVE_APIS: Array<{ name: string; use: Desc; api: string; since: string }> = [
   {
@@ -410,7 +487,7 @@ const IMMERSIVE_APIS: Array<{ name: string; use: Desc; api: string; since: strin
       zh: 'WebGL 能力探测：一次性同步结果，优先 webgl2、其次 webgl，并给出不可用原因',
       en: 'One-shot synchronous WebGL probe preferring webgl2, then webgl, and reporting why it is unavailable',
     },
-    api: 'supported、version、reason',
+    api: 'supported、version、reason、maxTextureSize、maxRenderbufferSize、maxSamples、maxAnisotropy、floatRenderTarget',
   },
   {
     name: 'createReducedMotion',
@@ -455,7 +532,25 @@ const IMMERSIVE_APIS: Array<{ name: string; use: Desc; api: string; since: strin
       zh: '聚合多资源加载进度，字节数未知时按完成数量收敛，可直接喂给 LoadingOverlay.progress',
       en: 'Aggregate asset loading progress, converging by count when bytes are unknown, ready for LoadingOverlay.progress',
     },
-    api: 'progress、loaded、total、done、failed、track、complete、fail、reset',
+    api: 'progress、loaded、total、done、failed、setExpected、track、complete、fail、reset',
+  },
+  {
+    name: 'bindLoadingManager',
+    since: '0.0.12',
+    use: {
+      zh: '把 three 的 LoadingManager 接到 createAssetProgress：按资源条数推进，保留原有回调并可解绑',
+      en: 'Connect three LoadingManager to createAssetProgress by item count, preserving existing callbacks and allowing unbind',
+    },
+    api: '(progress, manager) => unbind',
+  },
+  {
+    name: 'createGLTFLoader',
+    since: '0.0.12',
+    use: {
+      zh: '按需动态加载 three 的 GLTFLoader，可选 Draco / KTX2 / meshopt，统一 dispose；three 为可选 peer',
+      en: 'Dynamically create three GLTFLoader with optional Draco / KTX2 / meshopt and one dispose; three stays an optional peer',
+    },
+    api: '(options) => Promise<{ loader, decoders, load, dispose }>',
   },
   {
     name: 'createPointer',
@@ -1091,7 +1186,7 @@ export function HeadlessGuide(props: { lang: Lang }) {
       </p>
       <CodeBlock language="ts" code={IMMERSIVE_IMPORT_CODE} />
 
-      <p class="doc-note">{t('十三个 API 一览：', 'All thirteen APIs at a glance:')}</p>
+      <p class="doc-note">{t('十五个 API 一览：', 'All fifteen APIs at a glance:')}</p>
       <GuideTable columns={immersiveColumns()} rows={IMMERSIVE_APIS} rowKey={row => row.name} />
 
       <p class="doc-lead">
@@ -1133,6 +1228,22 @@ export function HeadlessGuide(props: { lang: Lang }) {
         )}
       </p>
       <CodeBlock language="ts" code={POINTER_DISPOSE_CODE} />
+
+      <p class="doc-lead">
+        {t(
+          '沉浸模式不需要新 API：createFullscreen 提供 isFullscreen / enter / exit，createIdle 提供 idle，两者用同一个容器 ref 就能组合出「全屏隐藏 chrome、闲置淡出、Esc 退出」。',
+          'Immersive mode needs no new API: createFullscreen exposes isFullscreen / enter / exit and createIdle exposes idle; sharing one container ref is enough for fullscreen chrome hiding, idle fade and native Esc exit.',
+        )}
+      </p>
+      <CodeBlock language="ts" code={IMMERSIVE_RECIPE_CODE} />
+
+      <p class="doc-lead">
+        {t(
+          '最小 three 接入配方：Canvas 用 bufferMode="external" 共享 context，onResize 同步相机与渲染器，createPointer / createAssetProgress / bindLoadingManager / LoadingOverlay / createDisposeScope 各就各位，quality 直接接 monitor.level()。',
+          'A minimal three recipe: Canvas shares the context via bufferMode="external", onResize syncs camera and renderer, and createPointer / createAssetProgress / bindLoadingManager / LoadingOverlay / createDisposeScope each take their place, with quality wired to monitor.level().',
+        )}
+      </p>
+      <CodeBlock language="ts" code={THREE_RECIPE_CODE} />
 
       <h2>07 {t('在线试试', 'Try it')}</h2>
       <p class="doc-lead">

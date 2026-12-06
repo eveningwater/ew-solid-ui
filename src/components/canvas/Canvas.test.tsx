@@ -99,7 +99,7 @@ describe('Canvas', () => {
 
     const fallbackLabel = render(() => <Canvas />)
     expect(fallbackLabel.container.querySelector('canvas')?.getAttribute('aria-label')).toBe(
-      'Canvas',
+      '画布',
     )
   })
 
@@ -181,5 +181,28 @@ describe('Canvas', () => {
     expect(onResize).toHaveBeenCalledWith(
       expect.objectContaining({ width: 320, height: 200 }),
     )
+  })
+
+  it('quality 限制像素比上限，只降不升', () => {
+    stubContext(() => ({}))
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+      width: 320,
+      height: 200,
+      x: 0,
+      y: 0,
+      top: 0,
+      left: 0,
+      right: 320,
+      bottom: 200,
+      toJSON: () => ({}),
+    } as DOMRect)
+
+    const { container: full } = render(() => <Canvas dpr={[2, 2]} />)
+    expect(full.querySelector('canvas')!.width).toBe(640)
+    expect(full.querySelector('canvas')!.height).toBe(400)
+
+    const { container: capped } = render(() => <Canvas dpr={[2, 2]} quality={2} />)
+    expect(capped.querySelector('canvas')!.width).toBe(320)
+    expect(capped.querySelector('canvas')!.height).toBe(200)
   })
 })

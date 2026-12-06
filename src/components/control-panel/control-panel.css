@@ -134,3 +134,20 @@
   padding: var(--ew-space-2) var(--ew-space-3) var(--ew-space-3);
   border-top: 1px solid var(--ew-control-panel-border);
 }
+
+/* 浮层触发按钮的锚点 / Anchor wrapping the popover trigger */
+.ew-control-panel__anchor {
+  display: inline-flex;
+}
+
+/* 浮层与抽屉内嵌：外层已有卡片/抽屉容器，去掉重复边框与底色 / Embedded in popover or drawer: drop the duplicate card shell */
+.ew-control-panel--overlay {
+  width: 260px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.ew-control-panel--drawer {
+  width: 100%;
+}

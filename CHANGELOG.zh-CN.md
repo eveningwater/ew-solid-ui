@@ -14,6 +14,12 @@
 - 新增 headless `createAssetProgress`，聚合多资源加载进度并输出 `progress` / `done` / `failed`
 - `ControlPanel` 的 action 行新增 `hotkey`，通过 `useHotkey` 绑定；`kbd` 仍只负责展示
 - 新增 headless `createPointer`（相对坐标与 NDC）与 `createDisposeScope`（逆序释放 GPU 资源）
+- `ControlPanel` 新增 `mode="popover" | "drawer"` 与 `trigger` 插槽，支持 Esc / 点击外部关闭，并在窄于 `mobileBreakpoint` 时自动切抽屉
+- 新增 headless `bindLoadingManager`，按资源条数接入 three 的 LoadingManager，并保留原有回调
+- `createAssetProgress` 新增 `setExpected`，支持运行时才拿到资源总数
+- `Canvas` 新增 `quality`，按档位限制像素比；默认 `aria-label` 改由 locale 提供
+- `createWebGLSupport` 新增 `maxTextureSize`、`maxRenderbufferSize`、`maxSamples`、`maxAnisotropy` 与 `floatRenderTarget`，且不会丢失调用方传入的上下文
+- 新增 headless `createGLTFLoader`，可选 Draco / KTX2 / meshopt，统一 dispose；`three` 作为可选 peer，仅在调用时动态导入
 
 ### 变更
 

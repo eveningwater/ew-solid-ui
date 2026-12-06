@@ -161,6 +161,18 @@ export {
   type AssetProgressReturn,
 } from './createAssetProgress'
 export {
+  bindLoadingManager,
+  type LoadingManagerLike,
+} from './bindLoadingManager'
+export {
+  createGLTFLoader,
+  type GLTFLoaderOptions,
+  type GLTFLoaderHandle,
+  type GLTFResultLike,
+  type GLTFLoaderLike,
+  type GLTFLoaderClasses,
+} from './createGLTFLoader'
+export {
   createPointer,
   type PointerOptions,
   type PointerReturn,
