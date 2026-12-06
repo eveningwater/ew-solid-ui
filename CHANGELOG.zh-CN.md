@@ -5,12 +5,12 @@
 
 ## [Unreleased]
 
+## [0.0.12-beta.5] - 2026-12-06
+
 ### 修复
 
 - `Canvas`：`overlay` 槽不再吞掉指针事件。`.ew-canvas__slot` 改为 `pointer-events: none`，可见态的 `LoadingOverlay` 自行让回，挂载加载遮罩时 OrbitControls 与 `createPointer` 仍可用
 - `Canvas` 新增 `ref` 暴露根容器，`createPointer`、`createFullscreen` 等配方能拿到真实元素；three 配方里的 `stageEl` 不再是空值
-- `ew-solid-press@0.0.6-beta.4`：容器标题渲染为真实 DOM（`.custom-block-title`），`::: details` 直接输出原生 `<details>/<summary>`，使用方不再需要自己覆写 renderer
-- `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.2` 与默认主题同步适配 `.custom-block-title`，同时覆盖 `<p>` 与 `<summary>`
 
 ### 新增
 
@@ -18,7 +18,6 @@
 - `Canvas` 新增 `role`（`'img' | 'application'`）与 `tabindex`，供交互型画布声明应用语义；新增 `touchAction` 覆盖画布默认的 `touch-action: none`
 - 新增 headless `captureCanvas`，把画布导出为图片 Blob（`type` / `quality`），传 `filename` 时顺带触发下载
 - `ew-solid-press@0.0.6-beta.5` 与 `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.3` 新增 `themeConfig.imagePreview`（`true | false | 选项对象`），正文图片点击用 `ew-viewer` 打开；Markdown 块新增 `ew-doc-block--html` / `ew-doc-block--demo` 类名
-- `ew-solid-press@0.0.6-beta.4`：新增 `markdown.math` 开关，支持 `$...$` / `$$...$$`；katex 作为可选 peer，仅在开关打开时动态导入
 
 ### 文档
 
@@ -28,8 +27,14 @@
 
 ## [0.0.12-beta.4] - 2026-12-06
 
+### 修复
+
+- `ew-solid-press@0.0.6-beta.4`：容器标题渲染为真实 DOM（`.custom-block-title`），`::: details` 直接输出原生 `<details>/<summary>`，使用方不再需要自己覆写 renderer
+- `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.2` 与默认主题同步适配 `.custom-block-title`，同时覆盖 `<p>` 与 `<summary>`
+
 ### 新增
 
+- `ew-solid-press@0.0.6-beta.4`：新增 `markdown.math` 开关，支持 `$...$` / `$$...$$`；katex 作为可选 peer，仅在开关打开时动态导入
 - `ControlPanel` 新增 `mode="popover" | "drawer"` 与 `trigger` 插槽，支持 Esc / 点击外部关闭，并在窄于 `mobileBreakpoint` 时自动切抽屉
 - 新增 headless `bindLoadingManager`，按资源条数接入 three 的 LoadingManager，并保留原有回调
 - `createAssetProgress` 新增 `setExpected`，支持运行时才拿到资源总数

@@ -6,6 +6,8 @@ All notable changes to this project are documented in this file. Versions follow
 
 ## [Unreleased]
 
+## [0.0.12-beta.5] - 2026-12-06
+
 ### Fixed
 
 - `Canvas`: the `overlay` slot no longer swallows pointer events. `.ew-canvas__slot` is
@@ -13,8 +15,6 @@ All notable changes to this project are documented in this file. Versions follow
   `createPointer` keep working when a loading mask is mounted
 - `Canvas` adds a `ref` prop exposing the root container, so recipes such as `createPointer` and
   `createFullscreen` get a real element; the three recipe no longer leaves `stageEl` unassigned
-- `ew-solid-press@0.0.6-beta.4`: container titles now render as real DOM (`.custom-block-title`), and `::: details` outputs native `<details>/<summary>` instead of relying on site-side renderer overrides
-- `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.2` and the default press theme now style `.custom-block-title` for both `<p>` and `<summary>`
 
 ### Added
 
@@ -28,7 +28,6 @@ All notable changes to this project are documented in this file. Versions follow
 - `ew-solid-press@0.0.6-beta.5` and `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.3` add
   `themeConfig.imagePreview` (`true | false | options`) so content images open in `ew-viewer`, and
   Markdown blocks expose `ew-doc-block--html` / `ew-doc-block--demo` classes
-- `ew-solid-press@0.0.6-beta.4`: `markdown.math` enables `$...$` / `$$...$$`; katex is an optional peer and only imported when the switch is on
 
 ### Docs
 
@@ -41,8 +40,14 @@ All notable changes to this project are documented in this file. Versions follow
 
 ## [0.0.12-beta.4] - 2026-12-06
 
+### Fixed
+
+- `ew-solid-press@0.0.6-beta.4`: container titles now render as real DOM (`.custom-block-title`), and `::: details` outputs native `<details>/<summary>` instead of relying on site-side renderer overrides
+- `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.2` and the default press theme now style `.custom-block-title` for both `<p>` and `<summary>`
+
 ### Added
 
+- `ew-solid-press@0.0.6-beta.4`: `markdown.math` enables `$...$` / `$$...$$`; katex is an optional peer and only imported when the switch is on
 - `ControlPanel` adds `mode="popover" | "drawer"` with a `trigger` slot, Esc/outside dismissal and an automatic drawer fallback below `mobileBreakpoint`
 - Adds headless `bindLoadingManager` to connect three's LoadingManager by item count, preserving existing callbacks
 - `createAssetProgress` adds `setExpected` for totals only known at runtime
