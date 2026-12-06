@@ -28,6 +28,15 @@ All notable changes to this project are documented in this file. Versions follow
 - `Upload`'s hidden `input[type=file]` now has an accessible name, defaulting to the upload copy and
   overridable through the child text, so screen readers no longer expose an unlabeled file control
 
+## [ew-solid-press@0.0.6-beta.3] - 2026-12-06
+
+### Changed
+
+- `ew-solid-press` lowers its minimum Node.js version further to 20.0, covering all Node 20.x
+  releases with Vite 6; Vite 7/8 still requires `^20.19.0 || >=22.12.0`, and the CLI applies the
+  Node 20.19 / 22.12 thresholds with a clear message
+- The scaffolded `engines` field is adjusted to `^20.0.0 || >=22.0.0` as well
+
 ## [ew-solid-press@0.0.6-beta.2] - 2026-12-06
 
 ### Changed

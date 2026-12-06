@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // 在任何 Vite / rolldown 模块加载前校验 Node 版本。
-// Vite 6 支持 Node 20.10+；Vite 7/8 依赖 node:util 的 styleText 等 API，需要 Node 20.19+。
+// Vite 6 支持 Node 20.x；Vite 7/8 依赖 node:util 的 styleText 等 API，需要 Node 20.19+。
 // Check the runtime before Vite/rolldown is imported so older Node versions get a clear message.
 import { createRequire } from 'node:module'
 
-const NODE_RANGE = '^20.10.0 || >=22.12.0'
+const NODE_RANGE = '^20.0.0 || >=22.0.0'
 const VITE_7_NODE_RANGE = '^20.19.0 || >=22.12.0'
 const [major = 0, minor = 0] = process.versions.node.split('.').map(Number)
-const supported = major === 20 ? minor >= 10 : major === 22 ? minor >= 12 : major > 22
+const supported = major === 20 || major >= 22
 
 if (!supported) {
   console.error(
@@ -27,7 +27,9 @@ try {
   // vite 尚未安装时交给后续步骤报错
 }
 
-if (major === 20 && minor < 19 && viteMajor >= 7) {
+const needsNewerNodeForVite7 = (major === 20 && minor < 19) || (major === 22 && minor < 12)
+
+if (needsNewerNodeForVite7 && viteMajor >= 7) {
   console.error(
     `[ew-solid-press] 检测到 Vite ${viteMajor}，它需要 Node.js ${VITE_7_NODE_RANGE}，` +
       `当前为 ${process.versions.node}。\n` +
