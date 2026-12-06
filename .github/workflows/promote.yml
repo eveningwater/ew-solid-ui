@@ -1,0 +1,30 @@
+name: Promote npm dist-tag
+
+# 手动把已发布的版本提升/切换到指定 dist-tag，例如把 beta 修好的补丁版本提到 latest
+# Manually point a dist-tag at an already published version, e.g. promote a beta fix to latest
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Package name
+        required: true
+      version:
+        description: Published version
+        required: true
+      tag:
+        description: Target dist-tag
+        required: true
+        default: latest
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          registry-url: https://registry.npmjs.org
+      - name: Promote dist-tag
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm dist-tag add "${{ inputs.package }}@${{ inputs.version }}" "${{ inputs.tag }}"
