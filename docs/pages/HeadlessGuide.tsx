@@ -259,6 +259,7 @@ import {
   createGLTFLoader,
   createPointer,
   createDisposeScope,
+  captureCanvas,
 } from 'ew-solid-ui/headless'`
 
 const SCENE_LOOP_CODE = `import { createElementSize, createAnimationLoop } from 'ew-solid-ui/headless'
@@ -357,6 +358,16 @@ const scope = createDisposeScope()
 scope.add(texture, material, geometry, renderer)
 scope.dispose()`
 
+const CAPTURE_CODE = `import { captureCanvas } from 'ew-solid-ui/headless'
+
+// 只要图片数据：返回 Blob，可继续上传或存进 IndexedDB
+const blob = await captureCanvas(canvasEl)
+
+// 分享图：传 filename 直接触发下载
+await captureCanvas(canvasEl, { filename: 'scene.png', type: 'image/png' })
+
+// WebGL 画布需 preserveDrawingBuffer: true，或在上一次 render 之后立刻调用`
+
 const IMMERSIVE_RECIPE_CODE = `import { Show } from 'solid-js'
 import { createFullscreen, createIdle } from 'ew-solid-ui/headless'
 
@@ -397,11 +408,22 @@ const assets = createAssetProgress()
 const monitor = createPerformanceMonitor()
 const pointer = createPointer(() => stageEl)
 
+// 重试入口，由 onCreated 里的 loader 赋值 / Retry hook assigned by the loader inside onCreated
+let loadScene = () => {}
+
 <Canvas
+  ref={el => (stageEl = el)}
   bufferMode="external"
   dpr={[1, 2]}
   quality={monitor.level()}
-  overlay={<LoadingOverlay visible={!assets.done()} progress={assets.progress()} />}
+  overlay={
+    <LoadingOverlay
+      visible={!assets.done()}
+      error={assets.failed()}
+      progress={assets.progress()}
+      onRetry={() => loadScene()}
+    />
+  }
   onCreated={async ({ canvas, gl }) => {
     renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: true })
     scene = new THREE.Scene()
@@ -417,13 +439,28 @@ const pointer = createPointer(() => stageEl)
       ktx2: '/ktx2/',
     })
     scope.add(gltf)
-    gltf.load('/scene.glb', result => scene.add(result.scene as THREE.Object3D))
+
+    loadScene = () => {
+      assets.reset()
+      gltf.load(
+        '/scene.glb',
+        result => scene.add(result.scene as THREE.Object3D),
+        // 进度事件带字节数，单个大模型才不会从 0 直接跳到 100
+        // The progress event carries bytes, so a single large model no longer jumps 0 → 100
+        event => assets.track('/scene.glb', event.loaded, event.total),
+      )
+    }
+    loadScene()
   }}
   onResize={({ width, height, dpr }) => {
     renderer.setPixelRatio(dpr)
     renderer.setSize(width, height, false)
     camera.aspect = width / height
     camera.updateProjectionMatrix()
+    // 接了 EffectComposer 时在同一处同步，后处理分辨率才不会和画布脱节
+    // Sync EffectComposer here as well, otherwise its resolution drifts from the canvas
+    // composer.setPixelRatio(dpr)
+    // composer.setSize(width, height)
   }}
   onFrame={({ delta }) => {
     monitor.sample(delta)
@@ -569,6 +606,15 @@ const IMMERSIVE_APIS: Array<{ name: string; use: Desc; api: string; since: strin
       en: 'Disposal scope collecting renderers, geometries, materials and textures, releasing them in reverse order idempotently',
     },
     api: 'add、dispose、disposed',
+  },
+  {
+    name: 'captureCanvas',
+    since: '0.0.12',
+    use: {
+      zh: '把画布导出为图片 Blob，传 filename 时顺带触发下载；WebGL 画布需 preserveDrawingBuffer 或在 render 后立刻调用',
+      en: 'Export a canvas into an image Blob and optionally download it; WebGL canvases need preserveDrawingBuffer or a call right after render',
+    },
+    api: '(canvas, { type, quality, filename }) => Promise<Blob>',
   },
 ]
 
@@ -1186,7 +1232,7 @@ export function HeadlessGuide(props: { lang: Lang }) {
       </p>
       <CodeBlock language="ts" code={IMMERSIVE_IMPORT_CODE} />
 
-      <p class="doc-note">{t('十五个 API 一览：', 'All fifteen APIs at a glance:')}</p>
+      <p class="doc-note">{t('十六个 API 一览：', 'All sixteen APIs at a glance:')}</p>
       <GuideTable columns={immersiveColumns()} rows={IMMERSIVE_APIS} rowKey={row => row.name} />
 
       <p class="doc-lead">
@@ -1231,6 +1277,14 @@ export function HeadlessGuide(props: { lang: Lang }) {
 
       <p class="doc-lead">
         {t(
+          '分享图不需要手写 toBlob：captureCanvas 直接返回 Blob，传 filename 时顺带触发下载；WebGL 画布要 preserveDrawingBuffer: true，或在每帧 render 之后立刻调用，否则可能拿到空白图。',
+          'Sharing needs no hand-written toBlob: captureCanvas returns a Blob and downloads it when filename is set; WebGL canvases need preserveDrawingBuffer: true, or a call right after each render, otherwise the image may come back blank.',
+        )}
+      </p>
+      <CodeBlock language="ts" code={CAPTURE_CODE} />
+
+      <p class="doc-lead">
+        {t(
           '沉浸模式不需要新 API：createFullscreen 提供 isFullscreen / enter / exit，createIdle 提供 idle，两者用同一个容器 ref 就能组合出「全屏隐藏 chrome、闲置淡出、Esc 退出」。',
           'Immersive mode needs no new API: createFullscreen exposes isFullscreen / enter / exit and createIdle exposes idle; sharing one container ref is enough for fullscreen chrome hiding, idle fade and native Esc exit.',
         )}
@@ -1239,8 +1293,8 @@ export function HeadlessGuide(props: { lang: Lang }) {
 
       <p class="doc-lead">
         {t(
-          '最小 three 接入配方：Canvas 用 bufferMode="external" 共享 context，onResize 同步相机与渲染器，createPointer / createAssetProgress / bindLoadingManager / LoadingOverlay / createDisposeScope 各就各位，quality 直接接 monitor.level()。',
-          'A minimal three recipe: Canvas shares the context via bufferMode="external", onResize syncs camera and renderer, and createPointer / createAssetProgress / bindLoadingManager / LoadingOverlay / createDisposeScope each take their place, with quality wired to monitor.level().',
+          '最小 three 接入配方：Canvas 用 bufferMode="external" 共享 context，onResize 同步相机与渲染器，createPointer / createAssetProgress / bindLoadingManager / LoadingOverlay / createDisposeScope 各就各位，quality 直接接 monitor.level()；接了 EffectComposer 就在同一个 onResize 里同步 setPixelRatio / setSize；GLTF 的字节进度接到 assets.track，失败时遮罩切到错误态并给出重试。',
+          'A minimal three recipe: Canvas shares the context via bufferMode="external", onResize syncs camera and renderer, and createPointer / createAssetProgress / bindLoadingManager / LoadingOverlay / createDisposeScope each take their place, with quality wired to monitor.level(); with EffectComposer, sync setPixelRatio / setSize in that same onResize; GLTF byte progress feeds assets.track, and a failed load switches the mask to an error state with a retry button.',
         )}
       </p>
       <CodeBlock language="ts" code={THREE_RECIPE_CODE} />

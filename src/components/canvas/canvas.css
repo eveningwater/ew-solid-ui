@@ -20,13 +20,23 @@
   display: block;
   width: 100%;
   height: 100%;
+  /* 默认不把触摸手势交给页面滚动，避免拖拽相机时整页跟着动；
+   * 非交互画布可用 Canvas 的 touchAction 传 'auto' 覆盖。
+   * Do not hand touch gestures to page scrolling by default, so dragging the camera does not move
+   * the page; non-interactive canvases can override it with Canvas's touchAction. */
+  touch-action: none;
 }
 
-/* 常驻叠层：由使用方决定内部布局（如 LoadingOverlay） / Always-on slot whose inner layout is owned by the consumer */
+/* 常驻叠层：由使用方决定内部布局（如 LoadingOverlay）
+ * 默认不参与命中测试，避免挡住画布上的指针交互；需要交互的子元素自行设置 pointer-events。
+ * Always-on slot whose inner layout is owned by the consumer.
+ * It does not take hits by default so canvas pointer interaction keeps working; interactive
+ * children should opt back in with pointer-events. */
 .ew-canvas__slot {
   position: absolute;
   inset: 0;
   border-radius: inherit;
+  pointer-events: none;
 }
 
 /* 装载插槽与 fallback 共用一层居中遮罩 / The loading slot and the fallback share one centered overlay */

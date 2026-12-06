@@ -183,3 +183,4 @@ export {
   type DisposeScopeOptions,
   type DisposeScopeReturn,
 } from './createDisposeScope'
+export { captureCanvas, type CaptureCanvasOptions } from './captureCanvas'

@@ -1440,6 +1440,69 @@ function LoadingOverlayFadeDemo() {
   )
 }
 
+function LoadingOverlayErrorDemo() {
+  const t = useDocT()
+  const [visible, setVisible] = createSignal(false)
+  const [failed, setFailed] = createSignal(false)
+  const [progress, setProgress] = createSignal(0)
+  let timer: ReturnType<typeof setTimeout> | undefined
+
+  onCleanup(() => clearTimeout(timer))
+
+  const load = () => {
+    clearTimeout(timer)
+    setFailed(false)
+    setVisible(true)
+    setProgress(0)
+    // 用定时器模拟请求失败；真实场景由 assets.failed() / onError 驱动
+    // A timer stands in for a failed request; in practice assets.failed() / onError drives it
+    timer = setTimeout(() => setFailed(true), 900)
+  }
+
+  return (
+    <div class="doc-col">
+      <div class="doc-row">
+        <Button size="sm" variant="primary" onClick={load}>
+          {t('Simulate a failed load', '模拟一次加载失败')}
+        </Button>
+        <Button size="sm" onClick={() => setVisible(false)}>
+          {t('Hide', '隐藏')}
+        </Button>
+      </div>
+      <div
+        style={{
+          position: 'relative',
+          height: '160px',
+          overflow: 'hidden',
+          border: '1px solid var(--ew-line)',
+          'border-radius': 'var(--ew-radius-md)',
+        }}
+      >
+        <div class="doc-col" style={{ padding: '16px' }}>
+          <Text>{t('Preview card', '预览卡片')}</Text>
+          <Text type="secondary">
+            {t('A failed load keeps the mask up with a retry action.', '加载失败时遮罩保留，并给出重试入口。')}
+          </Text>
+        </div>
+        <LoadingOverlay
+          visible={visible()}
+          error={failed()}
+          progress={progress()}
+          onRetry={load}
+          label={t('Loading model', '正在加载模型')}
+          errorLabel={t('The model failed to load', '模型加载失败')}
+        />
+      </div>
+      <div class="doc-note">
+        {t(
+          'error switches the overlay to a failure state: the spinner and progress bar are replaced by an error message and, when onRetry is provided, a retry button.',
+          'error 把遮罩切到失败态：加载指示与进度条让位给错误文案，并在提供 onRetry 时显示重试按钮。',
+        )}
+      </div>
+    </div>
+  )
+}
+
 export const feedbackEntries: DocEntry[] = [
   {
     id: 'drawer',
@@ -2385,8 +2448,8 @@ const [step, setStep] = createSignal(0)
     name: { zh: 'LoadingOverlay 加载遮罩', en: 'LoadingOverlay' },
     badge: { zh: '0.0.12 新增', en: 'New in 0.0.12' },
     desc: {
-      zh: '绝对定位铺在父容器上的加载遮罩：居中叠放 Spin、文案与进度条，progress 为确定进度、不传则走不确定进度动画；visible 为 false 时只淡出、DOM 保留，避免重新挂载的闪烁。',
-      en: 'A loading mask that absolutely covers its parent: Spin, label and a progress bar centered together. progress switches to a determinate bar (indeterminate when omitted), and visible={false} only fades the overlay out while keeping the DOM mounted.',
+      zh: '绝对定位铺在父容器上的加载遮罩：居中叠放 Spin、文案与进度条，progress 为确定进度、不传则走不确定进度动画；visible 为 false 时只淡出、DOM 保留，避免重新挂载的闪烁。error 切换为失败态，用错误文案与重试按钮替换进度。',
+      en: 'A loading mask that absolutely covers its parent: Spin, label and a progress bar centered together. progress switches to a determinate bar (indeterminate when omitted), and visible={false} only fades the overlay out while keeping the DOM mounted. error turns it into a failure state with a message and an optional retry button.',
     },
     demo: () => <LoadingOverlayDemo />,
     code: `import { LoadingOverlay } from 'ew-solid-ui'
@@ -2426,11 +2489,35 @@ const start = () => {
 <Button size="sm" onClick={start}>Simulate a load</Button>
 <LoadingOverlay visible={visible()} progress={progress()} label="Compiling assets" />`,
       },
+      {
+        title: { zh: '失败态与重试', en: 'Failure state and retry' },
+        desc: {
+          zh: '把 error 置为 true，遮罩从加载态切到失败态；提供 onRetry 就会出现重试按钮，重试时清掉 error 即可回到加载态。',
+          en: 'Set error to true and the overlay switches from loading to a failure state; providing onRetry renders a retry button, and clearing error returns it to loading.',
+        },
+        since: '0.0.12',
+        demo: () => <LoadingOverlayErrorDemo />,
+        code: `import { LoadingOverlay } from 'ew-solid-ui'
+import { createAssetProgress } from 'ew-solid-ui/headless'
+
+const assets = createAssetProgress()
+
+<LoadingOverlay
+  visible={!assets.done()}
+  error={assets.failed()}
+  progress={assets.progress()}
+  onRetry={() => reload()}
+/>`,
+      },
     ],
     props: [
       { name: 'visible', type: 'boolean', default: 'true', desc: { zh: '是否展示遮罩；false 时淡出并禁用交互', en: 'Whether the overlay shows; false fades it out and allows interaction' } },
       { name: 'progress', type: 'number', desc: { zh: '0-100 的确定进度，超出范围会被收敛；不传为不确定进度', en: 'Determinate progress from 0 to 100, clamped; omit for indeterminate progress' } },
       { name: 'label', type: 'string', default: 'locale.loadingOverlay.label', desc: { zh: '遮罩文案，同时作为 progressbar 的可访问名称', en: 'Label text, also the accessible name of the progressbar' } },
+      { name: 'error', type: 'boolean', default: 'false', desc: { zh: '失败态：用错误文案与重试按钮替换加载指示和进度条，根节点切换为 role="alert"', en: 'Failure state: replaces the indicator and progress bar with a message and retry button, and the root switches to role="alert"' } },
+      { name: 'errorLabel', type: 'string', default: 'locale.loadingOverlay.error', desc: { zh: '失败态文案', en: 'Text shown in the failure state' } },
+      { name: 'retryLabel', type: 'string', default: 'locale.loadingOverlay.retry', desc: { zh: '重试按钮文案', en: 'Retry button text' } },
+      { name: 'onRetry', type: '() => void', desc: { zh: '提供后失败态渲染重试按钮', en: 'Renders a retry button in the failure state when provided' } },
       { name: 'children', type: 'JSX.Element', desc: { zh: '可选附加内容（如骨架）', en: 'Optional extra content such as a skeleton' } },
       { name: 'class', type: 'string', desc: { zh: '根节点类名', en: 'Root class name' } },
     ],

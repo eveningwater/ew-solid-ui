@@ -336,6 +336,8 @@ export const enUS: LocaleMessages = {
   },
   loadingOverlay: {
     label: 'Loading',
+    error: 'Failed to load',
+    retry: 'Retry',
   },
   controlPanel: {
     title: 'Controls',

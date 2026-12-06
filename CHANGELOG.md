@@ -8,12 +8,32 @@ All notable changes to this project are documented in this file. Versions follow
 
 ### Fixed
 
+- `Canvas`: the `overlay` slot no longer swallows pointer events. `.ew-canvas__slot` is
+  `pointer-events: none` and a visible `LoadingOverlay` opts back in, so OrbitControls and
+  `createPointer` keep working when a loading mask is mounted
+- `Canvas` adds a `ref` prop exposing the root container, so recipes such as `createPointer` and
+  `createFullscreen` get a real element; the three recipe no longer leaves `stageEl` unassigned
 - `ew-solid-press@0.0.6-beta.4`: container titles now render as real DOM (`.custom-block-title`), and `::: details` outputs native `<details>/<summary>` instead of relying on site-side renderer overrides
 - `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.2` and the default press theme now style `.custom-block-title` for both `<p>` and `<summary>`
 
 ### Added
 
+- `LoadingOverlay` adds an `error` state with `errorLabel`, `retryLabel` and `onRetry`: the spinner and
+  progress bar are replaced by a failure message and an optional retry button, and the root switches to
+  `role="alert"`; the default texts come from `locale.loadingOverlay.error` / `retry`
+- `Canvas` adds `role` (`'img' | 'application'`) and `tabindex` for interactive canvases, plus
+  `touchAction` to override the surface's default `touch-action: none`
+- Adds headless `captureCanvas` to export a canvas into an image Blob (`type` / `quality`) and download
+  it when `filename` is provided
 - `ew-solid-press@0.0.6-beta.4`: `markdown.math` enables `$...$` / `$$...$$`; katex is an optional peer and only imported when the switch is on
+
+### Docs
+
+- The three recipe now feeds GLTF byte progress into `assets.track` and renders the overlay failure state
+  with a retry action, so a single large model no longer jumps from 0 to 100 and a failed load no longer
+  leaves the mask stuck
+- The three recipe shows `composer.setPixelRatio` / `setSize` inside `onResize`, and the headless guide
+  documents `captureCanvas` for share images
 
 ## [0.0.12-beta.4] - 2026-12-06
 

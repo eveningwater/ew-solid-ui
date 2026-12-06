@@ -1535,6 +1535,10 @@ export const componentVariables: VariableGroup[] = [
       {
         "name": "--ew-loading-overlay-fill",
         "value": "var(--ew-accent)"
+      },
+      {
+        "name": "--ew-loading-overlay-error",
+        "value": "var(--ew-danger)"
       }
     ]
   },

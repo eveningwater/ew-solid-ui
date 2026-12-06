@@ -8,6 +8,7 @@
   --ew-loading-overlay-blur: 2px;
   --ew-loading-overlay-track: var(--ew-line-strong);
   --ew-loading-overlay-fill: var(--ew-accent);
+  --ew-loading-overlay-error: var(--ew-danger);
 
   position: absolute;
   inset: 0;
@@ -25,6 +26,11 @@
   transition:
     opacity var(--ew-duration-base) var(--ew-ease),
     visibility var(--ew-duration-base) var(--ew-ease);
+}
+
+/* 可见时拦截画布交互，隐藏态已显式让出 / Block canvas interaction while visible; the hidden state already releases it */
+.ew-loading-overlay:not(.ew-loading-overlay--hidden) {
+  pointer-events: auto;
 }
 
 /* 隐藏态保留 DOM：只淡出并让出交互 / The hidden state keeps the DOM and only fades out and releases interaction */
@@ -47,6 +53,11 @@
   color: var(--ew-ink-soft);
   font-size: var(--ew-font-size-sm);
   line-height: var(--ew-line-height);
+}
+
+/* 失败态：图标染成危险色，文案保持正文色以便阅读 / Error state: the icon takes the danger color while the text stays readable */
+.ew-loading-overlay__error-icon {
+  color: var(--ew-loading-overlay-error);
 }
 
 .ew-loading-overlay__progress {

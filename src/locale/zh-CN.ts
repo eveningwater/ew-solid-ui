@@ -336,6 +336,8 @@ export const zhCN: LocaleMessages = {
   },
   loadingOverlay: {
     label: '加载中…',
+    error: '加载失败',
+    retry: '重试',
   },
   controlPanel: {
     title: '控制面板',

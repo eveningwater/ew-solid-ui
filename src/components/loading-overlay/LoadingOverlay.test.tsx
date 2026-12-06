@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { render } from '@solidjs/testing-library'
 import { LoadingOverlay } from './LoadingOverlay'
 
@@ -68,5 +68,33 @@ describe('LoadingOverlay', () => {
     expect(getByText('正在处理图片')).toBeTruthy()
     // 复用 Spin 指示器 / Reuses the Spin indicator
     expect(container.querySelector('.ew-spin__indicator')).toBeTruthy()
+  })
+
+  it('error 为 true 时切换为失败态并渲染重试按钮', () => {
+    const onRetry = vi.fn()
+    const { container, getByRole, getByText, queryByRole } = render(() => (
+      <LoadingOverlay error onRetry={onRetry} />
+    ))
+    const root = container.querySelector('.ew-loading-overlay')
+
+    expect(root?.getAttribute('role')).toBe('alert')
+    expect(root?.classList.contains('ew-loading-overlay--error')).toBe(true)
+    expect(getByText('加载失败')).toBeTruthy()
+    // 失败态不再渲染加载指示与进度条 / The failure state drops the indicator and progress bar
+    expect(container.querySelector('.ew-spin__indicator')).toBeNull()
+    expect(queryByRole('progressbar')).toBeNull()
+    expect(container.querySelector('.ew-loading-overlay__error-icon')).toBeTruthy()
+
+    getByRole('button').click()
+    expect(onRetry).toHaveBeenCalledTimes(1)
+  })
+
+  it('失败态可覆盖文案，未提供 onRetry 时不渲染按钮', () => {
+    const { container, getByText } = render(() => (
+      <LoadingOverlay error errorLabel="模型加载失败" retryLabel="重新加载" />
+    ))
+
+    expect(getByText('模型加载失败')).toBeTruthy()
+    expect(container.querySelector('button')).toBeNull()
   })
 })

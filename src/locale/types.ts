@@ -337,6 +337,10 @@ export interface LocaleMessages {
   /** 加载遮罩 / Loading overlay */
   loadingOverlay: {
     label: string
+    /** 失败态文案 */
+    error: string
+    /** 重试按钮文案 */
+    retry: string
   }
   /** 调参面板 / Control panel */
   controlPanel: {

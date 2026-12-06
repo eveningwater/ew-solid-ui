@@ -103,6 +103,26 @@ describe('Canvas', () => {
     )
   })
 
+  it('role 可切到 application，并默认可聚焦', () => {
+    stubContext(() => ({}))
+    const { container } = render(() => <Canvas role="application" />)
+    const canvas = container.querySelector('canvas')
+
+    expect(canvas?.getAttribute('role')).toBe('application')
+    expect(canvas?.getAttribute('tabindex')).toBe('0')
+  })
+
+  it('tabindex 与 touchAction 可覆盖默认值', () => {
+    stubContext(() => ({}))
+    const { container } = render(() => (
+      <Canvas role="application" tabindex={-1} touchAction="pan-y" />
+    ))
+    const canvas = container.querySelector('canvas')
+
+    expect(canvas?.getAttribute('tabindex')).toBe('-1')
+    expect(canvas?.style.getPropertyValue('touch-action')).toBe('pan-y')
+  })
+
   it('上下文丢失后显示 fallback，恢复后重新回调 onCreated', () => {
     stubContext(() => ({}))
     const onCreated = vi.fn()
@@ -149,6 +169,15 @@ describe('Canvas', () => {
 
     expect(getByText('资产加载中')).toBeTruthy()
     expect(container.querySelector('.ew-canvas__slot')).toBeTruthy()
+  })
+
+  it('ref 收到根容器，供 createPointer 等工具定位', () => {
+    stubContext(() => ({}))
+    const ref = vi.fn()
+    const { container } = render(() => <Canvas ref={ref} />)
+
+    expect(ref).toHaveBeenCalledTimes(1)
+    expect(ref.mock.calls[0][0]).toBe(container.querySelector('.ew-canvas'))
   })
 
   it('paused 时不启动渲染循环', () => {

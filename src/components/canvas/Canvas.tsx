@@ -67,9 +67,20 @@ export interface CanvasProps {
   paused?: boolean
   /** 常驻叠层，始终显示在画布上方（如 LoadingOverlay）/ Always-on overlay above the canvas, e.g. LoadingOverlay */
   overlay?: JSX.Element
+  /** 根容器引用，供 createPointer / createFullscreen 等需要真实元素的工具使用
+   * Root container ref for utilities such as createPointer / createFullscreen that need a real element */
+  ref?: (element: HTMLDivElement) => void
   /** 无法创建上下文（或上下文丢失）时的占位 / Placeholder when no context can be created or after context loss */
   fallback?: JSX.Element
   ariaLabel?: string
+  /** 画布语义：静态画面用 'img'（默认），可交互画布用 'application' 让读屏进入应用模式
+   * Canvas semantics: 'img' (default) for static content, 'application' for interactive canvases */
+  role?: 'img' | 'application'
+  /** 键盘焦点顺序；role 为 application 且未显式传入时默认 0 / Tab order; defaults to 0 for the application role when not set */
+  tabindex?: number
+  /** 触摸行为；不传时由 CSS 设为 none，传 'pan-y' 等可恢复页面滚动
+   * Touch behavior; CSS sets none by default, pass 'pan-y' and so on to restore page scrolling */
+  touchAction?: string
   class?: string
   style?: JSX.CSSProperties
   /** 上下文就绪前显示的内容，作为 loading 插槽 / Content shown before the context is ready, used as a loading slot */
@@ -94,8 +105,12 @@ export function Canvas(props: CanvasProps) {
     'onResize',
     'paused',
     'overlay',
+    'ref',
     'fallback',
     'ariaLabel',
+    'role',
+    'tabindex',
+    'touchAction',
     'class',
     'style',
     'children',
@@ -232,6 +247,7 @@ export function Canvas(props: CanvasProps) {
       ref={el => {
         containerEl = el
         size.ref(el)
+        local.ref?.(el)
       }}
     >
       <canvas
@@ -239,7 +255,9 @@ export function Canvas(props: CanvasProps) {
         ref={el => {
           surfaceEl = el
         }}
-        role="img"
+        role={local.role ?? 'img'}
+        tabindex={local.tabindex ?? (local.role === 'application' ? 0 : undefined)}
+        style={local.touchAction ? { 'touch-action': local.touchAction } : undefined}
         aria-label={local.ariaLabel ?? t.canvas.label}
       />
       <Show when={local.overlay}>
