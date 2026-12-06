@@ -46,33 +46,6 @@
   border-radius: inherit;
 }
 
-/* ---------- 默认 textarea 适配器 / Default textarea adapter ---------- */
-
-.ew-code-editor__textarea {
-  flex: 1;
-  width: 100%;
-  min-width: 0;
-  min-height: var(--ew-code-editor-min-height, 200px);
-  padding: var(--ew-code-editor-padding-y) var(--ew-code-editor-padding-x);
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font-family: inherit;
-  font-size: inherit;
-  line-height: 1.65;
-  outline: none;
-  resize: none;
-  tab-size: 2;
-}
-
-.ew-code-editor__textarea::placeholder {
-  color: var(--ew-code-editor-placeholder);
-}
-
-.ew-code-editor__textarea:read-only {
-  cursor: default;
-}
-
 /* ---------- 状态 / States ---------- */
 
 .ew-code-editor__loading {

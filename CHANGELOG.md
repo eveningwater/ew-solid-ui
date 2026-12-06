@@ -6,6 +6,11 @@ All notable changes to this project are documented in this file. Versions follow
 
 ## [Unreleased]
 
+### Docs
+
+- The `CodeEditor` docs demo now uses the default ew-code-editor iframe adapter instead of a local
+  textarea adapter, and the obsolete textarea styles were removed
+
 ## [0.0.12-beta.2] - 2026-12-06
 
 ### Added

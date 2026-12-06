@@ -5,6 +5,10 @@
 
 ## [Unreleased]
 
+### 文档
+
+- `CodeEditor` 文档示例改用默认的 ew-code-editor iframe 适配器，不再使用本地 textarea 适配器，并移除已废弃的 textarea 样式
+
 ## [0.0.12-beta.2] - 2026-12-06
 
 ### 新增

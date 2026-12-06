@@ -38,7 +38,6 @@ import {
   createForm,
   toast,
   type DateRangeValue,
-  type CodeEditorAdapter,
   type DateTimeRangeValue,
   type SelectOption,
   type SliderCaptchaResult,
@@ -2391,71 +2390,39 @@ function RichTextEditorWangEditorDemo() {
 /* ---------------- CodeEditor ---------------- */
 
 const CODE_SAMPLES: Record<string, string> = {
-  tsx: `import { createSignal } from 'solid-js'
-
-export function Counter() {
-  const [count, setCount] = createSignal(0)
-  return <button onClick={() => setCount(count() + 1)}>{count()}</button>
+  html: `<section class="card">
+  <h2>ew-solid-ui</h2>
+  <p>默认适配器嵌入 ew-code-editor，编辑内容通过 postMessage 同步回组件。</p>
+</section>`,
+  css: `.card {
+  padding: 24px;
+  border-radius: 12px;
+  background: var(--ew-surface, #fff);
 }`,
-  ts: `export interface User {
+  js: `const card = document.querySelector('.card')
+
+card?.addEventListener('click', () => {
+  card.classList.toggle('is-active')
+})`,
+}
+
+/** 默认适配器用 language 决定写入哪个编辑区 / The default adapter maps language to a pane */
+const CODE_TARGETS = ['html', 'css', 'js']
+
+const TYPESCRIPT_SAMPLE = `export interface User {
   id: string
   name: string
 }
 
-export const greet = (user: User) => 'Hello, ' + user.name`,
-  json: `{
-  "name": "ew-solid-ui",
-  "version": "0.0.12"
-}`,
-  css: `.card {
-  padding: 16px;
-  border-radius: 12px;
-  background: var(--ew-surface);
-}`,
-}
-
-const CODE_LANGUAGES = ['tsx', 'ts', 'json', 'css']
-
-// 文档站为了离线运行使用本地轻量适配器；组件库默认适配器会嵌入 ew-code-editor
-// Docs use a tiny local adapter to stay offline; the library default embeds ew-code-editor
-const docCodeEditorAdapter: CodeEditorAdapter = {
-  name: 'docs-textarea',
-  mount(container, context) {
-    const el = document.createElement('textarea')
-    el.className = 'ew-code-editor__textarea'
-    el.spellcheck = false
-    el.value = context.value
-    el.readOnly = context.readOnly === true
-    el.setAttribute('aria-label', context.ariaLabel ?? 'Code')
-    const handleInput = () => context.onChange(el.value)
-    el.addEventListener('input', handleInput)
-    container.appendChild(el)
-    return {
-      getValue: () => el.value,
-      setValue(value) {
-        if (el.value !== value) el.value = value
-      },
-      setReadOnly(readOnly) {
-        el.readOnly = readOnly
-      },
-      focus() {
-        el.focus()
-      },
-      destroy() {
-        el.removeEventListener('input', handleInput)
-        el.remove()
-      },
-    }
-  },
-}
+export const greet = (user: User) => 'Hello, ' + user.name`
 
 function CodeEditorDemo() {
   const t = useDocT()
-  const [language, setLanguage] = createSignal('tsx')
-  const [code, setCode] = createSignal(CODE_SAMPLES.tsx)
+  const [target, setTarget] = createSignal('html')
+  const [code, setCode] = createSignal(CODE_SAMPLES.html)
 
-  const handleLanguage = (value: string) => {
-    setLanguage(value)
+  const handleTarget = (value: string) => {
+    setTarget(value)
     setCode(CODE_SAMPLES[value] ?? '')
   }
 
@@ -2470,24 +2437,23 @@ function CodeEditorDemo() {
       <div class="doc-row">
         <Select
           size="sm"
-          value={language()}
-          options={CODE_LANGUAGES.map(value => ({ label: value, value }))}
-          onSelect={handleLanguage}
+          value={target()}
+          options={CODE_TARGETS.map(value => ({ label: value, value }))}
+          onSelect={handleTarget}
         />
         <Text type="secondary">{stats()}</Text>
       </div>
       <CodeEditor
-        adapter={docCodeEditorAdapter}
         value={code()}
         onChange={setCode}
-        language={language()}
-        minHeight={200}
+        language={target()}
+        minHeight={260}
         ariaLabel={t('Code demo', '代码示例')}
       />
       <div class="doc-note">
         {t(
-          'The library default embeds ew-code-editor; this docs demo uses a local lightweight adapter to stay offline.',
-          '组件库默认适配器会嵌入 ew-code-editor；文档站为保证离线可运行，使用本地轻量适配器。',
+          'No adapter here: the default adapter embeds ew-code-editor, and language picks which pane (html / css / js) receives the value.',
+          '这里没有传 adapter：默认适配器直接嵌入 ew-code-editor，language 决定写入哪个编辑区（html / css / js）。',
         )}
       </div>
     </div>
@@ -2500,17 +2466,15 @@ function CodeEditorMonacoDemo() {
   return (
     <div class="doc-col">
       <CodeEditor
-        adapter={docCodeEditorAdapter}
         readOnly
-        language="typescript"
         minHeight={200}
-        value={CODE_SAMPLES.ts}
+        value={TYPESCRIPT_SAMPLE}
         ariaLabel={t('TypeScript sample', 'TypeScript 示例')}
       />
       <div class="doc-note">
         {t(
-          'monaco-editor is injected by the caller, so this library never depends on it; the snippet below wires it through createMonacoAdapter.',
-          'monaco-editor 由使用方注入，组件库本身不依赖它；下方片段展示如何通过 createMonacoAdapter 接入。',
+          'The preview runs on the default iframe adapter; monaco-editor is injected by the caller, so the library never depends on it. The snippet below wires it through createMonacoAdapter.',
+          '预览用的是默认 iframe 适配器；monaco-editor 由使用方注入，组件库本身不依赖它。下方片段展示如何通过 createMonacoAdapter 接入。',
         )}
       </div>
     </div>
@@ -4614,8 +4578,8 @@ const adapter = createWangEditorAdapter(wangEditor, { toolbar: true })
     group: 'form',
     name: { zh: 'CodeEditor', en: 'CodeEditor' },
     desc: {
-      zh: 'adapter 模式代码编辑器；内置 textarea 兜底，可通过 createEwCodeEditorAdapter 嵌入 ew-code-editor（iframe + postMessage 双向同步），或用 createMonacoAdapter 适配 Monaco；支持语言/主题切换、自动布局与受控值。',
-      en: 'Adapter-based code editor; ships a textarea fallback, can embed ew-code-editor through createEwCodeEditorAdapter (iframe + two-way postMessage) or host Monaco through createMonacoAdapter; supports language/theme switching, automatic layout and controlled values.',
+      zh: 'adapter 模式代码编辑器；默认通过 iframe 嵌入 ew-code-editor 并双向同步（ready / change / get / value / readonly），也可用 createMonacoAdapter 适配 Monaco；支持语言/主题切换、自动布局与受控值。',
+      en: 'Adapter-based code editor; embeds ew-code-editor by default with two-way sync (ready / change / get / value / readonly), or hosts Monaco through createMonacoAdapter; supports language/theme switching, automatic layout and controlled values.',
     },
     demo: () => <CodeEditorDemo />,
     code: `import { createSignal } from 'solid-js'
@@ -4626,43 +4590,41 @@ const [code, setCode] = createSignal('const answer = 42')
 <CodeEditor
   value={code()}
   onChange={setCode}
-  language="typescript"
-  theme="light"
+  language="html"
   minHeight={200}
   ariaLabel="Code editor"
 />`,
     demos: [
       {
-        title: { zh: '语言切换与实时统计', en: 'Language switch with live stats' },
+        title: { zh: '编辑区切换与实时统计', en: 'Pane switch with live stats' },
         since: '0.0.12',
         desc: {
-          zh: '不传 adapter 时默认嵌入 ew-code-editor；language 变化会走适配器的 setLanguage，值仍由外部状态托管。文档示例为离线运行使用本地轻量适配器。',
-          en: 'Without adapter the editor embeds ew-code-editor by default; a language change goes through the adapter setLanguage while the value stays in your own state. This docs demo uses a local lightweight adapter to stay offline.',
+          zh: '不传 adapter 时默认嵌入 ew-code-editor；language 决定写入 html / css / js 哪个编辑区，改动经 postMessage 回传，值仍由外部状态托管。',
+          en: 'Without an adapter the editor embeds ew-code-editor by default; language picks which pane (html / css / js) receives the value, edits come back over postMessage and the value stays in your own state.',
         },
         demo: () => <CodeEditorDemo />,
         code: `import { createSignal } from 'solid-js'
 import { CodeEditor, Select, Text } from 'ew-solid-ui'
 
 const samples = {
-  tsx: 'export const App = () => <div>Hello</div>',
-  ts: 'export type Id = string',
-  json: '{ "name": "ew-solid-ui" }',
-  css: '.card { padding: 16px }',
+  html: '<section class="card">Hello</section>',
+  css: '.card { padding: 24px }',
+  js: "document.querySelector('.card')",
 }
 
-const [language, setLanguage] = createSignal('tsx')
-const [code, setCode] = createSignal(samples.tsx)
+const [target, setTarget] = createSignal('html')
+const [code, setCode] = createSignal(samples.html)
 
 <Select
   size="sm"
-  value={language()}
-  options={['tsx', 'ts', 'json', 'css'].map(value => ({ label: value, value }))}
+  value={target()}
+  options={['html', 'css', 'js'].map(value => ({ label: value, value }))}
   onSelect={value => {
-    setLanguage(value)
+    setTarget(value)
     setCode(samples[value])
   }}
 />
-<CodeEditor value={code()} onChange={setCode} language={language()} minHeight={200} />
+<CodeEditor value={code()} onChange={setCode} language={target()} minHeight={260} />
 <Text type="secondary">
   {code().split('\\n').length} lines · {code().length} characters
 </Text>`,
