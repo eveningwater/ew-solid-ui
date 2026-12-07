@@ -9,7 +9,6 @@
     "build": "vite build"
   },
   "devDependencies": {
-    "@solidjs/router": "^0.15.3",
     "echarts": "^6.0.0",
     "ew-solid-bits": "workspace:*",
     "ew-solid-charts": "workspace:*",
