@@ -244,6 +244,13 @@ export function CliGuide(props: { lang: Lang }) {
           'Demo accounts: admin / admin123, operator / operator123, viewer / viewer123; role differences show up in menus and buttons. To use a real backend, set USE_MOCK to false in src/services/http.ts and configure API_BASE.',
         )}
       </p>
+      <p class="doc-lead">
+        {t('在线效果见 ', 'See it live on ')}
+        <a href="https://eveningwater.github.io/ew-solid-ui/full/">
+          {t('完整后台演示', 'the full admin demo')}
+        </a>
+        {t('，演示账号同上。', ' with the same demo accounts.')}
+      </p>
 
       <h2>07 {t('在线对话模板', 'AI chat template')}</h2>
       <p class="doc-lead">

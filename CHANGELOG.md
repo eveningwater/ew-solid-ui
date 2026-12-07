@@ -27,6 +27,8 @@ All notable changes to this project are documented in this file. Versions follow
 
 - The demo showcase now lists the `ew-viewer / ew-auto-image` docs site with its homepage cover
 - The CLI guide and README document the `full` template and its `--template full` flag
+- The `full` template has a live demo at `https://eveningwater.github.io/ew-solid-ui/full/`, built
+  from the template source on every docs deployment
 
 ## [0.0.12-beta.5] - 2026-12-06
 

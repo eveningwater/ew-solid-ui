@@ -22,6 +22,7 @@ import { fetchUnreadCount } from '@/services/notifications'
 import { createAppRoutes, homePath, matchRoute, type RouteComponent } from './routes'
 import type { RouteParams } from './match'
 import { setTheme, themeId, themeOptions } from './theme'
+import { stripBase } from './base'
 
 interface CachedView {
   key: string
@@ -55,9 +56,10 @@ function NotificationBell() {
 function GuestView() {
   const location = useLocation()
   const navigate = useNavigate()
+  const pathname = () => stripBase(location.pathname)
 
   return (
-    <Show when={location.pathname === '/login'} fallback={<Navigate href="/login" />}>
+    <Show when={pathname() === '/login'} fallback={<Navigate href="/login" />}>
       <LoginPage
         auth={auth}
         title="EW Full"
@@ -84,15 +86,16 @@ function Shell() {
   const routes = createMemo(() => createAppRoutes())
   const [tabKeys, setTabKeys] = createSignal<string[]>([homePath])
   const [cached, setCached] = createSignal<CachedView[]>([])
+  const pathname = createMemo(() => stripBase(location.pathname))
 
-  const matched = createMemo(() => matchRoute(routes(), location.pathname))
+  const matched = createMemo(() => matchRoute(routes(), pathname()))
   const allowed = createMemo(() => {
     const route = matched()
     return route ? isAdminRouteAllowed(route.meta, current) : false
   })
   const navItems = createMemo(() => adminMenuItems(routes(), current))
   const breadcrumb = createMemo(() =>
-    adminBreadcrumbs(routes(), location.pathname, {
+    adminBreadcrumbs(routes(), pathname(), {
       home: { title: t('common.home') },
       onNavigate: path => navigate(path),
     }),
@@ -100,7 +103,7 @@ function Shell() {
 
   /** 详情页高亮对应列表菜单 */
   const selectedKey = createMemo(() => {
-    const path = location.pathname
+    const path = pathname()
     const keys: string[] = []
     const walk = (items: MenuItem[]) => {
       for (const item of items) {
@@ -128,7 +131,7 @@ function Shell() {
   createEffect(() => {
     const route = matched()
     if (!route || !isAdminRouteAllowed(route.meta, current)) return
-    const key = location.pathname
+    const key = pathname()
 
     setTabKeys(prev => (prev.includes(key) ? prev : [...prev, key]))
     if (!route.meta.keepAlive) return
@@ -143,7 +146,7 @@ function Shell() {
   const scrollPositions = new Map<string, number>()
   let lastPath = ''
   createEffect(() => {
-    const path = location.pathname
+    const path = pathname()
     if (lastPath && lastPath !== path) scrollPositions.set(lastPath, window.scrollY)
     lastPath = path
     requestAnimationFrame(() => window.scrollTo({ top: scrollPositions.get(path) ?? 0 }))
@@ -155,7 +158,7 @@ function Shell() {
     const index = list.indexOf(key)
     const next = list.filter(item => item !== key)
     setTabKeys(next)
-    if (location.pathname !== key) return
+    if (pathname() !== key) return
     navigate(next[index] ?? next[index - 1] ?? homePath)
   }
 
@@ -193,7 +196,7 @@ function Shell() {
       user={current.user()}
       onUserAction={onUserAction}
       tabs={tabs()}
-      activeTabKey={location.pathname}
+      activeTabKey={pathname()}
       onTabChange={key => navigate(key)}
       onTabClose={closeTab}
       themes={themeOptions}
@@ -211,7 +214,7 @@ function Shell() {
         {view => (
           <div
             class="ew-full-view"
-            style={{ display: view.key === location.pathname ? undefined : 'none' }}
+            style={{ display: view.key === pathname() ? undefined : 'none' }}
           >
             <Dynamic component={view.component} params={view.params} />
           </div>
@@ -234,7 +237,7 @@ export default function AppShell() {
 
   return (
     <Show when={auth.isAuthenticated()} fallback={<GuestView />}>
-      <Show when={location.pathname !== '/login'} fallback={<Navigate href={homePath} />}>
+      <Show when={stripBase(location.pathname) !== '/login'} fallback={<Navigate href={homePath} />}>
         <Shell />
       </Show>
     </Show>

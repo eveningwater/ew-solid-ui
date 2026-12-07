@@ -19,6 +19,7 @@
 
 - 演示站案例页新增 `ew-viewer / ew-auto-image` 文档站收录与首页封面图
 - CLI 指南与 README 补充 `full` 模板与 `--template full` 参数说明
+- `full` 模板新增在线演示 `https://eveningwater.github.io/ew-solid-ui/full/`，随文档站部署直接从模板源码构建
 
 ## [0.0.12-beta.5] - 2026-12-06
 

@@ -46,12 +46,13 @@ jobs:
       - name: Build library and companion packages
         run: pnpm build
 
-      # build:site = 文档站 + ew-solid-press 演示站 + examples + admin 演示，并合并到 docs-dist
-      # 子路径部署只覆盖 admin 的 base，其余路径由构建脚本决定
+      # build:site = 文档站 + ew-solid-press 演示站 + examples + admin / full 演示，并合并到 docs-dist
+      # 子路径部署只覆盖 admin / full 的 base，其余路径由构建脚本决定
       - name: Build site
         run: pnpm build:site
         env:
           ADMIN_DEMO_BASE: /ew-solid-ui/admin/
+          FULL_DEMO_BASE: /ew-solid-ui/full/
 
       - uses: actions/configure-pages@v5
 

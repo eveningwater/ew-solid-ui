@@ -1,0 +1,22 @@
+{
+  "name": "ew-solid-ui-full-demo",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Live demo of the CLI full template, built straight from packages/cli/templates/full",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "devDependencies": {
+    "@solidjs/router": "^0.15.3",
+    "echarts": "^6.0.0",
+    "ew-solid-bits": "workspace:*",
+    "ew-solid-charts": "workspace:*",
+    "ew-solid-pro": "workspace:*",
+    "ew-solid-ui": "workspace:*",
+    "solid-js": "^1.9.5",
+    "vite": "^6.3.1",
+    "vite-plugin-solid": "^2.11.6"
+  }
+}

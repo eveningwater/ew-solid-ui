@@ -17,12 +17,15 @@ import './styles.css'
 initTheme()
 initLanguage()
 
+// Solid Router 的 base 不需要末尾斜杠，否则会拼出 /full//dashboard
+const routerBase = import.meta.env.BASE_URL.replace(/\/+$/, '') || '/'
+
 render(
   () => (
     <LocaleProvider locale={localeMessages()}>
       <AdminProvider>
         <AuthProvider>
-          <Router>
+          <Router base={routerBase}>
             <Route path="*" component={AppShell} />
           </Router>
         </AuthProvider>

@@ -6,6 +6,7 @@ dist-theme-minimal
 dist-theme-skins
 examples-dist
 admin-dist
+full-dist
 docs-dist
 .ew-solid-press
 # 案例图片由 scripts/build-use-examples.mjs 从 use-examples/images 复制

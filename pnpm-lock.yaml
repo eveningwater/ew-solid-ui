@@ -397,6 +397,36 @@ importers:
         specifier: ^2.0.26
         version: 2.0.26(@ew-color-picker/core@2.0.26)
 
+  packages/full-demo:
+    devDependencies:
+      '@solidjs/router':
+        specifier: ^0.15.3
+        version: 0.15.4(solid-js@1.9.20)
+      echarts:
+        specifier: ^6.0.0
+        version: 6.1.0
+      ew-solid-bits:
+        specifier: workspace:*
+        version: link:../ew-solid-bits
+      ew-solid-charts:
+        specifier: workspace:*
+        version: link:../ew-solid-charts
+      ew-solid-pro:
+        specifier: workspace:*
+        version: link:../pro-components
+      ew-solid-ui:
+        specifier: workspace:*
+        version: link:../..
+      solid-js:
+        specifier: ^1.9.5
+        version: 1.9.20
+      vite:
+        specifier: ^6.3.1
+        version: 6.4.6(@types/node@26.6.11)(jiti@2.7.0)
+      vite-plugin-solid:
+        specifier: ^2.11.6
+        version: 2.11.17(solid-js@1.9.20)(vite@6.4.6(@types/node@26.6.11)(jiti@2.7.0))
+
   packages/pro-components:
     devDependencies:
       esbuild-plugin-solid:
