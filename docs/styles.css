@@ -459,6 +459,14 @@ pre {
   border-color: var(--ew-accent);
 }
 
+/* Progress CSS 变量示例 / Progress CSS variable demo */
+.doc-progress-thick {
+  --ew-progress-color: #6c5ce7;
+  --ew-progress-track-height: 14px;
+  --ew-progress-track-bg: #efe7ff;
+  --ew-progress-text-color: #4b3f8f;
+}
+
 /* ---------- 示例区块 ---------- */
 
 .doc-demo {

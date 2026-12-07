@@ -8,7 +8,7 @@
 
 **English | [中文](./README.zh-CN.md)**
 
-A complete Solid.js component library driven by plain CSS design tokens — 90 core components, ProComponents (`ProTable` / `ProForm` / `ProLayout` / `JsonSchemaForm`), bits micro-interactions, ECharts charts, 5 a11y-friendly themes, built-in zh/en copy, a headless hook layer and 127 bundled icons. No CSS-in-JS runtime, no business dependencies.
+A complete Solid.js component library driven by plain CSS design tokens — 90 core components, ProComponents (`ProTable` / `ProForm` / `ProLayout` / `JsonSchemaForm`), bits micro-interactions, ECharts charts, 5 a11y-friendly themes, built-in zh/en copy, a headless hook layer and 133 bundled icons. No CSS-in-JS runtime, no business dependencies.
 
 **[Documentation](https://eveningwater.github.io/ew-solid-ui/)** · **[Domestic mirror](https://ew-solid-ui.eveningwater.com/#/)** · **[Playground](https://eveningwater.github.io/ew-solid-ui/#/en/playground)** · **[Examples](https://eveningwater.github.io/ew-solid-ui/examples/)** · **[Full admin demo](https://eveningwater.github.io/ew-solid-ui/full/)** · **[Website](https://www.eveningwater.com)**
 
@@ -59,7 +59,7 @@ pnpm add ew-solid-ui solid-js
 - **Complete component set** — 90 core components, plus companion packages: `ew-solid-pro` (ProCard / ProDescriptions / ProTable / ProForm / ProList / ProLayout / JsonSchemaForm), `ew-solid-bits` (effects and animated backgrounds), `ew-solid-charts` (ECharts wrappers) and `ew-solid-ui-admin` (one-stop admin solution)
 - **5 preset themes** — Classic / Ink (dark) / Mint / Sakura / Sky, switched by a single `data-theme` attribute
 - **Built-in i18n** — `zh-CN` and `en-US` dictionaries for tables, pagination, dialogs, date panels, color picker buttons and more
-- **127 bundled icons** — 124 dependency-free line icons plus GitHub / Gitee / GitCode brand marks, with `size` / `color` / `spin` / `ariaLabel`
+- **133 bundled icons** — 130 dependency-free line icons plus GitHub / Gitee / GitCode brand marks, with `size` / `color` / `spin` / `ariaLabel`
 - **Three layers** — pure utilities → headless hooks (`useSelect`, `useModal`, `useDatePicker`, `useStorage`, `createChat`) → styled components
 - **No runtime styling** — plain CSS; import everything or only the components you use
 - **Fully typed** — TypeScript everywhere with shipped declarations
@@ -281,7 +281,7 @@ You can also import from `ew-solid-ui/locale` directly: `LocaleProvider`, `useLo
 | `Checkbox` | Wraps `@ew-color-picker/checkbox`: tri-state (`indeterminate`), JSX label, form attributes |
 | `ChipGroup` | Controlled chip / tab group with counts and `allowEmpty` |
 | `StatusBadge` | Semantic badge (`default` / `muted` / `primary` / `success` / `warning` / `danger`) |
-| `Icon` | 124 bundled 24×24 line icons plus 3 brand marks and 1 multi-color picture, `currentColor`, zero dependencies |
+| `Icon` | 130 bundled 24×24 line icons plus 3 brand marks and 1 multi-color picture, `currentColor`, zero dependencies |
 | `CodeBlock` | highlight.js-based code block (tsx/css/html/json/bash/md), copy button, token-themed |
 | `RichTextEditor` | Adapter-based rich text container: contenteditable fallback, wangEditor adapter factory, controlled value, readOnly / disabled, loading and error slots |
 | `CodeEditor` | Adapter-based code editor: embeds ew-code-editor by default with two-way postMessage, Monaco adapter factory, language / theme switching, auto layout and controlled value |
@@ -346,10 +346,11 @@ Object.keys(picturePaths)   // upload-picture
 | Media & files | `play`*, `pause`*, `image`, `empty`, `file`, `folder`, `inbox`*, `archive`*, `clipboard`*, `qr-code`*, `cloud`, `history`* |
 | Theme & color | `sun`, `moon`, `palette`, `droplet`, `contrast`, `eyedropper`, `swap` |
 | Immersive & 3D | `fullscreen`, `fullscreen-exit`, `gyroscope`, `camera-reset` |
+| Tools & impact | `bullet`, `shot`, `sledge`, `tape`, `glass-pane` |
 | Brand (filled) | `github`*, `gitee`*, `gitcode`* |
 | Pictures (multi-color) | `upload-picture` |
 
-`*` marks the icons added in **0.0.5** (43 in total: 40 line icons + 3 brand marks); everything else shipped in 0.0.4 and earlier. The four immersive icons (`fullscreen`, `fullscreen-exit`, `gyroscope`, `camera-reset`) were added in **0.0.12**.
+`*` marks the icons added in **0.0.5** (43 in total: 40 line icons + 3 brand marks); everything else shipped in 0.0.4 and earlier. The four immersive icons (`fullscreen`, `fullscreen-exit`, `gyroscope`, `camera-reset`) and the five tool icons (`bullet`, `shot`, `sledge`, `tape`, `glass-pane`) were added in **0.0.12**.
 
 When `ariaLabel` is omitted the SVG is hidden from assistive technology; provide it for standalone meaningful icons.
 

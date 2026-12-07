@@ -33,6 +33,8 @@ export interface ButtonProps {
   block?: boolean
   type?: 'button' | 'submit' | 'reset'
   class?: string
+  /** 响应式类名开关，与 Solid 的 classList 语义一致，由适配层同步增删 / Reactive class toggles matching Solid's classList, synced by the adapter */
+  classList?: Record<string, boolean>
   title?: string
   /** 图标按钮的可访问名称 / Accessible name for icon-only buttons */
   'aria-label'?: string
@@ -102,6 +104,7 @@ export function Button(props: ButtonProps) {
     'block',
     'type',
     'class',
+    'classList',
     'children',
     'href',
     'target',
@@ -125,6 +128,12 @@ export function Button(props: ButtonProps) {
   let appliedClassTokens: string[] = []
 
   const splitClass = (value?: string) => (value ?? '').split(/\s+/).filter(Boolean)
+
+/** classList 中开启的类名 / Class names enabled in classList */
+const enabledClassList = (value?: Record<string, boolean>) =>
+  Object.entries(value ?? {})
+    .filter(([, enabled]) => enabled)
+    .map(([name]) => name)
 
   // vendor 只接管 click，键盘、鼠标按下与悬停需要自己绑到根节点
   // The vendor only handles click, so keyboard, mousedown and hover must be bound to the root node here
@@ -161,7 +170,7 @@ export function Button(props: ButtonProps) {
   const syncClass = () => {
     const element = instance?.getElement()
     if (!element) return
-    const next = [...splitClass(local.class), ...shapeTokens()]
+    const next = [...splitClass(local.class), ...enabledClassList(local.classList), ...shapeTokens()]
     if (next.join(' ') === appliedClassTokens.join(' ')) return
     for (const name of appliedClassTokens) {
       if (!next.includes(name)) element.classList.remove(name)
@@ -279,6 +288,7 @@ export function Button(props: ButtonProps) {
         <a
           {...attrs}
           class={cn('ew-btn-plain', shapeTokens().join(' '), local.class)}
+          classList={local.classList}
           href={local.href}
           target={local.target}
           rel={local.rel}
@@ -298,6 +308,7 @@ export function Button(props: ButtonProps) {
       <button
         {...attrs}
         class={cn('ew-btn-plain', shapeTokens().join(' '), local.class)}
+        classList={local.classList}
         type={local.type ?? 'button'}
         disabled={local.disabled}
         onClick={handleClick}
@@ -332,7 +343,7 @@ export function Button(props: ButtonProps) {
             href: local.href,
             target: local.target,
             rel: local.rel,
-            className: cn('ew-btn', shapeTokens().join(' '), local.class),
+            className: cn('ew-btn', shapeTokens().join(' '), local.class, enabledClassList(local.classList).join(' ')),
             attrs: rest as Record<string, string | number | boolean | null | undefined>,
           } satisfies ButtonComponentOptions),
         )}

@@ -1815,6 +1815,23 @@ function ProgressLabelDemo() {
   )
 }
 
+function ProgressVariableDemo() {
+  const t = useDocT()
+
+  return (
+    <div class="doc-col" style={{ 'max-width': '420px' }}>
+      <Progress percent={36} class="doc-progress-thick" />
+      <Progress percent={64} status="active" class="doc-progress-thick" />
+      <div class="doc-note">
+        {t(
+          'Override --ew-progress-color, --ew-progress-track-bg, --ew-progress-track-height, --ew-progress-track-radius, --ew-progress-text-color and --ew-progress-font-size from a class.',
+          '通过类名覆盖 --ew-progress-color、--ew-progress-track-bg、--ew-progress-track-height、--ew-progress-track-radius、--ew-progress-text-color 与 --ew-progress-font-size。',
+        )}
+      </div>
+    </div>
+  )
+}
+
 function TimelineDemo() {
   const t = useDocT()
 
@@ -2842,6 +2859,25 @@ const clamp = (value: number) => Math.min(100, Math.max(0, value))
 
 <Progress percent={45} type="circle" showInfo={false} />
 <Progress percent={45} size="lg" showInfo={false} />`,
+      },
+      {
+        title: { zh: 'CSS 变量', en: 'CSS variables' },
+        desc: {
+          zh: '颜色、轨道高度与圆角都走 CSS 变量，用类名覆盖即可，不需要穿透内部结构。',
+          en: 'Colors, track height and radius are CSS variables; override them from a class instead of reaching into the internals.',
+        },
+        demo: () => <ProgressVariableDemo />,
+        code: `import { Progress } from 'ew-solid-ui'
+
+<Progress percent={36} class="progress-thick" />
+
+/* CSS */
+.progress-thick {
+  --ew-progress-color: #6c5ce7;
+  --ew-progress-track-height: 14px;
+  --ew-progress-track-bg: #efe7ff;
+  --ew-progress-text-color: #4b3f8f;
+}`,
       },
     ],
     props: [

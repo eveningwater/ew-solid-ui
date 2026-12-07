@@ -7,6 +7,9 @@
 
 ### 新增
 
+- `Tooltip`：新增宿主 `hostClass` 与 `hostStyle`，放进 flex 行、标题或弹窗时不用再写业务侧选择器
+- `Button`：新增 `classList`，与 `class` 并存，适配层会随状态响应式增删类名
+- `Icon`：新增 `bullet`、`shot`、`sledge`、`tape`、`glass-pane` 五个工具图形，沿用 24×24 描边风格，内置描边图标增至 130 个
 - `ew-solid-press@0.0.6-beta.6`：内置主题为 Markdown 代码块补上卡片外观与复制按钮，示例源码的复制按钮挂在示例工具条右侧并在构建期预高亮；组件页源码默认纯文本，通过 `themeConfig.codeBlock.highlight` 与 `setCodeHighlighter` 注册站点自己的高亮器后才着色，运行时包不内置任何高亮依赖；新增 `themeConfig.codeBlock`（`true | false | 选项对象`）控制开关、文案、恢复延迟与容器类名，运行时导出 `CodeCopyButton`、`CodeSource` / `HighlightedCode` 与 `resolveCodeBlockOptions`
 - `ew-solid-press@0.0.6-beta.6`：示例源码在构建期用 shiki 预高亮，组件页内联代码按需在客户端高亮，运行时导出 `HighlightedCode`，与 Markdown 代码块共用 github-light / github-dark 配色
 - `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.4` 与 `ew-solid-press-theme-minimal@0.0.1-beta.2`：补充代码块卡片与复制按钮样式，统一使用 `.ew-code-copy` / `.ew-code-copy--copied`
@@ -17,6 +20,7 @@
 
 ### 文档
 
+- Tooltip 文档补充宿主 `class` / `hostClass` / `hostStyle` 出口与 `appendTo` / `teleported` / `popperStyle` 层级用法，Progress 补充 CSS 变量示例，headless 指南补充 `useVanillaStorage` 适用场景
 - Canvas 帧率监测示例改为按 500ms 窗口汇总读数并启用等宽数字，帧率与间隔数字不再逐帧闪烁
 - press 配置参考补充 `themeConfig.codeBlock` 与代码块样式钩子
 

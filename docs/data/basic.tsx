@@ -2188,11 +2188,27 @@ const [open, setOpen] = createSignal(false)
       },
       { name: 'children', type: 'JSX.Element', desc: { zh: '触发元素', en: 'Trigger element' } },
       {
+        name: 'class / hostClass',
+        type: 'string',
+        desc: {
+          zh: '宿主 span 的类名，把 tooltip 放进 flex 行、标题等场景时用来覆盖布局',
+          en: 'Class names on the host span, for layout overrides when placing a tooltip inside flex rows or headings',
+        },
+      },
+      {
+        name: 'hostStyle',
+        type: 'JSX.CSSProperties',
+        desc: {
+          zh: '宿主 span 的内联样式，例如 display: contents 让宿主不参与布局',
+          en: 'Inline styles for the host span, e.g. display: contents to keep it out of the layout',
+        },
+      },
+      {
         name: 'options',
         type: 'Partial<TooltipOptions>',
         desc: {
-          zh: '透传给 @ew-color-picker/tooltip 的其余选项（如 popperStyle / appendTo / teleported / triggerKeys / arrowOffset / autoClose / fallbackPlacements / persistent / ariaLabel / attrs / onShow / onHide），变化时同步到实例',
-          en: 'Extra options forwarded to @ew-color-picker/tooltip (popperStyle, appendTo, teleported, triggerKeys, arrowOffset, autoClose, fallbackPlacements, persistent, ariaLabel, attrs, onShow, onHide…), synced to the instance on change',
+          zh: '透传给 @ew-color-picker/tooltip 的其余选项（如 popperStyle / appendTo / teleported / triggerKeys / arrowOffset / autoClose / fallbackPlacements / persistent / ariaLabel / attrs / onShow / onHide），变化时同步到实例；弹窗或抽屉里可用 appendTo 挂到容器、popperStyle 调整 z-index 与宽度',
+          en: 'Extra options forwarded to @ew-color-picker/tooltip (popperStyle, appendTo, teleported, triggerKeys, arrowOffset, autoClose, fallbackPlacements, persistent, ariaLabel, attrs, onShow, onHide…), synced to the instance on change; inside dialogs or drawers use appendTo to mount into the container and popperStyle to tune z-index and width',
         },
       },
       {

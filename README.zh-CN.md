@@ -11,7 +11,7 @@
 - 明暗主题 + 5 套预设主题，切换只改一个 `data-theme` 属性
 - 三层架构：纯函数 utils → 无头 hooks → 有样式组件
 - 支持按需引入与 tree-shaking
-- 内置 127 个图标（`Icon`）：124 个 24×24 描边图标 + GitHub / Gitee / GitCode 品牌图标，零运行时依赖
+- 内置 133 个图标（`Icon`）：130 个 24×24 描边图标 + GitHub / Gitee / GitCode 品牌图标，零运行时依赖
 - 组件文案内置中文 / 英文，`LocaleProvider` 一行切换
 
 **文档**（`pnpm docs:dev` 启动的本地文档站） · **[国内访问地址](https://ew-solid-ui.eveningwater.com/#/)** · **[Playground](https://ew-solid-ui.eveningwater.com/#/zh/playground)** · **[示例页](https://ew-solid-ui.eveningwater.com/examples/)** · **[完整后台演示](https://ew-solid-ui.eveningwater.com/full/)** · **[个人网站](https://www.eveningwater.com)**
@@ -258,7 +258,7 @@ const ja: LocaleMessages = {
 | `Checkbox` | 基于 `@ew-color-picker/checkbox`：三态（`indeterminate`）、JSX label、表单属性 |
 | `ChipGroup` | 受控 Chip / Tab 组，支持角标与 `allowEmpty` |
 | `StatusBadge` | 通用语义徽章（`default` / `muted` / `primary` / `success` / `warning` / `danger`） |
-| `Icon` | 内置 124 个 24×24 描边图标 + 3 个品牌图标 + 1 个多色插画，`name` / `size` / `color` / `spin` / `ariaLabel` |
+| `Icon` | 内置 130 个 24×24 描边图标 + 3 个品牌图标 + 1 个多色插画，`name` / `size` / `color` / `spin` / `ariaLabel` |
 | `CodeBlock` | 基于 highlight.js 的代码高亮块（tsx/css/html/json/bash/md），内置复制按钮，令牌主题 |
 | `RichTextEditor` | adapter 模式富文本容器：contenteditable 兜底、wangEditor 适配器工厂、受控值、readOnly / disabled、loading 与错误插槽 |
 | `CodeEditor` | adapter 模式代码编辑器：默认嵌入 ew-code-editor（postMessage 双向同步）、Monaco 适配器工厂、语言 / 主题切换、自动布局与受控值 |
@@ -326,7 +326,7 @@ const paths = iconPaths['chevron-down']
 完整图标总览在文档站（`#/zh/basic` → 图标），`iconPaths` 的 key 始终是唯一来源：
 
 ```ts
-Object.keys(iconPaths)      // 124 个描边图标
+Object.keys(iconPaths)      // 130 个描边图标
 Object.keys(brandIconPaths) // github、gitee、gitcode
 Object.keys(picturePaths)   // upload-picture
 ```
@@ -343,10 +343,11 @@ Object.keys(picturePaths)   // upload-picture
 | 媒体文件 | `play`*、`pause`*、`image`、`empty`、`file`、`folder`、`inbox`*、`archive`*、`clipboard`*、`qr-code`*、`cloud`、`history`* |
 | 主题配色 | `sun`、`moon`、`palette`、`droplet`、`contrast`、`eyedropper`、`swap` |
 | 沉浸式与 3D | `fullscreen`、`fullscreen-exit`、`gyroscope`、`camera-reset` |
+| 工具与打击 | `bullet`、`shot`、`sledge`、`tape`、`glass-pane` |
 | 品牌（实心） | `github`*、`gitee`*、`gitcode`* |
 | 多色插画 | `upload-picture` |
 
-> `*` 标记的是 **0.0.5** 新增的 43 个图标（40 个描边图标 + 3 个品牌图标），其余图标在 0.0.4 及更早版本已提供。四个沉浸式图标（`fullscreen`、`fullscreen-exit`、`gyroscope`、`camera-reset`）在 **0.0.12** 新增。
+> `*` 标记的是 **0.0.5** 新增的 43 个图标（40 个描边图标 + 3 个品牌图标），其余图标在 0.0.4 及更早版本已提供。四个沉浸式图标（`fullscreen`、`fullscreen-exit`、`gyroscope`、`camera-reset`）与五个工具图标（`bullet`、`shot`、`sledge`、`tape`、`glass-pane`）在 **0.0.12** 新增。
 
 不传 `ariaLabel` 时 SVG 对读屏隐藏；单独承载语义的图标请补上可访问名称。
 

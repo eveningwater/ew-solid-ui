@@ -14,6 +14,18 @@ describe('Tooltip', () => {
     expect(container.querySelector('.ew-tooltip')).toBeTruthy()
   })
 
+  it('hostClass 与 hostStyle 作用于宿主 span', () => {
+    const { container } = render(() => (
+      <Tooltip content="提示" hostClass="tb-host" hostStyle={{ display: 'contents' }}>
+        <button>触发</button>
+      </Tooltip>
+    ))
+
+    const host = container.firstElementChild as HTMLElement
+    expect(host.className).toContain('tb-host')
+    expect(host.style.display).toBe('contents')
+  })
+
   it('悬停时显示提示内容', () => {
     const { container } = render(() => (
       <Tooltip content="提示文案">

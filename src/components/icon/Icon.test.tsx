@@ -105,8 +105,8 @@ describe('Icon', () => {
     expect(svg?.querySelector('path')?.getAttribute('fill')).toBeNull()
   })
 
-  it('0.0.12 新增的 3D / 沉浸式图标都能渲染出路径', () => {
-    const names = ['fullscreen', 'fullscreen-exit', 'gyroscope', 'camera-reset'] as const
+  it('0.0.12 新增的工具 / 打击类图标都能渲染出路径', () => {
+    const names = ['bullet', 'shot', 'sledge', 'tape', 'glass-pane'] as const
     for (const name of names) {
       const { container } = render(() => <Icon name={name} />)
       const svg = container.querySelector('svg')

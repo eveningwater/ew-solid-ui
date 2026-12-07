@@ -65,6 +65,10 @@ export interface TooltipProps {
   /** 允许鼠标移入浮层（Popover 场景） / Allow the pointer to move into the popup (Popover usage) */
   enterable?: boolean
   class?: string
+  /** 宿主 span 的类名，与 class 等价但语义更明确，推荐用于布局覆盖 / Class name for the host span; same as class but named for layout overrides */
+  hostClass?: string
+  /** 宿主 span 的内联样式，例如放进 flex 行时设 display: contents / Inline styles for the host span, e.g. display: contents inside a flex row */
+  hostStyle?: JSX.CSSProperties
   /**
    * 透传给 @ew-color-picker/tooltip 的其余选项，变化时同步到实例。
    * 例如 popperStyle / appendTo / teleported / triggerKeys / arrowOffset / autoClose /
@@ -115,6 +119,8 @@ export function Tooltip(props: TooltipProps) {
     'rawContent',
     'enterable',
     'class',
+    'hostClass',
+    'hostStyle',
     'options',
     'popperClass',
     'onVisibleChange',
@@ -241,7 +247,8 @@ export function Tooltip(props: TooltipProps) {
       ref={el => {
         hostEl = el
       }}
-      class={cn('ew-tooltip', local.class)}
+      class={cn('ew-tooltip', local.class, local.hostClass)}
+      style={local.hostStyle}
     >
       {local.children}
     </span>

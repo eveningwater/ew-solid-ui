@@ -162,6 +162,21 @@ const drop = useFileDrop({ onDrop: files => files.forEach(upload) })
   <div class="drop-mask">松手即可上传</div>
 </Show>`
 
+const VANILLA_STORAGE_CODE = `import { useVanillaStorage } from 'ew-solid-ui/headless'
+
+// 同一个 key 的所有调用共享一个管理器
+const draft = useVanillaStorage('editor:draft', { title: '', body: '' })
+
+draft.setValue({ title: 'New post', body: '' })
+draft.updateValue(current => ({ ...current, body: 'Hello' }))
+
+// 手动订阅：适合原生脚本、微前端或其他渲染层
+const off = draft.subscribe(next => console.log('draft changed', next))
+console.log(draft.value)
+
+off()
+draft.destroy()`
+
 const MEMORY_STORE_CODE = `import { createEffect } from 'solid-js'
 import { createMemoryStore } from 'ew-solid-ui/headless'
 
@@ -1219,6 +1234,14 @@ export function HeadlessGuide(props: { lang: Lang }) {
         )}
       </p>
       <CodeBlock language="tsx" code={FILE_DROP_CODE} />
+
+      <p class="doc-lead">
+        {t(
+          '存储也不绑定 Solid：useVanillaStorage 返回 { value, setValue, updateValue, reset, remove, clear, subscribe, destroy }，同一个 key 共享一个管理器，subscribe 手动订阅变化；适合原生脚本、微前端或其他渲染层读写同一份 localStorage，SSR 下自动降级为内存实现。需要响应式时仍用 useSolidStorage。',
+          'Storage is not tied to Solid either: useVanillaStorage returns { value, setValue, updateValue, reset, remove, clear, subscribe, destroy }, shares one manager per key and exposes manual subscribe; use it from vanilla scripts, micro-frontends or other render layers that read and write the same localStorage. It falls back to an in-memory store during SSR, while useSolidStorage stays the reactive option.',
+        )}
+      </p>
+      <CodeBlock language="ts" code={VANILLA_STORAGE_CODE} />
 
       <h2>
         06 {t('3D 与沉浸式能力', '3D and immersive')}

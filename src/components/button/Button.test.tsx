@@ -77,6 +77,39 @@ describe('Button', () => {
     expect(button.classList.contains('nav-link')).toBe(true)
   })
 
+  it('classList 支持响应式增删类名', async () => {
+    const [active, setActive] = createSignal(false)
+    const { getByRole } = render(() => (
+      <Button variant="ghost" class="nav-link" classList={{ 'is-active': active() }}>
+        Nav
+      </Button>
+    ))
+    const button = getByRole('button')
+
+    expect(button.classList.contains('nav-link')).toBe(true)
+    expect(button.classList.contains('is-active')).toBe(false)
+
+    setActive(true)
+    await Promise.resolve()
+    expect(button.classList.contains('is-active')).toBe(true)
+
+    setActive(false)
+    await Promise.resolve()
+    expect(button.classList.contains('is-active')).toBe(false)
+  })
+
+  it('plain 变体的 classList 直接落原生元素', () => {
+    const { getByRole } = render(() => (
+      <Button variant="plain" classList={{ cell: true, hidden: false }}>
+        Cell
+      </Button>
+    ))
+    const button = getByRole('button')
+
+    expect(button.classList.contains('cell')).toBe(true)
+    expect(button.classList.contains('hidden')).toBe(false)
+  })
+
   it('透传 mousedown 与 mouseenter 事件', () => {
     const onMouseDown = vi.fn()
     const onMouseEnter = vi.fn()
