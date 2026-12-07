@@ -8,12 +8,6 @@ All notable changes to this project are documented in this file. Versions follow
 
 ### Added
 
-- `Tooltip`: adds `hostClass` and `hostStyle` for the host span, so layout overrides in flex rows,
-  headings and dialogs no longer need consumer-side selectors
-- `Button`: adds `classList` alongside `class`, and the vendor adapter adds and removes the toggled
-  class names reactively
-- `Icon`: adds the `bullet`, `shot`, `sledge`, `tape` and `glass-pane` tool icons in the existing
-  24×24 stroked style, raising the bundled line icons to 130
 - `ew-solid-press@0.0.6-beta.6`: code blocks render as cards with a copy button, demo source keeps
   its copy button in the demo toolbar and is highlighted at build time, while component page source
   stays plain text by default and opts into a site-registered highlighter through
@@ -24,6 +18,27 @@ All notable changes to this project are documented in this file. Versions follow
 - `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.4` and `ew-solid-press-theme-minimal@0.0.1-beta.2`:
   add the code block card and copy button styles through `.ew-code-copy` / `.ew-code-copy--copied`
 
+### Fixed
+
+- The theme demo sites did not enable `markdown.math` and lacked KaTeX styles, so formulas in the
+  writing guide rendered as raw LaTeX; all four theme configs now inherit `math: true` and load the
+  KaTeX styles
+
+### Docs
+
+- The press configuration reference documents `themeConfig.codeBlock` and the code block style hooks
+
+## [0.0.12-beta.11] - 2026-12-07
+
+### Added
+
+- `Tooltip`: adds `hostClass` and `hostStyle` for the host span, so layout overrides in flex rows,
+  headings and dialogs no longer need consumer-side selectors
+- `Button`: adds `classList` alongside `class`, and the vendor adapter adds and removes the toggled
+  class names reactively
+- `Icon`: adds the `bullet`, `shot`, `sledge`, `tape` and `glass-pane` tool icons in the existing
+  24×24 stroked style, raising the bundled line icons to 130
+
 ### Docs
 
 - The Tooltip docs document the host `class` / `hostClass` / `hostStyle` outlets and the
@@ -31,7 +46,6 @@ All notable changes to this project are documented in this file. Versions follow
   and the headless guide documents `useVanillaStorage`
 - The Canvas frame-rate demo aggregates readings in 500ms windows with tabular numerals, so the
   fps and interval readouts no longer flicker frame by frame
-- The press configuration reference documents `themeConfig.codeBlock` and the code block style hooks
 
 ## [0.0.12-beta.10] - 2026-12-07
 
