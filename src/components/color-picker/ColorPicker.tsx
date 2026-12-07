@@ -1,5 +1,6 @@
 import { createEffect, onCleanup, onMount, splitProps } from 'solid-js'
 import { createEwColorPicker } from '@ew-color-picker/ew-color-picker'
+import type { PredefineColor, PredefineColorGroup } from '@ew-color-picker/core'
 import { colorRgbaToHex } from '@ew-color-picker/utils'
 import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
@@ -17,16 +18,32 @@ export type ColorPickerRawOptions = Omit<
   'el' | 'prefix' | 'changeColor' | 'sure' | 'clear'
 >
 
+/** 预置色：字符串、带文案的单色或分组色板 / Presets: a color string, a labelled color or a grouped palette */
+export type ColorPickerPreset = string | PredefineColor | PredefineColorGroup
+
+/** 颜色模式切换器的模式 / Color mode shown by the switcher */
+export type ColorPickerMode = 'hex' | 'rgb' | 'hsl'
+
 export interface ColorPickerProps {
   label?: string
   /** 当前色值，规范化后的 #rrggbb；空字符串表示未设置 / Current color as a normalized #rrggbb; an empty string means unset */
   value: string
   onChange: (value: string) => void
-  /** 预置色板 / Preset swatches */
-  presets?: string[]
+  /** 预置色板，支持字符串、带文案单色与分组色板 / Preset swatches: strings, labelled colors or grouped palettes */
+  presets?: ColorPickerPreset[]
   /** 渲染渐变选择器（ew-color-picker 的 gradient 插件），此时 value 为 CSS 渐变字符串 / Render the gradient picker (ew-color-picker's gradient plugin); value is then a CSS gradient string */
   gradient?: boolean
   disabled?: boolean
+  /** 显示 Hex / RGB / HSL 模式切换器，默认 false / Render the Hex / RGB / HSL mode switcher, defaults to false */
+  colorMode?: boolean
+  /** 模式切换器的初始模式，默认 hex / Initial mode of the switcher, defaults to hex */
+  defaultColorMode?: ColorPickerMode
+  /** 显示复制颜色按钮，默认沿用上游的 true / Render the copy-color button, defaults to upstream's true */
+  copyable?: boolean
+  /** 显示吸管取色按钮，默认沿用上游的 true；仅支持 EyeDropper API 的浏览器会渲染 / Render the eyedropper button, defaults to upstream's true; only rendered where the EyeDropper API exists */
+  eyedropper?: boolean
+  /** 一次交互结束（拖拽结束 / 输入提交 / 色板点击 / 确定）后回调，纯色模式生效 / Fires once an interaction ends (drag end, input commit, swatch click, confirm) in solid mode */
+  onChangeComplete?: (value: string) => void
   /**
    * 透传给 ew-color-picker 的其余选项，挂载时读取一次。
    * 例如 panelMode / panelPlacement / autoPanelPosition / hueDirection / alphaDirection /
@@ -62,6 +79,11 @@ export function ColorPicker(props: ColorPickerProps) {
     'presets',
     'gradient',
     'disabled',
+    'colorMode',
+    'defaultColorMode',
+    'copyable',
+    'eyedropper',
+    'onChangeComplete',
     'options',
     'class',
   ])
@@ -113,6 +135,15 @@ export function ColorPicker(props: ColorPickerProps) {
         if (syncing) return
         local.onChange('')
       },
+      // 2.0.27 新增能力：模式切换、复制颜色、吸管取色与交互结束回调
+      // Capabilities added in 2.0.27: color modes, copy, eyedropper and interaction-complete callback
+      ...(local.colorMode !== undefined ? { showColorMode: local.colorMode } : {}),
+      ...(local.defaultColorMode ? { defaultMode: local.defaultColorMode } : {}),
+      ...(local.copyable !== undefined ? { showCopyColor: local.copyable } : {}),
+      ...(local.eyedropper !== undefined ? { showEyedropper: local.eyedropper } : {}),
+      changeCompleteColor: local.gradient
+        ? undefined
+        : (color: string) => local.onChangeComplete?.(toHex(color)),
       // 使用方传入的底层选项优先，但 el / prefix 必须由本组件掌控
       // Caller options win, while el and prefix stay owned by this component
       ...local.options,

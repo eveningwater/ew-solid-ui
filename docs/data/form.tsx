@@ -873,6 +873,101 @@ function ColorGradientDemo() {
 }
 
 
+function ColorModeDemo() {
+  const t = useDocT()
+  const [color, setColor] = createSignal('#2e6fb4')
+  const [committed, setCommitted] = createSignal('#2e6fb4')
+  return (
+    <div class="doc-col">
+      <ColorPicker
+        label={t('Hex / RGB / HSL', 'Hex / RGB / HSL')}
+        value={color()}
+        onChange={setColor}
+        onChangeComplete={setCommitted}
+        colorMode
+        defaultColorMode="hsl"
+        presets={['#2e6fb4', '#2d8f73', '#c96286']}
+      />
+      <div class="doc-note">
+        {t(
+          `Live: ${color()} · committed: ${committed()} (onChangeComplete fires after a drag, input commit, swatch or confirm)`,
+          `实时：${color()} · 提交：${committed()}（onChangeComplete 在拖拽结束、输入提交、点色板或确定后触发）`,
+        )}
+      </div>
+    </div>
+  )
+}
+
+function ColorToolsDemo() {
+  const t = useDocT()
+  const [color, setColor] = createSignal('#9a5b33')
+  return (
+    <div class="doc-col">
+      <div class="doc-row">
+        <ColorPicker
+          label={t('Copy + eyedropper', '复制 + 吸管')}
+          value={color()}
+          onChange={setColor}
+          copyable
+          eyedropper
+        />
+        <ColorPicker
+          label={t('Tools disabled', '关闭工具')}
+          value="#2d8f73"
+          onChange={() => {}}
+          copyable={false}
+          eyedropper={false}
+        />
+      </div>
+      <div class="doc-note">
+        {t(
+          'Copy and eyedropper buttons come from the 2.0.27 copy-color and eyedropper plugins. The eyedropper only renders where the EyeDropper API exists (Chromium), and can be disabled with eyedropper={false}.',
+          '复制与吸管按钮来自 2.0.27 的 copy-color 与 eyedropper 插件。吸管只在支持 EyeDropper API 的浏览器（Chromium）渲染，可用 eyedropper={false} 关闭。',
+        )}
+      </div>
+    </div>
+  )
+}
+
+function ColorGroupedPresetDemo() {
+  const t = useDocT()
+  const [color, setColor] = createSignal('#9a5b33')
+  return (
+    <div class="doc-col">
+      <ColorPicker
+        label={t('Grouped presets', '分组预置色')}
+        value={color()}
+        onChange={setColor}
+        presets={[
+          {
+            label: t('Brand', '品牌'),
+            limit: 3,
+            colors: [
+              { color: '#9a5b33', label: t('Clay', '陶土') },
+              { color: '#2d8f73', label: t('Pine', '松绿') },
+              { color: '#c96286', label: t('Rose', '玫瑰') },
+              { color: '#2e6fb4', label: t('Ocean', '海蓝') },
+            ],
+          },
+          {
+            label: t('Neutral', '中性'),
+            colors: [
+              { color: '#1e2b3a', label: t('Ink', '墨色') },
+              { color: '#e8e4dd', label: t('Sand', '沙色') },
+            ],
+          },
+        ]}
+      />
+      <div class="doc-note">
+        {t(
+          'presets accepts grouped palettes with labels, per-group limit and showIn: solid | gradient; groups are collapsed to the limit until expanded.',
+          'presets 支持带标题、每组折叠上限与 showIn: solid | gradient 的分组色板；超过 limit 的色块默认折叠。',
+        )}
+      </div>
+    </div>
+  )
+}
+
 function NumberVendorOptionsDemo() {
   const t = useDocT()
   const [amount, setAmount] = createSignal(1234567)
@@ -4046,8 +4141,8 @@ const [range, setRange] = createSignal<DateTimeRangeValue>([
     group: 'form',
     name: { zh: 'ColorPicker 取色器', en: 'ColorPicker' },
     desc: {
-      zh: '基于 ew-color-picker 封装，面板样式全部使用本库设计令牌，5 套主题与深色模式自动适配；传 gradient 可切换成渐变取色面板。',
-      en: 'Wraps ew-color-picker; the panel is fully themed with this library’s tokens across all 5 themes and dark mode. Pass gradient for the gradient panel.',
+      zh: '基于 ew-color-picker 封装，面板样式全部使用本库设计令牌，5 套主题与深色模式自动适配；传 gradient 可切换成渐变取色面板。2.0.27 起支持 Hex / RGB / HSL 模式切换、吸管取色、复制颜色与分组预置色板。',
+      en: 'Wraps ew-color-picker; the panel is fully themed with this library’s tokens across all 5 themes and dark mode. Pass gradient for the gradient panel. Since 2.0.27 it also supports Hex / RGB / HSL modes, eyedropper picking, copy-color and grouped presets.',
     },
     demo: () => <ColorDemo />,
     more: {
@@ -4126,6 +4221,71 @@ const [gradient, setGradient] = createSignal('linear-gradient(90deg, #9a5b33, #2
 
 <ColorPicker gradient value={gradient()} onChange={setGradient} />`,
       },
+      {
+        title: { zh: '颜色模式与提交回调', en: 'Color modes and committed value' },
+        since: '0.0.13',
+        desc: {
+          zh: 'colorMode 打开 Hex / RGB / HSL 切换器，defaultColorMode 指定初始模式；onChange 持续回传，onChangeComplete 只在一次交互结束时触发，适合做防抖保存或表单校验。',
+          en: 'colorMode renders the Hex / RGB / HSL switcher and defaultColorMode sets its initial mode. onChange keeps emitting while dragging, while onChangeComplete fires only once an interaction ends — useful for debounced saves or form validation.',
+        },
+        demo: () => <ColorModeDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { ColorPicker } from 'ew-solid-ui'
+
+const [color, setColor] = createSignal('#2e6fb4')
+const [committed, setCommitted] = createSignal('#2e6fb4')
+
+<ColorPicker
+  value={color()}
+  onChange={setColor}
+  onChangeComplete={setCommitted}
+  colorMode
+  defaultColorMode="hsl"
+/>`,
+      },
+      {
+        title: { zh: '吸管取色与复制颜色', en: 'Eyedropper and copy color' },
+        since: '0.0.13',
+        desc: {
+          zh: 'copyable 与 eyedropper 分别控制复制颜色、吸管取色按钮，默认沿用上游的开启状态；吸管依赖 EyeDropper API，只在 Chromium 系浏览器渲染，两个按钮都可以单独关闭。',
+          en: 'copyable and eyedropper control the copy-color and eyedropper buttons and default to the upstream enabled state. The eyedropper relies on the EyeDropper API and only renders in Chromium browsers; either button can be disabled.',
+        },
+        demo: () => <ColorToolsDemo />,
+        code: `<ColorPicker value={color()} onChange={setColor} copyable eyedropper />
+
+{/* 单独关闭，例如只需要复制、不需要吸管 */}
+<ColorPicker value={color()} onChange={setColor} copyable={false} eyedropper={false} />`,
+      },
+      {
+        title: { zh: '分组预置色板', en: 'Grouped presets' },
+        since: '0.0.13',
+        desc: {
+          zh: 'presets 除了字符串数组，也支持带标题、折叠上限与 showIn 的分组色板；单色还可以带 label，悬停时显示文案。',
+          en: 'Besides a string array, presets accepts grouped palettes with a title, collapse limit and showIn. Individual colors can carry a label shown on hover.',
+        },
+        demo: () => <ColorGroupedPresetDemo />,
+        code: `const presets = [
+  {
+    label: 'Brand',
+    limit: 3,
+    colors: [
+      { color: '#9a5b33', label: 'Clay' },
+      { color: '#2d8f73', label: 'Pine' },
+      { color: '#c96286', label: 'Rose' },
+      { color: '#2e6fb4', label: 'Ocean' },
+    ],
+  },
+  {
+    label: 'Neutral',
+    colors: [
+      { color: '#1e2b3a', label: 'Ink' },
+      { color: '#e8e4dd', label: 'Sand' },
+    ],
+  },
+]
+
+<ColorPicker value={color()} onChange={setColor} presets={presets} />`,
+      },
     ],
     props: [
       { name: 'value', type: 'string', desc: { zh: '色值（#rrggbb），空串表示未设置', en: 'Color (#rrggbb), empty means unset' } },
@@ -4134,7 +4294,52 @@ const [gradient, setGradient] = createSignal('linear-gradient(90deg, #9a5b33, #2
         type: '(value: string) => void',
         desc: { zh: '选色 / 清空回调', en: 'Change / clear handler' },
       },
-      { name: 'presets', type: 'string[]', desc: { zh: '预置色板', en: 'Preset swatches' } },
+      {
+        name: 'presets',
+        type: 'string[] | PredefineColor[] | PredefineColorGroup[]',
+        desc: {
+          zh: '预置色板，支持字符串、带文案的单色与分组色板（label / limit / showIn）',
+          en: 'Preset swatches: strings, labelled colors or grouped palettes (label / limit / showIn)',
+        },
+      },
+      {
+        name: 'colorMode',
+        type: 'boolean',
+        default: 'false',
+        desc: {
+          zh: '显示 Hex / RGB / HSL 模式切换器（ew-color-picker 2.0.27）',
+          en: 'Render the Hex / RGB / HSL mode switcher (ew-color-picker 2.0.27)',
+        },
+      },
+      {
+        name: 'defaultColorMode',
+        type: "'hex' | 'rgb' | 'hsl'",
+        default: 'hex',
+        desc: { zh: '模式切换器的初始模式', en: 'Initial mode of the switcher' },
+      },
+      {
+        name: 'copyable',
+        type: 'boolean',
+        default: 'true',
+        desc: { zh: '显示复制颜色按钮（copy-color 插件）', en: 'Render the copy-color button (copy-color plugin)' },
+      },
+      {
+        name: 'eyedropper',
+        type: 'boolean',
+        default: 'true',
+        desc: {
+          zh: '显示吸管取色按钮；仅支持 EyeDropper API 的浏览器会渲染',
+          en: 'Render the eyedropper button; only rendered where the EyeDropper API exists',
+        },
+      },
+      {
+        name: 'onChangeComplete',
+        type: '(value: string) => void',
+        desc: {
+          zh: '一次交互结束（拖拽结束 / 输入提交 / 色板点击 / 确定）后回调，纯色模式生效',
+          en: 'Fires once an interaction ends (drag end, input commit, swatch click, confirm) in solid mode',
+        },
+      },
       {
         name: 'gradient',
         type: 'boolean',
@@ -4150,8 +4355,8 @@ const [gradient, setGradient] = createSignal('linear-gradient(90deg, #9a5b33, #2
         name: 'options',
         type: 'Partial<ewColorPickerOptions>',
         desc: {
-          zh: '透传 ew-color-picker 的其余构造选项，挂载时读取一次：panelMode（mini / medium）、panelPlacement、autoPanelPosition、hueDirection、alphaDirection、appendTo、boundary、isClickOutside、togglePickerAnimation、pickerAnimationTime、clearText、sureText、showGradient 等，底层支持的选项都可以用。value / presets / disabled 请用上面的专用属性，它们需要运行时同步；el、prefix 与 changeColor / sure / clear 由组件接管，事件统一走 onChange。',
-          en: 'Forwards the remaining ew-color-picker constructor options, read once at mount: panelMode (mini / medium), panelPlacement, autoPanelPosition, hueDirection, alphaDirection, appendTo, boundary, isClickOutside, togglePickerAnimation, pickerAnimationTime, clearText, sureText, showGradient and more. Prefer the dedicated props above for value / presets / disabled because they sync at runtime; el, prefix and changeColor / sure / clear are owned by this component, with events delivered through onChange.',
+          zh: '透传 ew-color-picker 的其余构造选项，挂载时读取一次：panelMode（mini / medium）、panelPlacement、autoPanelPosition、hueDirection、alphaDirection、appendTo、boundary、isClickOutside、togglePickerAnimation、pickerAnimationTime、clearText、sureText、showGradient、showColorMode、showCopyColor、showEyedropper、defaultMode 等，底层支持的选项都可以用。value / presets / disabled 请用上面的专用属性，它们需要运行时同步；el、prefix 与 changeColor / sure / clear 由组件接管，事件统一走 onChange。',
+          en: 'Forwards the remaining ew-color-picker constructor options, read once at mount: panelMode (mini / medium), panelPlacement, autoPanelPosition, hueDirection, alphaDirection, appendTo, boundary, isClickOutside, togglePickerAnimation, pickerAnimationTime, clearText, sureText, showGradient, showColorMode, showCopyColor, showEyedropper, defaultMode and more. Prefer the dedicated props above for value / presets / disabled because they sync at runtime; el, prefix and changeColor / sure / clear are owned by this component, with events delivered through onChange.',
         },
       },
       { name: 'class', type: 'string', desc: { zh: '附加类名', en: 'Extra class name' } },

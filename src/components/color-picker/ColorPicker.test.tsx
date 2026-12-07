@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { render, waitFor } from '@solidjs/testing-library'
+import { fireEvent, render, waitFor } from '@solidjs/testing-library'
 import { ColorPicker } from './ColorPicker'
 
 describe('ColorPicker', () => {
@@ -28,5 +28,27 @@ describe('ColorPicker', () => {
       expect(container.querySelector('.ew-color-field__body')?.children.length).toBeGreaterThan(0)
     })
     expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('透传 2.0.27 的颜色模式与工具开关', async () => {
+    const { container } = render(() => (
+      <ColorPicker
+        value="#2e6fb4"
+        onChange={() => {}}
+        colorMode
+        defaultColorMode="hsl"
+        copyable={false}
+        eyedropper={false}
+      />
+    ))
+    await waitFor(() => {
+      expect(container.querySelector('.ewcp-color-picker-box')).toBeTruthy()
+    })
+    fireEvent.click(container.querySelector('.ewcp-color-picker-box') as HTMLElement)
+    await waitFor(() => {
+      expect(container.querySelector('.ewcp-color-picker-mode-text')?.textContent).toContain('HSL')
+    })
+    expect(container.querySelector('.ewcp-color-picker-copy-btn')).toBeNull()
+    expect(container.querySelector('.ewcp-color-picker-eyedropper-btn')).toBeNull()
   })
 })

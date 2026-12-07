@@ -28,6 +28,13 @@ All notable changes to this project are documented in this file. Versions follow
 - `create-ew-solid-ui@0.0.8`: adds the `full` template, a production-shaped admin with RBAC
   roles/permissions, login guards, keep-alive route cache, an SWR-style query cache, a mock service
   layer switchable to real APIs, and complete users / orders / products / notifications / settings flows
+- `ColorPicker`: adds `colorMode` / `defaultColorMode` / `copyable` / `eyedropper` / `onChangeComplete`,
+  and `presets` now accepts labelled colors and grouped palettes, matching ew-color-picker 2.0.27
+
+### Changed
+
+- Bump `@ew-color-picker/*` to `2.0.27`, picking up upstream fixes and new features, and regenerate
+  `src/styles/vendor/ew-color-picker*.css`
 
 ### Docs
 
