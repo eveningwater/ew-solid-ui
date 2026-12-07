@@ -272,13 +272,20 @@
   width: 100%;
 }
 
+/* 密码切换按钮是控件而不是附加信息，去掉后缀的底色与分隔线，避免输入框内多出一条竖线
+   The toggle is a control rather than an addon: drop the suffix fill and divider */
+.ew-password .ew-field__suffix {
+  padding: 0;
+  background: transparent;
+  border-left: 0;
+}
+
 .ew-field__password-toggle.ewcp-button {
   display: flex;
   align-items: center;
   height: 100%;
   padding: 0 10px;
   border: none;
-  border-left: 1px solid var(--ew-field-border);
   border-radius: 0;
   background: transparent;
   color: var(--ew-muted);

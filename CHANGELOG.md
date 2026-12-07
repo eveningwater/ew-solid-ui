@@ -20,6 +20,8 @@ All notable changes to this project are documented in this file. Versions follow
   full templates no longer render wrapped title text next to the logo
 - `DataTable`: the header select-all checkbox now aligns with the row checkboxes; the header cell was
   centered by default while body cells were left-aligned
+- `PasswordField`: the visibility toggle no longer inherits the suffix fill and divider, so the field
+  has no stray vertical line before the eye button
 
 ### Added
 
