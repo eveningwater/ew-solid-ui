@@ -14,6 +14,10 @@ All notable changes to this project are documented in this file. Versions follow
 - `ew-viewer@0.0.3`: clicking the blank area around an image now closes the viewer instead of being
   swallowed by the full-size image box, while the image itself stays clickable
 
+### Docs
+
+- The demo showcase now lists the `ew-viewer / ew-auto-image` docs site with its homepage cover
+
 ## [0.0.12-beta.5] - 2026-12-06
 
 ### Fixed

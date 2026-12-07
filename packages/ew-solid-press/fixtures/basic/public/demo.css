@@ -20,6 +20,23 @@
   border: 1px solid var(--ew-doc-border);
   border-radius: var(--ew-doc-radius);
   background: var(--ew-doc-surface);
+  overflow: hidden;
+}
+
+/* 案例封面贴住卡片顶部，固定 16 / 9，避免不同截图比例把卡片撑歪 */
+.ew-doc-content .ew-case-card__cover {
+  display: block;
+  margin: -18px -18px 0;
+  border-bottom: 1px solid var(--ew-doc-border);
+  background: var(--ew-doc-surface);
+}
+
+.ew-doc-content .ew-case-card__cover img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: top center;
 }
 
 .ew-doc-content .ew-case-card h3 {
