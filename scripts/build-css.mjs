@@ -174,17 +174,31 @@ async function build() {
   }
   await writeFile(path.join(distDir, 'styles', vendorTokens), tokensCss)
 
+  /* core.css：reset + 令牌 + 主题，搭配 components/*.css 按需引入；
+     vendor 变量桥接随各自的按需文件输出，保证排在同文件 vendor 样式之后 */
+  const coreChunks = [
+    '/* ==========================================================================' +
+      '\n * ew-solid-ui · core styles' +
+      '\n * 由 scripts/build-css.mjs 自动生成，请勿直接修改' +
+      '\n * ========================================================================== */\n',
+  ]
+  for (const file of ['reset.css', ...tokenFiles]) {
+    const css = await read(`styles/${file}`)
+    coreChunks.push(`\n/* ---------- styles/${file} ---------- */\n${stripImports(css)}`)
+  }
+  await writeFile(path.join(distDir, 'styles', 'core.css'), coreChunks.join('\n'))
+
   /* 3. dist/components/*.css —— 按需引入单个组件样式（color-picker / tooltip / number-input 内联各自的 vendor 样式，保持自包含） */
   await mkdir(path.join(distDir, 'components'), { recursive: true })
   for (const name of componentNames) {
     const css = await read(`components/${name}/${name}.css`)
     const vendorCss = vendorCssMap.get(name)
-    const content = vendorCss ? `${vendorCss}\n\n${stripImports(css)}` : stripImports(css)
+    const content = vendorCss ? `${vendorCss}\n\n${tokensCss}\n\n${stripImports(css)}` : stripImports(css)
     await writeFile(path.join(distDir, 'components', `${name}.css`), content)
   }
 
   console.log(
-    `[build-css] dist/styles.css + dist/styles/*.css + dist/components/*.css（${componentNames.length} 个组件）`,
+    `[build-css] dist/styles.css + dist/styles/core.css + dist/styles/*.css + dist/components/*.css（${componentNames.length} 个组件）`,
   )
 }
 

@@ -3,6 +3,7 @@ import {
   Alert,
   BackTop,
   Button,
+  Canvas,
   Card,
   Drawer,
   FloatButton,
@@ -62,6 +63,35 @@ function ModalDemo() {
             rows={4}
           />
         </div>
+      </Modal>
+    </>
+  )
+}
+
+function ModalWarmDemo() {
+  const t = useDocT()
+  const [open, setOpen] = createSignal(false)
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>{t('Warm paper modal', '暖色纸面弹窗')}</Button>
+      <Modal
+        open={open()}
+        class="doc-modal-warm"
+        title={t('Local light theme', '局部浅色主题')}
+        onClose={() => setOpen(false)}
+        footer={
+          <Button variant="primary" onClick={() => setOpen(false)}>
+            {t('Got it', '知道了')}
+          </Button>
+        }
+      >
+        <Text>
+          {t(
+            'Override --ew-modal-* on the modal class instead of switching the global theme.',
+            '在弹窗类名上覆盖 --ew-modal-*，不用切换全局主题。',
+          )}
+        </Text>
       </Modal>
     </>
   )
@@ -1440,6 +1470,35 @@ function LoadingOverlayFadeDemo() {
   )
 }
 
+function LoadingOverlayCanvasDemo() {
+  const t = useDocT()
+  const [loading, setLoading] = createSignal(true)
+
+  return (
+    <div class="doc-col">
+      <div class="doc-row">
+        <Button size="sm" onClick={() => setLoading(value => !value)}>
+          {t('Toggle loading', '切换加载态')}
+        </Button>
+      </div>
+      <Canvas
+        contextType="2d"
+        style={{ height: '200px' }}
+        overlay={<LoadingOverlay visible={loading()} label={t('Rendering scene', '场景渲染中')} />}
+        onCreated={({ gl }) => {
+          const context = gl as unknown as CanvasRenderingContext2D
+          const { width, height } = context.canvas
+          const gradient = context.createLinearGradient(0, 0, width, height)
+          gradient.addColorStop(0, '#f7d9b8')
+          gradient.addColorStop(1, '#7c5cff')
+          context.fillStyle = gradient
+          context.fillRect(0, 0, width, height)
+        }}
+      />
+    </div>
+  )
+}
+
 function LoadingOverlayInlineDemo() {
   const t = useDocT()
   const [progress, setProgress] = createSignal(42)
@@ -1682,6 +1741,23 @@ const [open, setOpen] = createSignal(false)
       { name: 'placement', type: 'TooltipPlacement', default: "'top'", desc: { zh: '方位', en: 'Placement' } },
       { name: 'open / onOpenChange', type: 'boolean / (open: boolean) => void', desc: { zh: '受控显示', en: 'Controlled visibility' } },
       { name: 'showArrow', type: 'boolean', desc: { zh: '箭头', en: 'Arrow' } },
+      {
+        name: 'class / hostClass',
+        type: 'string',
+        desc: {
+          zh: '宿主 span 的类名，与 Tooltip 的宿主出口一致，用于自定义触发器的盒子',
+          en: 'Class names on the host span, matching the Tooltip host outlet, for custom trigger boxes',
+        },
+      },
+      {
+        name: 'hostStyle',
+        type: 'JSX.CSSProperties',
+        desc: {
+          zh: '宿主 span 的内联样式，例如 display: contents 或自定义宽度',
+          en: 'Inline styles for the host span, e.g. display: contents or a custom width',
+        },
+      },
+      { name: 'popperClass', type: 'string', desc: { zh: '浮层类名', en: 'Popup class name' } },
     ],
   },
   {
@@ -1965,6 +2041,27 @@ const [size, setSize] = createSignal<'sm' | 'md' | 'lg'>('sm')
 >
   <Text>Only the footer buttons can dismiss this dialog (Esc still works).</Text>
 </Modal>`,
+      },
+      {
+        title: { zh: '局部浅色主题', en: 'Local light theme' },
+        desc: {
+          zh: 'Modal 默认跟随全局主题；只在一个暖色页面里局部换肤时，覆盖 --ew-modal-bg / --ew-modal-color / --ew-modal-border / --ew-modal-radius 等变量即可，不用改组件。',
+          en: 'The modal follows the global theme by default; to theme a single warm page, override --ew-modal-bg / --ew-modal-color / --ew-modal-border / --ew-modal-radius on a class instead of changing the component.',
+        },
+        demo: () => <ModalWarmDemo />,
+        code: `import { Modal } from 'ew-solid-ui'
+
+<Modal class="modal-warm" open={open()} title="Local light theme" onClose={close}>
+  …
+</Modal>
+
+/* CSS */
+.modal-warm {
+  --ew-modal-bg: #fff7ec;
+  --ew-modal-color: #5c4632;
+  --ew-modal-border: #f0dcc2;
+  --ew-modal-radius: 20px;
+}`,
       },
     ],
     props: [
@@ -2556,6 +2653,28 @@ const assets = createAssetProgress()
 <LoadingOverlay variant="inline" progress={42} label="Painting" />
 <LoadingOverlay variant="bar" progress={42} label="Painting" />
 <LoadingOverlay variant="inline" indeterminate backdrop={false} label="Preparing canvas" />`,
+      },
+      {
+        title: { zh: '放进 Canvas 叠层', en: 'Inside a Canvas overlay' },
+        desc: {
+          zh: '遮罩默认 z-index: 1。作为全屏 WebGL Canvas 的兄弟节点时需要自己抬层级，推荐直接放进 Canvas 的 overlay 插槽：插槽绝对定位在画布上方，遮罩会跟随画布尺寸。',
+          en: 'The mask keeps z-index: 1 by default. As a sibling of a full-screen WebGL canvas you would have to raise it yourself; prefer the Canvas overlay slot, which is absolutely positioned above the canvas and follows its size.',
+        },
+        demo: () => <LoadingOverlayCanvasDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { Button, Canvas, LoadingOverlay } from 'ew-solid-ui'
+
+const [loading, setLoading] = createSignal(true)
+
+<Canvas
+  contextType="2d"
+  style={{ height: '200px' }}
+  overlay={<LoadingOverlay visible={loading()} label="Rendering scene" />}
+  onCreated={...}
+/>
+<Button size="sm" onClick={() => setLoading(value => !value)}>
+  Toggle loading
+</Button>`,
       },
     ],
     props: [

@@ -19,6 +19,18 @@ describe('Popover', () => {
     expect(container.querySelector('.ew-popover-trigger')).toBeTruthy()
   })
 
+  it('hostClass 与 hostStyle 作用于宿主 span', () => {
+    const { container } = render(() => (
+      <Popover content="内容" hostClass="pop-host" hostStyle={{ display: 'contents' }}>
+        <Button>触发</Button>
+      </Popover>
+    ))
+
+    const host = container.firstElementChild as HTMLElement
+    expect(host.className).toContain('pop-host')
+    expect(host.style.display).toBe('contents')
+  })
+
   it('trigger=hover 时悬停显示内容', async () => {
     const { container } = render(() => (
       <Popover trigger="hover" content="悬停触发的气泡内容">

@@ -19,7 +19,12 @@ export interface CardProps {
   loading?: boolean
   size?: 'sm' | 'md'
   bodyClass?: string
+  /** 裸容器：去掉边框、背景、圆角、overflow 与内容区内边距 / Bare container: drops the border, background, radius, overflow and body padding */
+  bare?: boolean
   class?: string
+  style?: JSX.CSSProperties
+  /** 内容区内联样式 / Inline styles for the body */
+  bodyStyle?: JSX.CSSProperties
   children?: JSX.Element
 }
 
@@ -35,7 +40,10 @@ export function Card(props: CardProps) {
     'loading',
     'size',
     'bodyClass',
+    'bare',
     'class',
+    'style',
+    'bodyStyle',
     'children',
   ])
 
@@ -48,8 +56,10 @@ export function Card(props: CardProps) {
         local.hoverable && 'ew-card--hoverable',
         local.bordered === false && 'ew-card--borderless',
         local.size === 'sm' && 'ew-card--sm',
+        local.bare && 'ew-card--bare',
         local.class,
       )}
+      style={local.style}
     >
       <Show when={local.cover}>
         <div class="ew-card__cover">{local.cover}</div>
@@ -62,7 +72,7 @@ export function Card(props: CardProps) {
           </Show>
         </div>
       </Show>
-      <div class={cn('ew-card__body', local.bodyClass)}>
+      <div class={cn('ew-card__body', local.bodyClass)} style={local.bodyStyle}>
         <Show when={local.loading} fallback={local.children}>
           <Skeleton rows={3} />
         </Show>

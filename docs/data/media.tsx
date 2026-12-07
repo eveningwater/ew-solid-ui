@@ -3,6 +3,7 @@ import {
   AudioPlayer,
   Button,
   Canvas,
+  LoadingOverlay,
   ReadAloud,
   SharePoster,
   Text,
@@ -522,6 +523,41 @@ function CanvasProfileDemo() {
   )
 }
 
+function CanvasOverlayDemo() {
+  const t = useDocT()
+  const [loading, setLoading] = createSignal(true)
+
+  return (
+    <div class="doc-col">
+      <div class="doc-row">
+        <Button size="sm" onClick={() => setLoading(value => !value)}>
+          {t('Toggle loading', '切换加载态')}
+        </Button>
+      </div>
+      <Canvas
+        contextType="2d"
+        style={{ height: '220px' }}
+        overlay={<LoadingOverlay visible={loading()} label={t('Rendering scene', '场景渲染中')} />}
+        onCreated={({ gl }) => {
+          const context = gl as unknown as CanvasRenderingContext2D
+          const { width, height } = context.canvas
+          const gradient = context.createLinearGradient(0, 0, width, height)
+          gradient.addColorStop(0, '#f7d9b8')
+          gradient.addColorStop(1, '#7c5cff')
+          context.fillStyle = gradient
+          context.fillRect(0, 0, width, height)
+        }}
+      />
+      <div class="doc-note">
+        {t(
+          'LoadingOverlay goes into the Canvas overlay slot rather than sitting beside it: the slot is absolutely positioned above the canvas and follows its size. As a sibling the overlay keeps z-index: 1, so you would have to raise it yourself.',
+          'LoadingOverlay 放进 Canvas 的 overlay 插槽，而不是作为兄弟节点：插槽绝对定位在画布上方并跟随画布尺寸；作为兄弟节点时 LoadingOverlay 默认 z-index 为 1，需要自己处理层级。',
+        )}
+      </div>
+    </div>
+  )
+}
+
 export const mediaEntries: DocEntry[] = [
   {
     id: 'video-player',
@@ -922,6 +958,36 @@ let windowDelta = 0
 <Text type="secondary">
   Current frame rate: {fps()} fps · frame interval {delta()} ms
 </Text>`,
+      },
+      {
+        title: { zh: '叠层与加载', en: 'Overlay and loading' },
+        desc: {
+          zh: '把 LoadingOverlay 放进 overlay 插槽，它始终在画布上方并跟随画布尺寸；作为兄弟节点时 LoadingOverlay 默认 z-index 为 1，需要自己处理层级。',
+          en: 'Put LoadingOverlay in the overlay slot so it always sits above the canvas and follows its size; as a sibling it keeps z-index: 1, so you have to raise it yourself.',
+        },
+        demo: () => <CanvasOverlayDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { Button, Canvas, LoadingOverlay } from 'ew-solid-ui'
+
+const [loading, setLoading] = createSignal(true)
+
+<Button size="sm" onClick={() => setLoading(value => !value)}>
+  Toggle loading
+</Button>
+<Canvas
+  contextType="2d"
+  style={{ height: '220px' }}
+  overlay={<LoadingOverlay visible={loading()} label="Rendering scene" />}
+  onCreated={({ gl }) => {
+    const context = gl as unknown as CanvasRenderingContext2D
+    const { width, height } = context.canvas
+    const gradient = context.createLinearGradient(0, 0, width, height)
+    gradient.addColorStop(0, '#f7d9b8')
+    gradient.addColorStop(1, '#7c5cff')
+    context.fillStyle = gradient
+    context.fillRect(0, 0, width, height)
+  }}
+/>`,
       },
     ],
     props: [

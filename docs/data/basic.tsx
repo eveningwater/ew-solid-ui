@@ -1413,6 +1413,7 @@ const types = ['default', 'secondary', 'success', 'warning', 'danger'] as const
       { name: 'level', type: '1 | 2 | 3 | 4 | 5', default: '1', desc: { zh: 'Title 级别', en: 'Title level' } },
       { name: 'href / target / rel', type: 'string', desc: { zh: 'Link 链接属性', en: 'Link attributes' } },
       { name: 'bare', type: 'boolean', default: 'false', desc: { zh: '裸链接：直出原生 <a>，不带 Button 外观，字号与颜色跟随父级；传 type 可指定语义色', en: 'Bare link: renders a native <a> without Button chrome; font and color inherit from the parent, while type still applies a semantic color' } },
+      { name: 'id / data-*', type: 'string', desc: { zh: '原生 id 与 data-* 属性，直接落到根元素', en: 'Native id and data-* attributes land on the root element' } },
     ],
   },
   {
@@ -1577,6 +1578,19 @@ const types = ['default', 'secondary', 'success', 'warning', 'danger'] as const
           zh: '列表项等场景的鼠标事件透传，分别用于阻止聚焦转移与悬停联动',
           en: 'Mouse events forwarded to the root element for list rows (prevent focus shift, hover state)',
         },
+      },
+      {
+        name: 'class / contentClass',
+        type: 'string',
+        desc: {
+          zh: 'class 落根元素；contentClass 落非 plain 形态的内容包裹层（.ew-btn__content），plain 没有内容层',
+          en: 'class lands on the root; contentClass lands on the content wrapper (.ew-btn__content) of non-plain variants, while plain has no content layer',
+        },
+      },
+      {
+        name: 'id / data-*',
+        type: 'string',
+        desc: { zh: '原生 id 与 data-* 属性，透传到原生 button / a', en: 'Native id and data-* attributes forwarded to the native button or a' },
       },
     ],
   },
@@ -1990,6 +2004,22 @@ const fits = ['cover', 'contain', 'fill', 'none', 'scale-down'] as const
         desc: {
           zh: '极简形态：直出原生 img，不带容器、骨架、兜底与预览',
           en: 'Plain mode: renders a bare img without container, skeleton, fallback or preview',
+        },
+      },
+      {
+        name: 'class / imgClass',
+        type: 'string',
+        desc: {
+          zh: '普通形态 class 落容器、imgClass 落 img；plain 形态两者都落原生 img，class 不再被忽略',
+          en: 'In the normal form class lands on the container and imgClass on the img; in plain mode both land on the native img, so class is no longer ignored',
+        },
+      },
+      {
+        name: 'id / data-*',
+        type: 'string',
+        desc: {
+          zh: '原生 id 与 data-* 属性，普通形态落根容器，plain 形态落原生 img',
+          en: 'Native id and data-* attributes land on the root container, or on the native img in plain mode',
         },
       },
       {

@@ -3704,6 +3704,20 @@ import { Card, Tag } from 'ew-solid-ui'
       { name: 'loading', type: 'boolean', default: 'false', desc: { zh: '内容区骨架屏', en: 'Skeleton in body' } },
       { name: 'size', type: "'sm' | 'md'", default: "'md'", desc: { zh: '尺寸', en: 'Size' } },
       { name: 'bodyClass', type: 'string', desc: { zh: '内容区类名', en: 'Body class' } },
+      {
+        name: 'style / bodyStyle',
+        type: 'JSX.CSSProperties',
+        desc: { zh: '根节点与内容区的内联样式', en: 'Inline styles for the root and the body' },
+      },
+      {
+        name: 'bare',
+        type: 'boolean',
+        default: 'false',
+        desc: {
+          zh: '裸容器：去掉边框、背景、圆角、overflow 与内容区内边距，接入已有设计稿时不用再内联覆盖',
+          en: 'Bare container: drops the border, background, radius, overflow and body padding, so existing designs need no inline overrides',
+        },
+      },
     ],
   },
   {

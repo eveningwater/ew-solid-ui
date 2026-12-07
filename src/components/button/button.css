@@ -8,7 +8,10 @@
 .ew-btn__content {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
+  max-width: 100%;
+  text-align: inherit;
 }
 
 /* ---------- plain 变体：直出原生元素，只保留基础交互底座 / plain variant: renders the native element and keeps only the interaction base ---------- */

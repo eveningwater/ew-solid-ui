@@ -35,6 +35,8 @@ export interface ButtonProps {
   class?: string
   /** 响应式类名开关，与 Solid 的 classList 语义一致，由适配层同步增删 / Reactive class toggles matching Solid's classList, synced by the adapter */
   classList?: Record<string, boolean>
+  /** 非 plain 形态的内容层类名；plain 直出原生元素，没有内容层 / Class name for the content layer of non-plain variants; plain has no content layer */
+  contentClass?: string
   title?: string
   /** 图标按钮的可访问名称 / Accessible name for icon-only buttons */
   'aria-label'?: string
@@ -50,6 +52,8 @@ export interface ButtonProps {
   'aria-haspopup'?: 'dialog' | 'menu' | 'listbox' | 'grid' | 'tree' | boolean
   /** 元素 id，供 aria-labelledby 等反向关联 / Element id, used for reverse references such as aria-labelledby */
   id?: string
+  /** 任意 data-* 属性，透传到原生 button / a / Arbitrary data-* attributes forwarded to the native button or a */
+  [key: `data-${string}`]: string | number | boolean | undefined
   /** roving tabindex 场景：标签页、树形开关等只有当前项可聚焦 / Roving tabindex case: only the current item is focusable in tabs, tree toggles, etc. */
   tabindex?: number
   /** 语义角色，例如 role="option" / Semantic role, e.g. role="option" */
@@ -105,6 +109,7 @@ export function Button(props: ButtonProps) {
     'type',
     'class',
     'classList',
+    'contentClass',
     'children',
     'href',
     'target',
@@ -231,7 +236,7 @@ const enabledClassList = (value?: Record<string, boolean>) =>
     // Clear the SSR static markup so it does not duplicate the vendor instance output
     hostEl.innerHTML = ''
     contentEl = document.createElement('span')
-    contentEl.className = 'ew-btn__content'
+    contentEl.className = cn('ew-btn__content', local.contentClass)
     // 用 insert 建立响应式插入，children 变化时（含纯文本）能实时更新
     // insert creates a reactive insertion so children changes (including plain text) update live
     disposeContent = createRoot(dispose => {
@@ -242,6 +247,8 @@ const enabledClassList = (value?: Record<string, boolean>) =>
   })
 
   createEffect(() => {
+    // contentClass 变化时同步内容层类名 / Sync the content layer class when contentClass changes
+    if (contentEl) contentEl.className = cn('ew-btn__content', local.contentClass)
     // 读取依赖，保证 href / target / rel 变化能被追踪
     // Read the dependencies so changes to href / target / rel are tracked
     const next = currentSignature()

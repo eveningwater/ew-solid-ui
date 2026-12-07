@@ -19,6 +19,18 @@
   border-color: transparent;
 }
 
+/* 裸容器：不画框、不裁切，内容也不带入内边距 / Bare: no frame, no clipping, no body padding */
+.ew-card--bare {
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.ew-card--bare > .ew-card__body {
+  padding: 0;
+}
+
 .ew-card--hoverable {
   transition:
     border-color 0.15s,

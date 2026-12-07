@@ -16,6 +16,10 @@ export interface EllipsisConfig {
 }
 
 interface TypographyBaseProps {
+  /** 根元素 id，供命令式查询或锚点使用 / Root element id for imperative lookups or anchors */
+  id?: string
+  /** 任意 data-* 属性，落到根元素 / Arbitrary data-* attributes land on the root element */
+  [key: `data-${string}`]: string | number | boolean | undefined
   type?: TypographyType
   /** 单行或多行省略 / Single-line or multi-line ellipsis */
   ellipsis?: boolean | EllipsisConfig

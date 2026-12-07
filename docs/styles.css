@@ -467,6 +467,15 @@ pre {
   --ew-progress-text-color: #4b3f8f;
 }
 
+/* Modal 局部浅色主题示例 / Modal local light theme demo */
+.doc-modal-warm {
+  --ew-modal-bg: #fff7ec;
+  --ew-modal-color: #5c4632;
+  --ew-modal-border: #f0dcc2;
+  --ew-modal-radius: 20px;
+  --ew-modal-title-font-size: 18px;
+}
+
 /* ---------- 示例区块 ---------- */
 
 .doc-demo {

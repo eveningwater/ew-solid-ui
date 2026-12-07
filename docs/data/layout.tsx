@@ -1655,6 +1655,15 @@ const [collapsed, setCollapsed] = createSignal(false)
       { name: 'breakpoint', type: "'sm' | 'md' | 'lg'", desc: { zh: '低于断点自动折叠', en: 'Auto collapse under breakpoint' } },
       { name: 'height', type: 'string', desc: { zh: 'Header 高度', en: 'Header height' } },
       { name: 'role', type: 'string', desc: { zh: '透传到 Layout / Header / Sider / Content / Footer 对应的原生地标元素', en: 'Forwarded to the matching native landmark of Layout / Header / Sider / Content / Footer' } },
+      {
+        name: 'bare',
+        type: 'boolean',
+        default: 'false',
+        desc: {
+          zh: 'Header / Content / Footer / Sider 的裸模式：去掉默认高度、内边距、边框、背景与 overflow；bare 侧栏也不再包一层 sider-body',
+          en: 'Bare mode for Header / Content / Footer / Sider: drops the default height, padding, border, background and overflow; a bare sider also omits the sider-body wrapper',
+        },
+      },
     ],
   },
   {

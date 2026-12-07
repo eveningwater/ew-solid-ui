@@ -15,6 +15,10 @@ export interface PopoverProps {
   disabled?: boolean
   showArrow?: boolean
   class?: string
+  /** 宿主 span 的类名，与 class 等价但语义更明确，推荐用于布局覆盖 / Class name for the host span; same as class but named for layout overrides */
+  hostClass?: string
+  /** 宿主 span 的内联样式，例如自定义触发器的盒子行为 / Inline styles for the host span, e.g. custom box behaviour for the trigger */
+  hostStyle?: JSX.CSSProperties
   popperClass?: string
   children: JSX.Element
 }
@@ -31,6 +35,8 @@ export function Popover(props: PopoverProps) {
     'disabled',
     'showArrow',
     'class',
+    'hostClass',
+    'hostStyle',
     'popperClass',
     'children',
   ])
@@ -56,6 +62,8 @@ export function Popover(props: PopoverProps) {
       enterable
       offset={10}
       class={cn('ew-popover-trigger', local.class)}
+      hostClass={local.hostClass}
+      hostStyle={local.hostStyle}
       popperClass={cn('ew-popover-popper', local.popperClass)}
     >
       {local.children}

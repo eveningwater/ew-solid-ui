@@ -21,6 +21,10 @@ export interface EWImageProps {
   radius?: string
   class?: string
   imgClass?: string
+  /** 根元素 id，供命令式查询或锚点使用 / Root element id for imperative lookups or anchors */
+  id?: string
+  /** 任意 data-* 属性，落到根元素；plain 形态落到原生 img / Arbitrary data-* attributes on the root element, or on the native img in plain mode */
+  [key: `data-${string}`]: string | number | boolean | undefined
   /** 纯占位（无 src 也渲染） / Placeholder only (renders even without a src) */
   empty?: boolean
   /** 占位文案，默认「图」 / Placeholder text; defaults to "图" */
@@ -52,7 +56,7 @@ const toSize = (value: string | number | undefined): string | undefined => {
  */
 export function EWImage(props: EWImageProps) {
   const t = useLocale()
-  const [local] = splitProps(props, [
+  const [local, rest] = splitProps(props, [
     'src',
     'alt',
     'fit',
@@ -149,7 +153,8 @@ export function EWImage(props: EWImageProps) {
   if (local.plain) {
     return (
       <img
-        class={cn('ew-image--plain', local.imgClass)}
+        {...rest}
+        class={cn('ew-image--plain', local.class, local.imgClass)}
         src={local.src}
         alt={local.alt ?? ''}
         loading={local.lazy === false ? 'eager' : 'lazy'}
@@ -166,14 +171,14 @@ export function EWImage(props: EWImageProps) {
 
   if (props.empty || (!local.src && !local.fallback)) {
     return (
-      <span class={cn('ew-image', 'ew-image--empty', local.class)} style={containerStyle()}>
+      <span {...rest} class={cn('ew-image', 'ew-image--empty', local.class)} style={containerStyle()}>
         {placeholder()}
       </span>
     )
   }
 
   return (
-    <span class={cn('ew-image', local.class)} style={containerStyle()}>
+    <span {...rest} class={cn('ew-image', local.class)} style={containerStyle()}>
       <Show when={!loaded() && !errored()}>
         <Skeleton block class="ew-image__skeleton" />
       </Show>

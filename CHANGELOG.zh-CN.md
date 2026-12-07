@@ -19,6 +19,26 @@
 
 - press 配置参考补充 `themeConfig.codeBlock` 与代码块样式钩子
 
+## [0.0.12-beta.12] - 2026-12-07
+
+### 新增
+
+- `Popover`：新增 `hostClass` 与 `hostStyle`，透传给 Tooltip 宿主，与 Tooltip 的宿主出口对齐，触发器需要自定义盒子时不用再写业务选择器
+- `Button`：非 plain 形态新增 `contentClass` 内容层类名，内容层默认居中；`id` 与 `data-*` 补齐类型并透传
+- `Card`：新增 `bare`、`style`、`bodyStyle`，裸容器不再裁掉溢出的浮层
+- `Layout`：`Header`、`Content`、`Footer`、`Sider` 支持 `bare`，去掉默认高度、内边距、边框、背景与 overflow
+- `EWImage`：plain 形态不再忽略 `class`；`id` 与 `data-*` 在普通形态落到根容器，plain 形态落到原生 img
+- Typography（`Text` / `Title` / `Paragraph` / `Link`）补齐 `id` 与 `data-*` 类型并透传
+- 样式：新增 `dist/styles/core.css`，按需 `components/*.css` 自带 vendor 样式，便于用「core + 按需」替代全量包
+
+### 修复
+
+- `EWImage`：plain 形态此前会静默忽略 `class`，现在与 `imgClass` 一起落到原生 img
+
+### 文档
+
+- Canvas 与 LoadingOverlay 文档补充 overlay 插槽示例，并说明遮罩作为兄弟节点时默认 `z-index: 1`；Modal 文档补充通过 `--ew-modal-*` 做局部浅色主题的用法
+
 ## [0.0.12-beta.11] - 2026-12-07
 
 ### 新增

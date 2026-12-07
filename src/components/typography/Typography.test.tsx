@@ -12,6 +12,18 @@ describe('Typography', () => {
     expect(node.tagName).toBe('SPAN')
   })
 
+  it('id 与 data-* 透传到 Typography 根元素', () => {
+    const { container } = render(() => (
+      <Text id="lab-title" data-role="title">
+        标题
+      </Text>
+    ))
+    const node = container.firstElementChild as HTMLElement
+
+    expect(node.id).toBe('lab-title')
+    expect(node.getAttribute('data-role')).toBe('title')
+  })
+
   it('Title 按 level 渲染对应标题标签', () => {
     const { getByRole } = render(() => <Title level={3}>章节标题</Title>)
     const heading = getByRole('heading', { level: 3 })

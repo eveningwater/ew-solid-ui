@@ -18,6 +18,8 @@ export interface LayoutProps {
 export interface LayoutHeaderProps {
   /** 头部高度，默认取 --ew-layout-header-height / Header height; defaults to --ew-layout-header-height */
   height?: string
+  /** 裸头部：去掉固定高度、内边距、分隔线与背景 / Bare header: drops the fixed height, padding, divider and background */
+  bare?: boolean
   /** 语义角色等原生属性透传到根节点 / Native attributes such as role forwarded to the root */
   role?: LayoutRole
   class?: string
@@ -35,6 +37,8 @@ export interface LayoutSiderProps {
   theme?: 'light' | 'dark'
   /** 低于该断点时自动折叠 / Auto-collapse below this breakpoint */
   breakpoint?: 'sm' | 'md' | 'lg'
+  /** 裸侧栏：去掉固定宽度、右边框、背景与 overflow，并省掉内层 body 包裹 / Bare sider: drops the fixed width, right border, background and overflow, and omits the inner body wrapper */
+  bare?: boolean
   /** 语义角色等原生属性透传到根节点 / Native attributes such as role forwarded to the root */
   role?: LayoutRole
   class?: string
@@ -45,6 +49,8 @@ export interface LayoutSiderProps {
 export interface LayoutContentProps {
   /** 语义角色等原生属性透传到根节点 / Native attributes such as role forwarded to the root */
   role?: LayoutRole
+  /** 裸内容区：去掉默认内边距 / Bare content: drops the default padding */
+  bare?: boolean
   class?: string
   style?: JSX.CSSProperties
   children?: JSX.Element
@@ -53,6 +59,8 @@ export interface LayoutContentProps {
 export interface LayoutFooterProps {
   /** 语义角色等原生属性透传到根节点 / Native attributes such as role forwarded to the root */
   role?: LayoutRole
+  /** 裸页脚：去掉默认内边距 / Bare footer: drops the default padding */
+  bare?: boolean
   class?: string
   style?: JSX.CSSProperties
   children?: JSX.Element
@@ -80,12 +88,12 @@ export function Layout(props: LayoutProps) {
 }
 
 export function LayoutHeader(props: LayoutHeaderProps) {
-  const [local, rest] = splitProps(props, ['height', 'class', 'style', 'children'])
+  const [local, rest] = splitProps(props, ['height', 'bare', 'class', 'style', 'children'])
   return (
     <header
       {...rest}
-      class={cn('ew-layout__header', local.class)}
-      style={{ height: local.height, ...local.style }}
+      class={cn('ew-layout__header', local.bare && 'ew-layout__header--bare', local.class)}
+      style={{ height: local.bare && local.height === undefined ? undefined : local.height, ...local.style }}
     >
       {local.children}
     </header>
@@ -103,6 +111,7 @@ export function LayoutSider(props: LayoutSiderProps) {
     'onCollapse',
     'theme',
     'breakpoint',
+    'bare',
     'class',
     'style',
     'children',
@@ -143,16 +152,22 @@ export function LayoutSider(props: LayoutSiderProps) {
         'ew-layout__sider',
         isCollapsed() && 'ew-layout__sider--collapsed',
         local.theme === 'dark' && 'ew-layout__sider--dark',
+        local.bare && 'ew-layout__sider--bare',
         local.class,
       )}
       style={{
-        width: isCollapsed()
-          ? `${local.collapsedWidth ?? 64}px`
-          : toWidth(local.width ?? 'var(--ew-layout-sider-width)'),
+        width:
+          local.bare && local.width === undefined
+            ? undefined
+            : isCollapsed()
+              ? `${local.collapsedWidth ?? 64}px`
+              : toWidth(local.width ?? 'var(--ew-layout-sider-width)'),
         ...local.style,
       }}
     >
-      <div class="ew-layout__sider-body">{local.children}</div>
+      <Show when={!local.bare} fallback={local.children}>
+        <div class="ew-layout__sider-body">{local.children}</div>
+      </Show>
       <Show when={local.collapsible}>
         <div class="ew-layout__sider-trigger">
           <Button
@@ -171,18 +186,26 @@ export function LayoutSider(props: LayoutSiderProps) {
 }
 
 export function LayoutContent(props: LayoutContentProps) {
-  const [local, rest] = splitProps(props, ['class', 'style', 'children'])
+  const [local, rest] = splitProps(props, ['bare', 'class', 'style', 'children'])
   return (
-    <main {...rest} class={cn('ew-layout__content', local.class)} style={local.style}>
+    <main
+      {...rest}
+      class={cn('ew-layout__content', local.bare && 'ew-layout__content--bare', local.class)}
+      style={local.style}
+    >
       {local.children}
     </main>
   )
 }
 
 export function LayoutFooter(props: LayoutFooterProps) {
-  const [local, rest] = splitProps(props, ['class', 'style', 'children'])
+  const [local, rest] = splitProps(props, ['bare', 'class', 'style', 'children'])
   return (
-    <footer {...rest} class={cn('ew-layout__footer', local.class)} style={local.style}>
+    <footer
+      {...rest}
+      class={cn('ew-layout__footer', local.bare && 'ew-layout__footer--bare', local.class)}
+      style={local.style}
+    >
       {local.children}
     </footer>
   )

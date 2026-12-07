@@ -89,6 +89,29 @@
   padding: var(--ew-space-2);
 }
 
+/* 裸容器模式：去掉默认框架，布局交给业务 / Bare modes: drop the default frame and leave layout to the consumer */
+.ew-layout__header--bare {
+  height: auto;
+  padding: 0;
+  border-bottom: 0;
+  background: transparent;
+}
+
+.ew-layout__content--bare {
+  padding: 0;
+}
+
+.ew-layout__footer--bare {
+  padding: 0;
+}
+
+.ew-layout__sider--bare {
+  width: auto;
+  overflow: visible;
+  border-right: 0;
+  background: transparent;
+}
+
 .ew-layout__sider .ew-btn-host {
   display: block;
 }

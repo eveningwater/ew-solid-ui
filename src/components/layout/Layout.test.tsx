@@ -82,4 +82,22 @@ describe('Layout', () => {
     expect(container.querySelector('main')?.getAttribute('role')).toBe('region')
     expect(container.querySelector('footer')?.getAttribute('role')).toBe('contentinfo')
   })
+
+  it('bare 去掉各层默认框架', () => {
+    const { container } = render(() => (
+      <Layout>
+        <LayoutHeader bare>页头</LayoutHeader>
+        <LayoutSider bare>侧栏</LayoutSider>
+        <LayoutContent bare>内容区</LayoutContent>
+        <LayoutFooter bare>页脚</LayoutFooter>
+      </Layout>
+    ))
+
+    expect(container.querySelector('.ew-layout__header--bare')).toBeTruthy()
+    expect(container.querySelector('.ew-layout__sider--bare')).toBeTruthy()
+    expect(container.querySelector('.ew-layout__content--bare')).toBeTruthy()
+    expect(container.querySelector('.ew-layout__footer--bare')).toBeTruthy()
+    // bare 侧栏不再包一层 body / A bare sider no longer wraps its children in the body element
+    expect(container.querySelector('.ew-layout__sider-body')).toBeNull()
+  })
 })

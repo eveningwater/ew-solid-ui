@@ -39,4 +39,18 @@ describe('Card', () => {
     expect(container.textContent).toContain('纯内容')
     expect(container.querySelector('[aria-busy="true"]')).toBeNull()
   })
+
+  it('bare 去掉框架，bodyStyle 与根 style 生效', () => {
+    const { container } = render(() => (
+      <Card bare style={{ width: '320px' }} bodyStyle={{ gap: '8px' }}>
+        内容
+      </Card>
+    ))
+    const root = container.firstElementChild as HTMLElement
+    const body = container.querySelector('.ew-card__body') as HTMLElement
+
+    expect(root.classList.contains('ew-card--bare')).toBe(true)
+    expect(root.style.width).toBe('320px')
+    expect(body.style.gap).toBe('8px')
+  })
 })

@@ -35,4 +35,25 @@ describe('EWImage', () => {
     const img = getByAltText('示例图片') as HTMLImageElement
     expect(img.getAttribute('src')).toBe(FALLBACK)
   })
+
+  it('plain 形态下 class 落到原生 img，id 与 data-* 一并透传', () => {
+    const { container } = render(() => (
+      <EWImage plain src={SRC} alt="原图" class="cell" id="cover" data-kind="plain" />
+    ))
+    const img = container.querySelector('img') as HTMLImageElement
+
+    expect(img.classList.contains('cell')).toBe(true)
+    expect(img.id).toBe('cover')
+    expect(img.getAttribute('data-kind')).toBe('plain')
+  })
+
+  it('普通形态下 id 与 data-* 落到根容器', () => {
+    const { container } = render(() => (
+      <EWImage src={SRC} alt="示例图片" id="cover" data-kind="card" />
+    ))
+    const root = container.firstElementChild as HTMLElement
+
+    expect(root.id).toBe('cover')
+    expect(root.getAttribute('data-kind')).toBe('card')
+  })
 })

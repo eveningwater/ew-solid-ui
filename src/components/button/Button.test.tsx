@@ -130,6 +130,13 @@ describe('Button', () => {
     expect(getByRole('button').classList.contains('ewcp-button--text')).toBe(true)
   })
 
+  it('contentClass 作用于非 plain 的内容包裹层', () => {
+    const { container } = render(() => <Button contentClass="cta-content">保存</Button>)
+    const content = container.querySelector('.ew-btn__content')
+
+    expect(content?.classList.contains('cta-content')).toBe(true)
+  })
+
   it('variant="plain" 直出原生 button，不引入宿主与内容包裹层', () => {
     const onClick = vi.fn()
     const { getByRole, container } = render(() => (

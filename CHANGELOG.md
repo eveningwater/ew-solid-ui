@@ -28,6 +28,33 @@ All notable changes to this project are documented in this file. Versions follow
 
 - The press configuration reference documents `themeConfig.codeBlock` and the code block style hooks
 
+## [0.0.12-beta.12] - 2026-12-07
+
+### Added
+
+- `Popover`: adds `hostClass` and `hostStyle`, forwarded to the Tooltip host span to align with the
+  Tooltip API when the trigger needs a custom host box
+- `Button`: adds `contentClass` for the content wrapper of non-plain variants and centers that
+  wrapper by default; `id` and `data-*` are now typed and forwarded
+- `Card`: adds `bare`, `style` and `bodyStyle`, and bare mode no longer clips overflowing popups
+- `Layout`: `Header`, `Content`, `Footer` and `Sider` accept `bare` to drop their default height,
+  padding, border, background and overflow
+- `EWImage`: plain mode now honors `class`, and `id` / `data-*` are forwarded on the root container
+  or on the native image in plain mode
+- Typography components (`Text` / `Title` / `Paragraph` / `Link`) type and forward `id` and `data-*`
+- Styles: adds `dist/styles/core.css` and makes `components/*.css` self-contained, so apps can take
+  tokens plus per-component CSS instead of the full bundle
+
+### Fixed
+
+- `EWImage`: plain mode silently ignored `class`; it now lands on the native image together with
+  `imgClass`
+
+### Docs
+
+- The Canvas and LoadingOverlay docs gain an overlay-slot example and a note that the mask keeps
+  `z-index: 1` as a sibling, and Modal documents local light-theme overrides through `--ew-modal-*`
+
 ## [0.0.12-beta.11] - 2026-12-07
 
 ### Added
