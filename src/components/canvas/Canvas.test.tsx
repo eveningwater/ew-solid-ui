@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createSignal } from 'solid-js'
 import { render } from '@solidjs/testing-library'
 import { LocaleProvider } from '../../locale'
 import { enUS } from '../../locale/en-US'
@@ -186,6 +187,56 @@ describe('Canvas', () => {
     render(() => <Canvas paused onFrame={() => {}} />)
 
     expect(raf).not.toHaveBeenCalled()
+  })
+
+  it('上下文创建失败时不启动 onFrame 渲染循环', () => {
+    stubContext(() => null)
+    const raf = vi.spyOn(globalThis, 'requestAnimationFrame').mockReturnValue(1)
+    const onFrame = vi.fn()
+    render(() => <Canvas onFrame={onFrame} fallback={<span>不支持 WebGL</span>} />)
+
+    expect(raf).not.toHaveBeenCalled()
+    expect(onFrame).not.toHaveBeenCalled()
+  })
+
+  it('上下文丢失后切回未暂停状态也不会重启循环', () => {
+    stubContext(() => ({}))
+    let id = 0
+    const callbacks = new Map<number, FrameRequestCallback>()
+    vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation(callback => {
+      id += 1
+      callbacks.set(id, callback)
+      return id
+    })
+    vi.spyOn(globalThis, 'cancelAnimationFrame').mockImplementation(frame => {
+      callbacks.delete(frame)
+    })
+
+    const flush = () => {
+      const pending = [...callbacks.values()]
+      callbacks.clear()
+      for (const callback of pending) callback(16)
+    }
+
+    const onFrame = vi.fn()
+    const [paused, setPaused] = createSignal(false)
+    const { container } = render(() => <Canvas paused={paused()} onFrame={onFrame} />)
+
+    flush()
+    expect(onFrame).toHaveBeenCalled()
+
+    container
+      .querySelector('canvas')!
+      .dispatchEvent(new Event('webglcontextlost', { cancelable: true }))
+    callbacks.clear()
+    onFrame.mockClear()
+
+    // 丢失后反复切换 paused，不应把循环重新拉起 / Toggling paused after loss must not restart the loop
+    setPaused(true)
+    setPaused(false)
+    flush()
+
+    expect(onFrame).not.toHaveBeenCalled()
   })
 
   it('bufferMode 为 external 时不写绘制缓冲区，但仍回调尺寸', () => {

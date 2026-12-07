@@ -227,10 +227,13 @@ export function Canvas(props: CanvasProps) {
   })
 
   // paused 只启停循环，不销毁上下文，保留最后一帧 / paused only toggles the loop and keeps the last frame
+  // 上下文缺失、创建失败或已丢失时同样不启动，避免 onFrame 每帧空跑
+  // Also skip the loop without a live context so onFrame never runs against a failed/lost context
+  const canRun = () => Boolean(context()) && !failed() && !lost() && !local.paused
   createEffect(() => {
     if (!loop) return
-    if (local.paused) loop.stop()
-    else loop.start()
+    if (canRun()) loop.start()
+    else loop.stop()
   })
 
   onCleanup(() => {
