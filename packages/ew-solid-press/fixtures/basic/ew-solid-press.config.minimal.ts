@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url'
 import { defineDocsConfig } from 'ew-solid-press'
-import themeConfig from './ew-solid-press.config.theme'
+import themeConfig, { KATEX_CSS } from './ew-solid-press.config.theme'
 
 /**
  * 主题预览：用 ew-solid-press-theme-minimal 构建同一份内容，挂到 /themes/minimal/。
@@ -29,6 +29,7 @@ export default defineDocsConfig({
   ],
   head: [
     `<link rel="stylesheet" href="${base}demo.css">`,
+    KATEX_CSS,
     '<meta name="robots" content="noindex">',
   ],
 })

@@ -217,7 +217,11 @@ export const App = (props: AppProps) => {
 
 export { Demo } from './demo'
 export { ClientOnly } from './client-only'
-export { DocsProvider, useDocs } from './context'
+export { DocsProvider, useDocs, useDocsOptional } from './context'
+export { CodeCopyButton, CodeSource, HighlightedCode, resolveCodeBlockOptions } from './code-block'
+export { getCodeHighlighter, setCodeHighlighter } from './highlight'
+export type { CodeSourceProps, HighlightedCodeProps, ResolvedCodeBlockOptions } from './code-block'
+export type { CodeHighlighter } from './highlight'
 export { withBase, alternateLocalePath, localeLink, matchRoute, normalizePath, stripBase } from './router'
 export { resolveThemeConfig } from './config'
 export { resolvePrevNext, relativeToLocale } from './nav'
@@ -228,6 +232,8 @@ export type { DocsTheme, DocsLayoutProps, DocsPageProps } from '../theme'
 export type { DocsContextValue } from './context'
 export type { PageMetaData } from './meta'
 export type {
+  CodeBlockConfig,
+  CodeBlockOptions,
   DocBlock,
   DocDemo,
   DocEntry,

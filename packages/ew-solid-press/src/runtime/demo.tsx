@@ -1,6 +1,7 @@
 import { Show, Suspense, createResource, createSignal, type Component, type JSX } from 'solid-js'
 import { Dynamic } from 'solid-js/web'
-import { demoSource, loadDemoModule } from 'virtual:ew-solid-press/demos'
+import { demoHighlighted, demoSource, loadDemoModule } from 'virtual:ew-solid-press/demos'
+import { CodeCopyButton, useCodeBlockOptions } from './code-block'
 
 export interface DemoProps {
   name: string
@@ -24,6 +25,9 @@ export const Demo = (props: DemoProps): JSX.Element => {
   const [open, setOpen] = createSignal(false)
   const [component] = createResource(() => props.name, loadDemo)
   const source = () => props.code ?? demoSource(props.name) ?? ''
+  // 自定义 code 与示例文件内容不一致时不做高亮，避免展示错内容
+  const highlighted = () => (props.code ? '' : demoHighlighted(props.name))
+  const codeOptions = useCodeBlockOptions()
 
   return (
     <section class="ew-doc-demo">
@@ -45,10 +49,23 @@ export const Demo = (props: DemoProps): JSX.Element => {
           <button type="button" class="ew-doc-textbtn" onClick={() => setOpen(value => !value)}>
             {open() ? 'Hide code' : 'Show code'}
           </button>
+          <Show when={codeOptions()}>
+            {resolved => (
+              <Show when={resolved().copy}>
+                <CodeCopyButton
+                  text={source}
+                  labels={resolved().labels}
+                  resetDelay={resolved().resetDelay}
+                />
+              </Show>
+            )}
+          </Show>
         </div>
         <Show when={open()}>
           <pre class="ew-doc-demo__code">
-            <code>{source()}</code>
+            <Show when={highlighted()} fallback={<code>{source()}</code>}>
+              {html => <code class="shiki" innerHTML={html()} />}
+            </Show>
           </pre>
         </Show>
       </Show>
@@ -56,4 +73,4 @@ export const Demo = (props: DemoProps): JSX.Element => {
   )
 }
 
-export const demoRegistry = { loadDemoModule, demoSource }
+export const demoRegistry = { loadDemoModule, demoSource, demoHighlighted }

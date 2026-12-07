@@ -9,7 +9,8 @@
 pnpm add -D ew-solid-press-theme-ew-solid-ui ew-solid-ui
 ```
 
-`ew-solid-ui` 是 peer 依赖，需要一并安装（`>=0.0.8`）；图片预览需要 `ew-solid-press >=0.0.6-beta.5`。
+`ew-solid-ui` 是 peer 依赖，需要一并安装（`>=0.0.8`）；图片预览需要 `ew-solid-press >=0.0.6-beta.5`，
+代码块复制按钮需要 `ew-solid-press >=0.0.6-beta.6`。
 
 ## 使用
 
@@ -24,6 +25,8 @@ export default defineDocsConfig({
     darkTheme: 'ink',
     // 正文图片点击预览，默认开启；false 关闭，或传选项对象
     imagePreview: true,
+    // 代码块卡片与复制按钮，默认开启；false 关闭，或传选项对象
+    codeBlock: true,
   },
   // 主题以源码形式发布 Solid JSX，构建时交给项目的打包器处理
   ssr: { noExternal: ['ew-solid-ui'], conditions: ['ssr'] },
@@ -41,7 +44,9 @@ export default defineDocsConfig({
 - 明暗两套外观：深色由 `theme-config.darkTheme` 指定（如 `dark` / `ink`），写入
   `document.documentElement.dataset.theme`；
 - 正文图片预览：`themeConfig.imagePreview` 默认开启，点击 Markdown 图片用 `ew-viewer` 打开，
-  同页图片可左右切换；传 `false` 关闭，或传选项对象调整画廊、工具栏、滚轮缩放与缩放区间。
+  同页图片可左右切换；传 `false` 关闭，或传选项对象调整画廊、工具栏、滚轮缩放与缩放区间；
+- 代码块增强：Markdown 代码块渲染为卡片并带复制按钮，示例源码的复制按钮在示例工具条上，
+  `themeConfig.codeBlock` 可关闭或调整文案、恢复延迟与容器类名。
 
 ## 自定义
 
@@ -70,7 +75,7 @@ export default defineDocsConfig({
 ## 版本
 
 `0.0.7` 起包含导航静态链接整页跳转、404 居中与语言切换回退的修复；`0.0.8-beta.3` 起支持
-`themeConfig.imagePreview`。
+`themeConfig.imagePreview`；`0.0.8-beta.4` 起支持 `themeConfig.codeBlock` 与代码块复制按钮。
 
 ## English
 
@@ -80,6 +85,8 @@ set `theme: 'ew-solid-press-theme-ew-solid-ui'`, optionally pick a `themeConfig.
 `ssr.noExternal: ['ew-solid-ui']` because the theme ships Solid JSX sources. Colors are customized
 through `--ew-*` tokens, layout through `--ew-doc-*` variables. `themeConfig.imagePreview` opens
 content images in `ew-viewer` and is on by default; pass `false` or an options object to tune it.
+`themeConfig.codeBlock` renders code blocks as cards with a copy button (on by default) and accepts
+the same `false | options` shorthand for labels, reset delay and an extra container class.
 
 ## License
 

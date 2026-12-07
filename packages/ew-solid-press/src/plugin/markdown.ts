@@ -159,19 +159,26 @@ const getHighlighter = async (theme: { light: string; dark: string }): Promise<H
   return highlighterPromise
 }
 
-const highlight = async (
+/** 构建期高亮：Markdown 代码块与示例源码共用，inline 用于嵌进已有的 <code> 里 */
+export const highlightCode = async (
   code: string,
   lang: string,
   theme: { light: string; dark: string },
+  inline = false,
 ): Promise<string> => {
   const highlighter = await getHighlighter(theme)
   const loaded = highlighter.getLoadedLanguages() as string[]
   const safeLang = loaded.includes(lang) ? lang : 'text'
-  if (!loaded.includes(safeLang)) return `<pre class="shiki"><code>${escapeHtml(code)}</code></pre>`
+  if (!loaded.includes(safeLang)) {
+    return inline
+      ? `<code class="shiki">${escapeHtml(code)}</code>`
+      : `<pre class="shiki"><code>${escapeHtml(code)}</code></pre>`
+  }
   return highlighter.codeToHtml(code, {
     lang: safeLang,
     themes: { light: theme.light, dark: theme.dark },
     defaultColor: false,
+    ...(inline ? { structure: 'inline' as const } : {}),
   })
 }
 
@@ -234,7 +241,7 @@ export const compileMarkdown = async (
 
     if (first.type === 'fence' || first.type === 'code_block') {
       const lang = first.type === 'fence' && first.info ? first.info.trim().split(/\s+/)[0] : 'text'
-      const html = await highlight(first.content, lang || 'text', {
+      const html = await highlightCode(first.content, lang || 'text', {
         light: config.theme?.light ?? 'github-light',
         dark: config.theme?.dark ?? 'github-dark',
       })

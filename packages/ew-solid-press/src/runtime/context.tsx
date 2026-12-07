@@ -27,3 +27,6 @@ export const useDocs = (): DocsContextValue => {
   if (!context) throw new Error('[ew-solid-press] useDocs must be used inside <DocsProvider>')
   return context
 }
+
+/** 可选读取：没有 DocsProvider 时返回 null，供可独立使用的运行时组件降级 */
+export const useDocsOptional = (): DocsContextValue | null => useContext(DocsContext) ?? null

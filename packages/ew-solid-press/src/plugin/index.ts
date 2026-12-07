@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { readFile } from 'node:fs/promises'
+import { readFile, readdir } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -8,7 +8,7 @@ import type { Plugin, ViteDevServer } from 'vite'
 import { scanContent } from '../content'
 import { toRuntimeConfig } from '../config/schema'
 import type { DocsThemeRef, ResolvedDocsConfig, RouteRecord } from '../types'
-import { compileMarkdown } from './markdown'
+import { compileMarkdown, highlightCode } from './markdown'
 import { redirectBootstrap, themeBootstrap } from './html'
 import { applyExtendRoutes } from './plugins'
 
@@ -130,6 +130,37 @@ const renderDemosModule = (config: ResolvedDocsConfig): string => {
   ].join('\n')
 }
 
+/** 递归收集示例目录下的 .tsx 文件 */
+const collectDemoFiles = async (dir: string): Promise<string[]> => {
+  const entries = await readdir(dir, { withFileTypes: true }).catch(() => [])
+  const files: string[] = []
+  for (const entry of entries) {
+    const full = join(dir, entry.name)
+    if (entry.isDirectory()) files.push(...(await collectDemoFiles(full)))
+    else if (entry.name.endsWith('.tsx')) files.push(full)
+  }
+  return files
+}
+
+/** 示例源码在构建期预高亮，与 Markdown 代码块共用 shiki 配色 */
+const renderDemoHighlights = async (config: ResolvedDocsConfig): Promise<string> => {
+  const dir = join(config.root, config.componentDocs.demosDir)
+  const theme = {
+    light: config.markdown.theme?.light ?? 'github-light',
+    dark: config.markdown.theme?.dark ?? 'github-dark',
+  }
+  const map: Record<string, string> = {}
+  for (const file of await collectDemoFiles(dir)) {
+    const name = relative(dir, file).split(sep).join('/').replace(/\.tsx$/, '')
+    const source = await readFile(file, 'utf8')
+    map[name] = await highlightCode(source.replace(/\n$/, ''), 'tsx', theme, true)
+  }
+  return [
+    `const demoHtml = ${JSON.stringify(map)}`,
+    `export const demoHighlighted = (name) => demoHtml[name] ?? ''`,
+  ].join('\n')
+}
+
 const isInside = (file: string, dir: string): boolean => {
   const rel = relative(dir, file)
   return rel !== '' && !rel.startsWith('..') && !rel.startsWith(sep)
@@ -211,7 +242,7 @@ export const createDocsPlugin = (config: ResolvedDocsConfig, options: DocsPlugin
       return null
     },
 
-    load(id) {
+    async load(id) {
       if (id === `${RESOLVED_PREFIX}config`) {
         return `export default ${JSON.stringify(toRuntimeConfig(config))}`
       }
@@ -220,7 +251,7 @@ export const createDocsPlugin = (config: ResolvedDocsConfig, options: DocsPlugin
         return renderRoutesModule(applyExtendRoutes(config, routes))
       }
       if (id === `${RESOLVED_PREFIX}demos`) {
-        return renderDemosModule(config)
+        return [renderDemosModule(config), await renderDemoHighlights(config)].join('\n')
       }
       if (id === `${RESOLVED_PREFIX}theme`) {
         return [

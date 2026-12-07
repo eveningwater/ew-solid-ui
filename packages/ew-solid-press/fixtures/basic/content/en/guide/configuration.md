@@ -77,6 +77,7 @@ start with a locale base stay untouched.
 | `themeConfig` | `object` | Nav, sidebar, outline, search, footer, social links, logo |
 | `themeConfig.darkTheme` | `string` | `data-theme` value in dark mode, e.g. `ink` for the ew-solid-ui theme |
 | `themeConfig.imagePreview` | `boolean \| object` | Click-to-preview for content images, on by default; pass `false` to disable or an options object |
+| `themeConfig.codeBlock` | `boolean \| object` | Card styling, copy button and the component page source highlight switch; cards and copy are on by default, pass `false` to disable or an options object |
 
 See [Theming](/guide/theming) for the theme contract.
 
@@ -126,6 +127,50 @@ themeConfig: {
 ```
 
 Demo blocks and images inside links are left alone so demo interactions and navigation keep working.
+
+### Code blocks
+
+Themes render Markdown code blocks as cards with a copy button; demo source code keeps its copy
+button in the demo toolbar. Labels follow the site language and can be tuned with
+`themeConfig.codeBlock`:
+
+```ts
+themeConfig: {
+  codeBlock: {
+    copy: true,                      // pass false to hide the copy button
+    labels: { copy: 'Copy', copied: 'Copied' },
+    resetDelay: 1600,                // milliseconds before the label resets
+    class: 'site-code',              // extra class on .ew-doc-code for site-level styling
+  },
+}
+```
+
+Set `themeConfig.codeBlock: false` to turn the whole enhancement off. Themes can restyle it through
+`.ew-code-copy`, `.ew-code-copy--copied` and `.ew-doc-code`.
+
+Component page source stays plain text by default: the runtime ships no highlighter. Install one
+(for example `highlight.js`) yourself, register it in the theme entry, then flip the switch:
+
+```ts
+// theme/index.ts
+import { setCodeHighlighter } from 'ew-solid-press/runtime'
+import hljs from 'highlight.js/lib/core'
+import typescript from 'highlight.js/lib/languages/typescript'
+
+hljs.registerLanguage('typescript', typescript)
+
+setCodeHighlighter((code, language = 'typescript') =>
+  hljs.highlight(code, { language, ignoreIllegals: true }).value,
+)
+
+export * from 'ew-solid-press/theme-default'
+```
+
+```ts
+themeConfig: {
+  codeBlock: { highlight: true },
+}
+```
 
 ## Markdown
 

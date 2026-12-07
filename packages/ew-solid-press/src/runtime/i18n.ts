@@ -13,6 +13,8 @@ export type DocsMessageKey =
   | 'menu'
   | 'version'
   | 'links'
+  | 'copy'
+  | 'copied'
 
 const en: Record<DocsMessageKey, string> = {
   search: 'Search',
@@ -29,6 +31,8 @@ const en: Record<DocsMessageKey, string> = {
   menu: 'Menu',
   version: 'New in',
   links: 'Links',
+  copy: 'Copy',
+  copied: 'Copied',
 }
 
 const zh: Record<DocsMessageKey, string> = {
@@ -46,6 +50,8 @@ const zh: Record<DocsMessageKey, string> = {
   menu: '菜单',
   version: '新增于',
   links: '友情链接',
+  copy: '复制',
+  copied: '已复制',
 }
 
 export type Translate = (key: DocsMessageKey) => string

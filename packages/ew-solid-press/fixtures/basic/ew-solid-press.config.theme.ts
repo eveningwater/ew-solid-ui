@@ -15,6 +15,10 @@ const FRIEND_LINKS = [
   { text: 'ew-responsive-store', link: 'https://eveningwater.github.io/ew-responsive-store/' },
 ]
 
+/** 公式样式走 katex 官方 CDN，各主题演示站共用 */
+export const KATEX_CSS =
+  '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.47/dist/katex.min.css">'
+
 /**
  * 与默认配置内容一致，只把主题换成 ew-solid-ui 主题包，
  * 用于本地验证主题包的构建与交互。
@@ -29,8 +33,9 @@ export default defineDocsConfig({
   outDir: 'dist-theme',
   siteUrl: 'https://example.com/',
   theme: { entry: `${themeSrc}index.ts`, css: `${themeSrc}styles.css` },
-  // 案例页的卡片样式只属于演示站，走 public 静态资源引入
-  head: ['<link rel="stylesheet" href="/demo.css">'],
+  // 案例页的卡片样式只属于演示站，走 public 静态资源引入；公式需要开启 math
+  head: ['<link rel="stylesheet" href="/demo.css">', KATEX_CSS],
+  markdown: { math: true },
   // 演示站的正文链接同样需要按 base 补前缀，否则部署在子路径下会跳出站点
   plugins: [createContentPlugin()],
   // 直接消费组件库与框架运行时源码，SSR 构建时才能按服务端模式编译

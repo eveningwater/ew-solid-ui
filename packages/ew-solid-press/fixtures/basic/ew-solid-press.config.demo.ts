@@ -1,5 +1,5 @@
 import { defineDocsConfig } from 'ew-solid-press'
-import themeConfig from './ew-solid-press.config.theme'
+import themeConfig, { KATEX_CSS } from './ew-solid-press.config.theme'
 
 /**
  * 仅用于线上演示站：默认挂到主文档站的子路径下。
@@ -19,5 +19,5 @@ export default defineDocsConfig({
   base,
   siteUrl,
   // 主题配置里的 /demo.css 是本地根路径，线上挂在子路径下要带上 base
-  head: [`<link rel="stylesheet" href="${base}demo.css">`],
+  head: [`<link rel="stylesheet" href="${base}demo.css">`, KATEX_CSS],
 })

@@ -500,9 +500,12 @@ pre {
 }
 
 .ew-doc-code {
+  position: relative;
   margin: 0 0 18px;
   border: 1px solid var(--ew-doc-border);
   border-radius: var(--ew-doc-radius);
+  background: var(--ew-doc-surface);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
   overflow: auto;
 }
 
@@ -530,6 +533,11 @@ pre {
 
 [data-theme='dark'] .shiki span {
   color: var(--shiki-dark, inherit);
+}
+
+/* 示例源码里的 shiki 只负责着色，背景沿用外层源码块 */
+.ew-doc-demo__code .shiki {
+  background: transparent !important;
 }
 
 /* ::: 容器 */
@@ -636,6 +644,52 @@ pre {
   color: var(--ew-doc-accent);
   font: inherit;
   cursor: pointer;
+}
+
+/* 示例工具条：左侧切换源码，右侧复制当前源码 */
+.ew-doc-demo__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 18px;
+  border-top: 1px solid var(--ew-doc-border);
+}
+
+/* 代码块复制按钮：文档代码块悬浮在卡片右上角，示例源码常驻工具条 */
+.ew-code-copy {
+  padding: 3px 10px;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ew-doc-muted);
+  background: var(--ew-doc-bg);
+  border: 1px solid var(--ew-doc-border);
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    opacity 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.ew-code-copy:hover {
+  color: var(--ew-doc-accent);
+  border-color: currentColor;
+}
+
+.ew-doc-code > .ew-code-copy {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  opacity: 0;
+}
+
+.ew-doc-code:hover > .ew-code-copy,
+.ew-code-copy:focus-visible,
+.ew-code-copy--copied {
+  opacity: 1;
 }
 
 .ew-doc-props {

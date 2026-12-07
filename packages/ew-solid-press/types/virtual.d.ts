@@ -13,6 +13,8 @@ declare module 'virtual:ew-solid-press/routes' {
 declare module 'virtual:ew-solid-press/demos' {
   export const loadDemoModule: (name: string) => (() => Promise<{ default: unknown }>) | undefined
   export const demoSource: (name: string) => string
+  /** 构建期高亮好的示例源码，直接插入 <code> */
+  export const demoHighlighted: (name: string) => string
 }
 
 declare module 'virtual:ew-solid-press/theme' {

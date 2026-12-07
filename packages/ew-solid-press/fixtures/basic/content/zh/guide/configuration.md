@@ -74,6 +74,7 @@ locales: {
 | `themeConfig` | `object` | 导航、侧栏、大纲、搜索、页脚、社交链接、logo |
 | `themeConfig.darkTheme` | `string` | 暗色模式下的 `data-theme` 值，如 ew-solid-ui 主题用 `ink` |
 | `themeConfig.imagePreview` | `boolean \| object` | 正文图片点击预览，默认开启；传 `false` 关闭，或传选项对象 |
+| `themeConfig.codeBlock` | `boolean \| object` | 代码块卡片、复制按钮与组件页源码高亮开关，默认开启卡片与复制；传 `false` 关闭，或传选项对象 |
 
 主题契约见[主题](/zh/guide/theming)。
 
@@ -121,6 +122,49 @@ themeConfig: {
 ```
 
 示例块（`demo`）与链接里的图片不会被接管，避免和示例交互、跳转冲突。
+
+### 代码块
+
+内置主题会为 Markdown 代码块渲染卡片外观与复制按钮；示例源码的复制按钮常驻在示例工具条右侧。
+按钮文案跟随站点语言，也可以用 `themeConfig.codeBlock` 调整：
+
+```ts
+themeConfig: {
+  codeBlock: {
+    copy: true,                     // false 关闭复制按钮
+    labels: { copy: '复制', copied: '已复制' },
+    resetDelay: 1600,               // 复制成功后恢复文案的毫秒数
+    class: 'site-code',             // 追加到 .ew-doc-code 的类名，便于覆盖样式
+  },
+}
+```
+
+传 `themeConfig.codeBlock: false` 关闭整组增强；主题可以用 `.ew-code-copy`、
+`.ew-code-copy--copied` 与 `.ew-doc-code` 三个类名覆盖外观。
+
+组件页源码默认输出纯文本，运行时包不内置任何高亮器。需要高亮时自行安装（例如 `highlight.js`），
+在主题入口里注册，再用 `highlight` 打开开关：
+
+```ts
+// theme/index.ts
+import { setCodeHighlighter } from 'ew-solid-press/runtime'
+import hljs from 'highlight.js/lib/core'
+import typescript from 'highlight.js/lib/languages/typescript'
+
+hljs.registerLanguage('typescript', typescript)
+
+setCodeHighlighter((code, language = 'typescript') =>
+  hljs.highlight(code, { language, ignoreIllegals: true }).value,
+)
+
+export * from 'ew-solid-press/theme-default'
+```
+
+```ts
+themeConfig: {
+  codeBlock: { highlight: true },
+}
+```
 
 ## Markdown
 

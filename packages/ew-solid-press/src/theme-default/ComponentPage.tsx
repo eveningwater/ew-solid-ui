@@ -1,7 +1,7 @@
 import { For, Show, createMemo, type Component } from 'solid-js'
 import { Dynamic } from 'solid-js/web'
 import type { DocDemo, DocEntry, Localized, RouteRecord } from '../types'
-import { PageMeta, isZh, useDocs } from 'ew-solid-press/runtime'
+import { CodeSource, PageMeta, isZh, useDocs } from 'ew-solid-press/runtime'
 import type { PageModule } from './DocPage'
 
 const pick = (value: Localized | string | undefined, zh: boolean): string => {
@@ -99,12 +99,7 @@ export const ComponentPage = (props: { route: RouteRecord; mod: PageModule }) =>
                     <Dynamic component={demo.demo} />
                   </div>
                   <Show when={demo.code}>
-                    <details class="ew-doc-demo__source">
-                      <summary>{label('查看代码', 'View code')}</summary>
-                      <pre>
-                        <code>{demo.code}</code>
-                      </pre>
-                    </details>
+                    <CodeSource code={demo.code} label={label('查看代码', 'View code')} />
                   </Show>
                 </section>
               )}

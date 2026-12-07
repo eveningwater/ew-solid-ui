@@ -54,6 +54,27 @@ export interface ImagePreviewOptions {
 
 export type ImagePreviewConfig = boolean | ImagePreviewOptions
 
+/** 代码块增强选项：复制按钮的开关、文案与外观钩子 */
+export interface CodeBlockOptions {
+  /** 渲染复制按钮，默认 true / Render the copy button, defaults to true */
+  copy?: boolean
+  /** 按钮文案，默认取当前语言内置的 copy / copied / Button labels, defaulting to the localized copy / copied */
+  labels?: { copy?: string; copied?: string }
+  /** 复制成功后恢复文案的毫秒数，默认 1600 / Milliseconds before the label resets, defaults to 1600 */
+  resetDelay?: number
+  /** 追加到代码块容器的类名，便于主题或站点覆盖外观 / Extra class on the code block container */
+  class?: string
+  /**
+   * 组件页源码高亮开关，默认 false。开启前需要先注册高亮器
+   * （`setCodeHighlighter`），运行时本身不内置任何高亮依赖。
+   * Enable source highlighting on component pages, off by default. Register a highlighter with
+   * `setCodeHighlighter` first; the runtime ships no highlighter of its own.
+   */
+  highlight?: boolean
+}
+
+export type CodeBlockConfig = boolean | CodeBlockOptions
+
 export interface ThemeConfig {
   logo?: string
   nav?: NavItem[]
@@ -68,6 +89,12 @@ export interface ThemeConfig {
    * implemented by the ew-solid-ui theme only.
    */
   imagePreview?: ImagePreviewConfig
+  /**
+   * 代码块增强：默认开启卡片外观与复制按钮，传 false 关闭，或传选项对象。
+   * Code block enhancement: card styling and a copy button are on by default; pass false
+   * to disable or an options object to adjust it.
+   */
+  codeBlock?: CodeBlockConfig
   footer?: {
     message?: string
     copyright?: string

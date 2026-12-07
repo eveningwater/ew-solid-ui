@@ -94,11 +94,9 @@ $$
 Fenced blocks are highlighted at build time with Shiki and support light/dark themes; no client-side
 highlighter is shipped.
 
-````md
 ```ts
 export const answer = 42
 ```
-````
 
 ## Live demos
 
