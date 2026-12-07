@@ -4223,7 +4223,7 @@ const [gradient, setGradient] = createSignal('linear-gradient(90deg, #9a5b33, #2
       },
       {
         title: { zh: '颜色模式与提交回调', en: 'Color modes and committed value' },
-        since: '0.0.13',
+        since: '0.0.12',
         desc: {
           zh: 'colorMode 打开 Hex / RGB / HSL 切换器，defaultColorMode 指定初始模式；onChange 持续回传，onChangeComplete 只在一次交互结束时触发，适合做防抖保存或表单校验。',
           en: 'colorMode renders the Hex / RGB / HSL switcher and defaultColorMode sets its initial mode. onChange keeps emitting while dragging, while onChangeComplete fires only once an interaction ends — useful for debounced saves or form validation.',
@@ -4245,7 +4245,7 @@ const [committed, setCommitted] = createSignal('#2e6fb4')
       },
       {
         title: { zh: '吸管取色与复制颜色', en: 'Eyedropper and copy color' },
-        since: '0.0.13',
+        since: '0.0.12',
         desc: {
           zh: 'copyable 与 eyedropper 分别控制复制颜色、吸管取色按钮，默认沿用上游的开启状态；吸管依赖 EyeDropper API，只在 Chromium 系浏览器渲染，两个按钮都可以单独关闭。',
           en: 'copyable and eyedropper control the copy-color and eyedropper buttons and default to the upstream enabled state. The eyedropper relies on the EyeDropper API and only renders in Chromium browsers; either button can be disabled.',
@@ -4258,7 +4258,7 @@ const [committed, setCommitted] = createSignal('#2e6fb4')
       },
       {
         title: { zh: '分组预置色板', en: 'Grouped presets' },
-        since: '0.0.13',
+        since: '0.0.12',
         desc: {
           zh: 'presets 除了字符串数组，也支持带标题、折叠上限与 showIn 的分组色板；单色还可以带 label，悬停时显示文案。',
           en: 'Besides a string array, presets accepts grouped palettes with a title, collapse limit and showIn. Individual colors can carry a label shown on hover.',

@@ -6,6 +6,8 @@ All notable changes to this project are documented in this file. Versions follow
 
 ## [Unreleased]
 
+## [0.0.12-beta.7] - 2026-12-07
+
 ### Fixed
 
 - `ew-viewer@0.0.3`: image URLs are escaped before entering templates, `bg` mode assigns

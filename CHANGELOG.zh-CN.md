@@ -5,6 +5,8 @@
 
 ## [Unreleased]
 
+## [0.0.12-beta.7] - 2026-12-07
+
 ### 修复
 
 - `ew-viewer@0.0.3`：图片地址进入模板前统一转义，`bg` 模式改由 CSSOM 设置 `background-image`，标题改用 `textContent` 渲染，构造过的图片地址或文件名无法注入属性或节点
