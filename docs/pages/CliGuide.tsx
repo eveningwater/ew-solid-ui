@@ -5,6 +5,9 @@ import type { Lang } from '../types'
 const CREATE_CODE = `# 后台方案（默认模板）
 pnpm create ew-solid-ui my-admin
 
+# 完整后台：RBAC + 路由缓存 + 业务闭环
+pnpm create ew-solid-ui my-console --template full
+
 # 在线 AI 对话
 pnpm create ew-solid-ui my-chat --template chat
 
@@ -64,6 +67,20 @@ const routes: AdminRoute[] = [
   },
 ]`
 
+const FULL_STRUCTURE_CODE = `my-console
+├── src
+│   ├── app/            # 路由表、keep-alive 外壳、主题与页面文案
+│   ├── auth/           # 登录态、RBAC 角色权限、Can 组件
+│   ├── services/       # http 适配层、mock 数据库与业务接口
+│   ├── data/           # SWR 查询缓存、页面状态持久化
+│   ├── pages/          # 工作台 / 用户 / 订单 / 商品 / 消息 / 设置
+│   ├── admin/          # 后台布局与通用页面
+│   └── main.tsx
+├── index.html
+├── package.json
+├── tsconfig.json
+└── vite.config.ts`
+
 const CHAT_STRUCTURE_CODE = `my-chat
 ├── src
 │   ├── ChatApp.tsx   # 会话列表 + 消息区 + 输入框的完整实现
@@ -111,10 +128,10 @@ const OPTIONS: Array<{ name: string; desc: Desc }> = [
     },
   },
   {
-    name: '--template admin|chat|mini',
+    name: '--template admin|full|chat|mini',
     desc: {
-      zh: '选择模板，默认 admin；chat 生成在线 AI 对话项目，mini 只生成一个 Hello World 页面与一个按钮',
-      en: 'Pick a template (default admin). chat scaffolds an online AI chat app; mini generates a Hello World page with a single button',
+      zh: '选择模板，默认 admin；full 生成带 RBAC、路由缓存与完整业务闭环的后台，chat 生成在线 AI 对话项目，mini 只生成一个 Hello World 页面与一个按钮',
+      en: 'Pick a template (default admin). full scaffolds an RBAC console with route cache and a complete business flow; chat scaffolds an online AI chat app; mini generates a Hello World page with a single button',
     },
   },
   {
@@ -210,7 +227,25 @@ export function CliGuide(props: { lang: Lang }) {
         {t(' 一页。依赖版本由 CLI 发布时注入，始终与当前组件库版本对齐。', ' for layout, permissions, CRUD and charts. Dependency versions are injected when the CLI is published, so they always match the library.')}
       </p>
 
-      <h2>06 {t('在线对话模板', 'AI chat template')}</h2>
+      <h2>
+        06 {t('完整后台模板', 'Full admin template')}
+        <span class="doc-badge">{t('CLI 0.0.8 新增', 'New in CLI 0.0.8')}</span>
+      </h2>
+      <p class="doc-lead">
+        {t(
+          '--template full 面向真实业务：登录拦截、RBAC 角色与权限、keep-alive 路由缓存、SWR 查询缓存、可切换真实接口的 Mock 服务层，用户 / 订单 / 商品 / 消息 / 设置形成完整闭环。',
+          '--template full targets real applications: login guards, RBAC roles and permissions, keep-alive route cache, an SWR-style query cache, a mock service layer you can point at a real API, and complete users / orders / products / notifications / settings flows.',
+        )}
+      </p>
+      <CodeBlock language="bash" code={FULL_STRUCTURE_CODE} />
+      <p class="doc-lead">
+        {t(
+          '演示账号 admin / admin123、operator / operator123、viewer / viewer123；角色差异直接体现在菜单与按钮上。接后端时把 src/services/http.ts 的 USE_MOCK 改为 false，并配置 API_BASE。',
+          'Demo accounts: admin / admin123, operator / operator123, viewer / viewer123; role differences show up in menus and buttons. To use a real backend, set USE_MOCK to false in src/services/http.ts and configure API_BASE.',
+        )}
+      </p>
+
+      <h2>07 {t('在线对话模板', 'AI chat template')}</h2>
       <p class="doc-lead">
         {t(
           '--template chat 生成一个开箱即用的在线对话应用：会话列表、流式回答、Markdown 渲染、停止与重新生成、导出、深浅色与中英文案都已接好。',
@@ -241,7 +276,7 @@ export function CliGuide(props: { lang: Lang }) {
       </p>
 
       <h2>
-        07 {t('极简模板', 'Minimal template')}
+        08 {t('极简模板', 'Minimal template')}
         <span class="doc-badge">{t('CLI 0.0.6 新增', 'New in CLI 0.0.6')}</span>
       </h2>
       <p class="doc-lead">

@@ -11,14 +11,20 @@ const cliRoot = fileURLToPath(new URL('..', import.meta.url))
 const repoRoot = fileURLToPath(new URL('../../..', import.meta.url))
 
 const adminSrc = join(repoRoot, 'packages/admin/src')
-const adminTarget = join(cliRoot, 'templates/admin/src/admin')
+// admin / full 两个模板共用同一份后台方案源码
+const adminTargets = [
+  join(cliRoot, 'templates/admin/src/admin'),
+  join(cliRoot, 'templates/full/src/admin'),
+]
 
-await rm(adminTarget, { recursive: true, force: true })
-await mkdir(adminTarget, { recursive: true })
-await cp(adminSrc, adminTarget, {
-  recursive: true,
-  filter: source => !/\.test\.(ts|tsx)$/.test(source) && !source.endsWith('.DS_Store'),
-})
+for (const adminTarget of adminTargets) {
+  await rm(adminTarget, { recursive: true, force: true })
+  await mkdir(adminTarget, { recursive: true })
+  await cp(adminSrc, adminTarget, {
+    recursive: true,
+    filter: source => !/\.test\.(ts|tsx)$/.test(source) && !source.endsWith('.DS_Store'),
+  })
+}
 
 const versionOf = async dir => {
   const file = join(repoRoot, dir, 'package.json')

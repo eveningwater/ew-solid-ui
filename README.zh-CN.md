@@ -60,7 +60,7 @@
 | `ew-solid-bits` | 文字特效、Lottie 播放、边框光束与四种动态背景 | `solid-js`（`lottie-web` 可选） |
 | `ew-solid-charts` | ECharts 封装：line / area / bar / pie / donut / scatter | `solid-js`（`echarts` 可选） |
 | `ew-solid-ui-admin` | 后台布局、登录态、CRUD 页面与路由适配 | `ew-solid-ui`、`ew-solid-pro`、`ew-solid-bits`、`ew-solid-charts`、`solid-js`（`@solidjs/router` 可选） |
-| `create-ew-solid-ui` | 一条命令生成工程骨架：`pnpm create ew-solid-ui`（后台模板），加 `--template chat` 生成在线对话模板，`--template mini` 生成 Hello World 极简模板 | — |
+| `create-ew-solid-ui` | 一条命令生成工程骨架：`pnpm create ew-solid-ui`（后台模板），加 `--template full` 生成带 RBAC 的完整后台，`--template chat` 生成在线对话模板，`--template mini` 生成 Hello World 极简模板 | — |
 
 `echarts`、`lottie-web`、`@solidjs/router` 都是可选 peer：不装也能用组件库的其它部分，只是对应能力不可用。
 
@@ -461,6 +461,10 @@ const chat = createChat({
 await chat.send('你好') // 流式追加到最后一条 assistant 消息
 chat.abort()            // 中止，消息状态置为 done
 ```
+
+需要更接近真实业务的后台，用 `pnpm create ew-solid-ui my-console --template full`：
+RBAC 角色与权限、登录拦截、keep-alive 路由缓存、可切真实接口的 Mock 服务层，
+以及用户 / 订单 / 商品完整业务闭环都已接好。
 
 完整对话应用可以直接生成：`pnpm create ew-solid-ui my-chat --template chat`，
 生成的工程与文档站 [AI 在线对话](https://eveningwater.github.io/ew-solid-ui/#/zh/chat) 共用同一份源码，

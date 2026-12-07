@@ -1,0 +1,531 @@
+/* ==========================================================================
+ * ew-solid-ui-admin · 后台方案样式
+ * 只使用 ew-solid-ui 的 --ew-* 设计令牌，类名统一 ew-admin-* 前缀
+ * ========================================================================== */
+
+/* ===== AdminLayout ===== */
+
+/* 整页后台：撑满视口，内容区不足时页脚仍贴底 */
+.ew-admin-layout {
+  width: 100%;
+  min-height: 100vh;
+}
+
+.ew-admin-layout .ew-pro-layout__content {
+  padding: 0;
+}
+
+.ew-admin-layout__tabs {
+  padding: 0 var(--ew-space-4);
+  border-bottom: 1px solid var(--ew-line);
+  background: var(--ew-card);
+}
+
+.ew-admin-layout__tabs .ew-tabs__nav {
+  border-bottom: 0;
+}
+
+/* 页签只作为导航，不渲染内容面板 */
+.ew-admin-layout__tabs .ew-tabs__panel {
+  display: none;
+}
+
+.ew-admin-layout__body {
+  padding: var(--ew-space-5);
+  min-width: 0;
+}
+
+.ew-admin-layout__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--ew-space-2);
+}
+
+.ew-admin-layout__user {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ew-space-2);
+}
+
+.ew-admin-layout__user-name {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ew-admin-layout__mobile-header {
+  gap: var(--ew-space-2);
+  padding: 0 var(--ew-space-3);
+  justify-content: space-between;
+  border-bottom: 1px solid var(--ew-line);
+  background: var(--ew-card);
+}
+
+.ew-admin-layout__mobile-brand {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--ew-space-2);
+  min-width: 0;
+  font-size: var(--ew-font-size-lg);
+  font-weight: var(--ew-font-weight-semibold);
+}
+
+.ew-admin-layout__mobile-content {
+  padding: 0;
+}
+
+.ew-admin-layout__mobile-content .ew-admin-layout__body {
+  padding: var(--ew-space-4);
+}
+
+.ew-admin-layout__drawer-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--ew-space-2);
+  padding: var(--ew-space-3) var(--ew-space-2) var(--ew-space-4);
+  font-size: var(--ew-font-size-lg);
+  font-weight: var(--ew-font-weight-semibold);
+}
+
+/* ===== AdminFooter ===== */
+
+.ew-admin-layout__footer,
+.ew-admin-layout .ew-pro-layout__footer {
+  border-top: 1px solid var(--ew-line);
+  background: var(--ew-card);
+  text-align: left;
+}
+
+.ew-admin-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ew-space-2) var(--ew-space-4);
+  width: 100%;
+}
+
+.ew-admin-footer__links,
+.ew-admin-footer__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ew-space-1) var(--ew-space-3);
+}
+
+.ew-admin-footer__title {
+  color: var(--ew-ink);
+  font-weight: var(--ew-font-weight-semibold);
+}
+
+.ew-admin-footer a {
+  color: var(--ew-muted);
+  text-decoration: none;
+}
+
+.ew-admin-footer a:hover {
+  color: var(--ew-accent-strong);
+  text-decoration: underline;
+}
+
+/* ===== PageContainer ===== */
+
+.ew-admin-page {
+  min-width: 0;
+  color: var(--ew-ink);
+}
+
+.ew-admin-page__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--ew-space-3);
+  margin-bottom: var(--ew-space-4);
+}
+
+.ew-admin-page__heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ew-space-1);
+  min-width: 0;
+}
+
+.ew-admin-page__back {
+  align-self: flex-start;
+  margin-left: calc(-1 * var(--ew-space-2));
+}
+
+.ew-admin-page__title {
+  margin: 0;
+  font-size: var(--ew-font-size-xl);
+  font-weight: var(--ew-font-weight-semibold);
+  line-height: 1.35;
+}
+
+.ew-admin-page__subtitle {
+  margin: 0;
+  color: var(--ew-muted);
+  font-size: var(--ew-font-size-sm);
+}
+
+.ew-admin-page__extra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ew-space-2);
+}
+
+.ew-admin-page__body {
+  min-width: 0;
+}
+
+.ew-admin-page__loading {
+  display: flex;
+  justify-content: center;
+  padding: var(--ew-space-6);
+}
+
+.ew-admin-page__footer {
+  margin-top: var(--ew-space-4);
+  padding-top: var(--ew-space-4);
+  border-top: 1px solid var(--ew-line);
+}
+
+/* ===== LoginPage ===== */
+
+.ew-admin-login {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ew-space-4);
+  min-height: 100vh;
+  padding: var(--ew-space-6) var(--ew-space-4);
+  overflow: hidden;
+  background: var(--ew-paper);
+  color: var(--ew-ink);
+  font-family: inherit;
+}
+
+/* 动态背景层：bits 极光 + Lottie 波纹，不参与交互 */
+.ew-admin-login__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.ew-admin-login__aurora {
+  inset: -12%;
+}
+
+.ew-admin-login__lottie {
+  position: absolute;
+  right: -6%;
+  bottom: -14%;
+  width: 620px;
+  height: 620px;
+  opacity: 0.5;
+}
+
+.ew-admin-login__wordmark {
+  position: absolute;
+  top: 5vh;
+  left: 50%;
+  z-index: 0;
+  width: min(340px, 82vw);
+  height: 170px;
+  transform: translateX(-50%);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+@media (max-height: 760px) {
+  .ew-admin-login__wordmark {
+    display: none;
+  }
+}
+
+.ew-admin-login__card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 400px;
+  padding: var(--ew-space-6);
+  border: 1px solid var(--ew-line);
+  border-radius: var(--ew-radius-lg);
+  background: color-mix(in srgb, var(--ew-card) 90%, transparent);
+  box-shadow: var(--ew-shadow-lg, 0 12px 32px rgb(0 0 0 / 10%));
+  backdrop-filter: blur(12px);
+}
+
+.ew-admin-login__brand {
+  margin-bottom: var(--ew-space-5);
+  text-align: center;
+}
+
+.ew-admin-login__logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--ew-space-3);
+}
+
+.ew-admin-login__title {
+  margin: 0;
+  font-size: var(--ew-font-size-xl);
+  font-weight: var(--ew-font-weight-semibold);
+}
+
+.ew-admin-login__subtitle {
+  margin: var(--ew-space-2) 0 0;
+  color: var(--ew-muted);
+  font-size: var(--ew-font-size-sm);
+}
+
+.ew-admin-login__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ew-space-4);
+}
+
+.ew-admin-login__error {
+  margin-bottom: 0;
+}
+
+.ew-admin-login__submit {
+  margin-top: var(--ew-space-2);
+}
+
+.ew-admin-login__extra,
+.ew-admin-login__footer {
+  position: relative;
+  z-index: 1;
+  margin-top: var(--ew-space-4);
+  color: var(--ew-muted);
+  font-size: var(--ew-font-size-sm);
+  text-align: center;
+}
+
+/* ===== DashboardPage ===== */
+
+.ew-admin-dashboard__stats {
+  display: grid;
+  grid-template-columns: repeat(var(--ew-admin-dashboard-columns, 4), minmax(0, 1fr));
+  gap: var(--ew-space-4);
+}
+
+.ew-admin-dashboard__stat {
+  min-width: 0;
+}
+
+.ew-admin-dashboard__stat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ew-space-2);
+  margin-bottom: var(--ew-space-2);
+}
+
+.ew-admin-dashboard__stat-title {
+  color: var(--ew-muted);
+  font-size: var(--ew-font-size-sm);
+}
+
+.ew-admin-dashboard__stat-icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--ew-accent);
+}
+
+.ew-admin-dashboard__stat-footer {
+  margin-top: var(--ew-space-2);
+  color: var(--ew-muted);
+  font-size: var(--ew-font-size-xs);
+}
+
+.ew-admin-dashboard__content {
+  margin-top: var(--ew-space-4);
+  min-width: 0;
+}
+
+/* ===== ExceptionPage ===== */
+
+.ew-admin-exception {
+  padding: var(--ew-space-7) var(--ew-space-4);
+}
+
+.ew-admin-exception__actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--ew-space-2);
+}
+
+/* ===== CrudTable ===== */
+
+.ew-admin-crud__actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ew-space-1);
+  white-space: nowrap;
+}
+
+/* ===== DetailPage ===== */
+
+.ew-admin-detail-page__extra {
+  margin-top: var(--ew-space-4);
+  min-width: 0;
+}
+
+/* ===== 响应式 ===== */
+
+@media (max-width: 1023px) {
+  .ew-admin-dashboard__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .ew-admin-layout__body {
+    padding: var(--ew-space-4);
+  }
+
+  .ew-admin-dashboard__stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ew-admin-page__header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .ew-admin-login__card {
+    padding: var(--ew-space-5);
+  }
+}
+
+/* ===== AnalyticsPage ===== */
+
+.ew-admin-analytics__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--ew-admin-analytics-columns, 2), minmax(0, 1fr));
+  gap: var(--ew-space-4);
+}
+
+.ew-admin-analytics__cell {
+  min-width: 0;
+}
+
+.ew-admin-analytics__card {
+  height: 100%;
+}
+
+.ew-admin-analytics__content {
+  margin-top: var(--ew-space-4);
+  min-width: 0;
+}
+
+/* ===== CodeEditorPage ===== */
+
+.ew-admin-code__frame {
+  overflow: hidden;
+  border: 1px solid var(--ew-line);
+  border-radius: var(--ew-radius-lg);
+  background: var(--ew-card);
+}
+
+.ew-admin-code__iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.ew-admin-code__hint {
+  margin: var(--ew-space-2) 0 0;
+  color: var(--ew-muted);
+  font-size: var(--ew-font-size-sm);
+}
+
+@media (max-width: 1023px) {
+  .ew-admin-analytics__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ===== SchemaFormPage ===== */
+
+.ew-admin-schema__extra {
+  margin-top: var(--ew-space-4);
+}
+
+/* ===== 视觉特效示例 ===== */
+
+.ew-admin-effects__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ew-space-4);
+}
+
+.ew-admin-effects__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ew-space-2);
+  padding: var(--ew-space-5, 20px);
+}
+
+.ew-admin-effects__label {
+  color: var(--ew-muted);
+  font-size: var(--ew-font-size-sm);
+}
+
+.ew-admin-effects__value {
+  color: var(--ew-ink);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.ew-admin-effects__row {
+  margin-top: var(--ew-space-4);
+  color: var(--ew-ink);
+  font-size: 18px;
+}
+
+.ew-admin-effects__marquee {
+  margin-top: var(--ew-space-4);
+}
+
+.ew-admin-effects__marquee-item {
+  padding: 6px 14px;
+  border: 1px solid var(--ew-line);
+  border-radius: 999px;
+  background: var(--ew-card);
+  color: var(--ew-muted);
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .ew-admin-effects__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ===== AI 对话示例页 / AI chat demo page ===== */
+
+.ew-admin-chat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ew-space-3);
+}
+
+.ew-admin-chat__list {
+  display: grid;
+  height: 420px;
+  overflow: auto;
+}

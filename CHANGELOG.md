@@ -13,10 +13,20 @@ All notable changes to this project are documented in this file. Versions follow
   file names cannot inject attributes or nodes
 - `ew-viewer@0.0.3`: clicking the blank area around an image now closes the viewer instead of being
   swallowed by the full-size image box, while the image itself stays clickable
+- `Canvas`: the render loop now runs only with a live context and while the canvas is not failed, lost
+  or paused, so a failed WebGL creation or a lost context no longer calls `onFrame` every frame, and
+  toggling `paused` after a context loss cannot restart the loop
+
+### Added
+
+- `create-ew-solid-ui@0.0.8`: adds the `full` template, a production-shaped admin with RBAC
+  roles/permissions, login guards, keep-alive route cache, an SWR-style query cache, a mock service
+  layer switchable to real APIs, and complete users / orders / products / notifications / settings flows
 
 ### Docs
 
 - The demo showcase now lists the `ew-viewer / ew-auto-image` docs site with its homepage cover
+- The CLI guide and README document the `full` template and its `--template full` flag
 
 ## [0.0.12-beta.5] - 2026-12-06
 
