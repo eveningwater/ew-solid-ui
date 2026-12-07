@@ -18,6 +18,7 @@ import {
 } from 'ew-solid-ui'
 import { findEntry, entries, guidePages, navGroups } from './registry'
 import { LIB_LINKS } from './libLinks'
+import { ADMIN_DEMO_URL, FULL_DEMO_URL, isDomesticMirror } from './site'
 import { DocSearch } from './components/DocSearch'
 import { GITHUB_URL, GitHubLink } from './components/GitHubLink'
 import { ApiTable } from './components/GuideTable'
@@ -195,9 +196,7 @@ interface GuideNavItem {
   href?: string
 }
 
-/** 后台演示挂在文档站子路径 /ew-solid-ui/admin/，本地开发时指向 admin 的 dev server */
-const ADMIN_DEMO_URL = import.meta.env.PROD ? './admin/' : 'http://localhost:5186'
-
+/** 后台与完整后台演示都是文档站子路径，生产环境用相对地址跟随 GitHub / ESA 部署 */
 const GUIDE_NAV: GuideNavItem[] = [
   { id: 'components', zh: '组件总览', en: 'All components', icon: 'menu' },
   { id: 'overview', zh: '介绍', en: 'Introduction', icon: 'info' },
@@ -207,6 +206,13 @@ const GUIDE_NAV: GuideNavItem[] = [
   { id: 'json-schema-form', zh: 'JSON Schema 表单', en: 'JSON Schema Form', icon: 'database' },
   { id: 'admin', zh: '后台方案', en: 'Admin', icon: 'layers' },
   { id: 'admin-demo', zh: 'Admin 在线演示', en: 'Admin demo', icon: 'external-link', href: ADMIN_DEMO_URL },
+  {
+    id: 'full-admin-demo',
+    zh: 'Full 后台在线演示',
+    en: 'Full admin demo',
+    icon: 'external-link',
+    href: FULL_DEMO_URL,
+  },
   { id: 'use-examples', zh: '使用案例', en: 'Use cases', icon: 'grid' },
   { id: 'submit-use-case', zh: '添加案例', en: 'Add a case', icon: 'plus', href: USE_CASE_SUBMIT_URL },
   { id: 'chat', zh: 'AI 在线对话', en: 'AI chat', icon: 'message' },
@@ -216,13 +222,19 @@ const GUIDE_NAV: GuideNavItem[] = [
   { id: 'playground', zh: 'Playground', en: 'Playground', icon: 'edit' },
   { id: 'changelog', zh: '更新日志', en: 'Changelog', icon: 'history' },
   { id: 'github', zh: 'GitHub 源码', en: 'GitHub source', icon: 'github', href: GITHUB_URL },
-  {
-    id: 'domestic',
-    zh: '国内访问地址',
-    en: 'Domestic mirror',
-    icon: 'external-link',
-    href: 'https://ew-solid-ui.eveningwater.com/#/',
-  },
+  // 已经在国内镜像时不再重复展示指向自身的入口
+  // Hide the mirror entry when the current site is the mirror itself
+  ...(isDomesticMirror
+    ? []
+    : [
+        {
+          id: 'domestic',
+          zh: '国内访问地址',
+          en: 'Domestic mirror',
+          icon: 'external-link' as const,
+          href: 'https://ew-solid-ui.eveningwater.com/#/',
+        },
+      ]),
 ]
 
 function Shell(props: {

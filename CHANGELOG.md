@@ -35,6 +35,8 @@ All notable changes to this project are documented in this file. Versions follow
 - The CLI guide and README document the `full` template and its `--template full` flag
 - The `full` template has a live demo at `https://eveningwater.github.io/ew-solid-ui/full/`, built
   from the template source on every docs deployment
+- The docs sidebar links both admin demos with deployment-relative URLs, so GitHub Pages and the ESA
+  mirror stay on their own host; the official admin case link follows the current host as well
 
 ## [0.0.12-beta.5] - 2026-12-06
 

@@ -23,6 +23,7 @@
 - 演示站案例页新增 `ew-viewer / ew-auto-image` 文档站收录与首页封面图
 - CLI 指南与 README 补充 `full` 模板与 `--template full` 参数说明
 - `full` 模板新增在线演示 `https://eveningwater.github.io/ew-solid-ui/full/`，随文档站部署直接从模板源码构建
+- 文档站侧栏新增完整后台演示入口，并把 admin / full 演示统一改成部署相对地址：GitHub Pages 与阿里云 ESA 镜像各自留在当前主机；官方 admin 案例链接也跟随当前站点
 
 ## [0.0.12-beta.5] - 2026-12-06
 

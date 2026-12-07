@@ -1,5 +1,6 @@
 import { CodeBlock } from 'ew-solid-ui'
 import { ApiTable } from '../components/GuideTable'
+import { FULL_DEMO_URL } from '../site'
 import type { Lang } from '../types'
 
 const CREATE_CODE = `# 后台方案（默认模板）
@@ -246,7 +247,7 @@ export function CliGuide(props: { lang: Lang }) {
       </p>
       <p class="doc-lead">
         {t('在线效果见 ', 'See it live on ')}
-        <a href="https://eveningwater.github.io/ew-solid-ui/full/">
+        <a href={FULL_DEMO_URL}>
           {t('完整后台演示', 'the full admin demo')}
         </a>
         {t('，演示账号同上。', ' with the same demo accounts.')}

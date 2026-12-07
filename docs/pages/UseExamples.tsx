@@ -1,6 +1,7 @@
 import { For, Show, createMemo, createSignal } from 'solid-js'
 import { Button, EWImage, Icon, InputField, Modal } from 'ew-solid-ui'
 import { useExamples, type UseExample } from '../data/use-examples.generated'
+import { resolveDemoUrl } from '../site'
 import type { Lang } from '../types'
 
 /** 提交案例 issue 模板地址 / Issue template for new submissions */
@@ -142,7 +143,7 @@ export function UseExamples(props: { lang: Lang }) {
                   </span>
                   <div class="use-case-card__links">
                     <Show when={item.site}>
-                      <a href={item.site} target="_blank" rel="noreferrer">
+                      <a href={resolveDemoUrl(item.site)} target="_blank" rel="noreferrer">
                         {t('在线', 'Live')}
                       </a>
                     </Show>
@@ -172,7 +173,7 @@ export function UseExamples(props: { lang: Lang }) {
             {item => (
               <div class="use-case-detail__links">
                 <Show when={item().site}>
-                  <a href={item().site} target="_blank" rel="noreferrer">
+                  <a href={resolveDemoUrl(item().site)} target="_blank" rel="noreferrer">
                     {t('访问项目', 'Visit project')} →
                   </a>
                 </Show>
