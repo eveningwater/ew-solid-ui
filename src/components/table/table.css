@@ -56,6 +56,8 @@
 .ew-table__check {
   width: 36px;
   vertical-align: middle;
+  /* th 默认居中、td 默认靠左，这里统一让表头与行复选框对齐 / th centers by default; align both to the start */
+  text-align: start;
 }
 
 /* 排序表头：按钮自带内边距，这里收窄单元格上下留白 / Sortable header: the button already has padding, so trim the cell's vertical padding */

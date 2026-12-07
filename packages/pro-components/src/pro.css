@@ -336,6 +336,16 @@
   align-items: center;
 }
 
+/* 折叠后只保留 logo，标题文案隐藏并居中 / Hide the title and center the logo when collapsed */
+.ew-layout__sider--collapsed .ew-pro-layout__brand {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.ew-layout__sider--collapsed .ew-pro-layout__brand-title {
+  display: none;
+}
+
 .ew-pro-layout__main {
   flex: 1;
   min-width: 0;

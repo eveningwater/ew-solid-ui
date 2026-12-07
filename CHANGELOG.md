@@ -16,6 +16,10 @@ All notable changes to this project are documented in this file. Versions follow
 - `Canvas`: the render loop now runs only with a live context and while the canvas is not failed, lost
   or paused, so a failed WebGL creation or a lost context no longer calls `onFrame` every frame, and
   toggling `paused` after a context loss cannot restart the loop
+- `ProLayout`: collapsing the sider now hides the brand title and centers the logo, so the admin and
+  full templates no longer render wrapped title text next to the logo
+- `DataTable`: the header select-all checkbox now aligns with the row checkboxes; the header cell was
+  centered by default while body cells were left-aligned
 
 ### Added
 
