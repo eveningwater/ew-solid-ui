@@ -143,4 +143,43 @@ describe('Button', () => {
     expect(link.classList.contains('ew-btn-plain')).toBe(true)
     expect(container.querySelector('.ew-btn-host')).toBeNull()
   })
+
+  it('shape="circle" 与 iconOnly 输出形状类名', () => {
+    const { getByRole } = render(() => (
+      <Button shape="circle" iconOnly aria-label="开始">
+        ▶
+      </Button>
+    ))
+    const button = getByRole('button', { name: '开始' })
+
+    expect(button.classList.contains('ew-btn--circle')).toBe(true)
+    expect(button.classList.contains('ew-btn--icon')).toBe(true)
+  })
+
+  it('plain 与 circle 组合时补上尺寸类', () => {
+    const { getByRole } = render(() => (
+      <Button variant="plain" shape="circle" size="lg" aria-label="关闭">
+        ×
+      </Button>
+    ))
+    const button = getByRole('button', { name: '关闭' })
+
+    expect(button.classList.contains('ew-btn-plain')).toBe(true)
+    expect(button.classList.contains('ew-btn--circle')).toBe(true)
+    expect(button.classList.contains('ew-btn--lg')).toBe(true)
+  })
+
+  it('iconOnly 缺少 aria-label 时在开发期给出提示', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    render(() => <Button iconOnly>·</Button>)
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('aria-label'))
+
+    warn.mockClear()
+    render(() => (
+      <Button iconOnly aria-label="更多">
+        ·</Button>
+    ))
+    expect(warn).not.toHaveBeenCalled()
+    warn.mockRestore()
+  })
 })

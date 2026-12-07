@@ -2,6 +2,14 @@ import { createEffect, createSignal, onCleanup, type Accessor } from 'solid-js'
 import { canUseDOM } from '@ew-color-picker/utils'
 import { resolveElement } from '../utils/dom'
 
+export interface FullscreenOptions {
+  /**
+   * 全屏状态变化回调（含用户按 Esc、系统手势退出，以及 iPhone 视频全屏）。
+   * Fired whenever the fullscreen state changes, including Esc, system gestures and iPhone video fullscreen.
+   */
+  onChange?: (isFullscreen: boolean) => void
+}
+
 export interface FullscreenReturn {
   /** 当前环境是否支持全屏 / Whether fullscreen is available */
   isSupported: Accessor<boolean>
@@ -35,11 +43,13 @@ type FullscreenElement = HTMLElement & {
  */
 export function createFullscreen(
   target?: HTMLElement | (() => HTMLElement | undefined),
+  options: FullscreenOptions = {},
 ): FullscreenReturn {
   const [isFullscreen, setFullscreen] = createSignal(false)
   // iPhone Safari 的原生视频全屏不进入 document.fullscreenElement，需要单独记录
   // Native video fullscreen on iPhone Safari never enters document.fullscreenElement, so track it separately
   const [videoFullscreen, setVideoFullscreen] = createSignal(false)
+  let lastFullscreen = false
 
   const currentElement = () => {
     if (!canUseDOM()) return null
@@ -130,6 +140,15 @@ export function createFullscreen(
       video?.removeEventListener('webkitbeginfullscreen', onVideoBegin)
       video?.removeEventListener('webkitendfullscreen', onVideoEnd)
     })
+  })
+
+  // 由信号驱动状态回调：Esc、系统手势与 iPhone 视频全屏都能覆盖
+  // Signal-driven change callback covering Esc, system gestures and iPhone video fullscreen
+  createEffect(() => {
+    const next = isFullscreen() || videoFullscreen()
+    if (next === lastFullscreen) return
+    lastFullscreen = next
+    options.onChange?.(next)
   })
 
   return {

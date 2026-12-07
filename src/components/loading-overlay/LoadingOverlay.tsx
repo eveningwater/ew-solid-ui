@@ -5,11 +5,24 @@ import { Button } from '../button'
 import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
 
+export type LoadingOverlayVariant = 'overlay' | 'inline' | 'bar'
+
 export interface LoadingOverlayProps {
+  /**
+   * 形态：overlay 覆盖父容器的遮罩（默认）、inline 内联的加载行（纸面 / 卡片里用）、
+   * bar 只有一条进度条。
+   * Variant: overlay covers the parent (default), inline renders a lightweight loading row
+   * for paper-like surfaces, and bar renders only a progress bar.
+   */
+  variant?: LoadingOverlayVariant
+  /** 是否绘制遮罩底色与模糊，默认 true；inline / bar 形态天然不带底色 / Whether to paint the backdrop and blur, defaults to true; inline and bar never have one */
+  backdrop?: boolean
   /** 是否展示遮罩，默认 true；false 时淡出并禁用交互 / Whether the overlay shows, defaults to true; false fades it out and blocks no interaction */
   visible?: boolean
-  /** 0-100 的确定进度；不传为不确定进度 / Determinate progress from 0 to 100; omit for indeterminate progress */
+  /** 0-100 的确定进度；不传或 indeterminate 为 true 时为不确定进度 / Determinate progress from 0 to 100; omit it or set indeterminate for an indeterminate bar */
   progress?: number
+  /** 强制不确定进度，忽略 progress / Force an indeterminate bar and ignore progress */
+  indeterminate?: boolean
   /** 文案，默认取 locale.loadingOverlay.label / Label text, defaulting to locale.loadingOverlay.label */
   label?: string
   /** 失败态：隐藏加载指示与进度，改为错误文案与重试按钮 / Error state: replaces the indicator and progress with a message and a retry button */
@@ -36,8 +49,11 @@ const clampPercent = (value: number) => Math.min(100, Math.max(0, value))
  */
 export function LoadingOverlay(props: LoadingOverlayProps) {
   const [local] = splitProps(props, [
+    'variant',
+    'backdrop',
     'visible',
     'progress',
+    'indeterminate',
     'label',
     'error',
     'errorLabel',
@@ -47,16 +63,41 @@ export function LoadingOverlay(props: LoadingOverlayProps) {
     'children',
   ])
   const t = useLocale()
+  const variant = () => local.variant ?? 'overlay'
   const visible = () => local.visible !== false
-  const percent = () => (local.progress === undefined ? undefined : clampPercent(local.progress))
+  const percent = () =>
+    local.indeterminate || local.progress === undefined ? undefined : clampPercent(local.progress)
   const label = () => local.label ?? t.loadingOverlay.label
   const errorLabel = () => local.errorLabel ?? t.loadingOverlay.error
   const retryLabel = () => local.retryLabel ?? t.loadingOverlay.retry
+  // bar 形态只留进度条，文案进 aria-label / The bar variant keeps only the track and moves the text into aria-label
+  const compact = () => variant() === 'bar'
+
+  const progressBar = () => (
+    <div
+      class="ew-loading-overlay__progress"
+      classList={{
+        'ew-loading-overlay__progress--indeterminate': percent() === undefined,
+      }}
+      role="progressbar"
+      aria-label={label()}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={percent()}
+    >
+      <span
+        class="ew-loading-overlay__bar"
+        style={percent() === undefined ? undefined : { width: `${percent()}%` }}
+      />
+    </div>
+  )
 
   return (
     <div
       class={cn(
         'ew-loading-overlay',
+        `ew-loading-overlay--${variant()}`,
+        local.backdrop === false && 'ew-loading-overlay--plain',
         local.error && 'ew-loading-overlay--error',
         !visible() && 'ew-loading-overlay--hidden',
         local.class,
@@ -69,25 +110,12 @@ export function LoadingOverlay(props: LoadingOverlayProps) {
           when={local.error}
           fallback={
             <>
-              <Spin size="lg" />
-              <span class="ew-loading-overlay__label">{label()}</span>
-              <div
-                class="ew-loading-overlay__progress"
-                classList={{
-                  'ew-loading-overlay__progress--indeterminate': percent() === undefined,
-                }}
-                role="progressbar"
-                aria-label={label()}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={percent()}
-              >
-                <span
-                  class="ew-loading-overlay__bar"
-                  style={percent() === undefined ? undefined : { width: `${percent()}%` }}
-                />
-              </div>
-              <Show when={percent() !== undefined}>
+              <Show when={!compact()}>
+                <Spin size={variant() === 'inline' ? 'sm' : 'lg'} />
+                <span class="ew-loading-overlay__label">{label()}</span>
+              </Show>
+              {progressBar()}
+              <Show when={!compact() && percent() !== undefined}>
                 <span class="ew-loading-overlay__percent">{percent()}%</span>
               </Show>
             </>

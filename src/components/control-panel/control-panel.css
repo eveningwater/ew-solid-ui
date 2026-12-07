@@ -128,6 +128,78 @@
   text-transform: uppercase;
 }
 
+/* 可折叠分组标题：按钮化但保留标题排版 / Collapsible group heading as a button while keeping the heading type */
+.ew-control-panel__heading--button {
+  display: flex;
+  align-items: center;
+  gap: var(--ew-space-1);
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ew-control-panel__heading--button:hover {
+  color: var(--ew-ink);
+}
+
+.ew-control-panel__chevron {
+  flex-shrink: 0;
+  transition: transform var(--ew-duration-fast) var(--ew-ease);
+}
+
+.ew-control-panel__chevron--collapsed {
+  transform: rotate(-90deg);
+}
+
+/* 滑杆列：滑杆与刻度纵向排列 / Slider column: the slider and its marks stack vertically */
+.ew-control-panel__control--range {
+  flex: 1;
+  min-width: 0;
+}
+
+.ew-control-panel__range {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ew-control-panel__marks {
+  position: relative;
+  height: 10px;
+  color: var(--ew-control-panel-heading);
+  font-size: var(--ew-font-size-2xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.ew-control-panel__mark {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+/* 色板：圆形色点直接点选 / Swatches: round color dots picked directly */
+.ew-control-panel__swatches {
+  flex-wrap: wrap;
+}
+
+.ew-control-panel__swatch {
+  display: inline-flex;
+}
+
+.ew-control-panel__swatch .ew-btn-plain {
+  background: var(--swatch-color);
+  border: 1px solid color-mix(in srgb, var(--ew-ink) 16%, transparent);
+  box-shadow: 0 0 0 2px transparent;
+}
+
+.ew-control-panel__swatch .ew-btn-plain[aria-checked='true'] {
+  box-shadow:
+    0 0 0 2px var(--ew-card),
+    0 0 0 4px var(--ew-accent);
+}
+
 .ew-control-panel__footer {
   display: flex;
   justify-content: flex-end;

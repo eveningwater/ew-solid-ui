@@ -97,4 +97,51 @@ describe('LoadingOverlay', () => {
     expect(getByText('模型加载失败')).toBeTruthy()
     expect(container.querySelector('button')).toBeNull()
   })
+
+  it('variant="inline" 渲染轻量加载行，不带遮罩底色', () => {
+    const { container, getByText } = render(() => (
+      <LoadingOverlay variant="inline" progress={42} label="Loading" />
+    ))
+    const root = container.querySelector('.ew-loading-overlay')
+
+    expect(root?.classList.contains('ew-loading-overlay--inline')).toBe(true)
+    // 仍是 status 语义，可直接放进纸面 / Still status semantics and safe on paper surfaces
+    expect(root?.getAttribute('role')).toBe('status')
+    expect(getByText('Loading')).toBeTruthy()
+    expect(getByText('42%')).toBeTruthy()
+    expect(container.querySelector('.ew-spin__indicator')).toBeTruthy()
+  })
+
+  it('variant="bar" 只保留进度条，文案进入 aria-label', () => {
+    const { container, getByRole, queryByText } = render(() => (
+      <LoadingOverlay variant="bar" progress={30} label="Compiling" />
+    ))
+
+    expect(container.querySelector('.ew-loading-overlay--bar')).toBeTruthy()
+    expect(getByRole('progressbar').getAttribute('aria-label')).toBe('Compiling')
+    expect(queryByText('Compiling')).toBeNull()
+    expect(container.querySelector('.ew-spin__indicator')).toBeNull()
+  })
+
+  it('backdrop={false} 去掉遮罩底色类', () => {
+    const { container } = render(() => <LoadingOverlay backdrop={false} />)
+    expect(
+      container.querySelector('.ew-loading-overlay')?.classList.contains(
+        'ew-loading-overlay--plain',
+      ),
+    ).toBe(true)
+  })
+
+  it('indeterminate 覆盖 progress，强制不确定进度', () => {
+    const { getByRole, container } = render(() => (
+      <LoadingOverlay progress={42} indeterminate />
+    ))
+
+    expect(getByRole('progressbar').getAttribute('aria-valuenow')).toBeNull()
+    expect(
+      container
+        .querySelector('.ew-loading-overlay__progress')
+        ?.classList.contains('ew-loading-overlay__progress--indeterminate'),
+    ).toBe(true)
+  })
 })

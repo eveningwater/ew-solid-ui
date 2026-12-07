@@ -492,6 +492,9 @@ function ControlPanelDemo() {
     grid: true,
     resolution: 1024,
     quality: 'high',
+    mode: 'balanced',
+    focal: 85,
+    accent: '#c96',
   })
 
   return (
@@ -528,6 +531,34 @@ function ControlPanelDemo() {
                 { label: t('Low', '低'), value: 'low' },
               ],
               value: 'high',
+            },
+            {
+              type: 'segmented',
+              key: 'mode',
+              label: t('Mode', '模式'),
+              options: [
+                { label: t('Original', '原画'), value: 'original' },
+                { label: t('Balanced', '均衡'), value: 'balanced' },
+                { label: t('Saver', '省电'), value: 'saver' },
+              ],
+              value: 'balanced',
+            },
+            { type: 'heading', label: t('Advanced', '高级'), collapsible: true, collapsed: true },
+            {
+              type: 'number',
+              key: 'focal',
+              label: t('Focal length', '焦距'),
+              min: 24,
+              max: 200,
+              value: 85,
+              unit: 'mm',
+            },
+            {
+              type: 'color',
+              key: 'accent',
+              label: t('Accent', '主题色'),
+              value: '#c96',
+              palette: ['#c96', '#456', '#7a8', '#e0b'],
             },
             {
               type: 'action',
@@ -903,6 +934,10 @@ import 'ew-solid-pro/styles.css'
     { type: 'toggle', key: 'grid', label: 'Show grid', value: true },
     { type: 'range', key: 'resolution', label: 'Resolution', min: 256, max: 2048, step: 256, unit: 'px' },
     { type: 'select', key: 'quality', label: 'Quality', options: [{ label: 'High', value: 'high' }] },
+    { type: 'segmented', key: 'mode', label: 'Mode', options: [{ label: 'Original', value: 'original' }, { label: 'Balanced', value: 'balanced' }] },
+    { type: 'heading', label: 'Advanced', collapsible: true, collapsed: true },
+    { type: 'number', key: 'focal', label: 'Focal length', min: 24, max: 200, unit: 'mm' },
+    { type: 'color', key: 'accent', label: 'Accent', value: '#c96', palette: ['#c96', '#456'] },
     { type: 'action', label: 'Reset view', kbd: 'R', onClick: values => apply(values) },
   ]}
   onChange={(key, value) => console.log(key, value)}
@@ -951,9 +986,10 @@ import 'ew-solid-pro/styles.css'
       },
     ],
     props: [
-      { name: 'schema', type: 'ControlPanelRow[]', desc: { zh: '行定义：heading { label }、toggle { key, label, value?, description? }、range { key, label, min?, max?, step?, value?, unit? }、select { key, label, options, value? }、action { key?, label, kbd?, hotkey?, onClick? }；hotkey 参与快捷键绑定，kbd 仅展示', en: 'Row definitions: heading { label }, toggle { key, label, value?, description? }, range { key, label, min?, max?, step?, value?, unit? }, select { key, label, options, value? }, action { key?, label, kbd?, hotkey?, onClick? }; hotkey is bound while kbd is display-only' } },
+      { name: 'schema', type: 'ControlPanelRow[]', desc: { zh: '行定义：heading { label, collapsible?, collapsed? }、toggle、range { ..., format?, marks? }、select、segmented、color { ..., palette? }、number、action；hotkey 参与快捷键绑定，kbd 仅展示，可折叠分组会隐藏其后的行直到下一个标题', en: 'Row definitions: heading { label, collapsible?, collapsed? }, toggle, range { ..., format?, marks? }, select, segmented, color { ..., palette? }, number and action; hotkey is bound while kbd is display-only, and a collapsible group hides the rows after it until the next heading' } },
       { name: 'values', type: 'Record<string, ControlPanelValue>', desc: { zh: '外部受控值，优先级高于内部状态与持久值', en: 'Externally controlled values, beating internal state and persisted values' } },
-      { name: 'onChange', type: '(key: string, value: ControlPanelValue) => void', desc: { zh: '任一 toggle / range / select 变化时回调，值类型为 boolean | number | string', en: 'Called when any toggle / range / select changes; the value is boolean | number | string' } },
+      { name: 'onChange', type: '(key: string, value: ControlPanelValue) => void', desc: { zh: '任一 toggle / range / select / segmented / color / number 变化时回调，值类型为 boolean | number | string', en: 'Called when any toggle / range / select / segmented / color / number changes; the value is boolean | number | string' } },
+      { name: 'onReset', type: '() => void', desc: { zh: '重置后回调，用于同步外部状态或受控值', en: 'Fired after reset so external state or controlled values can follow' } },
       { name: 'storageKey', type: 'string', desc: { zh: '传入后才持久化，属于创建期选项；不传时面板之间互不影响', en: 'Only persists when provided; a creation-time option. Without it panels never share state' } },
       { name: 'title', type: 'string', desc: { zh: '面板头部标题，不传则没有头部', en: 'Panel header title; omitted means no header' } },
       { name: 'resetLabel', type: 'string', default: 'locale.controlPanel.reset', desc: { zh: '页脚重置按钮文案', en: 'Footer reset button text' } },

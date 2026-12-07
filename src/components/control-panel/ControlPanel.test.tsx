@@ -202,4 +202,117 @@ describe('ControlPanel', () => {
     await waitFor(() => expect(screen.getByRole('dialog')).toBeTruthy())
     vi.unstubAllGlobals()
   })
+
+  it('reset 触发 onReset 回调', () => {
+    const onReset = vi.fn()
+    const { getByRole } = render(() => (
+      <ControlPanel schema={createSchema()} onReset={onReset} />
+    ))
+
+    fireEvent.click(getByRole('button', { name: '重置' }))
+    expect(onReset).toHaveBeenCalledTimes(1)
+  })
+
+  it('range 支持 format 与刻度', () => {
+    const schema: ControlPanelRow[] = [
+      {
+        type: 'range',
+        key: 'zoom',
+        label: '缩放',
+        min: 0.5,
+        max: 2,
+        step: 0.05,
+        value: 1.15,
+        format: value => `${value.toFixed(2)}×`,
+        marks: [
+          { value: 0.5, label: '0.5×' },
+          { value: 2, label: '2×' },
+        ],
+      },
+    ]
+    const { container } = render(() => <ControlPanel schema={schema} />)
+
+    expect(container.querySelector('.ew-control-panel__value')?.textContent).toBe('1.15×')
+    const marks = container.querySelectorAll<HTMLElement>('.ew-control-panel__mark')
+    expect(marks.length).toBe(2)
+    expect(marks[0].style.left).toBe('0%')
+    expect(marks[1].style.left).toBe('100%')
+  })
+
+  it('segmented 行渲染单选组并回传值', () => {
+    const onChange = vi.fn()
+    const schema: ControlPanelRow[] = [
+      {
+        type: 'segmented',
+        key: 'quality',
+        label: '画质',
+        options: [
+          { label: '原画', value: 'high' },
+          { label: '省电', value: 'low' },
+        ],
+        value: 'high',
+      },
+    ]
+    const { container, getByRole } = render(() => (
+      <ControlPanel schema={schema} onChange={onChange} />
+    ))
+
+    expect(container.querySelector('.ew-segmented')).toBeTruthy()
+    fireEvent.click(getByRole('radio', { name: '省电' }))
+    expect(onChange).toHaveBeenCalledWith('quality', 'low')
+  })
+
+  it('number 行渲染数字输入', () => {
+    const schema: ControlPanelRow[] = [
+      { type: 'number', key: 'focal', label: '焦距', min: 24, max: 200, value: 85, unit: 'mm' },
+    ]
+    const { container } = render(() => <ControlPanel schema={schema} />)
+
+    expect(container.querySelector('.ew-control-panel__row')).toBeTruthy()
+    expect(container.querySelector('.ew-control-panel__unit')?.textContent).toBe('mm')
+  })
+
+  it('color 行渲染色板并标记当前色', () => {
+    const onChange = vi.fn()
+    const schema: ControlPanelRow[] = [
+      {
+        type: 'color',
+        key: 'feather',
+        label: '羽色',
+        value: '#c96',
+        palette: ['#c96', '#456'],
+      },
+    ]
+    const { container, getByRole } = render(() => (
+      <ControlPanel schema={schema} onChange={onChange} />
+    ))
+
+    expect(getByRole('radiogroup').getAttribute('aria-label')).toBe('羽色')
+    const checked = container.querySelector('.ew-control-panel__swatch [aria-checked="true"]')
+    expect(checked?.getAttribute('aria-label')).toBe('#c96')
+
+    fireEvent.click(getByRole('radio', { name: '#456' }))
+    expect(onChange).toHaveBeenCalledWith('feather', '#456')
+  })
+
+  it('可折叠分组收起后续行，标题仍可见', () => {
+    const schema: ControlPanelRow[] = [
+      { type: 'heading', label: '高级', collapsible: true },
+      { type: 'toggle', key: 'shadows', label: '阴影' },
+      { type: 'heading', label: '其他' },
+      { type: 'toggle', key: 'fog', label: '雾' },
+    ]
+    const { getByRole, getByText, queryByText } = render(() => (
+      <ControlPanel schema={schema} />
+    ))
+
+    expect(getByText('阴影')).toBeTruthy()
+    const heading = getByRole('button', { name: '高级' })
+    expect(heading.getAttribute('aria-expanded')).toBe('true')
+
+    fireEvent.click(heading)
+    expect(queryByText('阴影')).toBeNull()
+    expect(getByText('雾')).toBeTruthy()
+    expect(heading.getAttribute('aria-expanded')).toBe('false')
+  })
 })

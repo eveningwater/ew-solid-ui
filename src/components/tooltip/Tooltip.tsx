@@ -40,6 +40,13 @@ export type TooltipRawOptions = Omit<
 export interface TooltipProps {
   /** 提示内容：文本、HTML 字符串（配合 rawContent）、DOM 节点或 JSX / Tooltip content: text, HTML string (with rawContent), DOM node or JSX */
   content?: TooltipContent
+  /**
+   * 快捷键徽标，显示在内容右侧，如 `content="Fly off" kbd="F"`；
+   * 只做展示，实际绑定仍交给 useHotkey。
+   * Shortcut badge shown to the right of the content, e.g. `content="Fly off" kbd="F"`.
+   * It is display-only and binding stays with useHotkey.
+   */
+  kbd?: string
   /** 触发元素 / Trigger element */
   children: JSX.Element
   placement?: TooltipPlacement
@@ -94,6 +101,7 @@ const hasTrigger = (trigger: TooltipTrigger | TooltipTrigger[] | undefined, name
 export function Tooltip(props: TooltipProps) {
   const [local] = splitProps(props, [
     'content',
+    'kbd',
     'children',
     'placement',
     'effect',
@@ -118,16 +126,24 @@ export function Tooltip(props: TooltipProps) {
   let contentEl: HTMLDivElement | undefined
   let disposeContent: (() => void) | undefined
   let renderedSource: TooltipContent | undefined
+  let renderedKbd: string | undefined
 
   /** vendor 只接受 string | HTMLElement，JSX 统一渲染进同一个容器复用 / The vendor only accepts string | HTMLElement, so JSX is always rendered into one reused container */
   const ensureContentElement = () => {
     contentEl ??= document.createElement('div')
     const source = local.content
-    if (disposeContent && renderedSource === source) return contentEl
+    const kbd = local.kbd
+    if (disposeContent && renderedSource === source && renderedKbd === kbd) return contentEl
     disposeContent?.()
     renderedSource = source
+    renderedKbd = kbd
     disposeContent = render(
-      () => (isFunction(source) ? source() : source) as JSX.Element,
+      () => (
+        <span class="ew-tooltip__body">
+          {(isFunction(source) ? source() : source) as JSX.Element}
+          {kbd ? <kbd class="ew-tooltip__kbd">{kbd}</kbd> : null}
+        </span>
+      ),
       contentEl,
     )
     return contentEl
@@ -135,6 +151,8 @@ export function Tooltip(props: TooltipProps) {
 
   const resolveContent = (): string | HTMLElement | undefined => {
     const source = local.content
+    // 带快捷键徽标时统一走元素容器，纯文本也要包一层 / A kbd badge forces the element path, even for plain text
+    if (local.kbd) return ensureContentElement()
     if (source === null || source === undefined || isBoolean(source)) return undefined
     if (isText(source)) return String(source)
     if (isHTMLElement(source)) return source
@@ -159,7 +177,11 @@ export function Tooltip(props: TooltipProps) {
       hideAfter: local.hideAfter,
       rawContent: local.rawContent,
       enterable: local.enterable,
-      popperClass: cn('ew-tooltip-popper', local.popperClass),
+      popperClass: cn(
+        'ew-tooltip-popper',
+        local.enterable && 'ew-tooltip-popper--enterable',
+        local.popperClass,
+      ),
       onVisibleChange: (visible: boolean) => local.onVisibleChange?.(visible),
     }
     // 只有显式布尔值才进入受控模式 / Only an explicit boolean enables controlled mode
@@ -210,6 +232,7 @@ export function Tooltip(props: TooltipProps) {
     disposeContent?.()
     disposeContent = undefined
     renderedSource = undefined
+    renderedKbd = undefined
     contentEl = undefined
   })
 

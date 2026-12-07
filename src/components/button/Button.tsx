@@ -12,6 +12,7 @@ import { staticText } from '../../utils/ssr'
 
 export type ButtonVariant = 'default' | 'primary' | 'danger' | 'link' | 'ghost' | 'text' | 'plain'
 export type ButtonSize = 'sm' | 'md' | 'lg'
+export type ButtonShape = 'default' | 'circle'
 
 export interface ButtonProps {
   /**
@@ -23,6 +24,10 @@ export interface ButtonProps {
    */
   variant?: ButtonVariant
   size?: ButtonSize
+  /** 形状：circle 为等宽等高的圆形按钮 / Shape: circle renders an equal width / height round button */
+  shape?: ButtonShape
+  /** 仅图标：去掉左右内边距，并要求提供 aria-label / Icon-only: removes horizontal padding and requires an aria-label */
+  iconOnly?: boolean
   disabled?: boolean
   /** 占满父容器宽度 / Takes the full width of the parent container */
   block?: boolean
@@ -67,6 +72,16 @@ export interface ButtonProps {
 const toRawSize = (size?: ButtonSize): RawButtonSize =>
   size === 'sm' ? 'small' : size === 'lg' ? 'large' : 'default'
 
+/** 仅开发期提示：iconOnly 缺少可访问名称 / Dev-only warning for iconOnly without an accessible name */
+const warnMissingLabel = (iconOnly?: boolean, ariaLabel?: string) => {
+  if (!iconOnly || ariaLabel) return
+  const env = (import.meta as { env?: { DEV?: boolean } }).env
+  if (env && env.DEV === false) return
+  console.warn(
+    '[ew-solid-ui] Button: iconOnly buttons need an aria-label, otherwise screen readers announce nothing.',
+  )
+}
+
 /** plain 不走 vendor，这里只是把联合类型收敛到 vendor 能接受的范围 / plain bypasses the vendor; this only narrows the union type to what the vendor accepts */
 const toRawType = (variant?: ButtonVariant): RawButtonType =>
   variant === 'plain' ? 'default' : (variant ?? 'default')
@@ -81,6 +96,8 @@ export function Button(props: ButtonProps) {
   const [local, rest] = splitProps(props, [
     'variant',
     'size',
+    'shape',
+    'iconOnly',
     'disabled',
     'block',
     'type',
@@ -118,6 +135,18 @@ export function Button(props: ButtonProps) {
 
   const plain = () => local.variant === 'plain'
 
+  /** 形状类名：圆形、仅图标，plain 额外补尺寸类 / Shape tokens: circle, icon-only and a plain-only size token */
+  const shapeTokens = () => {
+    const tokens: string[] = []
+    if (local.shape === 'circle') tokens.push('ew-btn--circle')
+    if (local.iconOnly) tokens.push('ew-btn--icon')
+    // plain 没有 vendor 的尺寸类，自己补一个供圆形尺寸使用 / plain has no vendor size class, so add one for circle sizing
+    if (plain() && local.size) tokens.push(`ew-btn--${local.size}`)
+    return tokens
+  }
+
+  warnMissingLabel(local.iconOnly, props['aria-label'])
+
   // 原生 button 禁用后不会派发 click，链接形态需要自己拦住
   // A disabled native button dispatches no click, so the link form needs its own guard
   const handleClick = (event: MouseEvent) => {
@@ -132,7 +161,7 @@ export function Button(props: ButtonProps) {
   const syncClass = () => {
     const element = instance?.getElement()
     if (!element) return
-    const next = splitClass(local.class)
+    const next = [...splitClass(local.class), ...shapeTokens()]
     if (next.join(' ') === appliedClassTokens.join(' ')) return
     for (const name of appliedClassTokens) {
       if (!next.includes(name)) element.classList.remove(name)
@@ -162,7 +191,7 @@ export function Button(props: ButtonProps) {
       target: local.target,
       rel: local.rel,
       prefix: UI_PREFIX,
-      className: cn('ew-btn', local.class),
+      className: cn('ew-btn', shapeTokens().join(' '), local.class),
       attrs,
       onClick: event => props.onClick?.(event),
     } satisfies ButtonComponentOptions)
@@ -172,7 +201,9 @@ export function Button(props: ButtonProps) {
     element?.addEventListener('mouseenter', handleMouseEnter)
     element?.addEventListener('pointermove', handlePointerMove)
     element?.addEventListener('keydown', handleKeyDown)
-    appliedClassTokens = splitClass(local.class)
+    // 由 syncClass 统一补齐形状类 / syncClass adds every shape token after mount
+    appliedClassTokens = []
+    syncClass()
   }
 
   const destroyInstance = () => {
@@ -247,7 +278,7 @@ export function Button(props: ButtonProps) {
       return (
         <a
           {...attrs}
-          class={cn('ew-btn-plain', local.class)}
+          class={cn('ew-btn-plain', shapeTokens().join(' '), local.class)}
           href={local.href}
           target={local.target}
           rel={local.rel}
@@ -266,7 +297,7 @@ export function Button(props: ButtonProps) {
     return (
       <button
         {...attrs}
-        class={cn('ew-btn-plain', local.class)}
+        class={cn('ew-btn-plain', shapeTokens().join(' '), local.class)}
         type={local.type ?? 'button'}
         disabled={local.disabled}
         onClick={handleClick}
@@ -301,7 +332,7 @@ export function Button(props: ButtonProps) {
             href: local.href,
             target: local.target,
             rel: local.rel,
-            className: cn('ew-btn', local.class),
+            className: cn('ew-btn', shapeTokens().join(' '), local.class),
             attrs: rest as Record<string, string | number | boolean | null | undefined>,
           } satisfies ButtonComponentOptions),
         )}

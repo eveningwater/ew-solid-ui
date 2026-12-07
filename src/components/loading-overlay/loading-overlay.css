@@ -83,6 +83,68 @@
   animation: ew-loading-overlay-slide 1.2s var(--ew-ease) infinite;
 }
 
+/* 去掉遮罩底色与模糊，叠在纸面或图片上不压暗内容 / Drop the backdrop and blur so paper or images stay visible */
+.ew-loading-overlay--plain {
+  background: none;
+  backdrop-filter: none;
+}
+
+/* 内联形态：不定位、不带底色，作为正文里的一行 / Inline variant: no positioning or backdrop, rendered as a row in the flow */
+.ew-loading-overlay--inline {
+  position: static;
+  inset: auto;
+  justify-content: flex-start;
+  padding: 0;
+  background: none;
+  backdrop-filter: none;
+}
+
+.ew-loading-overlay--inline .ew-loading-overlay__content {
+  flex-direction: row;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+}
+
+.ew-loading-overlay--inline .ew-loading-overlay__label {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.ew-loading-overlay--inline .ew-loading-overlay__progress {
+  flex: 1;
+  min-width: 72px;
+}
+
+/* 纯进度条形态：只有一条轨道 / Bar variant: just one track */
+.ew-loading-overlay--bar {
+  position: static;
+  inset: auto;
+  display: block;
+  padding: 0;
+  background: none;
+  backdrop-filter: none;
+}
+
+.ew-loading-overlay--bar .ew-loading-overlay__content {
+  display: block;
+  width: 100%;
+}
+
+.ew-loading-overlay--bar .ew-loading-overlay__progress {
+  width: 100%;
+}
+
+/* 失败态需要恢复纵向排布，图标 / 文案 / 按钮依次排列 / The error state restores a vertical layout for icon, text and button */
+.ew-loading-overlay--inline.ew-loading-overlay--error .ew-loading-overlay__content,
+.ew-loading-overlay--bar.ew-loading-overlay--error .ew-loading-overlay__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ew-space-2);
+  align-items: flex-start;
+  text-align: left;
+}
+
 .ew-loading-overlay__percent {
   color: var(--ew-muted);
   font-size: var(--ew-font-size-xs);

@@ -5,6 +5,37 @@
 
 ## [Unreleased]
 
+### 新增
+
+- `ew-solid-press@0.0.6-beta.6`：内置主题为 Markdown 代码块补上卡片外观与复制按钮，示例源码的复制按钮挂在示例工具条右侧并在构建期预高亮；组件页源码默认纯文本，通过 `themeConfig.codeBlock.highlight` 与 `setCodeHighlighter` 注册站点自己的高亮器后才着色，运行时包不内置任何高亮依赖；新增 `themeConfig.codeBlock`（`true | false | 选项对象`）控制开关、文案、恢复延迟与容器类名，运行时导出 `CodeCopyButton`、`CodeSource` / `HighlightedCode` 与 `resolveCodeBlockOptions`
+- `ew-solid-press@0.0.6-beta.6`：示例源码在构建期用 shiki 预高亮，组件页内联代码按需在客户端高亮，运行时导出 `HighlightedCode`，与 Markdown 代码块共用 github-light / github-dark 配色
+- `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.4` 与 `ew-solid-press-theme-minimal@0.0.1-beta.2`：补充代码块卡片与复制按钮样式，统一使用 `.ew-code-copy` / `.ew-code-copy--copied`
+
+### 修复
+
+- 主题演示站未开启 `markdown.math` 且缺少 KaTeX 样式，编写指南里的公式显示为原始 LaTeX；四个主题配置统一继承 `math: true` 并引入 KaTeX 样式
+
+### 文档
+
+- press 配置参考补充 `themeConfig.codeBlock` 与代码块样式钩子
+
+## [0.0.12-beta.8] - 2026-12-07
+
+### 新增
+
+- `Icon`：新增 `paths` 直接渲染自定义图形，以及 `registerIcon` / `unregisterIcon` 运行期注册名字，业务图标不再只能用内置图形近似；`name` 也接受运行期注册的名字
+- `Canvas`：新增 `contextAttributes`（透传给 `getContext`）、`onContextLost` / `onContextRestored`（用于重建 GPU 资源）、`fps` 限帧（跳帧但 `delta` 仍覆盖真实时间）、`maxPixels` 像素预算（按面积压低有效 DPR），以及可单独启动渲染循环的 `onStats({ fps, frameMs, pixels })`
+- `createPerformanceMonitor`：新增可配的 `dropBelow`（数字为每窗口降一级，数组为 [1 档, 2 档]）、`raiseAbove`、`hysteresis`、`degradeOnly` 与 `onSample(fps)` 回调
+- `createFullscreen`：新增 `onChange` 选项，Esc、系统手势退出与 iPhone 视频全屏都能与 `isFullscreen` 保持同一状态
+- `LoadingOverlay`：新增 `variant`（`overlay | inline | bar`）、`backdrop` 与 `indeterminate`，纸面内容可以用轻量加载行或纯进度条，不再被深色遮罩压暗
+- `Tooltip`：新增 `kbd` 快捷键徽标，显示在内容右侧；非 enterable 的浮层不再拦截指针事件
+- `Button`：新增 `shape="circle"` 与 `iconOnly`（含 plain 变体），仅图标按钮在开发期缺少 `aria-label` 会给出提示
+- `ControlPanel`：新增 `segmented`、`color`、`number` 行类型，`range.format` 与 `marks` 刻度，标题分组可折叠，并新增 `onReset` 回调
+
+### 文档
+
+- 组件文档补充 `Icon`、`Canvas`、`LoadingOverlay`、`Tooltip`、`Button` 与 `ControlPanel` 的新属性，并在新示例上标注版本；headless 指南补充 `createPerformanceMonitor` 与 `createFullscreen` 的新选项
+
 ## [0.0.12-beta.7] - 2026-12-07
 
 ### 修复

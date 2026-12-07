@@ -494,10 +494,10 @@ const IMMERSIVE_APIS: Array<{ name: string; use: Desc; api: string; since: strin
     name: 'createFullscreen',
     since: '0.0.12',
     use: {
-      zh: '全屏能力（含 webkit 前缀与 iOS video 兜底），默认作用于 documentElement，状态随 fullscreenchange 同步',
-      en: 'Fullscreen with webkit prefixes and an iOS video fallback, targeting documentElement by default and syncing via fullscreenchange',
+      zh: '全屏能力（含 webkit 前缀与 iOS video 兜底），默认作用于 documentElement，状态随 fullscreenchange 同步；第二参数 onChange 覆盖 Esc / 系统手势退出',
+      en: 'Fullscreen with webkit prefixes and an iOS video fallback, targeting documentElement by default and syncing via fullscreenchange; an onChange option also covers Esc and system gestures',
     },
-    api: 'isSupported、isFullscreen、enter、exit、toggle',
+    api: 'isSupported、isFullscreen、enter、exit、toggle；选项 onChange',
   },
   {
     name: 'createDeviceOrientation',
@@ -539,10 +539,10 @@ const IMMERSIVE_APIS: Array<{ name: string; use: Desc; api: string; since: strin
     name: 'createPerformanceMonitor',
     since: '0.0.12',
     use: {
-      zh: '帧率与画质档位：低于目标 50% 降到 2 档、75% 降到 1 档，高于 90% 逐级回升',
-      en: 'Frame rate and quality level: drops to level 2 below 50% of the target, to level 1 below 75% and climbs back above 90%',
+      zh: '帧率与画质档位：默认低于目标 50% 降到 2 档、75% 降到 1 档，高于 90% 逐级回升；dropBelow / raiseAbove / hysteresis / degradeOnly 可配，onSample 拿到每个窗口的 fps',
+      en: 'Frame rate and quality level: by default it drops to level 2 below 50% of the target, to level 1 below 75% and climbs back above 90%; dropBelow, raiseAbove, hysteresis and degradeOnly are configurable, and onSample reports each window',
     },
-    api: 'fps、level、sample、start、stop、reset',
+    api: 'fps、level、sample、start、stop、reset；选项 targetFps、sampleSize、dropBelow、raiseAbove、hysteresis、degradeOnly、onSample、onQualityChange',
   },
   {
     name: 'createIdle',

@@ -16,6 +16,7 @@ import {
   Text,
   Title,
   Tooltip,
+  registerIcon,
   brandIconPaths,
   iconPaths,
   illustrationPaths,
@@ -152,6 +153,36 @@ function ButtonScopedThemeDemo() {
       >
         <Button variant="primary">{t('Scoped --ew-accent', '局部覆盖 --ew-accent')}</Button>
         <Button>{t('Plain button follows', '普通按钮同步')}</Button>
+      </div>
+    </div>
+  )
+}
+
+/* ---------------- Button shapes ---------------- */
+
+function ButtonShapeDemo() {
+  const t = useDocT()
+  return (
+    <div class="doc-col">
+      <div class="doc-row">
+        <Button shape="circle" iconOnly aria-label={t('Add', '新增')}>
+          <Icon name="plus" size="sm" />
+        </Button>
+        <Button shape="circle" iconOnly size="sm" variant="ghost" aria-label={t('Search', '搜索')}>
+          <Icon name="search" size="sm" />
+        </Button>
+        <Button shape="circle" iconOnly size="lg" variant="primary" aria-label={t('Download', '下载')}>
+          <Icon name="download" size="sm" />
+        </Button>
+        <Button variant="plain" shape="circle" size="lg" aria-label={t('Close', '关闭')}>
+          <Icon name="close" size="sm" />
+        </Button>
+      </div>
+      <div class="doc-note">
+        {t(
+          'shape="circle" pairs with iconOnly for round icon buttons; plain + shape keeps custom styling and picks up the size token.',
+          'shape="circle" 搭配 iconOnly 得到圆形图标按钮；plain + shape 保留自定义样式并自动补上尺寸令牌。',
+        )}
       </div>
     </div>
   )
@@ -359,6 +390,30 @@ function IconPictureDemo() {
         {t(
           'Pictures added in 0.0.9 carry their own fill / stroke / transform per node and their own viewBox plus default size; the root never tints them, so the palette stays identical across themes.',
           '0.0.9 新增的多色插画由每个节点自带 fill / stroke / transform，并有独立的 viewBox 与默认尺寸；根节点不参与着色，各主题下配色保持一致。',
+        )}
+      </div>
+    </div>
+  )
+}
+
+function IconCustomDemo() {
+  const t = useDocT()
+  // 业务图标可直接传 paths，也可用 registerIcon 注册后按名字复用 / Product icons can pass paths directly or register a name for reuse
+  registerIcon('bird-demo', [
+    'M4 17c4-8 8-8 12 0',
+    { tag: 'circle', cx: 16, cy: 8, r: 2 },
+  ])
+  return (
+    <div class="doc-col">
+      <div class="doc-row" style={{ gap: '24px', 'align-items': 'center' }}>
+        <Icon paths={['M3 12c3-5 15-5 18 0', 'M8 12h.01', 'M16 12h.01']} size="lg" ariaLabel="feather" />
+        <Icon name="bird-demo" size="lg" ariaLabel="bird" />
+        <Icon name="bird-demo" size={40} color="var(--ew-accent)" ariaLabel="bird accent" />
+      </div>
+      <div class="doc-note">
+        {t(
+          'paths renders custom nodes directly (strings or tagged shapes); registerIcon(name, paths) makes the same paths reusable by name.',
+          'paths 直接渲染自定义节点（路径字符串或带 tag 的形状）；registerIcon(name, paths) 可让同一组路径按名字复用。',
         )}
       </div>
     </div>
@@ -748,6 +803,9 @@ function TooltipDemo() {
         </Tooltip>
         <Tooltip content={t('Disabled', '已禁用')} disabled>
           <Button variant="ghost">{t('Disabled', '禁用')}</Button>
+        </Tooltip>
+        <Tooltip content={t('Fly off', '飞走')} kbd="F">
+          <Button variant="ghost">{t('Shortcut', '快捷键')}</Button>
         </Tooltip>
       </div>
       <div class="doc-note">
@@ -1395,6 +1453,26 @@ const types = ['default', 'secondary', 'success', 'warning', 'danger'] as const
 <Button variant="plain" class="my-cell">Month</Button>`,
       },
       {
+        title: { zh: '圆形与仅图标', en: 'Circle and icon-only' },
+        since: '0.0.12',
+        desc: {
+          zh: 'shape="circle" 与 iconOnly 组合成动作按钮：宽高相等、内边距归零；plain 变体同样支持，并按 size 取边长。iconOnly 在开发期缺少 aria-label 会提示。',
+          en: 'shape="circle" plus iconOnly builds action buttons with equal width and height and no horizontal padding; the plain variant works too and takes its edge from size. iconOnly warns in development when aria-label is missing.',
+        },
+        demo: () => <ButtonShapeDemo />,
+        code: `import { Button, Icon } from 'ew-solid-ui'
+
+<Button shape="circle" iconOnly aria-label="Add">
+  <Icon name="plus" size="sm" />
+</Button>
+<Button shape="circle" iconOnly size="lg" variant="primary" aria-label="Download">
+  <Icon name="download" size="sm" />
+</Button>
+<Button variant="plain" shape="circle" size="lg" aria-label="Close">
+  <Icon name="close" size="sm" />
+</Button>`,
+      },
+      {
         title: { zh: '局部覆盖主题色', en: 'Scoped accent override' },
         since: '0.0.11',
         desc: {
@@ -1426,6 +1504,24 @@ const types = ['default', 'secondary', 'success', 'warning', 'danger'] as const
         type: "'sm' | 'md' | 'lg'",
         default: "'md'",
         desc: { zh: '控件尺寸', en: 'Control size' },
+      },
+      {
+        name: 'shape',
+        type: "'default' | 'circle'",
+        default: "'default'",
+        desc: {
+          zh: '圆形按钮：宽高相等、内边距归零，plain 变体也可用（按 size 取边长）',
+          en: 'Round button with equal width and height and no horizontal padding; also works with the plain variant, sized by size',
+        },
+      },
+      {
+        name: 'iconOnly',
+        type: 'boolean',
+        default: 'false',
+        desc: {
+          zh: '仅图标按钮：去掉左右内边距；开发期缺少 aria-label 会给出提示',
+          en: 'Icon-only button without horizontal padding; a missing aria-label warns in development',
+        },
       },
       {
         name: 'href',
@@ -1543,12 +1639,41 @@ Object.keys(illustrationPaths)`,
 // Picture names are the keys of picturePaths
 Object.keys(picturePaths)`,
       },
+      {
+        title: { zh: '自定义图形', en: 'Custom shapes' },
+        since: '0.0.12',
+        desc: {
+          zh: '业务图标可直接传 paths，不必改注册表；registerIcon(name, paths) 把同一组路径注册成名字，之后 <Icon name="bird" /> 即可复用，unregisterIcon 移除。',
+          en: 'Product icons can pass paths directly without touching the registry; registerIcon(name, paths) turns the same paths into a reusable name rendered by <Icon name="bird" />, and unregisterIcon removes it.',
+        },
+        demo: () => <IconCustomDemo />,
+        code: `import { Icon, registerIcon } from 'ew-solid-ui'
+
+<Icon paths={['M3 12c3-5 15-5 18 0', 'M8 12h.01']} ariaLabel="feather" />
+
+registerIcon('bird', [
+  'M4 17c4-8 8-8 12 0',
+  { tag: 'circle', cx: 16, cy: 8, r: 2 },
+])
+<Icon name="bird" size="lg" ariaLabel="bird" />`,
+      },
     ],
     props: [
       {
         name: 'name',
-        type: 'IconName',
-        desc: { zh: '图标名，见 iconPaths、brandIconPaths、illustrationPaths 与 picturePaths 的键', en: 'Icon name, keys of iconPaths / brandIconPaths / illustrationPaths / picturePaths' },
+        type: 'IconName | string',
+        desc: {
+          zh: '图标名，见 iconPaths、brandIconPaths、illustrationPaths 与 picturePaths 的键；registerIcon 注册过的名字也可用',
+          en: 'Icon name, keys of iconPaths / brandIconPaths / illustrationPaths / picturePaths; names added through registerIcon work too',
+        },
+      },
+      {
+        name: 'paths',
+        type: 'readonly IconPart[]',
+        desc: {
+          zh: '自定义图形节点（路径字符串或带 tag 的形状），优先于 name 与注册表；业务图标不必改注册表。配合 registerIcon(name, paths) 可按名字复用，unregisterIcon 移除',
+          en: 'Custom shape nodes (path strings or tagged shapes) that win over name and the registry, so product icons need no registry change. Pair it with registerIcon(name, paths) for reuse by name and unregisterIcon to remove',
+        },
       },
       {
         name: 'size',
@@ -1942,6 +2067,9 @@ const ratios = [
 </Tooltip>
 <Tooltip content={<span><Icon name="info" size="sm" /> Supports JSX</span>}>
   <Button variant="ghost">JSX content</Button>
+</Tooltip>
+<Tooltip content="Fly off" kbd="F">
+  <Button variant="ghost">Shortcut</Button>
 </Tooltip>`,
     demos: [
       {
@@ -2014,6 +2142,14 @@ const [open, setOpen] = createSignal(false)
     ],
     props: [
       { name: 'content', type: 'string | number | HTMLElement | JSX.Element | () => JSX.Element', desc: { zh: '提示内容：文本、HTML 字符串、DOM 节点或 JSX', en: 'Tooltip content: text, HTML string, DOM node or JSX' } },
+      {
+        name: 'kbd',
+        type: 'string',
+        desc: {
+          zh: '快捷键徽标，显示在内容右侧（如 kbd="F"）；只做展示，绑定交给 useHotkey',
+          en: 'Shortcut badge shown to the right of the content, e.g. kbd="F"; display-only, binding stays with useHotkey',
+        },
+      },
       { name: 'children', type: 'JSX.Element', desc: { zh: '触发元素', en: 'Trigger element' } },
       {
         name: 'options',

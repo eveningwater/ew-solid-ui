@@ -6,6 +6,52 @@ All notable changes to this project are documented in this file. Versions follow
 
 ## [Unreleased]
 
+### Added
+
+- `ew-solid-press@0.0.6-beta.6`: code blocks render as cards with a copy button, demo source keeps
+  its copy button in the demo toolbar and is highlighted at build time, while component page source
+  stays plain text by default and opts into a site-registered highlighter through
+  `themeConfig.codeBlock.highlight` plus `setCodeHighlighter`; adds `themeConfig.codeBlock`
+  (`true | false | options`) for the toggle, labels, reset delay and container class, and exports
+  `CodeCopyButton`, `CodeSource` / `HighlightedCode` and `resolveCodeBlockOptions` from the runtime
+  so no highlighter dependency is bundled
+- `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.4` and `ew-solid-press-theme-minimal@0.0.1-beta.2`:
+  add the code block card and copy button styles through `.ew-code-copy` / `.ew-code-copy--copied`
+
+### Docs
+
+- The press configuration reference documents `themeConfig.codeBlock` and the code block style hooks
+
+## [0.0.12-beta.8] - 2026-12-07
+
+### Added
+
+- `Icon`: adds `paths` for inline custom shape nodes plus `registerIcon` / `unregisterIcon` for
+  runtime names, so product icons no longer have to be approximated with built-in glyphs; `name`
+  also accepts names registered at runtime
+- `Canvas`: adds `contextAttributes` forwarded to `getContext`, `onContextLost` /
+  `onContextRestored` for rebuilding GPU resources, an `fps` cap that skips frames while keeping
+  `delta` intact, a `maxPixels` budget that lowers the effective DPR by area, and
+  `onStats({ fps, frameMs, pixels })` which starts the loop on its own
+- `createPerformanceMonitor`: adds configurable `dropBelow` (a number for one level per window or
+  `[level 1, level 2]`), `raiseAbove`, `hysteresis`, `degradeOnly` and an `onSample(fps)` callback
+- `createFullscreen`: adds an `onChange` option so Esc, system gestures and iPhone video fullscreen
+  all report the same state as `isFullscreen`
+- `LoadingOverlay`: adds `variant` (`overlay | inline | bar`), `backdrop` and `indeterminate`, so a
+  paper-like surface can show a lightweight loading row or a bare progress bar without a dark mask
+- `Tooltip`: adds a `kbd` shortcut badge shown next to the content; non-enterable poppers no longer
+  take pointer events
+- `Button`: adds `shape="circle"` and `iconOnly`, including the plain variant, and warns in
+  development when an icon-only button has no `aria-label`
+- `ControlPanel`: adds `segmented`, `color` and `number` rows, `range.format` plus `marks`,
+  collapsible headings and an `onReset` callback
+
+### Docs
+
+- The component docs list the new `Icon`, `Canvas`, `LoadingOverlay`, `Tooltip`, `Button` and
+  `ControlPanel` props with version badges on the new demos, and the headless guide documents the
+  new `createPerformanceMonitor` and `createFullscreen` options
+
 ## [0.0.12-beta.7] - 2026-12-07
 
 ### Fixed

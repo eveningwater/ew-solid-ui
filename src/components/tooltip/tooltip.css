@@ -51,3 +51,35 @@
   white-space: normal;
   word-break: break-word;
 }
+
+/* 纯提示不拦截指针；enterable 的浮层由使用方移入 / Plain tooltips never take hits; enterable popups opt in through the modifier class */
+.ew-tooltip-popper:not(.ew-tooltip-popper--enterable) {
+  pointer-events: none;
+}
+
+/* 内容与快捷键徽标同一行，内容过长时先压缩文字 / Content and shortcut badge share a row, with the text shrinking first */
+.ew-tooltip__body {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.ew-tooltip__kbd {
+  flex-shrink: 0;
+  padding: 0 4px;
+  border: 1px solid var(--ew-line-strong);
+  border-radius: var(--ew-radius-xs);
+  background: var(--ew-fill);
+  color: var(--ew-muted);
+  font-family: inherit;
+  font-size: var(--ew-font-size-2xs);
+  line-height: 1.5;
+}
+
+/* 深色浮层里的徽标跟随反色 / The badge follows the inverted palette on dark popups */
+.ew-tooltip-popper.ewcp-tooltip--dark .ew-tooltip__kbd {
+  border-color: color-mix(in srgb, var(--ew-card) 30%, transparent);
+  background: color-mix(in srgb, var(--ew-card) 16%, transparent);
+  color: inherit;
+}

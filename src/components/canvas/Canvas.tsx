@@ -38,9 +38,34 @@ export interface CanvasSize {
   dpr: number
 }
 
+/** 每帧渲染统计 / Per-frame rendering stats */
+export interface CanvasStats {
+  /** 实际渲染帧率（fps 限帧后按渲染间隔平滑）/ Actual render frame rate, smoothed over rendered frames when fps is capped */
+  fps: number
+  /** 本帧距上一渲染帧的毫秒数 / Milliseconds since the previous rendered frame */
+  frameMs: number
+  /** 绘制缓冲区像素数（width × height）/ Drawing buffer pixels (width × height) */
+  pixels: number
+}
+
 export interface CanvasProps {
   /** devicePixelRatio 的夹取区间，默认 [1, 2] / Clamp range for devicePixelRatio, defaults to [1, 2] */
   dpr?: [number, number]
+  /**
+   * 像素预算：按容器面积自动压低有效 DPR，使绘制缓冲区不超过该像素数；
+   * 最低压到 0.5，避免大屏上画面糊成一片。默认不限制。
+   * Pixel budget: lowers the effective DPR from the container area so the drawing buffer stays
+   * within the given pixel count, with a floor of 0.5. Unlimited by default.
+   */
+  maxPixels?: number
+  /**
+   * 渲染帧率上限，默认不限制（跟随显示器刷新率）。按累计时间跳帧，
+   * 传给 onFrame 的 delta 仍是距上一渲染帧的时间，动画速度不受影响。
+   * Render frame rate cap, unlimited by default (follows the display refresh rate). Frames are
+   * skipped by accumulated time and the delta handed to onFrame still spans the last rendered
+   * frame, so animation speed is unaffected.
+   */
+  fps?: number
   /**
    * 绘制缓冲区由谁管理：'canvas' 由组件写入 canvas.width/height；
    * 'external' 只测量尺寸，交给 three 等渲染器自己 setSize/setPixelRatio。默认 'canvas'。
@@ -57,10 +82,23 @@ export interface CanvasProps {
   quality?: 0 | 1 | 2
   /** 上下文类型，默认 'webgl2'，创建失败回退 'webgl' / Context type, defaults to 'webgl2' and falls back to 'webgl' */
   contextType?: CanvasContextType
+  /**
+   * WebGL 上下文属性，创建期读取；例如 antialias: false（后处理自己做 MSAA）、
+   * stencil: false、powerPreference: 'high-performance'。2d 上下文忽略此项。
+   * WebGL context attributes read at creation time, e.g. antialias: false when post-processing
+   * owns MSAA, stencil: false or powerPreference: 'high-performance'. Ignored for 2d.
+   */
+  contextAttributes?: WebGLContextAttributes
   /** 上下文首次创建与 webglcontextrestored 之后触发 / Fired on first creation and after webglcontextrestored */
   onCreated?: (context: CanvasContext) => void
+  /** 上下文丢失（webglcontextlost）时触发，业务可在此停止计时或暂停逻辑 / Fired on webglcontextlost so consumers can stop timers or pause logic */
+  onContextLost?: (event: Event) => void
+  /** 上下文恢复（webglcontextrestored）后触发，业务需重建 GPU 资源；同时仍会触发 onCreated / Fired after webglcontextrestored so consumers can rebuild GPU resources; onCreated still fires as well */
+  onContextRestored?: (context: CanvasContext) => void
   /** 每帧回调；存在时才启动渲染循环 / Per-frame callback; the loop only runs when provided */
   onFrame?: (frame: CanvasFrameInfo) => void
+  /** 每帧渲染统计；与 onFrame 二选一或同时使用，存在时也会启动渲染循环 / Per-frame render stats; starts the loop too, alone or alongside onFrame */
+  onStats?: (stats: CanvasStats) => void
   /** 容器尺寸或像素比变化后触发，用于同步相机 aspect / renderer.setSize */
   onResize?: (size: CanvasSize) => void
   /** 暂停渲染循环并保留最后一帧，默认 false / Pause the loop and keep the last frame, defaults to false */
@@ -97,11 +135,17 @@ export interface CanvasProps {
 export function Canvas(props: CanvasProps) {
   const [local] = splitProps(props, [
     'dpr',
+    'maxPixels',
+    'fps',
     'bufferMode',
     'quality',
     'contextType',
+    'contextAttributes',
     'onCreated',
+    'onContextLost',
+    'onContextRestored',
     'onFrame',
+    'onStats',
     'onResize',
     'paused',
     'overlay',
@@ -127,10 +171,48 @@ export function Canvas(props: CanvasProps) {
   const [failed, setFailed] = createSignal(false)
   const [lost, setLost] = createSignal(false)
 
-  // onFrame 是创建期的选择：存在才建循环，卸载时统一停止
-  // onFrame is a creation-time choice: the loop only exists when provided and stops on cleanup
-  const loop = local.onFrame
-    ? createAnimationLoop(frame => local.onFrame?.(frame), { pauseOnHidden: true })
+  // 跳帧累计的时间与平滑后的帧间隔 / Accumulated skipped time and the smoothed frame delta
+  let pendingDelta = 0
+  let smoothedDelta = 0
+
+  /** fps 上限对应的最小帧间隔，未设置时为 0 / Minimum interval for the fps cap, 0 when unset */
+  const frameInterval = () => {
+    const cap = local.fps
+    return cap && cap > 0 ? 1000 / cap : 0
+  }
+
+  /**
+   * 每帧统计与限帧：未达间隔时跳过，delta 累计到下一渲染帧，
+   * 因此限帧后的动画速度与真实时间一致；onFrame / onStats 只在真正渲染时触发。
+   * Per-frame stats and capping: frames below the interval are skipped and their delta rolls into
+   * the next rendered frame, so playback speed matches real time and onFrame / onStats fire only
+   * when a frame is actually rendered.
+   */
+  const handleFrame = (frame: CanvasFrameInfo) => {
+    const interval = frameInterval()
+    let delta = frame.delta
+    if (interval > 0) {
+      pendingDelta += frame.delta
+      // 留半个 rAF 周期的容差，避免 60Hz 上 16.7ms 的抖动被误判为跳帧
+      // Half a rAF period of tolerance keeps 16.7ms jitter on 60Hz from being skipped
+      if (pendingDelta < interval - 0.5) return
+      delta = pendingDelta
+      pendingDelta = 0
+    }
+    smoothedDelta = smoothedDelta > 0 ? smoothedDelta * 0.8 + delta * 0.2 : delta
+    const fpsValue = smoothedDelta > 0 ? Math.round(1000 / smoothedDelta) : 0
+    local.onFrame?.({ delta, elapsed: frame.elapsed, fps: fpsValue })
+    local.onStats?.({
+      fps: fpsValue,
+      frameMs: Math.round(delta * 100) / 100,
+      pixels: (surfaceEl?.width ?? 0) * (surfaceEl?.height ?? 0),
+    })
+  }
+
+  // onFrame / onStats 是创建期的选择：存在才建循环，卸载时统一停止
+  // onFrame / onStats are creation-time choices: the loop only exists when either is provided and stops on cleanup
+  const loop = local.onFrame || local.onStats
+    ? createAnimationLoop(handleFrame, { pauseOnHidden: true })
     : undefined
 
   /** 画质档位对应的像素比上限 / Pixel ratio cap for each quality level */
@@ -140,12 +222,19 @@ export function Canvas(props: CanvasProps) {
     return Infinity
   }
 
-  /** 把 devicePixelRatio 夹到 dpr 区间与画质上限内 / Clamp devicePixelRatio into the configured range and quality cap */
+  /** 把 devicePixelRatio 夹到 dpr 区间、画质上限与像素预算内 / Clamp devicePixelRatio into the configured range, quality cap and pixel budget */
   const pixelRatio = () => {
     const [a, b] = local.dpr ?? [1, 2]
     const min = Math.min(a, b)
     const max = Math.max(a, b)
-    return Math.min(Math.max(size.dpr() || 1, min), max, qualityMax())
+    const base = Math.min(Math.max(size.dpr() || 1, min), max, qualityMax())
+    const budget = local.maxPixels
+    const width = size.width()
+    const height = size.height()
+    if (!budget || budget <= 0 || width <= 0 || height <= 0) return base
+    // 按面积反推 DPR，最低 0.5，避免大屏上降得过糊 / Derive DPR from the area with a 0.5 floor so large screens do not turn to mush
+    const allowed = Math.sqrt(budget / (width * height))
+    return Math.max(0.5, Math.min(base, allowed))
   }
 
   /** 用容器 CSS 尺寸 × 像素比设置绘制缓冲区；'external' 模式下交给渲染器 / Size the buffer from the CSS size times the pixel ratio; 'external' leaves it to the renderer */
@@ -170,23 +259,24 @@ export function Canvas(props: CanvasProps) {
         : null
     }
 
+    const attributes = local.contextAttributes
     const gl =
       requested === 'webgl2'
-        ? (canvas.getContext('webgl2') ?? canvas.getContext('webgl'))
-        : canvas.getContext('webgl')
+        ? (canvas.getContext('webgl2', attributes) ?? canvas.getContext('webgl', attributes))
+        : canvas.getContext('webgl', attributes)
 
     return gl ? { canvas, gl: gl as WebGLRenderingContext } : null
   }
 
   /** 创建上下文并通知使用方；失败时切换到 fallback / Create the context, notify the consumer and switch to the fallback on failure */
-  const attach = () => {
+  const attach = (): CanvasContext | null => {
     const canvas = surfaceEl
-    if (!canvas) return
+    if (!canvas) return null
     const next = createContext(canvas)
     if (!next) {
       setContext(null)
       setFailed(true)
-      return
+      return null
     }
     syncSurface()
     setFailed(false)
@@ -194,6 +284,7 @@ export function Canvas(props: CanvasProps) {
     setContext(next)
     local.onCreated?.(next)
     if (!local.paused) loop?.start()
+    return next
   }
 
   const handleLost = (event: Event) => {
@@ -201,11 +292,13 @@ export function Canvas(props: CanvasProps) {
     event.preventDefault()
     loop?.stop()
     setLost(true)
+    local.onContextLost?.(event)
   }
 
   const handleRestored = () => {
     // 恢复后重新取上下文并重新通知使用方 / Re-acquire the context and notify the consumer again
-    attach()
+    const next = attach()
+    if (next) local.onContextRestored?.(next)
   }
 
   onMount(() => {
@@ -232,8 +325,16 @@ export function Canvas(props: CanvasProps) {
   const canRun = () => Boolean(context()) && !failed() && !lost() && !local.paused
   createEffect(() => {
     if (!loop) return
-    if (canRun()) loop.start()
-    else loop.stop()
+    if (canRun()) {
+      // 重新启动时清掉上一轮的跳帧累计与平滑值 / Clear the previous skip accumulation and smoothing on restart
+      if (!loop.running()) {
+        pendingDelta = 0
+        smoothedDelta = 0
+      }
+      loop.start()
+    } else {
+      loop.stop()
+    }
   })
 
   onCleanup(() => {

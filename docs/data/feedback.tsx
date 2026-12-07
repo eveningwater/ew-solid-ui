@@ -1440,6 +1440,40 @@ function LoadingOverlayFadeDemo() {
   )
 }
 
+function LoadingOverlayInlineDemo() {
+  const t = useDocT()
+  const [progress, setProgress] = createSignal(42)
+
+  return (
+    <div class="doc-col" style={{ 'max-width': '360px' }}>
+      <Text>{t('Feather study', '羽毛习作')}</Text>
+      <Text type="secondary">
+        {t(
+          'A paper-like surface keeps its own background: inline and bar variants paint no backdrop.',
+          '纸面质感的内容区保留自己的底色：inline 与 bar 形态都不铺遮罩。',
+        )}
+      </Text>
+      <LoadingOverlay variant="inline" progress={progress()} label={t('Painting', '绘制中')} />
+      <LoadingOverlay variant="bar" progress={progress()} label={t('Painting', '绘制中')} />
+      <Slider
+        value={progress()}
+        min={0}
+        max={100}
+        step={5}
+        showValue
+        ariaLabel={t('Progress', '进度')}
+        onChange={setProgress}
+      />
+      <LoadingOverlay
+        variant="inline"
+        indeterminate
+        backdrop={false}
+        label={t('Preparing canvas', '准备画布')}
+      />
+    </div>
+  )
+}
+
 function LoadingOverlayErrorDemo() {
   const t = useDocT()
   const [visible, setVisible] = createSignal(false)
@@ -2509,9 +2543,26 @@ const assets = createAssetProgress()
   onRetry={() => reload()}
 />`,
       },
+      {
+        title: { zh: '内联与进度条形态', en: 'Inline and bar variants' },
+        since: '0.0.12',
+        desc: {
+          zh: 'variant 切到 inline 或 bar 时不再绝对定位、也不铺遮罩，适合纸面、卡片与标题下的一行加载；backdrop={false} 可单独去掉 overlay 的底色与模糊，indeterminate 强制不确定进度。',
+          en: 'With variant inline or bar the overlay no longer positions itself or paints a backdrop, which suits paper surfaces, cards and a line under a heading; backdrop={false} drops the backdrop and blur of the overlay alone, and indeterminate forces an indeterminate bar.',
+        },
+        demo: () => <LoadingOverlayInlineDemo />,
+        code: `import { LoadingOverlay } from 'ew-solid-ui'
+
+<LoadingOverlay variant="inline" progress={42} label="Painting" />
+<LoadingOverlay variant="bar" progress={42} label="Painting" />
+<LoadingOverlay variant="inline" indeterminate backdrop={false} label="Preparing canvas" />`,
+      },
     ],
     props: [
       { name: 'visible', type: 'boolean', default: 'true', desc: { zh: '是否展示遮罩；false 时淡出并禁用交互', en: 'Whether the overlay shows; false fades it out and allows interaction' } },
+      { name: 'variant', type: "'overlay' | 'inline' | 'bar'", default: "'overlay'", desc: { zh: '形态：overlay 覆盖父容器；inline 内联加载行，适合纸面 / 卡片；bar 只有一条进度条', en: 'Variant: overlay covers the parent, inline renders a lightweight loading row for paper-like surfaces, bar renders only a progress bar' } },
+      { name: 'backdrop', type: 'boolean', default: 'true', desc: { zh: '是否绘制遮罩底色与模糊；false 时不压暗底层内容，inline / bar 天然不带底色', en: 'Whether to paint the backdrop and blur; false keeps the content below visible, and inline / bar never have one' } },
+      { name: 'indeterminate', type: 'boolean', default: 'false', desc: { zh: '强制不确定进度并忽略 progress', en: 'Forces an indeterminate bar and ignores progress' } },
       { name: 'progress', type: 'number', desc: { zh: '0-100 的确定进度，超出范围会被收敛；不传为不确定进度', en: 'Determinate progress from 0 to 100, clamped; omit for indeterminate progress' } },
       { name: 'label', type: 'string', default: 'locale.loadingOverlay.label', desc: { zh: '遮罩文案，同时作为 progressbar 的可访问名称', en: 'Label text, also the accessible name of the progressbar' } },
       { name: 'error', type: 'boolean', default: 'false', desc: { zh: '失败态：用错误文案与重试按钮替换加载指示和进度条，根节点切换为 role="alert"', en: 'Failure state: replaces the indicator and progress bar with a message and retry button, and the root switches to role="alert"' } },

@@ -140,4 +140,81 @@ describe('createPerformanceMonitor', () => {
     dispose()
     expect(cancel).toHaveBeenCalled()
   })
+
+  it('数字 dropBelow 每窗口只降一级', () => {
+    const { view, dispose } = mount({ sampleSize: 2, targetFps: 60, dropBelow: 0.9 })
+    view.stop()
+
+    for (let index = 0; index < 2; index++) view.sample(40)
+    expect(view.level()).toBe(1)
+
+    for (let index = 0; index < 2; index++) view.sample(40)
+    expect(view.level()).toBe(2)
+
+    dispose()
+  })
+
+  it('数组 dropBelow 按 [1 档, 2 档] 阈值判定', () => {
+    const { view, dispose } = mount({
+      sampleSize: 2,
+      targetFps: 60,
+      dropBelow: [0.9, 0.5],
+    })
+    view.stop()
+
+    // 40fps / 60 ≈ 0.67，低于 0.9 但不低于 0.5 / 40fps of 60 is about 0.67, below 0.9 but above 0.5
+    for (let index = 0; index < 2; index++) view.sample(25)
+    expect(view.level()).toBe(1)
+
+    dispose()
+  })
+
+  it('raiseAbove 与 hysteresis 形成回升回差', () => {
+    const { view, dispose } = mount({
+      sampleSize: 2,
+      targetFps: 60,
+      raiseAbove: 0.8,
+      hysteresis: 0.1,
+    })
+    view.stop()
+
+    for (let index = 0; index < 2; index++) view.sample(40)
+    expect(view.level()).toBe(2)
+
+    // 50fps / 60 ≈ 0.83，高于 raiseAbove 但没过 0.9 的回差线 / 50fps of 60 is about 0.83, above raiseAbove but still inside the dead band
+    for (let index = 0; index < 2; index++) view.sample(20)
+    expect(view.level()).toBe(2)
+
+    for (let index = 0; index < 2; index++) view.sample(16)
+    expect(view.level()).toBe(1)
+
+    dispose()
+  })
+
+  it('degradeOnly 只降不升', () => {
+    const { view, dispose } = mount({ sampleSize: 2, targetFps: 60, degradeOnly: true })
+    view.stop()
+
+    for (let index = 0; index < 2; index++) view.sample(40)
+    expect(view.level()).toBe(2)
+
+    for (let index = 0; index < 4; index++) view.sample(16)
+    expect(view.level()).toBe(2)
+
+    dispose()
+  })
+
+  it('每个采样窗口回调 onSample', () => {
+    const onSample = vi.fn()
+    const { view, dispose } = mount({ sampleSize: 2, targetFps: 60, onSample })
+    view.stop()
+
+    view.sample(16)
+    expect(onSample).not.toHaveBeenCalled()
+
+    view.sample(16)
+    expect(onSample).toHaveBeenCalledWith(63)
+
+    dispose()
+  })
 })

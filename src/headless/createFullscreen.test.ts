@@ -1,6 +1,6 @@
 import { createRoot } from 'solid-js'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createFullscreen, type FullscreenReturn } from './createFullscreen'
+import { createFullscreen, type FullscreenOptions, type FullscreenReturn } from './createFullscreen'
 
 let fullscreenElement: Element | null = null
 let requestFullscreen: ReturnType<typeof vi.fn>
@@ -10,10 +10,13 @@ const define = (target: object, key: string, value: unknown) => {
   Object.defineProperty(target, key, { configurable: true, writable: true, value })
 }
 
-const mount = (target?: HTMLElement | (() => HTMLElement | undefined)) => {
+const mount = (
+  target?: HTMLElement | (() => HTMLElement | undefined),
+  options?: FullscreenOptions,
+) => {
   let view!: FullscreenReturn
   const dispose = createRoot(root => {
-    view = createFullscreen(target)
+    view = createFullscreen(target, options)
     return root
   })
   return { view, dispose }
@@ -183,5 +186,22 @@ describe('createFullscreen', () => {
     fullscreenElement = document.documentElement
     document.dispatchEvent(new Event('fullscreenchange'))
     expect(view.isFullscreen()).toBe(false)
+  })
+
+  it('onChange 跟随 fullscreenchange 触发', async () => {
+    const onChange = vi.fn()
+    const { dispose } = mount(undefined, { onChange })
+
+    fullscreenElement = document.documentElement
+    document.dispatchEvent(new Event('fullscreenchange'))
+    await Promise.resolve()
+    expect(onChange).toHaveBeenLastCalledWith(true)
+
+    fullscreenElement = null
+    document.dispatchEvent(new Event('fullscreenchange'))
+    await Promise.resolve()
+    expect(onChange).toHaveBeenLastCalledWith(false)
+
+    dispose()
   })
 })

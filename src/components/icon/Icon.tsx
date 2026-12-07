@@ -18,8 +18,15 @@ export type { IconPart } from './icons'
 export type IconSize = 'xs' | 'sm' | 'md' | 'lg' | number
 
 export interface IconProps {
-  /** 图标名，见 IconName / Icon name; see IconName */
-  name: IconName
+  /** 图标名，见 IconName；与 paths 二选一，paths 优先 / Icon name; use either name or paths, paths wins */
+  name?: IconName | (string & {})
+  /**
+   * 自定义图形节点（路径字符串或带 tag 的形状），优先级高于 name 与注册表；
+   * 业务图标无需改注册表即可直接渲染。
+   * Custom shape nodes (path strings or tagged shapes); takes precedence over name and the
+   * registry so product icons render without touching the built-in one.
+   */
+  paths?: readonly IconPart[]
   /** 预设尺寸或像素值，默认 md（20px）；多色插画缺省取注册表 defaultSize / Preset size or pixel value; pictures fall back to their registered defaultSize */
   size?: IconSize
   /** 图标颜色，默认继承 currentColor / Icon color; inherits currentColor by default */
@@ -36,39 +43,73 @@ export interface IconProps {
   style?: JSX.CSSProperties
 }
 
+/**
+ * 运行期注册自定义图标：注册后可直接用 `<Icon name="bird" />`，适合多组件共享的业务图标。
+ * 注册表只存在于当前页面生命周期，不写入构建产物。
+ * Registers a custom icon at runtime so `<Icon name="bird" />` works, which suits product
+ * icons shared across components. The registry lives for the page lifetime only.
+ */
+const customIconPaths = new Map<string, readonly IconPart[]>()
+
+export function registerIcon(name: string, paths: readonly IconPart[]): void {
+  customIconPaths.set(name, paths)
+}
+
+export function unregisterIcon(name: string): void {
+  customIconPaths.delete(name)
+}
+
 /** 预设尺寸到像素的映射 / Maps preset sizes to pixels */
 const sizeMap: Record<string, number> = { xs: 14, sm: 16, md: 20, lg: 24 }
 
 /** 品牌图标是实心标志，渲染方式与描边图标不同 / Brand icons are solid marks and render differently from stroked icons */
-const isBrandIcon = (name: IconName): name is keyof typeof brandIconPaths =>
+const isBrandIcon = (name: string): name is keyof typeof brandIconPaths =>
   name in brandIconPaths
 
 /** 装饰插画是多图形、多颜色的，单独存放，不计入图标总数 / Decorative illustrations are multi-shape and multi-color, stored separately and excluded from the icon count */
-const isIllustration = (name: IconName): name is IllustrationName => name in illustrationPaths
+const isIllustration = (name: string): name is IllustrationName => name in illustrationPaths
 
 /** 多色插画自带坐标系与默认尺寸，根节点不参与着色 / Multi-color pictures bring their own viewBox and default size, and the root does not tint them */
-const isPicture = (name: IconName): name is PictureName => name in picturePaths
+const isPicture = (name: string): name is PictureName => name in picturePaths
 
-const resolveSize = (name: IconName, size: IconSize | undefined) =>
+/** 是否走内置注册表（自定义 paths 与运行期注册的图标都不算）/ Whether the name comes from the built-in registry */
+const fromRegistry = (name: string | undefined, paths: readonly IconPart[] | undefined) =>
+  Boolean(name) && paths === undefined && !customIconPaths.has(name!)
+
+const resolveSize = (
+  name: string | undefined,
+  size: IconSize | undefined,
+  paths: readonly IconPart[] | undefined,
+) =>
   isNumber(size)
     ? size
     : size
       ? (sizeMap[size] ?? 20)
-      : isPicture(name)
-        ? (picturePaths[name].defaultSize ?? 20)
+      : fromRegistry(name, paths) && isPicture(name!)
+        ? (picturePaths[name as PictureName].defaultSize ?? 20)
         : 20
 
-const resolveViewBox = (name: IconName, override: string | undefined) =>
-  override ?? (isPicture(name) ? picturePaths[name].viewBox : '0 0 24 24')
+const resolveViewBox = (
+  name: string | undefined,
+  override: string | undefined,
+  paths: readonly IconPart[] | undefined,
+) =>
+  override ??
+  (fromRegistry(name, paths) && isPicture(name!) ? picturePaths[name as PictureName].viewBox : '0 0 24 24')
 
-const resolvePaths = (name: IconName): readonly IconPart[] =>
-  isBrandIcon(name)
-    ? brandIconPaths[name]
-    : isPicture(name)
-      ? picturePaths[name].parts
-      : isIllustration(name)
-        ? illustrationPaths[name]
-        : iconPaths[name as keyof typeof iconPaths]
+const resolvePaths = (
+  name: string | undefined,
+  paths: readonly IconPart[] | undefined,
+): readonly IconPart[] => {
+  if (paths) return paths
+  if (!name) return []
+  const registered = customIconPaths.get(name)
+  if (registered) return registered
+  if (isBrandIcon(name)) return brandIconPaths[name]
+  if (isPicture(name)) return picturePaths[name].parts
+  if (isIllustration(name)) return illustrationPaths[name]
+  return iconPaths[name as keyof typeof iconPaths] ?? []
+}
 
 /** 把节点上的可选样式转成 SVG 呈现属性；未设置的字段不写 DOM / Turns optional part styles into SVG presentation attributes; unset fields are left out of the DOM */
 const shapeAttrs = (part: IconShapeStyle) => ({
@@ -149,6 +190,7 @@ const renderPart = (part: IconPart): JSX.Element => {
 export function Icon(props: IconProps) {
   const [local] = splitProps(props, [
     'name',
+    'paths',
     'size',
     'color',
     'strokeWidth',
@@ -159,10 +201,11 @@ export function Icon(props: IconProps) {
     'style',
   ])
 
-  const px = () => resolveSize(local.name, local.size)
-  const brand = () => isBrandIcon(local.name)
-  const picture = () => isPicture(local.name)
-  const viewBox = () => resolveViewBox(local.name, local.viewBox)
+  const px = () => resolveSize(local.name, local.size, local.paths)
+  const registered = () => fromRegistry(local.name, local.paths)
+  const brand = () => registered() && isBrandIcon(local.name!)
+  const picture = () => registered() && isPicture(local.name!)
+  const viewBox = () => resolveViewBox(local.name, local.viewBox, local.paths)
   /** 按 viewBox 原始宽高比输出宽度，避免宽幅图形被当成正方形 / Keep the viewBox ratio so wide graphics are not sized as squares */
   const widthPx = () => {
     const parts = viewBox().split(/[\s,]+/).filter(Boolean).map(Number)
@@ -191,7 +234,7 @@ export function Icon(props: IconProps) {
       aria-label={local.ariaLabel}
       aria-hidden={local.ariaLabel ? undefined : 'true'}
     >
-      <For each={resolvePaths(local.name)}>{part => renderPart(part)}</For>
+      <For each={resolvePaths(local.name, local.paths)}>{part => renderPart(part)}</For>
     </svg>
   )
 }

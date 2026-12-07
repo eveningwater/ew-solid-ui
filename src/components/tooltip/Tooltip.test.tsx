@@ -47,4 +47,17 @@ describe('Tooltip', () => {
 
     expect(screen.getByRole('tooltip').textContent).toContain('受控提示')
   })
+
+  it('kbd 在内容右侧渲染快捷键徽标', () => {
+    const { container } = render(() => (
+      <Tooltip content="Fly off" kbd="F" visible>
+        <button>触发</button>
+      </Tooltip>
+    ))
+
+    const tooltip = screen.getByRole('tooltip')
+    expect(tooltip.textContent).toContain('Fly off')
+    expect(tooltip.querySelector('.ew-tooltip__kbd')?.textContent).toBe('F')
+    expect(container.querySelector('.ew-tooltip')).toBeTruthy()
+  })
 })

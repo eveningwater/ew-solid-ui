@@ -189,3 +189,55 @@
   background: var(--ew-fill-strong);
   color: var(--ew-muted);
 }
+
+/* ---------- 圆形与仅图标形态 / Circle and icon-only shapes ---------- */
+
+/* 圆形按钮：宽高相等，内边距归零；尺寸跟随既有高度变量 / Circle: equal width and height with no padding, sized by the existing height variables */
+.ewcp-button.ew-btn--circle {
+  width: var(--ew-button-height);
+  padding: 0;
+  border-radius: var(--ew-radius-full);
+}
+
+/* 仅图标：去掉左右内边距 / Icon-only: drop the horizontal padding */
+.ewcp-button.ew-btn--icon {
+  padding: 0;
+}
+
+.ewcp-button.ew-btn--circle.ewcp-button--small {
+  width: var(--ew-control-sm);
+}
+
+.ewcp-button.ew-btn--circle.ewcp-button--large {
+  width: var(--ew-control-lg);
+}
+
+/* plain 没有 vendor 的高度变量，按尺寸类给出圆形边长 / plain has no vendor height variable, so size classes provide the circle edge */
+.ew-btn-plain.ew-btn--circle {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--ew-btn-circle-size, var(--ew-control-md));
+  height: var(--ew-btn-circle-size, var(--ew-control-md));
+  border-radius: var(--ew-radius-full);
+}
+
+.ew-btn-plain.ew-btn--sm {
+  --ew-btn-circle-size: var(--ew-control-sm);
+}
+
+.ew-btn-plain.ew-btn--md {
+  --ew-btn-circle-size: var(--ew-control-md);
+}
+
+.ew-btn-plain.ew-btn--lg {
+  --ew-btn-circle-size: var(--ew-control-lg);
+}
+
+/* 非圆形的仅图标 plain 按钮：只做居中，不强制尺寸 / Non-circle icon-only plain buttons center content without forcing a size */
+.ew-btn-plain.ew-btn--icon:not(.ew-btn--circle) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}

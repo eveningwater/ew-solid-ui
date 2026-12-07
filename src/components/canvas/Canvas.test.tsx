@@ -19,6 +19,30 @@ const stubContext = (factory: (type: string) => unknown) => {
   return calls
 }
 
+/** 手动驱动的 rAF 与时钟，便于验证限帧与统计 / Manually driven rAF and clock for cap and stats tests */
+const createRafHarness = () => {
+  let id = 0
+  let time = 0
+  const callbacks = new Map<number, FrameRequestCallback>()
+  vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation(callback => {
+    id += 1
+    callbacks.set(id, callback)
+    return id
+  })
+  vi.spyOn(globalThis, 'cancelAnimationFrame').mockImplementation(frame => {
+    callbacks.delete(frame)
+  })
+  vi.spyOn(performance, 'now').mockImplementation(() => time)
+  return {
+    flush: () => {
+      time += 16
+      const pending = [...callbacks.values()]
+      callbacks.clear()
+      for (const callback of pending) callback(time)
+    },
+  }
+}
+
 afterEach(() => {
   HTMLCanvasElement.prototype.getContext = originalGetContext
   vi.restoreAllMocks()
@@ -284,5 +308,112 @@ describe('Canvas', () => {
     const { container: capped } = render(() => <Canvas dpr={[2, 2]} quality={2} />)
     expect(capped.querySelector('canvas')!.width).toBe(320)
     expect(capped.querySelector('canvas')!.height).toBe(200)
+  })
+
+  it('contextAttributes 透传给 getContext', () => {
+    const calls: { type: string; attributes?: WebGLContextAttributes }[] = []
+    HTMLCanvasElement.prototype.getContext = function (
+      type: string,
+      attributes?: WebGLContextAttributes,
+    ) {
+      calls.push({ type, attributes })
+      return {} as never
+    } as GetContext
+
+    const attributes: WebGLContextAttributes = {
+      antialias: false,
+      stencil: false,
+      powerPreference: 'high-performance',
+    }
+    render(() => <Canvas contextAttributes={attributes} />)
+
+    expect(calls[0]).toEqual({ type: 'webgl2', attributes })
+  })
+
+  it('上下文丢失与恢复分别回调 onContextLost / onContextRestored', () => {
+    stubContext(() => ({}))
+    const onCreated = vi.fn()
+    const onContextLost = vi.fn()
+    const onContextRestored = vi.fn()
+    const { container } = render(() => (
+      <Canvas
+        onCreated={onCreated}
+        onContextLost={onContextLost}
+        onContextRestored={onContextRestored}
+      />
+    ))
+    const canvas = container.querySelector('canvas')!
+
+    const lost = new Event('webglcontextlost', { cancelable: true })
+    canvas.dispatchEvent(lost)
+    expect(onContextLost).toHaveBeenCalledWith(lost)
+
+    canvas.dispatchEvent(new Event('webglcontextrestored'))
+    expect(onContextRestored).toHaveBeenCalledTimes(1)
+    expect(onContextRestored.mock.calls[0][0].canvas).toBe(canvas)
+    // 恢复后 onCreated 仍会再次触发 / onCreated still fires again after restoration
+    expect(onCreated).toHaveBeenCalledTimes(2)
+  })
+
+  it('maxPixels 按面积压低有效 DPR', () => {
+    stubContext(() => ({}))
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+      width: 320,
+      height: 200,
+      x: 0,
+      y: 0,
+      top: 0,
+      left: 0,
+      right: 320,
+      bottom: 200,
+      toJSON: () => ({}),
+    } as DOMRect)
+
+    const { container } = render(() => <Canvas dpr={[2, 2]} maxPixels={320 * 200} />)
+    expect(container.querySelector('canvas')!.width).toBe(320)
+    expect(container.querySelector('canvas')!.height).toBe(200)
+  })
+
+  it('fps 上限按累计时间跳帧，delta 覆盖被跳过的帧', () => {
+    stubContext(() => ({}))
+    const raf = createRafHarness()
+    const onFrame = vi.fn()
+    render(() => <Canvas fps={30} onFrame={onFrame} />)
+
+    // 30fps 约 33.3ms 一帧：前两次 16ms 的 rAF 都应跳过 / Two 16ms rAF ticks stay below 33.3ms
+    raf.flush()
+    expect(onFrame).not.toHaveBeenCalled()
+    raf.flush()
+    expect(onFrame).not.toHaveBeenCalled()
+
+    raf.flush()
+    expect(onFrame).toHaveBeenCalledTimes(1)
+    expect(onFrame.mock.calls[0][0].delta).toBe(48)
+  })
+
+  it('onStats 输出 fps、frameMs 与绘制缓冲区像素数', () => {
+    stubContext(() => ({}))
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+      width: 320,
+      height: 200,
+      x: 0,
+      y: 0,
+      top: 0,
+      left: 0,
+      right: 320,
+      bottom: 200,
+      toJSON: () => ({}),
+    } as DOMRect)
+    const raf = createRafHarness()
+    const onStats = vi.fn()
+    render(() => <Canvas onStats={onStats} />)
+
+    raf.flush()
+    expect(onStats).toHaveBeenCalledTimes(1)
+
+    const stats = onStats.mock.calls[0][0]
+    expect(stats.frameMs).toBeGreaterThan(0)
+    expect(stats.fps).toBeGreaterThan(0)
+    expect(stats.pixels).toBe(320 * 200)
   })
 })

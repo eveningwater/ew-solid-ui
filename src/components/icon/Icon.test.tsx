@@ -1,7 +1,28 @@
 import { render } from '@solidjs/testing-library'
-import { Icon } from './Icon'
+import { Icon, registerIcon, unregisterIcon } from './Icon'
 
 describe('Icon', () => {
+  it('paths 直接渲染自定义图形，无需注册', () => {
+    const { container } = render(() => (
+      <Icon paths={['M2 12c4-6 16-6 20 0', { tag: 'circle', cx: 12, cy: 12, r: 2 }]} />
+    ))
+    const svg = container.querySelector('svg')
+    expect(svg?.querySelectorAll('path').length).toBe(1)
+    expect(svg?.querySelectorAll('circle').length).toBe(1)
+    // 自定义图形按描边渲染 / Custom shapes render as strokes
+    expect(svg?.getAttribute('stroke')).toBe('currentColor')
+    expect(svg?.getAttribute('fill')).toBe('none')
+  })
+
+  it('registerIcon 注册后可按 name 渲染，unregisterIcon 后移除', () => {
+    registerIcon('bird-test', ['M4 18c6-10 10-10 16 0'])
+    const registered = render(() => <Icon name="bird-test" />)
+    expect(registered.container.querySelectorAll('path').length).toBe(1)
+
+    unregisterIcon('bird-test')
+    const removed = render(() => <Icon name="bird-test" />)
+    expect(removed.container.querySelectorAll('path').length).toBe(0)
+  })
   it('按 name 渲染出路径节点', () => {
     const { container } = render(() => <Icon name="check" />)
     const svg = container.querySelector('svg')

@@ -1,5 +1,7 @@
 export {
   Icon,
+  registerIcon,
+  unregisterIcon,
   iconPaths,
   brandIconPaths,
   illustrationPaths,

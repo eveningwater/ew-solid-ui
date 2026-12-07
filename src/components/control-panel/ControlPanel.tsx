@@ -12,10 +12,14 @@ import {
 } from 'solid-js'
 import { Button } from '../button'
 import { Drawer } from '../drawer'
+import { Icon } from '../icon'
 import { Popover } from '../popover'
 import { Switch as ToggleSwitch } from '../switch'
 import { Slider } from '../slider'
 import { Select } from '../select'
+import { Segmented } from '../segmented'
+import { NumberInput } from '../number-input'
+import { ColorPicker } from '../color-picker'
 import { useStorage } from '../../headless/useStorage'
 import { useDismiss } from '../../headless/useDismiss'
 import { useHotkey } from '../../headless/useHotkey'
@@ -27,7 +31,14 @@ export type ControlPanelValue = boolean | number | string
 
 /** 面板的 section 行（标题）/ A section row of the panel (heading) */
 export type ControlPanelRow =
-  | { type: 'heading'; label: string }
+  | {
+      type: 'heading'
+      label: string
+      /** 允许点击标题折叠该组后续行 / Lets the heading collapse the rows that follow it */
+      collapsible?: boolean
+      /** 初始折叠状态，默认展开 / Initial collapsed state, expanded by default */
+      collapsed?: boolean
+    }
   | { type: 'toggle'; key: string; label: string; value?: boolean; description?: string }
   | {
       type: 'range'
@@ -38,6 +49,10 @@ export type ControlPanelRow =
       step?: number
       value?: number
       unit?: string
+      /** 自定义数值文案，例如 1.15× 或 85 mm / Custom value text such as 1.15× or 85 mm */
+      format?: (value: number) => string
+      /** 刻度点，label 省略时显示数值 / Tick marks; the label falls back to the value */
+      marks?: { value: number; label?: string }[]
     }
   | {
       type: 'select'
@@ -45,6 +60,31 @@ export type ControlPanelRow =
       label: string
       options: { label: string; value: string }[]
       value?: string
+    }
+  | {
+      type: 'segmented'
+      key: string
+      label: string
+      options: { label: string; value: string }[]
+      value?: string
+    }
+  | {
+      type: 'color'
+      key: string
+      label: string
+      value?: string
+      /** 色板；提供后直接点选，否则退回取色器 / Swatches for direct picking; falls back to the color picker when empty */
+      palette?: string[]
+    }
+  | {
+      type: 'number'
+      key: string
+      label: string
+      min?: number
+      max?: number
+      step?: number
+      value?: number
+      unit?: string
     }
   | {
       type: 'action'
@@ -62,6 +102,8 @@ export interface ControlPanelProps {
   /** 外部受控值，优先级高于内部状态与持久值 / Externally controlled values, beating internal state and persisted values */
   values?: Record<string, ControlPanelValue>
   onChange?: (key: string, value: ControlPanelValue) => void
+  /** 重置后回调，便于同步外部状态或受控值 / Fired after reset so external state or controlled values can follow */
+  onReset?: () => void
   /** 传入后才持久化；属于创建期选项 / Only persists when provided; a creation-time option */
   storageKey?: string
   title?: string
@@ -85,7 +127,10 @@ let panelSeed = 0
 const rowDefault = (row: ControlPanelRow): ControlPanelValue | undefined => {
   if (row.type === 'toggle') return row.value ?? false
   if (row.type === 'range') return row.value ?? row.min ?? 0
-  if (row.type === 'select') return row.value ?? row.options[0]?.value ?? ''
+  if (row.type === 'number') return row.value ?? row.min ?? 0
+  if (row.type === 'select' || row.type === 'segmented')
+    return row.value ?? row.options[0]?.value ?? ''
+  if (row.type === 'color') return row.value ?? row.palette?.[0] ?? ''
   return undefined
 }
 
@@ -109,6 +154,7 @@ export function ControlPanel(props: ControlPanelProps) {
     'schema',
     'values',
     'onChange',
+    'onReset',
     'storageKey',
     'title',
     'resetLabel',
@@ -149,6 +195,27 @@ export function ControlPanel(props: ControlPanelProps) {
   const storageKey = local.storageKey ?? `ew-control-panel-${++panelSeed}`
   const storage = useStorage<Record<string, ControlPanelValue>>(storageKey, defaults())
   const [inner, setInner] = createSignal<Record<string, ControlPanelValue>>({})
+  const [collapsed, setCollapsed] = createSignal<Record<number, boolean>>({})
+
+  /** 可折叠分组是否收起 / Whether a collapsible group is collapsed */
+  const isCollapsed = (index: number) => {
+    const row = local.schema[index]
+    if (row?.type !== 'heading' || !row.collapsible) return false
+    return collapsed()[index] ?? row.collapsed ?? false
+  }
+
+  const toggleGroup = (index: number) =>
+    setCollapsed(previous => ({ ...previous, [index]: !isCollapsed(index) }))
+
+  /** 某一行是否被所属可折叠分组隐藏；标题行自身始终可见 / Whether a row is hidden by its collapsible group; headings always stay visible */
+  const isRowHidden = (index: number) => {
+    if (local.schema[index]?.type === 'heading') return false
+    for (let cursor = index - 1; cursor >= 0; cursor -= 1) {
+      const row = local.schema[cursor]
+      if (row.type === 'heading') return isCollapsed(cursor)
+    }
+    return false
+  }
 
   /** 持久值按当前 schema 过滤后合并到默认值上，避免 schema 变更后缺字段 / Persisted values are filtered by the current schema before merging, so schema changes never leave gaps */
   const stored = () => {
@@ -195,11 +262,32 @@ export function ControlPanel(props: ControlPanelProps) {
   const reset = () => {
     setInner({})
     if (local.storageKey) storage.remove()
+    local.onReset?.()
   }
 
-  const renderRow = (row: ControlPanelRow) => {
+  const renderRow = (row: ControlPanelRow, index: number) => {
     if (row.type === 'heading') {
-      return <div class="ew-control-panel__heading">{row.label}</div>
+      if (!row.collapsible) {
+        return <div class="ew-control-panel__heading">{row.label}</div>
+      }
+      return (
+        <Button
+          variant="plain"
+          class="ew-control-panel__heading ew-control-panel__heading--button"
+          aria-expanded={!isCollapsed(index)}
+          onClick={() => toggleGroup(index)}
+        >
+          <Icon
+            name="chevron-down"
+            size="xs"
+            class={cn(
+              'ew-control-panel__chevron',
+              isCollapsed(index) && 'ew-control-panel__chevron--collapsed',
+            )}
+          />
+          {row.label}
+        </Button>
+      )
     }
 
     if (row.type === 'action') {
@@ -243,23 +331,122 @@ export function ControlPanel(props: ControlPanelProps) {
     }
 
     if (row.type === 'range') {
+      const min = () => row.min ?? 0
+      const max = () => row.max ?? 100
+      const current = () => Number(valueOf(row.key) ?? 0)
+      const display = () => (row.format ? row.format(current()) : String(current()))
+      const markPercent = (value: number) =>
+        `${((value - min()) / (max() - min() || 1)) * 100}%`
       return (
         <label class="ew-control-panel__row ew-control-panel__row--wide">
           <span class="ew-control-panel__label">{row.label}</span>
-          <span class="ew-control-panel__control">
-            <Slider
-              value={Number(valueOf(row.key) ?? 0)}
-              min={row.min ?? 0}
-              max={row.max ?? 100}
-              step={row.step ?? 1}
-              onChange={value => update(row.key, value)}
-            />
+          <span class="ew-control-panel__control ew-control-panel__control--range">
+            <span class="ew-control-panel__range">
+              <Slider
+                value={current()}
+                min={min()}
+                max={max()}
+                step={row.step ?? 1}
+                onChange={value => update(row.key, value)}
+              />
+              <Show when={row.marks?.length}>
+                <span class="ew-control-panel__marks" aria-hidden="true">
+                  <For each={row.marks}>
+                    {mark => (
+                      <span
+                        class="ew-control-panel__mark"
+                        style={{ left: markPercent(mark.value) }}
+                      >
+                        {mark.label ?? mark.value}
+                      </span>
+                    )}
+                  </For>
+                </span>
+              </Show>
+            </span>
             <span class="ew-control-panel__value">
-              {valueOf(row.key)}
+              {display()}
               {row.unit ? <span class="ew-control-panel__unit">{row.unit}</span> : null}
             </span>
           </span>
         </label>
+      )
+    }
+
+    if (row.type === 'segmented') {
+      return (
+        <div class="ew-control-panel__row ew-control-panel__row--wide">
+          <span class="ew-control-panel__label">{row.label}</span>
+          <span class="ew-control-panel__control">
+            <Segmented
+              size="sm"
+              options={row.options}
+              value={String(valueOf(row.key) ?? '')}
+              onChange={value => update(row.key, value)}
+            />
+          </span>
+        </div>
+      )
+    }
+
+    if (row.type === 'number') {
+      return (
+        <div class="ew-control-panel__row">
+          <span class="ew-control-panel__label">{row.label}</span>
+          <span class="ew-control-panel__control">
+            <NumberInput
+              size="small"
+              value={Number(valueOf(row.key) ?? 0)}
+              min={row.min}
+              max={row.max}
+              step={row.step}
+              onChange={value => value !== null && update(row.key, value)}
+            />
+            <Show when={row.unit}>
+              <span class="ew-control-panel__unit">{row.unit}</span>
+            </Show>
+          </span>
+        </div>
+      )
+    }
+
+    if (row.type === 'color') {
+      const palette = row.palette ?? []
+      return (
+        <div class="ew-control-panel__row ew-control-panel__row--wide">
+          <span class="ew-control-panel__label">{row.label}</span>
+          <span
+            class="ew-control-panel__control ew-control-panel__swatches"
+            role="radiogroup"
+            aria-label={row.label}
+          >
+            <Show
+              when={palette.length > 0}
+              fallback={
+                <ColorPicker
+                  value={String(valueOf(row.key) ?? '')}
+                  onChange={value => update(row.key, value)}
+                />
+              }
+            >
+              <For each={palette}>
+                {color => (
+                  <span class="ew-control-panel__swatch" style={{ '--swatch-color': color }}>
+                    <Button
+                      variant="plain"
+                      shape="circle"
+                      size="sm"
+                      role="radio"
+                      aria-checked={String(valueOf(row.key)) === color}
+                      aria-label={color}
+                      onClick={() => update(row.key, color)}
+                    />
+                  </span>
+                )}
+              </For>
+            </Show>
+          </span>
+        </div>
       )
     }
 
@@ -296,7 +483,11 @@ export function ControlPanel(props: ControlPanelProps) {
         </div>
       </Show>
       <div class="ew-control-panel__rows">
-        <For each={local.schema}>{row => renderRow(row)}</For>
+        <For each={local.schema}>
+          {(row, index) => (
+            <Show when={!isRowHidden(index())}>{renderRow(row, index())}</Show>
+          )}
+        </For>
       </div>
       <div class="ew-control-panel__footer">
         <Button
