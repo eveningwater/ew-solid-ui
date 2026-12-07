@@ -26,6 +26,19 @@
   font-size: var(--ew-switch-text-font-size);
 }
 
+/* 传 label 时根节点是 label，点文字同样切换 / With label the root is a label, so clicking the text toggles too */
+.ew-switch__label {
+  color: var(--ew-switch-color);
+}
+
+label.ew-switch {
+  cursor: pointer;
+}
+
+label.ew-switch.ew-switch--disabled {
+  cursor: not-allowed;
+}
+
 .ew-switch__track {
   position: relative;
   display: inline-flex;

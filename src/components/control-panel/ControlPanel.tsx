@@ -10,6 +10,7 @@ import {
   splitProps,
   type JSX,
 } from 'solid-js'
+import { isNumber } from '@ew-color-picker/utils'
 import { Button } from '../button'
 import { Drawer } from '../drawer'
 import { Icon } from '../icon'
@@ -29,8 +30,19 @@ import { cn } from '../../utils/cn'
 /** 控制面板里单个字段的值 / Value of a single control field */
 export type ControlPanelValue = boolean | number | string
 
+/** 行布局选项 / Row layout options */
+export interface ControlPanelRowLayout {
+  /** 行布局：inline 左右两列（默认），stacked 标签在上、控件占满整行 / Row layout: inline two columns (default), stacked label above a full-width control */
+  layout?: 'inline' | 'stacked'
+  /** 标签列宽（仅 inline），数字按 px / Label column width (inline only); numbers are px */
+  labelWidth?: number | string
+  /** 控件列宽（仅 inline），数字按 px / Control column width (inline only); numbers are px */
+  controlWidth?: number | string
+}
+
 /** 面板的 section 行（标题）/ A section row of the panel (heading) */
-export type ControlPanelRow =
+export type ControlPanelRow = ControlPanelRowLayout &
+  (
   | {
       type: 'heading'
       label: string
@@ -67,6 +79,8 @@ export type ControlPanelRow =
       label: string
       options: { label: string; value: string }[]
       value?: string
+      /** 每个选项的最小宽度（px），窄面板里避免被省略号截断 / Minimum option width in px so narrow panels do not truncate labels */
+      minItemWidth?: number
     }
   | {
       type: 'color'
@@ -96,6 +110,7 @@ export type ControlPanelRow =
       hotkey?: string
       onClick?: (values: Record<string, ControlPanelValue>) => void
     }
+  )
 
 export interface ControlPanelProps {
   schema: ControlPanelRow[]
@@ -122,6 +137,25 @@ export interface ControlPanelProps {
 
 /** 面板实例计数：没有 storageKey 时生成一次性 key，避免多个面板互相覆盖 / Panel counter: unique keys keep multiple panels from overwriting each other */
 let panelSeed = 0
+
+/** 数字按 px、字符串原样输出 / Numbers become px while strings pass through */
+const toCssSize = (value?: number | string) =>
+  value === undefined ? undefined : isNumber(value) ? `${value}px` : value
+
+/** 单行的栅格列宽；stacked 不写内联列宽 / Grid columns of one row; stacked rows keep no inline columns */
+const rowColumns = (row: ControlPanelRowLayout): JSX.CSSProperties | undefined => {
+  if (row.layout === 'stacked') return undefined
+  const label = toCssSize(row.labelWidth)
+  const control = toCssSize(row.controlWidth)
+  if (label === undefined && control === undefined) return undefined
+  return {
+    'grid-template-columns': `${label ?? 'minmax(0, 1fr)'} ${control ?? 'minmax(0, 1fr)'}`,
+  }
+}
+
+/** 行类名：统一叠加 stacked / Row class, adding the stacked modifier when needed */
+const rowClass = (row: ControlPanelRow, extra?: string) =>
+  cn('ew-control-panel__row', extra, row.layout === 'stacked' && 'ew-control-panel__row--stacked')
 
 /** 某一行的默认值 / Default value of one row */
 const rowDefault = (row: ControlPanelRow): ControlPanelValue | undefined => {
@@ -312,7 +346,7 @@ export function ControlPanel(props: ControlPanelProps) {
       // 用原生 label 包裹，隐式关联到开关按钮，读屏能读出字段名
       // A native label wraps the row and implicitly labels the switch button, so screen readers announce the field name
       return (
-        <label class="ew-control-panel__row">
+        <label class={rowClass(row)} style={rowColumns(row)}>
           <span class="ew-control-panel__label">
             {row.label}
             <Show when={row.description}>
@@ -338,7 +372,7 @@ export function ControlPanel(props: ControlPanelProps) {
       const markPercent = (value: number) =>
         `${((value - min()) / (max() - min() || 1)) * 100}%`
       return (
-        <label class="ew-control-panel__row ew-control-panel__row--wide">
+        <label class={rowClass(row, 'ew-control-panel__row--wide')} style={rowColumns(row)}>
           <span class="ew-control-panel__label">{row.label}</span>
           <span class="ew-control-panel__control ew-control-panel__control--range">
             <span class="ew-control-panel__range">
@@ -375,13 +409,14 @@ export function ControlPanel(props: ControlPanelProps) {
 
     if (row.type === 'segmented') {
       return (
-        <div class="ew-control-panel__row ew-control-panel__row--wide">
+        <div class={rowClass(row, 'ew-control-panel__row--wide')} style={rowColumns(row)}>
           <span class="ew-control-panel__label">{row.label}</span>
           <span class="ew-control-panel__control">
             <Segmented
               size="sm"
               options={row.options}
               value={String(valueOf(row.key) ?? '')}
+              minItemWidth={row.minItemWidth}
               onChange={value => update(row.key, value)}
             />
           </span>
@@ -391,7 +426,7 @@ export function ControlPanel(props: ControlPanelProps) {
 
     if (row.type === 'number') {
       return (
-        <div class="ew-control-panel__row">
+        <div class={rowClass(row)} style={rowColumns(row)}>
           <span class="ew-control-panel__label">{row.label}</span>
           <span class="ew-control-panel__control">
             <NumberInput
@@ -413,7 +448,7 @@ export function ControlPanel(props: ControlPanelProps) {
     if (row.type === 'color') {
       const palette = row.palette ?? []
       return (
-        <div class="ew-control-panel__row ew-control-panel__row--wide">
+        <div class={rowClass(row, 'ew-control-panel__row--wide')} style={rowColumns(row)}>
           <span class="ew-control-panel__label">{row.label}</span>
           <span
             class="ew-control-panel__control ew-control-panel__swatches"
@@ -451,7 +486,7 @@ export function ControlPanel(props: ControlPanelProps) {
     }
 
     return (
-      <div class="ew-control-panel__row ew-control-panel__row--wide">
+      <div class={rowClass(row, 'ew-control-panel__row--wide')} style={rowColumns(row)}>
         <span class="ew-control-panel__label">{row.label}</span>
         <span class="ew-control-panel__control">
           <Select

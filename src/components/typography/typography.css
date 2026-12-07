@@ -174,11 +174,14 @@
 
 /* ---------- 裸链接 / Bare link ---------- */
 
-/* 只保留链接语义，不继承 Button 的外观；--ew-typography-color 仍可覆盖 / Keep only the link semantics; --ew-typography-color remains overridable */
+/* 不带 Typography 基础字号与颜色，font / color 跟随父级；传 type 时语义色仍然生效 / No Typography base font-size or color; both inherit from the parent, while type still applies a semantic color */
 .ew-typography--link-bare {
   padding: 0;
   border: 0;
   background: transparent;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
   text-decoration: none;
 }
 

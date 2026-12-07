@@ -57,6 +57,17 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
 }
 
+/* 标签在上、控件占满整行：适合窄面板里的分段器与下拉 / Label above a full-width control: suits segmented controls and dropdowns in narrow panels */
+.ew-control-panel__row--stacked {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: var(--ew-space-1);
+}
+
+.ew-control-panel__row--stacked .ew-control-panel__control {
+  justify-content: flex-start;
+}
+
 .ew-control-panel__row--action {
   display: flex;
   justify-content: space-between;

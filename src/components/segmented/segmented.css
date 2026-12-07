@@ -34,6 +34,31 @@
   opacity: 0.6;
 }
 
+/* 固定项宽：标签不再被省略号压缩，容器窄于选项总宽时横向滚动 / Fixed item width: labels stop collapsing into an ellipsis and the control scrolls horizontally when narrower than the options */
+.ew-segmented--sized {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.ew-segmented--sized::-webkit-scrollbar {
+  display: none;
+}
+
+.ew-segmented--sized .ew-segmented__item {
+  flex: 0 0 var(--ew-segmented-min-item, 0px);
+}
+
+.ew-segmented--sized .ew-segmented__thumb {
+  width: var(--ew-segmented-min-item, 0px);
+}
+
+/* 横向滚动会裁掉外扩的焦点环，改为内缩 / Horizontal scrolling clips an outset focus ring, so inset it */
+.ew-segmented--sized .ew-segmented__item:focus-visible {
+  outline-offset: -2px;
+}
+
 .ew-segmented__thumb {
   position: absolute;
   top: 2px;

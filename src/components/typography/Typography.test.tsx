@@ -47,6 +47,7 @@ describe('Typography', () => {
     const anchor = container.querySelector('a') as HTMLAnchorElement
     expect(anchor).toBeTruthy()
     expect(anchor.className).toContain('ew-typography--link-bare')
+    expect(anchor.classList.contains('ew-typography')).toBe(false)
     expect(anchor.classList.contains('ew-typography--link')).toBe(false)
     expect(anchor.classList.contains('ewcp-button')).toBe(false)
     expect(anchor.getAttribute('href')).toBe('/work/1')

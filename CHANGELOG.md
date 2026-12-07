@@ -22,6 +22,32 @@ All notable changes to this project are documented in this file. Versions follow
 
 - The press configuration reference documents `themeConfig.codeBlock` and the code block style hooks
 
+## [0.0.12-beta.10] - 2026-12-07
+
+### Added
+
+- `ControlPanel`: rows accept `layout` (`inline | stacked`) plus `labelWidth` / `controlWidth`, and
+  segmented rows accept `minItemWidth`, so narrow panels no longer truncate Chinese labels or need
+  CSS hacks
+- `Segmented`: adds `minItemWidth`, keeping option widths fixed and scrolling horizontally instead
+  of ellipsizing labels
+- `Switch`: adds `label`, `aria-label` and `id`; with `label` the whole row renders as a `<label>`,
+  so clicking the text toggles the switch and a string label becomes its accessible name
+- `Typography.Link`: `bare` no longer applies the Typography base font size and color, so font and
+  color inherit from the parent while `type` still applies a semantic color
+
+### Fixed
+
+- The `--ewcp-*` bridge now covers `.ewcp-select`, `.ewcp-select__dropdown` and `.ew-control-panel`,
+  so Selects and their portaled dropdowns inside a scoped theme follow `--ew-card` / `--ew-ink` /
+  `--ew-line` instead of the vendor defaults
+
+### Docs
+
+- The component docs document the ControlPanel `layout` / `labelWidth` / `controlWidth` /
+  `minItemWidth` options, the Segmented `minItemWidth`, the Switch label and the `Link bare`
+  inheritance, with a narrow-panel demo
+
 ## [0.0.12-beta.9] - 2026-12-07
 
 ### Added

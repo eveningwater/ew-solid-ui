@@ -19,6 +19,23 @@
 
 - press 配置参考补充 `themeConfig.codeBlock` 与代码块样式钩子
 
+## [0.0.12-beta.10] - 2026-12-07
+
+### 新增
+
+- `ControlPanel`：行支持 `layout`（`inline | stacked`）与 `labelWidth` / `controlWidth`，segmented 行支持 `minItemWidth`，窄面板里的中文选项不再被省略号截断，也不用再写 CSS hack
+- `Segmented`：新增 `minItemWidth`，固定每个选项宽度，容器过窄时横向滚动而不是压缩成省略号
+- `Switch`：新增 `label`、`aria-label` 与 `id`；传 `label` 时整行渲染为 `<label>`，点文字即可切换，字符串 label 同时作为可访问名称
+- `Typography.Link`：`bare` 不再套 Typography 基础字号与颜色，font / color 跟随父级，传 `type` 仍可指定语义色
+
+### 修复
+
+- `--ewcp-*` 变量桥接补充 `.ewcp-select`、`.ewcp-select__dropdown` 与 `.ew-control-panel`，作用域主题（如墨夜）下的 Select 及其挂到 body 的下拉不再回退到 vendor 默认色，而是跟随 `--ew-card` / `--ew-ink` / `--ew-line`
+
+### 文档
+
+- 组件文档补充 ControlPanel 的 `layout` / `labelWidth` / `controlWidth` / `minItemWidth`、Segmented 的 `minItemWidth`、Switch 的 label 与 `Link bare` 的继承语义，并新增窄面板示例
+
 ## [0.0.12-beta.9] - 2026-12-07
 
 ### 新增

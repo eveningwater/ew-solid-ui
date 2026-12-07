@@ -57,4 +57,12 @@ describe('Segmented', () => {
     expect(onChange).toHaveBeenCalledWith('card')
     expect(getByRole('radio', { name: '卡片' }).getAttribute('aria-checked')).toBe('true')
   })
+
+  it('minItemWidth 固定选项宽度并写入 CSS 变量', () => {
+    const { container } = render(() => <Segmented options={options} minItemWidth={72} />)
+    const root = container.querySelector('.ew-segmented') as HTMLElement
+
+    expect(root.className).toContain('ew-segmented--sized')
+    expect(root.style.getPropertyValue('--ew-segmented-min-item')).toBe('72px')
+  })
 })

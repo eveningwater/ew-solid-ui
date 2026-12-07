@@ -48,4 +48,17 @@ describe('Switch', () => {
     expect(getByText('开')).toBeTruthy()
     expect(queryByText('关')).toBeNull()
   })
+
+  it('label 渲染为 label 元素，点文字也能切换并作为可访问名称', () => {
+    const onChange = vi.fn()
+    const { container, getByText, getByRole } = render(() => (
+      <Switch label="夜间模式" onChange={onChange} />
+    ))
+
+    expect((container.firstElementChild as HTMLElement).tagName).toBe('LABEL')
+    expect(getByRole('switch').getAttribute('aria-label')).toBe('夜间模式')
+
+    fireEvent.click(getByText('夜间模式'))
+    expect(onChange).toHaveBeenCalledWith(true)
+  })
 })

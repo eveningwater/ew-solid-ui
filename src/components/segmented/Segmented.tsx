@@ -16,6 +16,12 @@ export interface SegmentedProps {
   onChange?: (value: string) => void
   /** 撑满父容器宽度 / Stretch to the full width of the parent */
   block?: boolean
+  /**
+   * 每个选项的最小宽度（px）：选项不再被省略号压缩，容器过窄时改为横向滚动
+   * Minimum width of each option in px: options stop collapsing into an ellipsis and the
+   * control scrolls horizontally when it is narrower than the options.
+   */
+  minItemWidth?: number
   size?: 'sm' | 'md' | 'lg'
   disabled?: boolean
   class?: string
@@ -34,6 +40,7 @@ export function Segmented(props: SegmentedProps) {
     'defaultValue',
     'onChange',
     'block',
+    'minItemWidth',
     'size',
     'disabled',
     'class',
@@ -78,11 +85,17 @@ export function Segmented(props: SegmentedProps) {
         'ew-segmented',
         `ew-segmented--${local.size ?? 'md'}`,
         local.block && 'ew-segmented--block',
+        local.minItemWidth !== undefined && 'ew-segmented--sized',
         local.disabled && 'ew-segmented--disabled',
         local.class,
       )}
       role="radiogroup"
-      style={{ '--ew-segmented-count': String(local.options.length) }}
+      style={{
+        '--ew-segmented-count': String(local.options.length),
+        ...(local.minItemWidth !== undefined
+          ? { '--ew-segmented-min-item': `${local.minItemWidth}px` }
+          : {}),
+      }}
     >
       <span
         class="ew-segmented__thumb"

@@ -4127,6 +4127,7 @@ const [pageSize, setPageSize] = createSignal(10)
       { name: 'value / defaultValue', type: 'string', desc: { zh: '受控 / 非受控值', en: 'Controlled / uncontrolled value' } },
       { name: 'onChange', type: '(value: string) => void', desc: { zh: '切换回调', en: 'Change handler' } },
       { name: 'block', type: 'boolean', default: 'false', desc: { zh: '撑满父容器', en: 'Fill parent width' } },
+      { name: 'minItemWidth', type: 'number', desc: { zh: '每个选项的最小宽度（px）；窄容器改为横向滚动，不再用省略号压缩标签', en: 'Minimum option width (px); narrow containers scroll horizontally instead of truncating labels' } },
       { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", desc: { zh: '尺寸', en: 'Size' } },
       { name: 'disabled', type: 'boolean', default: 'false', desc: { zh: '整体禁用', en: 'Disable all' } },
     ],

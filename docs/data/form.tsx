@@ -1418,6 +1418,26 @@ function SwitchLoadingDemo() {
   )
 }
 
+function SwitchLabelDemo() {
+  const t = useDocT()
+  const [checked, setChecked] = createSignal(true)
+  return (
+    <div class="doc-col">
+      <Switch
+        label={t('Night mode', '夜间模式')}
+        checked={checked()}
+        onChange={setChecked}
+      />
+      <Text type="secondary">
+        {t(
+          'Clicking the text toggles the switch, and the label also serves as its accessible name.',
+          '点击文字即可切换，label 同时作为开关的可访问名称。',
+        )}
+      </Text>
+    </div>
+  )
+}
+
 function SwitchDemo() {
   const t = useDocT()
   const [checked, setChecked] = createSignal(true)
@@ -3221,6 +3241,22 @@ const toggle = (next: boolean) => {
 <Switch checked={checked()} loading={loading()} onChange={toggle} checkedText="Synced" />
 <Switch loading checked />`,
       },
+      {
+        title: { zh: '整行可点与可访问名称', en: 'Clickable label and accessible name' },
+        since: '0.0.12',
+        desc: {
+          zh: 'label 会把整行包进 <label>，点文字也能切换；字符串 label 同时作为开关的可访问名称，复杂节点用 aria-label 指定。',
+          en: 'label wraps the row in a <label> so clicking the text toggles it; a string label doubles as the accessible name, while rich content uses aria-label.',
+        },
+        demo: () => <SwitchLabelDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { Switch } from 'ew-solid-ui'
+
+const [checked, setChecked] = createSignal(true)
+
+<Switch label="Night mode" checked={checked()} onChange={setChecked} />
+<Switch label={<Icon name="moon" />} aria-label="Night mode" checked={checked()} onChange={setChecked} />`,
+      },
     ],
     props: [
       { name: 'checked', type: 'boolean', desc: { zh: '受控状态', en: 'Controlled state' } },
@@ -3228,6 +3264,8 @@ const toggle = (next: boolean) => {
       { name: 'size', type: "'sm' | 'md'", default: "'md'", desc: { zh: '尺寸', en: 'Size' } },
       { name: 'loading / disabled', type: 'boolean', desc: { zh: '加载 / 禁用', en: 'Loading / disabled' } },
       { name: 'checkedText / uncheckedText', type: 'string', desc: { zh: '开关文案', en: 'Labels' } },
+      { name: 'label', type: 'JSX.Element', desc: { zh: '整行包进 <label>，点文字也能切换；字符串同时作为可访问名称', en: 'Wraps the row in a <label> so clicking the text toggles it; a string also becomes the accessible name' } },
+      { name: 'aria-label / id', type: 'string', desc: { zh: 'label 为复杂节点时的可访问名称，以及开关按钮的 id', en: 'Accessible name for rich labels, plus the switch button id' } },
     ],
   },
   {

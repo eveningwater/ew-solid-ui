@@ -315,4 +315,47 @@ describe('ControlPanel', () => {
     expect(getByText('雾')).toBeTruthy()
     expect(heading.getAttribute('aria-expanded')).toBe('false')
   })
+
+  it('layout="stacked" 让标签在上、控件占满整行', () => {
+    const schema: ControlPanelRow[] = [
+      {
+        type: 'segmented',
+        key: 'mode',
+        label: '模式',
+        layout: 'stacked',
+        options: [
+          { label: '自动', value: 'auto' },
+          { label: '随机', value: 'random' },
+        ],
+      },
+    ]
+    const { container } = render(() => <ControlPanel schema={schema} />)
+    const row = container.querySelector('.ew-control-panel__row') as HTMLElement
+
+    expect(row.className).toContain('ew-control-panel__row--stacked')
+    expect(row.style.gridTemplateColumns).toBe('')
+  })
+
+  it('labelWidth / controlWidth 写入行栅格，segmented 支持 minItemWidth', () => {
+    const schema: ControlPanelRow[] = [
+      {
+        type: 'segmented',
+        key: 'mode',
+        label: '模式',
+        labelWidth: 80,
+        controlWidth: '60%',
+        minItemWidth: 64,
+        options: [
+          { label: '自动', value: 'auto' },
+          { label: '随机', value: 'random' },
+        ],
+      },
+    ]
+    const { container } = render(() => <ControlPanel schema={schema} />)
+    const row = container.querySelector('.ew-control-panel__row') as HTMLElement
+    const segmented = container.querySelector('.ew-segmented') as HTMLElement
+
+    expect(row.style.gridTemplateColumns).toBe('80px 60%')
+    expect(segmented.style.getPropertyValue('--ew-segmented-min-item')).toBe('64px')
+  })
 })

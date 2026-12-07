@@ -1391,8 +1391,8 @@ const types = ['default', 'secondary', 'success', 'warning', 'danger'] as const
         title: { zh: '裸链接当布局容器', en: 'Bare link as a layout container' },
         since: '0.0.12',
         desc: {
-          zh: 'bare 直出原生 <a>，不再带 Button 的 display / padding / color，整张卡片或列表行可以直接包成链接，样式由使用方的类决定。',
-          en: 'bare renders a native <a> without the Button display / padding / color, so a whole card or list row can be wrapped in a link and styled by the consumer class.',
+          zh: 'bare 直出原生 <a>，不再带 Button 的 display / padding / color，也不套 Typography 基础字号与颜色，font / color 跟随父级；整张卡片或列表行可以直接包成链接。',
+          en: 'bare renders a native <a> without the Button display / padding / color and without the Typography base font-size or color, so font / color inherit from the parent; a whole card or list row can be wrapped in a link.',
         },
         demo: () => <TypographyBareLinkDemo />,
         code: `import { Link, Text } from 'ew-solid-ui'
@@ -1412,7 +1412,7 @@ const types = ['default', 'secondary', 'success', 'warning', 'danger'] as const
       { name: 'copyable', type: 'boolean', desc: { zh: '追加复制按钮（纯文本生效）', en: 'Append copy button (text only)' } },
       { name: 'level', type: '1 | 2 | 3 | 4 | 5', default: '1', desc: { zh: 'Title 级别', en: 'Title level' } },
       { name: 'href / target / rel', type: 'string', desc: { zh: 'Link 链接属性', en: 'Link attributes' } },
-      { name: 'bare', type: 'boolean', default: 'false', desc: { zh: '裸链接：直出原生 <a>，布局与配色交给使用方', en: 'Bare link: renders a native <a> and leaves layout and colors to the consumer' } },
+      { name: 'bare', type: 'boolean', default: 'false', desc: { zh: '裸链接：直出原生 <a>，不带 Button 外观，字号与颜色跟随父级；传 type 可指定语义色', en: 'Bare link: renders a native <a> without Button chrome; font and color inherit from the parent, while type still applies a semantic color' } },
     ],
   },
   {

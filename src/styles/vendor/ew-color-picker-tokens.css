@@ -21,7 +21,10 @@
 .ewcp-scope,
 .ew-btn-host,
 .ew-checkbox-host,
-.ew-field {
+.ew-field,
+.ew-control-panel,
+.ewcp-select,
+.ewcp-select__dropdown {
   /* 主色与语义色 */
   --ewcp-color-primary: var(--ew-accent);
   --ewcp-color-primary-hover: var(--ew-accent-strong);

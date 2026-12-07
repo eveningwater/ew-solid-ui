@@ -50,10 +50,11 @@ export interface LinkProps extends TypographyBaseProps {
   disabled?: boolean
   underline?: boolean
   /**
-   * 裸链接：不使用 Button 的 display / padding / color，直出原生 <a>，
-   * 布局与配色交给使用方，适合把整块卡片包成链接
-   * Bare link: drops the Button display / padding / color and renders a native
-   * <a>, leaving layout and colors to the consumer; use it to wrap a whole card in a link.
+   * 裸链接：直出原生 <a>，不带 Button 的 display / padding / color，
+   * 也不套 Typography 基础字号与颜色，font / color 跟随父级；传 type 可重新指定语义色
+   * Bare link: renders a native <a> without the Button display / padding / color and without
+   * the Typography base font-size and color, so font / color inherit from the parent; pass
+   * type to opt back into a semantic color.
    */
   bare?: boolean
   onClick?: (event: MouseEvent) => void
@@ -241,8 +242,7 @@ export function Link(props: LinkProps) {
       disabled={local.disabled}
       onClick={local.onClick}
       class={cn(
-        'ew-typography',
-        local.bare ? 'ew-typography--link-bare' : 'ew-typography--link',
+        local.bare ? 'ew-typography--link-bare' : 'ew-typography ew-typography--link',
         typeClass(local.type),
         local.underline === false && 'ew-typography--no-underline',
         local.class,

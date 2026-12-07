@@ -627,6 +627,61 @@ function ControlPanelResetDemo() {
   )
 }
 
+function ControlPanelNarrowDemo() {
+  const t = useDocT()
+  return (
+    <div style={{ width: '240px' }}>
+      <ControlPanel
+        title={t('Fold animation', '折叠动画')}
+        schema={[
+          {
+            type: 'segmented',
+            key: 'speed',
+            label: t('Speed', '速度'),
+            layout: 'stacked',
+            minItemWidth: 52,
+            options: [
+              { label: t('Slow', '慢'), value: 'slow' },
+              { label: t('Normal', '适中'), value: 'normal' },
+              { label: t('Fast', '快'), value: 'fast' },
+            ],
+            value: 'normal',
+          },
+          {
+            type: 'select',
+            key: 'ease',
+            label: t('Easing', '缓动'),
+            layout: 'stacked',
+            options: [
+              { label: t('Ease in', '缓入'), value: 'ease-in' },
+              { label: t('Ease out', '缓出'), value: 'ease-out' },
+            ],
+            value: 'ease-out',
+          },
+          {
+            type: 'toggle',
+            key: 'preview',
+            label: t('Live preview', '实时预览'),
+            layout: 'stacked',
+            value: true,
+          },
+          {
+            type: 'number',
+            key: 'duration',
+            label: t('Duration', '时长'),
+            labelWidth: 96,
+            controlWidth: 88,
+            min: 100,
+            max: 2000,
+            value: 320,
+            unit: 'ms',
+          },
+        ]}
+      />
+    </div>
+  )
+}
+
 function ControlPanelOverlayDemo() {
   const t = useDocT()
   const schema: ControlPanelRow[] = [
@@ -984,9 +1039,48 @@ import 'ew-solid-pro/styles.css'
   ]}
 />`,
       },
+      {
+        title: { zh: '窄面板与中文选项', en: 'Narrow panels and short labels' },
+        since: '0.0.12',
+        desc: {
+          zh: 'layout="stacked" 把标签放在上面、控件占满整行，segmented 再配合 minItemWidth 固定项宽，窄面板里的「慢 / 适中 / 快」不会被省略号截断；inline 行可用 labelWidth / controlWidth 精确控制两列。',
+          en: 'layout="stacked" puts the label above a full-width control, and minItemWidth keeps segmented options from collapsing into an ellipsis in narrow panels; inline rows can size both columns with labelWidth / controlWidth.',
+        },
+        demo: () => <ControlPanelNarrowDemo />,
+        code: `import { ControlPanel } from 'ew-solid-ui'
+
+<ControlPanel
+  title="Fold animation"
+  schema={[
+    {
+      type: 'segmented',
+      key: 'speed',
+      label: 'Speed',
+      layout: 'stacked',
+      minItemWidth: 52,
+      options: [
+        { label: 'Slow', value: 'slow' },
+        { label: 'Normal', value: 'normal' },
+        { label: 'Fast', value: 'fast' },
+      ],
+    },
+    {
+      type: 'number',
+      key: 'duration',
+      label: 'Duration',
+      labelWidth: 96,
+      controlWidth: 88,
+      unit: 'ms',
+    },
+  ]}
+/>`,
+      },
     ],
     props: [
       { name: 'schema', type: 'ControlPanelRow[]', desc: { zh: '行定义：heading { label, collapsible?, collapsed? }、toggle、range { ..., format?, marks? }、select、segmented、color { ..., palette? }、number、action；hotkey 参与快捷键绑定，kbd 仅展示，可折叠分组会隐藏其后的行直到下一个标题', en: 'Row definitions: heading { label, collapsible?, collapsed? }, toggle, range { ..., format?, marks? }, select, segmented, color { ..., palette? }, number and action; hotkey is bound while kbd is display-only, and a collapsible group hides the rows after it until the next heading' } },
+      { name: 'schema[].layout', type: "'inline' | 'stacked'", default: "'inline'", desc: { zh: '行布局：左右两列，或标签在上、控件占满整行', en: 'Row layout: two inline columns, or the label above a full-width control' } },
+      { name: 'schema[].labelWidth / controlWidth', type: 'number | string', desc: { zh: 'inline 行的两列宽度，数字按 px；不传时使用默认比例', en: 'Column widths of an inline row, numbers in px; the default ratio applies when omitted' } },
+      { name: 'schema[].minItemWidth', type: 'number', desc: { zh: 'segmented 行的每个选项最小宽度（px），窄面板里避免省略号截断', en: 'Minimum option width (px) for segmented rows, avoiding ellipsis truncation in narrow panels' } },
       { name: 'values', type: 'Record<string, ControlPanelValue>', desc: { zh: '外部受控值，优先级高于内部状态与持久值', en: 'Externally controlled values, beating internal state and persisted values' } },
       { name: 'onChange', type: '(key: string, value: ControlPanelValue) => void', desc: { zh: '任一 toggle / range / select / segmented / color / number 变化时回调，值类型为 boolean | number | string', en: 'Called when any toggle / range / select / segmented / color / number changes; the value is boolean | number | string' } },
       { name: 'onReset', type: '() => void', desc: { zh: '重置后回调，用于同步外部状态或受控值', en: 'Fired after reset so external state or controlled values can follow' } },
