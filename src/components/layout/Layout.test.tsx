@@ -66,4 +66,20 @@ describe('Layout', () => {
     expect(aside.style.width).toBe('240px')
     expect(aside.className).toContain('dark')
   })
+
+  it('role 透传到各层原生地标元素', () => {
+    const { container } = render(() => (
+      <Layout role="application">
+        <LayoutHeader role="banner">页头</LayoutHeader>
+        <LayoutSider role="navigation">侧栏</LayoutSider>
+        <LayoutContent role="region">内容区</LayoutContent>
+        <LayoutFooter role="contentinfo">页脚</LayoutFooter>
+      </Layout>
+    ))
+    expect(container.firstElementChild?.getAttribute('role')).toBe('application')
+    expect(container.querySelector('header')?.getAttribute('role')).toBe('banner')
+    expect(container.querySelector('aside')?.getAttribute('role')).toBe('navigation')
+    expect(container.querySelector('main')?.getAttribute('role')).toBe('region')
+    expect(container.querySelector('footer')?.getAttribute('role')).toBe('contentinfo')
+  })
 })

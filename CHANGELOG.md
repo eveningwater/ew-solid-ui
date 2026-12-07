@@ -22,6 +22,26 @@ All notable changes to this project are documented in this file. Versions follow
 
 - The press configuration reference documents `themeConfig.codeBlock` and the code block style hooks
 
+## [0.0.12-beta.9] - 2026-12-07
+
+### Added
+
+- `Typography.Link`: adds `bare`, which renders a native `<a>` without the Button display,
+  padding or color, so a whole card or list row can be wrapped in a link and styled by the
+  consumer class
+- `Empty`: adds `align` (`start | center`) for placeholder cards and exposes the spacing as
+  `--ew-empty-gap`
+- `Layout`: `Layout` / `Header` / `Sider` / `Content` / `Footer` forward native attributes such
+  as `role` to their landmark elements
+- `List`: `grid.column` accepts `'auto-fit'` together with `grid.minColumnWidth`, so the column
+  count follows the container width without hand-written media queries
+
+### Docs
+
+- The component docs list the new `Typography.Link` `bare`, `Empty` `align`, `Layout` `role` and
+  `List` `auto-fit` grid props, with demos and version badges, including a whole-card link example
+  and a role-forwarding layout example
+
 ## [0.0.12-beta.8] - 2026-12-07
 
 ### Added

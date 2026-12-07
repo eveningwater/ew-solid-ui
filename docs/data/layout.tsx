@@ -505,6 +505,41 @@ function LayoutTopSiderDemo() {
   )
 }
 
+function LayoutRoleDemo() {
+  const t = useDocT()
+  return (
+    <div
+      style={{
+        border: '1px solid var(--ew-line)',
+        'border-radius': '10px',
+        overflow: 'hidden',
+      }}
+    >
+      <Layout role="application" style={{ height: '220px' }}>
+        <LayoutHeader role="banner" height="44px">
+          <Title level={5}>banner</Title>
+        </LayoutHeader>
+        <Layout hasSider style={{ flex: '1', 'min-height': '0' }}>
+          <LayoutSider role="navigation" width={120}>
+            <Text type="secondary">navigation</Text>
+          </LayoutSider>
+          <LayoutContent role="region">
+            <Text type="secondary">
+              {t(
+                'role lands on the native div / header / aside / main / footer elements.',
+                'role 会落在对应的原生 div / header / aside / main / footer 上。',
+              )}
+            </Text>
+          </LayoutContent>
+        </Layout>
+        <LayoutFooter role="contentinfo">
+          <Text type="secondary">contentinfo</Text>
+        </LayoutFooter>
+      </Layout>
+    </div>
+  )
+}
+
 function SplitterDemo() {
   const t = useDocT()
   return (
@@ -1521,8 +1556,8 @@ export const layoutEntries: DocEntry[] = [
     group: 'layout',
     name: { zh: 'Layout 布局', en: 'Layout' },
     desc: {
-      zh: 'Layout / Header / Sider / Content / Footer 页面骨架；Sider 支持受控折叠、动态断点与深色主题。',
-      en: 'Layout / Header / Sider / Content / Footer shell; Sider supports controlled collapse, breakpoints and dark theme.',
+      zh: 'Layout / Header / Sider / Content / Footer 页面骨架；Sider 支持受控折叠、动态断点与深色主题，各层可透传 role 等原生属性。',
+      en: 'Layout / Header / Sider / Content / Footer shell; Sider supports controlled collapse, breakpoints and dark theme, and every layer forwards native attributes such as role.',
     },
     demo: () => <LayoutDemo />,
     code: `import {
@@ -1588,6 +1623,27 @@ const [collapsed, setCollapsed] = createSignal(false)
   <LayoutFooter>Footer</LayoutFooter>
 </Layout>`,
       },
+      {
+        title: { zh: 'role 透传到地标元素', en: 'Forward role to landmarks' },
+        since: '0.0.12',
+        desc: {
+          zh: 'Layout / Header / Sider / Content / Footer 会把 role 透传到各自的 div / header / aside / main / footer，自定义地标语义不用再包一层原生标签。',
+          en: 'Layout / Header / Sider / Content / Footer forward role to their div / header / aside / main / footer, so custom landmark semantics need no extra native wrapper.',
+        },
+        demo: () => <LayoutRoleDemo />,
+        code: `import {
+  Layout, LayoutContent, LayoutFooter, LayoutHeader, LayoutSider,
+} from 'ew-solid-ui'
+
+<Layout role="application">
+  <LayoutHeader role="banner">Console</LayoutHeader>
+  <Layout hasSider>
+    <LayoutSider role="navigation" width={160}>Navigation</LayoutSider>
+    <LayoutContent role="region">Content</LayoutContent>
+  </Layout>
+  <LayoutFooter role="contentinfo">Footer</LayoutFooter>
+</Layout>`,
+      },
     ],
     props: [
       { name: 'hasSider', type: 'boolean', default: 'false', desc: { zh: 'Layout 是否横排侧栏', en: 'Row layout with sider' } },
@@ -1598,6 +1654,7 @@ const [collapsed, setCollapsed] = createSignal(false)
       { name: 'theme', type: "'light' | 'dark'", default: "'light'", desc: { zh: 'Sider 主题', en: 'Sider theme' } },
       { name: 'breakpoint', type: "'sm' | 'md' | 'lg'", desc: { zh: '低于断点自动折叠', en: 'Auto collapse under breakpoint' } },
       { name: 'height', type: 'string', desc: { zh: 'Header 高度', en: 'Header height' } },
+      { name: 'role', type: 'string', desc: { zh: '透传到 Layout / Header / Sider / Content / Footer 对应的原生地标元素', en: 'Forwarded to the matching native landmark of Layout / Header / Sider / Content / Footer' } },
     ],
   },
   {

@@ -8,6 +8,8 @@ import { cn } from '../../utils/cn'
 export interface LayoutProps {
   /** 是否包含侧栏（横向排布） / Whether a sider is present (horizontal arrangement) */
   hasSider?: boolean
+  /** 语义角色等原生属性透传到根节点 / Native attributes such as role forwarded to the root */
+  role?: LayoutRole
   class?: string
   style?: JSX.CSSProperties
   children?: JSX.Element
@@ -16,6 +18,8 @@ export interface LayoutProps {
 export interface LayoutHeaderProps {
   /** 头部高度，默认取 --ew-layout-header-height / Header height; defaults to --ew-layout-header-height */
   height?: string
+  /** 语义角色等原生属性透传到根节点 / Native attributes such as role forwarded to the root */
+  role?: LayoutRole
   class?: string
   style?: JSX.CSSProperties
   children?: JSX.Element
@@ -31,18 +35,24 @@ export interface LayoutSiderProps {
   theme?: 'light' | 'dark'
   /** 低于该断点时自动折叠 / Auto-collapse below this breakpoint */
   breakpoint?: 'sm' | 'md' | 'lg'
+  /** 语义角色等原生属性透传到根节点 / Native attributes such as role forwarded to the root */
+  role?: LayoutRole
   class?: string
   style?: JSX.CSSProperties
   children?: JSX.Element
 }
 
 export interface LayoutContentProps {
+  /** 语义角色等原生属性透传到根节点 / Native attributes such as role forwarded to the root */
+  role?: LayoutRole
   class?: string
   style?: JSX.CSSProperties
   children?: JSX.Element
 }
 
 export interface LayoutFooterProps {
+  /** 语义角色等原生属性透传到根节点 / Native attributes such as role forwarded to the root */
+  role?: LayoutRole
   class?: string
   style?: JSX.CSSProperties
   children?: JSX.Element
@@ -50,13 +60,17 @@ export interface LayoutFooterProps {
 
 const BREAKPOINTS = { sm: 639, md: 767, lg: 1023 }
 
+/** 原生 role 属性类型 / Native role attribute type */
+type LayoutRole = JSX.HTMLAttributes<HTMLElement>['role']
+
 const toWidth = (value: number | string) => (isNumber(value) ? `${value}px` : value)
 
 /** 布局容器：纵向排列，hasSider 时与侧栏横向排列 / Layout container: stacks vertically, or places the sider beside the content when hasSider is set */
 export function Layout(props: LayoutProps) {
-  const [local] = splitProps(props, ['hasSider', 'class', 'style', 'children'])
+  const [local, rest] = splitProps(props, ['hasSider', 'class', 'style', 'children'])
   return (
     <div
+      {...rest}
       class={cn('ew-layout', local.hasSider && 'ew-layout--has-sider', local.class)}
       style={local.style}
     >
@@ -66,9 +80,10 @@ export function Layout(props: LayoutProps) {
 }
 
 export function LayoutHeader(props: LayoutHeaderProps) {
-  const [local] = splitProps(props, ['height', 'class', 'style', 'children'])
+  const [local, rest] = splitProps(props, ['height', 'class', 'style', 'children'])
   return (
     <header
+      {...rest}
       class={cn('ew-layout__header', local.class)}
       style={{ height: local.height, ...local.style }}
     >
@@ -80,7 +95,7 @@ export function LayoutHeader(props: LayoutHeaderProps) {
 /** 侧栏：受控/非受控折叠、可折叠按钮，以及 breakpoint 自动折叠 / Sider: controlled or uncontrolled collapse, a collapse trigger and breakpoint-based auto-collapse */
 export function LayoutSider(props: LayoutSiderProps) {
   const t = useLocale()
-  const [local] = splitProps(props, [
+  const [local, rest] = splitProps(props, [
     'width',
     'collapsedWidth',
     'collapsed',
@@ -123,6 +138,7 @@ export function LayoutSider(props: LayoutSiderProps) {
 
   return (
     <aside
+      {...rest}
       class={cn(
         'ew-layout__sider',
         isCollapsed() && 'ew-layout__sider--collapsed',
@@ -155,18 +171,18 @@ export function LayoutSider(props: LayoutSiderProps) {
 }
 
 export function LayoutContent(props: LayoutContentProps) {
-  const [local] = splitProps(props, ['class', 'style', 'children'])
+  const [local, rest] = splitProps(props, ['class', 'style', 'children'])
   return (
-    <main class={cn('ew-layout__content', local.class)} style={local.style}>
+    <main {...rest} class={cn('ew-layout__content', local.class)} style={local.style}>
       {local.children}
     </main>
   )
 }
 
 export function LayoutFooter(props: LayoutFooterProps) {
-  const [local] = splitProps(props, ['class', 'style', 'children'])
+  const [local, rest] = splitProps(props, ['class', 'style', 'children'])
   return (
-    <footer class={cn('ew-layout__footer', local.class)} style={local.style}>
+    <footer {...rest} class={cn('ew-layout__footer', local.class)} style={local.style}>
       {local.children}
     </footer>
   )

@@ -10,8 +10,13 @@ import { devWarn } from '../../utils/logger'
 export interface ListGrid {
   /** 列间距（px），默认 16 / Column gap in px; defaults to 16 */
   gutter?: number
-  /** 列数，默认 3 / Column count; defaults to 3 */
-  column?: number
+  /**
+   * 列数，默认 3；传 'auto-fit' 时按 minColumnWidth 自动计算列数
+   * Column count, 3 by default; pass 'auto-fit' to derive the columns from minColumnWidth
+   */
+  column?: number | 'auto-fit'
+  /** auto-fit 下的最小列宽（px），默认 220 / Minimum column width in auto-fit mode; defaults to 220 */
+  minColumnWidth?: number
 }
 
 export interface ListVirtual {
@@ -218,12 +223,14 @@ function ListRoot<T>(props: ListProps<T>) {
         local.size === 'lg' && 'ew-list--lg',
         local.itemLayout === 'vertical' && 'ew-list--vertical',
         local.grid && 'ew-list--grid',
+        local.grid?.column === 'auto-fit' && 'ew-list--grid-auto',
         local.class,
       )}
       style={
         local.grid
           ? {
               '--ew-list-columns': String(local.grid.column ?? 3),
+              '--ew-list-min-column': `${local.grid.minColumnWidth ?? 220}px`,
               '--ew-list-gutter': `${local.grid.gutter ?? 16}px`,
             }
           : undefined

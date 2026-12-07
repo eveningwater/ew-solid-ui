@@ -38,6 +38,21 @@ describe('Typography', () => {
     expect(onClick).toHaveBeenCalledTimes(1)
   })
 
+  it('bare 时直出原生链接，不带 Button 外观类', () => {
+    const { container, getByText } = render(() => (
+      <Link bare href="/work/1" class="day">
+        <span>作品卡片</span>
+      </Link>
+    ))
+    const anchor = container.querySelector('a') as HTMLAnchorElement
+    expect(anchor).toBeTruthy()
+    expect(anchor.className).toContain('ew-typography--link-bare')
+    expect(anchor.classList.contains('ew-typography--link')).toBe(false)
+    expect(anchor.classList.contains('ewcp-button')).toBe(false)
+    expect(anchor.getAttribute('href')).toBe('/work/1')
+    expect(getByText('作品卡片')).toBeTruthy()
+  })
+
   it('copyable 时渲染复制按钮，点击后提示已复制', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, 'clipboard', {

@@ -141,6 +141,14 @@
   padding: var(--ew-list-gutter, 16px);
 }
 
+/* 自动列数：按最小列宽换行，窄容器自动退成单列 / Auto columns: wrap by the minimum width and fall back to one column on narrow containers */
+.ew-list--grid-auto .ew-list__items {
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, var(--ew-list-min-column, 220px)), 1fr)
+  );
+}
+
 .ew-list--grid .ew-list__item {
   display: block;
   padding: 0;

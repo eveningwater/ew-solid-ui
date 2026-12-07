@@ -448,6 +448,17 @@ pre {
   font-size: 13px;
 }
 
+/* 裸链接示例：整张卡片当链接 / Bare link demo: a whole card as a link */
+.doc-card-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.doc-card-link:hover .doc-card {
+  border-color: var(--ew-accent);
+}
+
 /* ---------- 示例区块 ---------- */
 
 .doc-demo {

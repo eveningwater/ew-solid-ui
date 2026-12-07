@@ -25,4 +25,11 @@ describe('Empty', () => {
     ))
     expect(getByText('新建')).toBeTruthy()
   })
+
+  it('align="start" 时追加左对齐类', () => {
+    const { container } = render(() => <Empty align="start" size="sm" description="暂无内容" />)
+    const root = container.querySelector('.ew-empty') as HTMLElement
+    expect(root.className).toContain('ew-empty--start')
+    expect(root.className).toContain('ew-empty--sm')
+  })
 })

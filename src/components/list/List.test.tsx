@@ -94,4 +94,18 @@ describe('List', () => {
     expect(container.querySelector('.ew-list__viewport')).toBeNull()
     expect(container.querySelectorAll('.ew-list__item')).toHaveLength(3)
   })
+
+  it('grid.column="auto-fit" 时启用自动列数并写入最小列宽', () => {
+    const { container } = render(() => (
+      <List
+        grid={{ column: 'auto-fit', minColumnWidth: 180, gutter: 12 }}
+        dataSource={data}
+        renderItem={item => <List.Item>{item}</List.Item>}
+      />
+    ))
+    const root = container.firstElementChild as HTMLElement
+    expect(root.className).toContain('ew-list--grid-auto')
+    expect(root.style.getPropertyValue('--ew-list-min-column')).toBe('180px')
+    expect(root.style.getPropertyValue('--ew-list-columns')).toBe('auto-fit')
+  })
 })

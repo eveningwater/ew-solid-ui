@@ -19,6 +19,19 @@
 
 - press 配置参考补充 `themeConfig.codeBlock` 与代码块样式钩子
 
+## [0.0.12-beta.9] - 2026-12-07
+
+### 新增
+
+- `Typography.Link`：新增 `bare`，直出原生 `<a>` 且不带 Button 的 display / padding / color，整张卡片或列表行可以直接包成链接，样式交给使用方的类
+- `Empty`：新增 `align`（`start | center`）用于卡片占位，间距改为可通过 `--ew-empty-gap` 覆盖
+- `Layout`：`Layout` / `Header` / `Sider` / `Content` / `Footer` 把 `role` 等原生属性透传到对应的地标元素
+- `List`：`grid.column` 支持 `'auto-fit'`，配合 `grid.minColumnWidth` 按容器宽度自动换列，不再需要手写媒体查询
+
+### 文档
+
+- 组件文档补充 `Typography.Link` 的 `bare`、`Empty` 的 `align`、`Layout` 的 `role` 透传与 `List` 的 `auto-fit` 栅格，并新增整卡链接与 role 透传示例，全部带版本角标
+
 ## [0.0.12-beta.8] - 2026-12-07
 
 ### 新增

@@ -13,6 +13,7 @@ import {
   Icon,
   InputField,
   List,
+  Link,
   Menu,
   Pagination,
   PcMobData,
@@ -1070,6 +1071,33 @@ function EmptyActionDemo() {
   )
 }
 
+function EmptyInlineDemo() {
+  const t = useDocT()
+
+  return (
+    <div class="doc-cards">
+      <div class="doc-card">
+        <Empty
+          size="sm"
+          align="start"
+          description={t('No covers yet — upload one to get started.', '还没有封面，先上传一张开始吧')}
+        />
+      </div>
+      <div class="doc-card">
+        <Empty
+          size="sm"
+          align="start"
+          description={t('Nothing here yet.', '这里还什么都没有')}
+        >
+          <Button size="sm" variant="ghost">
+            {t('Add item', '添加一项')}
+          </Button>
+        </Empty>
+      </div>
+    </div>
+  )
+}
+
 function TabsDemo() {
   const t = useDocT()
 
@@ -1555,6 +1583,47 @@ function ListGridDemo() {
             </div>
           </div>
         </Card>
+      )}
+    />
+  )
+}
+
+function ListAutoFitDemo() {
+  const t = useDocT()
+
+  return (
+    <List
+      grid={{ column: 'auto-fit', minColumnWidth: 180, gutter: 12 }}
+      dataSource={createTeam(t).slice(0, 4)}
+      renderItem={item => (
+        <Card size="sm" hoverable>
+          <div class="doc-row">
+            <Avatar text={item.name[0]} />
+            <div>
+              <Text strong>{item.name}</Text>
+              <div class="doc-note">{item.role}</div>
+            </div>
+          </div>
+        </Card>
+      )}
+    />
+  )
+}
+
+function ListCardLinkDemo() {
+  const t = useDocT()
+
+  return (
+    <List
+      grid={{ column: 'auto-fit', minColumnWidth: 180, gutter: 12 }}
+      dataSource={createTeam(t).slice(0, 3)}
+      renderItem={item => (
+        <Link bare href="#/zh/card" class="doc-card-link">
+          <Card size="sm" hoverable>
+            <Text strong>{item.name}</Text>
+            <div class="doc-note">{item.role}</div>
+          </Card>
+        </Link>
       )}
     />
   )
@@ -2516,8 +2585,8 @@ export const dataEntries: DocEntry[] = [
     group: 'data',
     name: { zh: 'List 列表', en: 'List' },
     desc: {
-      zh: 'dataSource + renderItem 驱动，支持头尾区域、边框、栅格、竖向布局、分页、虚拟滚动、加载骨架与空状态；条目用 List.Item / List.Item.Meta 组合。',
-      en: 'Driven by dataSource + renderItem with header/footer, borders, grid, vertical layout, pagination, virtual scrolling, skeleton and empty state; items compose via List.Item / List.Item.Meta.',
+      zh: 'dataSource + renderItem 驱动，支持头尾区域、边框、栅格（固定列数或 auto-fit 自适应）、竖向布局、分页、虚拟滚动、加载骨架与空状态；条目用 List.Item / List.Item.Meta 组合。',
+      en: 'Driven by dataSource + renderItem with header/footer, borders, grid (fixed columns or auto-fit), vertical layout, pagination, virtual scrolling, skeleton and empty state; items compose via List.Item / List.Item.Meta.',
     },
     demo: () => <ListDemo />,
     code: `import { Avatar, Button, List } from 'ew-solid-ui'
@@ -2561,6 +2630,44 @@ export const dataEntries: DocEntry[] = [
         </div>
       </div>
     </Card>
+  )}
+/>`,
+      },
+      {
+        title: { zh: '自适应列数', en: 'Auto-fit columns' },
+        since: '0.0.12',
+        desc: {
+          zh: "grid.column 传 'auto-fit' 时按 minColumnWidth 自动换列，窄容器自动退成单列，不用再手写媒体查询。",
+          en: "With grid.column set to 'auto-fit', columns wrap by minColumnWidth and fall back to a single column on narrow containers, so no media queries are needed.",
+        },
+        demo: () => <ListAutoFitDemo />,
+        code: `import { Card, List } from 'ew-solid-ui'
+
+<List
+  grid={{ column: 'auto-fit', minColumnWidth: 180, gutter: 12 }}
+  dataSource={team}
+  renderItem={item => <Card size="sm" hoverable>{item.name}</Card>}
+/>`,
+      },
+      {
+        title: { zh: '整张卡片当链接', en: 'Whole card as a link' },
+        since: '0.0.12',
+        desc: {
+          zh: 'renderItem 里用 Link bare 包住 Card：bare 不带 Button 的 display / padding / color，卡片布局由 Card 决定，整块卡片都能点击。',
+          en: 'Wrap the Card in Link bare inside renderItem: bare drops the Button display / padding / color, the Card keeps its layout, and the whole card becomes clickable.',
+        },
+        demo: () => <ListCardLinkDemo />,
+        code: `import { Card, Link, List, Text } from 'ew-solid-ui'
+
+<List
+  grid={{ column: 'auto-fit', minColumnWidth: 180 }}
+  dataSource={team}
+  renderItem={item => (
+    <Link bare href={\`/works/\${item.id}\`} class="card-link">
+      <Card size="sm" hoverable>
+        <Text strong>{item.name}</Text>
+      </Card>
+    </Link>
   )}
 />`,
       },
@@ -2622,7 +2729,7 @@ const rows = Array.from({ length: 1000 }, (_, index) => ({
       { name: 'bordered / split', type: 'boolean', default: 'false / true', desc: { zh: '边框与分隔线', en: 'Border and split lines' } },
       { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", desc: { zh: '尺寸', en: 'Size' } },
       { name: 'itemLayout', type: "'horizontal' | 'vertical'", default: "'horizontal'", desc: { zh: '操作组位置', en: 'Actions placement' } },
-      { name: 'grid', type: '{ gutter?, column? }', desc: { zh: '栅格布局', en: 'Grid layout' } },
+      { name: 'grid', type: "{ gutter?, column?: number | 'auto-fit', minColumnWidth? }", desc: { zh: "栅格布局；column 传 'auto-fit' 时按 minColumnWidth 自动换列", en: "Grid layout; column='auto-fit' wraps by minColumnWidth" } },
       { name: 'pagination', type: 'false | { pageSize?, current?, onChange? }', desc: { zh: '内建分页', en: 'Built-in pagination' } },
       { name: 'virtual', type: '{ height, itemHeight, overscan? }', desc: { zh: '虚拟滚动，itemHeight 可为函数以支持变高；与 children / grid / pagination 互斥', en: 'Virtual scrolling; itemHeight may be a function for variable heights. Exclusive with children, grid and pagination' } },
       { name: 'loading / empty', type: 'boolean / JSX.Element | string', desc: { zh: '加载骨架与空状态', en: 'Skeleton and empty state' } },
@@ -3408,8 +3515,8 @@ const options = ['Movies', 'Books', 'Music', 'Sports']
     group: 'data',
     name: { zh: 'Empty 空状态', en: 'Empty' },
     desc: {
-      zh: '内置线性插图，支持自定义插图、描述与底部操作区。',
-      en: 'Built-in line illustration with custom image, description and actions.',
+      zh: '内置线性插图，支持自定义插图、描述、底部操作区与 align 对齐；适合页面级空状态与卡片占位。',
+      en: 'Built-in line illustration with custom image, description, actions and align; suits page-level empty states and card placeholders.',
     },
     demo: () => <EmptyDemo />,
     code: `import { Empty } from 'ew-solid-ui'
@@ -3459,11 +3566,30 @@ const options = ['Movies', 'Books', 'Music', 'Sports']
   </div>
 </Empty>`,
       },
+      {
+        title: { zh: '左对齐占位卡', en: 'Start-aligned placeholder card' },
+        since: '0.0.12',
+        desc: {
+          zh: 'align="start" 把插图、文案与操作区左对齐，配合 size="sm" 适合卡片内的占位；间距可用 --ew-empty-gap 覆盖。',
+          en: 'align="start" left-aligns the illustration, text and actions; with size="sm" it fits placeholder cards, and --ew-empty-gap overrides the spacing.',
+        },
+        demo: () => <EmptyInlineDemo />,
+        code: `import { Button, Empty } from 'ew-solid-ui'
+
+<div class="card">
+  <Empty size="sm" align="start" description="No covers yet — upload one to get started." />
+</div>
+
+<Empty size="sm" align="start" description="Nothing here yet.">
+  <Button size="sm" variant="ghost">Add item</Button>
+</Empty>`,
+      },
     ],
     props: [
       { name: 'description', type: 'JSX.Element | string', default: "'暂无数据'", desc: { zh: '描述文案', en: 'Description' } },
       { name: 'image', type: 'JSX.Element', desc: { zh: '自定义插图', en: 'Custom image' } },
       { name: 'size', type: "'sm' | 'md'", default: "'md'", desc: { zh: '尺寸', en: 'Size' } },
+      { name: 'align', type: "'start' | 'center'", default: "'center'", desc: { zh: '对齐方式，start 适合卡片占位', en: 'Alignment; start suits placeholder cards' } },
     ],
   },
   {

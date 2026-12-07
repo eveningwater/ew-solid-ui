@@ -9,6 +9,8 @@ export interface EmptyProps {
   /** 自定义插图 / Custom illustration */
   image?: JSX.Element
   size?: 'sm' | 'md'
+  /** 对齐方式，默认居中；start 适合卡片占位 / Alignment, centered by default; start suits placeholder cards */
+  align?: 'start' | 'center'
   class?: string
   /** 底部操作区 / Bottom action area */
   children?: JSX.Element
@@ -17,10 +19,17 @@ export interface EmptyProps {
 /** 空状态：默认内置线性插图，支持自定义插图与操作区 / Empty state: ships a built-in line illustration and supports custom illustrations and actions */
 export function Empty(props: EmptyProps) {
   const t = useLocale()
-  const [local] = splitProps(props, ['description', 'image', 'size', 'class', 'children'])
+  const [local] = splitProps(props, ['description', 'image', 'size', 'align', 'class', 'children'])
 
   return (
-    <div class={cn('ew-empty', local.size === 'sm' && 'ew-empty--sm', local.class)}>
+    <div
+      class={cn(
+        'ew-empty',
+        local.size === 'sm' && 'ew-empty--sm',
+        local.align === 'start' && 'ew-empty--start',
+        local.class,
+      )}
+    >
       <div class="ew-empty__image">
         <Show
           when={local.image}

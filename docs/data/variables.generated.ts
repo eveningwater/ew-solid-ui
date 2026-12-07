@@ -1277,6 +1277,10 @@ export const componentVariables: VariableGroup[] = [
       {
         "name": "--ew-empty-padding-x",
         "value": "var(--ew-space-4)"
+      },
+      {
+        "name": "--ew-empty-gap",
+        "value": "var(--ew-space-2)"
       }
     ]
   },

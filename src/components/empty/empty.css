@@ -6,12 +6,13 @@
   --ew-empty-font-size: var(--ew-font-size);
   --ew-empty-padding-y: var(--ew-space-6);
   --ew-empty-padding-x: var(--ew-space-4);
+  --ew-empty-gap: var(--ew-space-2);
 
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--ew-space-2);
+  gap: var(--ew-empty-gap);
   padding: var(--ew-empty-padding-y) var(--ew-empty-padding-x);
   color: var(--ew-empty-color);
   font-family: inherit;
@@ -19,8 +20,15 @@
 }
 
 .ew-empty--sm {
-  gap: var(--ew-space-1);
+  --ew-empty-gap: var(--ew-space-1);
+
   padding: var(--ew-space-4) var(--ew-space-3);
+}
+
+/* 左对齐：适合卡片占位、表单校验提示 / Start alignment: suits placeholder cards and inline hints */
+.ew-empty--start {
+  align-items: flex-start;
+  text-align: start;
 }
 
 /* 默认插图由 Icon 的 size 控制，自定义插图保持自身尺寸 / The default illustration size comes from Icon's size; custom illustrations keep their own size */

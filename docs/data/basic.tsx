@@ -1266,6 +1266,25 @@ function TypographyEllipsisDemo() {
   )
 }
 
+function TypographyBareLinkDemo() {
+  const t = useDocT()
+  return (
+    <div class="doc-row">
+      <Link bare href="#/zh/card" class="doc-card-link">
+        <div class="doc-card">
+          <Text strong>{t('A whole card as a link', '整张卡片当链接')}</Text>
+          <div class="doc-note" style={{ 'margin-top': '4px' }}>
+            {t(
+              'bare drops the Button display, padding and color, so the card keeps its own layout.',
+              'bare 去掉 Button 的 display、padding 与 color，卡片布局不受影响。',
+            )}
+          </div>
+        </div>
+      </Link>
+    </div>
+  )
+}
+
 /* ---------------- Markdown ---------------- */
 
 /** 离线可用的示例图，避免文档站依赖外链 */
@@ -1313,8 +1332,8 @@ export const basicEntries: DocEntry[] = [
     group: 'basic',
     name: { zh: 'Typography 排版', en: 'Typography' },
     desc: {
-      zh: 'Text / Title / Paragraph / Link 四个原子组件：语义色、加粗斜体、行内代码、省略与复制，供其他组件复用。',
-      en: 'Text / Title / Paragraph / Link atoms: semantic colors, emphasis, inline code, ellipsis and copy.',
+      zh: 'Text / Title / Paragraph / Link 四个原子组件：语义色、加粗斜体、行内代码、省略与复制；Link 支持 bare 裸链接，供其他组件复用。',
+      en: 'Text / Title / Paragraph / Link atoms: semantic colors, emphasis, inline code, ellipsis and copy; Link adds a bare variant, all reusable by other components.',
     },
     demo: () => <TypographyDemo />,
     code: `import { Link, Paragraph, Text, Title } from 'ew-solid-ui'
@@ -1368,6 +1387,22 @@ const types = ['default', 'secondary', 'success', 'warning', 'danger'] as const
 <Link href="#/zh/button">Available link</Link>
 <Link href="#/zh/button" disabled>Disabled link</Link>`,
       },
+      {
+        title: { zh: '裸链接当布局容器', en: 'Bare link as a layout container' },
+        since: '0.0.12',
+        desc: {
+          zh: 'bare 直出原生 <a>，不再带 Button 的 display / padding / color，整张卡片或列表行可以直接包成链接，样式由使用方的类决定。',
+          en: 'bare renders a native <a> without the Button display / padding / color, so a whole card or list row can be wrapped in a link and styled by the consumer class.',
+        },
+        demo: () => <TypographyBareLinkDemo />,
+        code: `import { Link, Text } from 'ew-solid-ui'
+
+<Link bare href="#/zh/card" class="doc-card-link">
+  <div class="doc-card">
+    <Text strong>A whole card as a link</Text>
+  </div>
+</Link>`,
+      },
     ],
     props: [
       { name: 'type', type: "'default' | 'secondary' | 'success' | 'warning' | 'danger'", desc: { zh: '语义色', en: 'Semantic color' } },
@@ -1377,6 +1412,7 @@ const types = ['default', 'secondary', 'success', 'warning', 'danger'] as const
       { name: 'copyable', type: 'boolean', desc: { zh: '追加复制按钮（纯文本生效）', en: 'Append copy button (text only)' } },
       { name: 'level', type: '1 | 2 | 3 | 4 | 5', default: '1', desc: { zh: 'Title 级别', en: 'Title level' } },
       { name: 'href / target / rel', type: 'string', desc: { zh: 'Link 链接属性', en: 'Link attributes' } },
+      { name: 'bare', type: 'boolean', default: 'false', desc: { zh: '裸链接：直出原生 <a>，布局与配色交给使用方', en: 'Bare link: renders a native <a> and leaves layout and colors to the consumer' } },
     ],
   },
   {

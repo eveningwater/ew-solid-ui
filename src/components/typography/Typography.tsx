@@ -49,6 +49,13 @@ export interface LinkProps extends TypographyBaseProps {
   rel?: string
   disabled?: boolean
   underline?: boolean
+  /**
+   * 裸链接：不使用 Button 的 display / padding / color，直出原生 <a>，
+   * 布局与配色交给使用方，适合把整块卡片包成链接
+   * Bare link: drops the Button display / padding / color and renders a native
+   * <a>, leaving layout and colors to the consumer; use it to wrap a whole card in a link.
+   */
+  bare?: boolean
   onClick?: (event: MouseEvent) => void
 }
 
@@ -208,7 +215,7 @@ export function Paragraph(props: ParagraphProps) {
   )
 }
 
-/** 链接：基于 Button 的 link 变体，支持 href、disabled 与下划线开关 / Link: built on the Button link variant, supporting href, disabled and an underline switch */
+/** 链接：基于 Button 的 link 变体，bare 时直出原生 <a> / Link: built on the Button link variant, rendering a native <a> when bare */
 export function Link(props: LinkProps) {
   const [local, rest] = splitProps(props, [
     'href',
@@ -216,6 +223,7 @@ export function Link(props: LinkProps) {
     'rel',
     'disabled',
     'underline',
+    'bare',
     'type',
     'ellipsis',
     'class',
@@ -226,7 +234,7 @@ export function Link(props: LinkProps) {
   return (
     <Button
       {...rest}
-      variant="link"
+      variant={local.bare ? 'plain' : 'link'}
       href={local.href}
       target={local.target}
       rel={local.rel}
@@ -234,7 +242,7 @@ export function Link(props: LinkProps) {
       onClick={local.onClick}
       class={cn(
         'ew-typography',
-        'ew-typography--link',
+        local.bare ? 'ew-typography--link-bare' : 'ew-typography--link',
         typeClass(local.type),
         local.underline === false && 'ew-typography--no-underline',
         local.class,
