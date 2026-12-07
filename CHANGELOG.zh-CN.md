@@ -18,7 +18,7 @@
 
 ### 新增
 
-- `create-ew-solid-ui@0.0.8`：新增 `full` 模板，一个接近真实业务的完整后台：RBAC 角色与权限、登录拦截、keep-alive 路由缓存、SWR 风格查询缓存、可切换真实接口的 Mock 服务层，以及用户 / 订单 / 商品 / 消息 / 设置完整闭环
+- `create-ew-solid-ui@0.0.8-beta.1`：新增 `full` 模板，一个接近真实业务的完整后台：RBAC 角色与权限、登录拦截、keep-alive 路由缓存、SWR 风格查询缓存、可切换真实接口的 Mock 服务层，以及用户 / 订单 / 商品 / 消息 / 设置完整闭环
 - `ColorPicker`：新增 `colorMode` / `defaultColorMode` / `copyable` / `eyedropper` / `onChangeComplete`，`presets` 支持带文案色块与分组色板，对齐 ew-color-picker 2.0.27
 
 ### 变更

@@ -26,6 +26,15 @@ for (const adminTarget of adminTargets) {
   })
 }
 
+// 模板目录里的 node_modules 只是本地调试残留，构建前清掉，避免随 templates 一起打进发布产物
+// Template node_modules are local debug leftovers; clear them so they never ship with templates.
+for (const template of ['admin', 'full', 'chat', 'mini']) {
+  await rm(join(cliRoot, 'templates', template, 'node_modules'), {
+    recursive: true,
+    force: true,
+  })
+}
+
 const versionOf = async dir => {
   const file = join(repoRoot, dir, 'package.json')
   const pkg = JSON.parse(await readFile(file, 'utf8'))

@@ -27,7 +27,7 @@ All notable changes to this project are documented in this file. Versions follow
 
 ### Added
 
-- `create-ew-solid-ui@0.0.8`: adds the `full` template, a production-shaped admin with RBAC
+- `create-ew-solid-ui@0.0.8-beta.1`: adds the `full` template, a production-shaped admin with RBAC
   roles/permissions, login guards, keep-alive route cache, an SWR-style query cache, a mock service
   layer switchable to real APIs, and complete users / orders / products / notifications / settings flows
 - `ColorPicker`: adds `colorMode` / `defaultColorMode` / `copyable` / `eyedropper` / `onChangeComplete`,
