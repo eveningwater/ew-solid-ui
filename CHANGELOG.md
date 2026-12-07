@@ -20,6 +20,8 @@ All notable changes to this project are documented in this file. Versions follow
 
 ### Docs
 
+- The Canvas frame-rate demo aggregates readings in 500ms windows with tabular numerals, so the
+  fps and interval readouts no longer flicker frame by frame
 - The press configuration reference documents `themeConfig.codeBlock` and the code block style hooks
 
 ## [0.0.12-beta.10] - 2026-12-07

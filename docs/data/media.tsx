@@ -468,6 +468,10 @@ function CanvasProfileDemo() {
   const [fps, setFps] = createSignal(0)
   const [delta, setDelta] = createSignal(0)
   let context: CanvasRenderingContext2D | null = null
+  // 按 500ms 窗口汇总，避免逐帧读数把掉帧抖动直接放大到界面上
+  // Aggregate in 500ms windows so frame drops do not jitter the readout frame by frame
+  let windowFrames = 0
+  let windowDelta = 0
 
   const draw = (elapsed: number) => {
     if (!context) return
@@ -491,21 +495,27 @@ function CanvasProfileDemo() {
         onCreated={({ gl }) => {
           context = gl as unknown as CanvasRenderingContext2D
         }}
-        onFrame={({ elapsed, fps: current, delta: interval }) => {
-          // fps 取整后写信号，数值不变时不会触发重渲染 / Rounded fps only re-renders when the value changes
-          setFps(Math.round(current))
-          setDelta(Math.round(interval))
+        onFrame={({ elapsed, delta: interval }) => {
           draw(elapsed)
+          windowFrames += 1
+          windowDelta += interval
+          if (windowDelta < 500) return
+          setFps(Math.round((windowFrames * 1000) / windowDelta))
+          setDelta(Math.round((windowDelta / windowFrames) * 10) / 10)
+          windowFrames = 0
+          windowDelta = 0
         }}
       />
       <Text type="secondary">
-        {t('Current frame rate:', '当前帧率：')} {fps()} fps · {t('frame interval', '帧间隔')}{' '}
-        {delta()} ms
+        {t('Current frame rate:', '当前帧率：')}{' '}
+        <span style={{ 'font-variant-numeric': 'tabular-nums' }}>{fps()}</span> fps ·{' '}
+        {t('frame interval', '帧间隔')}{' '}
+        <span style={{ 'font-variant-numeric': 'tabular-nums' }}>{delta()}</span> ms
       </Text>
       <div class="doc-note">
         {t(
-          'onFrame receives delta / elapsed / fps. Without onFrame no render loop starts, and hiding the page pauses the loop until it is visible again.',
-          'onFrame 拿到 delta / elapsed / fps；不传 onFrame 就不启动渲染循环，页面隐藏时自动暂停，恢复可见后继续。',
+          'onFrame receives delta / elapsed / fps. Without onFrame no render loop starts, and hiding the page pauses the loop until it is visible again. Readings are aggregated every 500ms to keep the numbers steady.',
+          'onFrame 拿到 delta / elapsed / fps；不传 onFrame 就不启动渲染循环，页面隐藏时自动暂停，恢复可见后继续。读数按 500ms 汇总，数字不会逐帧闪烁。',
         )}
       </div>
     </div>
@@ -878,8 +888,8 @@ let context: CanvasRenderingContext2D | null = null
       {
         title: { zh: '帧率监测', en: 'Frame rate readout' },
         desc: {
-          zh: 'onFrame 每帧回传 delta / elapsed / fps，适合把帧率直接贴到界面上做性能自查；不传 onFrame 时组件不会启动渲染循环。',
-          en: 'onFrame reports delta / elapsed / fps per frame, handy for a visible performance readout; without onFrame no render loop is started.',
+          zh: 'onFrame 每帧回传 delta / elapsed / fps，适合把帧率直接贴到界面上做性能自查；示例按 500ms 汇总后再写信号，避免逐帧读数闪烁。不传 onFrame 时组件不会启动渲染循环。',
+          en: 'onFrame reports delta / elapsed / fps per frame, handy for a visible performance readout; the demo aggregates readings in 500ms windows so the numbers do not flicker. Without onFrame no render loop is started.',
         },
         since: '0.0.12',
         demo: () => <CanvasProfileDemo />,
@@ -887,6 +897,9 @@ let context: CanvasRenderingContext2D | null = null
 import { Canvas, Text } from 'ew-solid-ui'
 
 const [fps, setFps] = createSignal(0)
+const [delta, setDelta] = createSignal(0)
+let windowFrames = 0
+let windowDelta = 0
 
 <Canvas
   contextType="2d"
@@ -895,12 +908,20 @@ const [fps, setFps] = createSignal(0)
   onCreated={({ gl }) => {
     context = gl as unknown as CanvasRenderingContext2D
   }}
-  onFrame={({ elapsed, fps: current, delta }) => {
-    setFps(Math.round(current))
-    draw(elapsed, delta)
+  onFrame={({ elapsed, delta: interval }) => {
+    draw(elapsed)
+    windowFrames += 1
+    windowDelta += interval
+    if (windowDelta < 500) return
+    setFps(Math.round((windowFrames * 1000) / windowDelta))
+    setDelta(Math.round((windowDelta / windowFrames) * 10) / 10)
+    windowFrames = 0
+    windowDelta = 0
   }}
 />
-<Text type="secondary">Current frame rate: {fps()} fps</Text>`,
+<Text type="secondary">
+  Current frame rate: {fps()} fps · frame interval {delta()} ms
+</Text>`,
       },
     ],
     props: [
