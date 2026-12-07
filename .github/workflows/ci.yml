@@ -37,6 +37,11 @@ jobs:
       - name: Build all packages
         run: pnpm build
 
+      # vendor CSS 由构建脚本从上游依赖重新生成，提交的副本必须与当前依赖版本一致
+      # The build regenerates vendor CSS; committed copies must match the locked upstream versions
+      - name: Check vendored CSS
+        run: git diff --exit-code -- src/styles/vendor
+
       - name: Typecheck
         run: pnpm typecheck
 

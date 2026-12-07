@@ -1,0 +1,74 @@
+name: Dependency Compatibility
+
+# 每周检查一次：在声明的版本范围内安装最新的上游依赖，验证封装层仍然可用。
+# Weekly check: install the latest upstream versions allowed by our ranges and verify the wrappers.
+
+on:
+  schedule:
+    - cron: '0 1 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  latest-in-range:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Upgrade upstream dependencies within declared ranges
+        run: |
+          pnpm update \
+            @ew-color-picker/button \
+            @ew-color-picker/checkbox \
+            @ew-color-picker/core \
+            @ew-color-picker/ew-color-picker \
+            @ew-color-picker/input \
+            @ew-color-picker/input-number \
+            @ew-color-picker/select \
+            @ew-color-picker/style \
+            @ew-color-picker/tooltip \
+            @ew-color-picker/utils \
+            ew-message \
+            ew-responsive-store
+
+      - name: Regenerate vendor CSS
+        run: pnpm vendor:css
+
+      # 上游样式变化时，vendored CSS 必须一起提交，否则线上样式会和运行时版本错位
+      # When upstream CSS changes, the vendored files must be committed together
+      - name: Check vendored CSS drift
+        run: |
+          if ! git diff --quiet -- src/styles/vendor; then
+            echo "::error::Vendored CSS differs from the newly installed upstream version. Run 'pnpm vendor:css' and commit src/styles/vendor."
+            git diff --stat -- src/styles/vendor
+            exit 1
+          fi
+
+      # 工作区扩展包的入口指向 dist，先构建才能跑类型检查与测试
+      # Workspace packages expose dist, so build before checks
+      - name: Build all packages
+        run: pnpm build
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Check peer ranges
+        run: pnpm check:peers
+
+      - name: Test
+        run: pnpm test
