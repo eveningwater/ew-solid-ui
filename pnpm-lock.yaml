@@ -266,8 +266,8 @@ importers:
   packages/ew-solid-press:
     dependencies:
       '@ew-color-picker/utils':
-        specifier: ^2.0.27
-        version: 2.0.27(@ew-color-picker/core@2.0.29(@vue/shared@3.5.46)(solid-js@1.9.20))
+        specifier: ^2.0.29
+        version: 2.0.29(@ew-color-picker/core@2.0.29(@vue/shared@3.5.46)(solid-js@1.9.20))(@vue/shared@3.5.46)(solid-js@1.9.20)
       '@types/markdown-it':
         specifier: ^14.1.2
         version: 14.2.0
@@ -318,8 +318,8 @@ importers:
   packages/ew-solid-press-theme/ew-solid-ui:
     dependencies:
       '@ew-color-picker/utils':
-        specifier: ^2.0.26
-        version: 2.0.26(@ew-color-picker/core@2.0.29(@vue/shared@3.5.46)(solid-js@1.9.20))
+        specifier: ^2.0.29
+        version: 2.0.29(@ew-color-picker/core@2.0.29(@vue/shared@3.5.46)(solid-js@1.9.20))(@vue/shared@3.5.46)(solid-js@1.9.20)
       ew-viewer:
         specifier: workspace:*
         version: link:../../ew-viewer
@@ -1014,22 +1014,6 @@ packages:
 
   '@ew-color-picker/tooltip@2.0.29':
     resolution: {integrity: sha512-Bwljuak3DMV2WpgslJPM8yu4N6eKBpymnEpxNCtvNQovPMJoZMgPPlZL7aYE/vl0w6yk4Xclv2Yi2Mc4XgNrcw==}
-
-  '@ew-color-picker/utils@2.0.26':
-    resolution: {integrity: sha512-pyTMSGBJ1Ok2DqvyqiNOhfYyqnpLdqSdQE4Vi5U4p2fAD0UK2dyLuoRXsbhv/1e/K6ptIBXNj886bOuIFbGsSw==}
-    peerDependencies:
-      '@ew-color-picker/core': ^2.0.26
-    peerDependenciesMeta:
-      '@ew-color-picker/core':
-        optional: true
-
-  '@ew-color-picker/utils@2.0.27':
-    resolution: {integrity: sha512-8AnvMht9iAD/UAHXi+sL5WxsD5aEE4JvdyLUrYUslB8KYkgwvrGSYghbgHhF9OuRXPqtXqmrnTlpY2feQHGhMQ==}
-    peerDependencies:
-      '@ew-color-picker/core': ^2.0.27
-    peerDependenciesMeta:
-      '@ew-color-picker/core':
-        optional: true
 
   '@ew-color-picker/utils@2.0.29':
     resolution: {integrity: sha512-V5LWkGzlYLFLYfTTgHgBweN3AV+4FXvBt0yGP8ccVzT3eZDMndLDJyBr/8/f+r/VAKfyKaA6mk6ipdsLCAxNHA==}
@@ -3444,14 +3428,6 @@ snapshots:
       - react
       - solid-js
       - svelte
-
-  '@ew-color-picker/utils@2.0.26(@ew-color-picker/core@2.0.29(@vue/shared@3.5.46)(solid-js@1.9.20))':
-    optionalDependencies:
-      '@ew-color-picker/core': 2.0.29(@vue/shared@3.5.46)(solid-js@1.9.20)
-
-  '@ew-color-picker/utils@2.0.27(@ew-color-picker/core@2.0.29(@vue/shared@3.5.46)(solid-js@1.9.20))':
-    optionalDependencies:
-      '@ew-color-picker/core': 2.0.29(@vue/shared@3.5.46)(solid-js@1.9.20)
 
   '@ew-color-picker/utils@2.0.29(@ew-color-picker/core@2.0.29(@vue/shared@3.5.46)(solid-js@1.9.20))(@vue/shared@3.5.46)(solid-js@1.9.20)':
     dependencies:

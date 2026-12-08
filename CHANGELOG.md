@@ -6,6 +6,12 @@ All notable changes to this project are documented in this file. Versions follow
 
 ## [Unreleased]
 
+### Changed
+
+- `ew-solid-press@0.0.6-beta.7` and `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.5`: align
+  `@ew-color-picker/utils` to `^2.0.29`, so the docs build resolves the same helpers as `ew-viewer`
+  instead of a stale nested copy
+
 ## [0.0.12-beta.13] - 2026-12-08
 
 ### Added

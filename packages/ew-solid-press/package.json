@@ -1,6 +1,6 @@
 {
   "name": "ew-solid-press",
-  "version": "0.0.6-beta.6",
+  "version": "0.0.6-beta.7",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/eveningwater/ew-solid-ui.git",
@@ -57,7 +57,7 @@
     "test:e2e:update": "EW_E2E_THEME=default playwright test --update-snapshots && EW_E2E_THEME=skins playwright test --update-snapshots && EW_E2E_THEME=theme playwright test --update-snapshots"
   },
   "dependencies": {
-    "@ew-color-picker/utils": "^2.0.27",
+    "@ew-color-picker/utils": "^2.0.29",
     "@types/markdown-it": "^14.1.2",
     "gray-matter": "^4.0.3",
     "jiti": "^2.4.2",

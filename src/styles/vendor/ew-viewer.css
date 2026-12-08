@@ -180,3 +180,17 @@
 .ew-viewer-thumb-img + .ew-viewer-thumb-img {
   margin-left: 4px;
 }
+/* 极简模式：只有遮罩与图片，遮罩对页面做背景模糊 / Minimal mode: mask plus image only, with a blurred page behind */
+.ew-viewer--minimal .ew-viewer-mask {
+  background-color: rgba(0, 0, 0, 0.55);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+/* 去掉底部工具条预留的高度，图片在整屏内居中 / Drop the footer reservation so the image centers in the viewport */
+.ew-viewer--minimal .ew-viewer-content {
+  height: 100%;
+}
+.ew-viewer--minimal .ew-viewer-img,
+.ew-viewer--minimal .ew-viewer-bg-img {
+  cursor: default;
+}
