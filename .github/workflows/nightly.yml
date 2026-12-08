@@ -1,0 +1,87 @@
+name: Nightly
+
+# 每天把 main 的最新代码发到 nightly dist-tag，供提前试用。
+# 版本号形如 0.0.12-nightly.20261208，遵守仓库的 SemVer 约定，不占用 beta / latest。
+# 需要仓库 Secret：NPM_TOKEN
+on:
+  schedule:
+    # UTC 18:00 = 北京时间 02:00
+    - cron: '0 18 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  # npm provenance 需要 OIDC 令牌
+  id-token: write
+
+concurrency:
+  group: npm-nightly
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'eveningwater/ew-solid-ui'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      # 24 小时内没有新提交就不重复发同一天的 nightly
+      - name: Check recent commits
+        id: guard
+        run: |
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ] && [ -z "$(git log -1 --since='24 hours ago' --format=%H)" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "main 24 小时内没有新提交，跳过 nightly"
+          fi
+
+      - name: Build all packages
+        if: steps.guard.outputs.skip != 'true'
+        run: pnpm build
+
+      - name: Typecheck
+        if: steps.guard.outputs.skip != 'true'
+        run: pnpm typecheck
+
+      - name: Check peer ranges
+        if: steps.guard.outputs.skip != 'true'
+        run: pnpm check:peers
+
+      - name: Test
+        if: steps.guard.outputs.skip != 'true'
+        run: pnpm test
+
+      - name: SSR smoke
+        if: steps.guard.outputs.skip != 'true'
+        run: pnpm test:ssr
+
+      - name: Publish nightly
+        if: steps.guard.outputs.skip != 'true'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          BASE=$(node -p "require('./package.json').version")
+          VERSION="${BASE}-nightly.$(date -u +%Y%m%d)"
+          if npm view "ew-solid-ui@$VERSION" version >/dev/null 2>&1; then
+            echo "skip ew-solid-ui@$VERSION (already published)"
+            exit 0
+          fi
+          # nightly 只临时改版本号，发布后随 runner 丢弃
+          VERSION="$VERSION" node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.version=process.env.VERSION;fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n')"
+          echo "publishing ew-solid-ui@$VERSION"
+          # 必须用 pnpm publish：它会把 workspace:* 依赖改写成真实版本号
+          pnpm publish --access public --no-git-checks --tag nightly --provenance

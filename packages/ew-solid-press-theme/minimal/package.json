@@ -1,6 +1,11 @@
 {
   "name": "ew-solid-press-theme-minimal",
   "version": "0.0.1-beta.2",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eveningwater/ew-solid-ui.git",
+    "directory": "packages/ew-solid-press-theme/minimal"
+  },
   "description": "Dependency-free minimal theme for ew-solid-press, and a reference implementation for writing your own theme package",
   "keywords": [
     "ew-solid-press",

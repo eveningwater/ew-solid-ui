@@ -17,6 +17,8 @@ on:
 
 permissions:
   contents: read
+  # npm provenance 需要 OIDC 令牌
+  id-token: write
 
 concurrency:
   group: npm-release-press
@@ -46,12 +48,11 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Verify release tag
-        # tag 前缀决定发哪个包：ew-solid-press-v* -> 框架，ew-solid-press-theme-*-v* -> 对应主题
-        # The tag prefix selects the package to publish.
+        # tag 前缀决定发哪个包：脚本校验 tag 与对应包版本，并确认两个 CHANGELOG 都记录了该版本
+        # The tag prefix selects the package; the script also checks both changelogs.
         run: |
           # 同一提交可能同时打了框架与主题两个 tag，git describe 只会随机返回一个，
           # 因此优先用触发本次运行的 tag（GITHUB_REF_NAME）。
-          # Use the triggering tag: a commit may carry both framework and theme tags.
           TAG="$GITHUB_REF_NAME"
           if [ "$GITHUB_REF_TYPE" != "tag" ]; then
             TAG=$(git describe --tags --exact-match 2>/dev/null || true)
@@ -60,39 +61,7 @@ jobs:
             echo "::error::HEAD 不是 tag 提交，请从 ew-solid-press-v* 或主题 tag 触发"
             exit 1
           fi
-          if [[ "$TAG" == ew-solid-press-theme-skins-v* ]]; then
-            PKG_NAME=ew-solid-press-theme-skins
-            PKG_DIR=packages/ew-solid-press-theme/skins
-            PREFIX=ew-solid-press-theme-skins-v
-          elif [[ "$TAG" == ew-solid-press-theme-minimal-v* ]]; then
-            PKG_NAME=ew-solid-press-theme-minimal
-            PKG_DIR=packages/ew-solid-press-theme/minimal
-            PREFIX=ew-solid-press-theme-minimal-v
-          elif [[ "$TAG" == ew-solid-press-theme-ew-solid-ui-v* ]]; then
-            PKG_NAME=ew-solid-press-theme-ew-solid-ui
-            PKG_DIR=packages/ew-solid-press-theme/ew-solid-ui
-            PREFIX=ew-solid-press-theme-ew-solid-ui-v
-          elif [[ "$TAG" == ew-solid-press-theme-v* ]]; then
-            # 兼容早期主题 tag 前缀，仍指向 ew-solid-ui 主题
-            PKG_NAME=ew-solid-press-theme-ew-solid-ui
-            PKG_DIR=packages/ew-solid-press-theme/ew-solid-ui
-            PREFIX=ew-solid-press-theme-v
-          elif [[ "$TAG" == ew-solid-press-v* ]]; then
-            PKG_NAME=ew-solid-press
-            PKG_DIR=packages/ew-solid-press
-            PREFIX=ew-solid-press-v
-          else
-            echo "::error::tag $TAG 不是文档包发版 tag"
-            exit 1
-          fi
-          VERSION=$(node -p "require('./$PKG_DIR/package.json').version")
-          if [ "$TAG" != "$PREFIX$VERSION" ]; then
-            echo "::error::tag $TAG 与 $PKG_NAME 版本 $PREFIX$VERSION 不一致"
-            exit 1
-          fi
-          echo "PKG_NAME=$PKG_NAME" >> "$GITHUB_ENV"
-          echo "PKG_DIR=$PKG_DIR" >> "$GITHUB_ENV"
-          echo "release tag: $TAG -> $PKG_NAME@$VERSION"
+          node scripts/verify-release.mjs --tag "$TAG" --press --github-env
 
       # 两个包的 fixtures / 源码都要读主包与工作区依赖的声明产物，
       # 按主构建链路产出一次，避免独立发版缺少 dist 类型。
@@ -127,4 +96,11 @@ jobs:
             DIST_TAG=beta
           fi
           cd "$PKG_DIR"
-          pnpm publish --access public --no-git-checks --tag "$DIST_TAG"
+          # 主包 Release 与文档包 Release 可能同时发布同一个版本，后到的一次确认已发布即视为成功
+          if ! pnpm publish --access public --no-git-checks --provenance --tag "$DIST_TAG"; then
+            if npm view "$PKG_NAME@$VERSION" version >/dev/null 2>&1; then
+              echo "$PKG_NAME@$VERSION already published by the other run, continue"
+            else
+              exit 1
+            fi
+          fi

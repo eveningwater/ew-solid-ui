@@ -1,6 +1,11 @@
 {
   "name": "ew-solid-press",
   "version": "0.0.6-beta.6",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eveningwater/ew-solid-ui.git",
+    "directory": "packages/ew-solid-press"
+  },
   "description": "VitePress-like static documentation framework for Solid.js: markdown content, SSG, local search, component-docs layout and an official ew-solid-ui theme",
   "keywords": [
     "solid-js",

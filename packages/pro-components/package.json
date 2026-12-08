@@ -1,6 +1,11 @@
 {
   "name": "ew-solid-pro",
   "version": "0.0.6",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eveningwater/ew-solid-ui.git",
+    "directory": "packages/pro-components"
+  },
   "description": "Schema-driven heavyweight components for Solid.js, built on ew-solid-ui",
   "keywords": [
     "solid-js",

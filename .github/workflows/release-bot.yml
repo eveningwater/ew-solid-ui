@@ -1,0 +1,70 @@
+name: Release Bot
+
+# 合并到 main 后自动打发布 tag：功能 PR 里改好版本号与双 CHANGELOG，合并即发布。
+# 需要仓库 Secret：RELEASE_BOT_TOKEN（fine-grained PAT，contents: write）。
+# GitHub 的 GITHUB_TOKEN 推送 tag 不会触发新的 workflow，因此必须用 PAT。
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'package.json'
+      - 'CHANGELOG.md'
+      - 'CHANGELOG.zh-CN.md'
+      - 'packages/*/package.json'
+      - 'packages/ew-solid-press-theme/*/package.json'
+      - 'scripts/verify-release.mjs'
+      - 'scripts/plan-release-tags.mjs'
+      - '.github/workflows/release-bot.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-bot
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # 需要完整历史：读取 HEAD^ 的版本，并确认 tag 是否已存在
+          fetch-depth: 0
+          fetch-tags: true
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Plan release tags
+        id: plan
+        run: node scripts/plan-release-tags.mjs
+
+      - name: Push tags
+        if: steps.plan.outputs.tags != ''
+        env:
+          RELEASE_BOT_TOKEN: ${{ secrets.RELEASE_BOT_TOKEN }}
+        run: |
+          if [ -z "$RELEASE_BOT_TOKEN" ]; then
+            echo "::error::缺少 RELEASE_BOT_TOKEN，无法推送发布 tag。请添加 contents: write 的 fine-grained PAT。"
+            exit 1
+          fi
+
+          # 通过 header 传 token，避免出现在 remote URL 与日志里
+          # Pass the token through a header instead of embedding it in the remote URL.
+          AUTH=$(printf 'x-access-token:%s' "$RELEASE_BOT_TOKEN" | base64 | tr -d '\n')
+          git config user.name "ew-solid-ui release bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # checkout 已把 GITHUB_TOKEN 写进 git extraheader，先移除再换成 PAT，
+          # 否则两个 Authorization 头会同时发送导致推送失败。
+          # Replace the checkout token header with the PAT instead of appending a second one.
+          git config --local --unset-all http.https://github.com/.extraheader || true
+          git config --local http.https://github.com/.extraheader "AUTHORIZATION: basic $AUTH"
+
+          for tag in ${{ steps.plan.outputs.tags }}; do
+            git tag -a "$tag" -m "release $tag"
+            git push origin "refs/tags/$tag"
+          done

@@ -1,7 +1,7 @@
 name: Release
 
 # 需要仓库 Secret：NPM_TOKEN（npm Automation token）
-# 触发方式：推送 v* tag，或在 GitHub 上发布 Release
+# 触发方式：Release Bot 推送 v* tag、手动推送 tag，或在 GitHub 上发布 Release
 on:
   push:
     tags:
@@ -12,6 +12,9 @@ on:
 
 permissions:
   contents: write
+  # npm provenance 需要 OIDC 令牌
+  # npm provenance needs the OIDC token from GitHub Actions
+  id-token: write
 
 concurrency:
   group: npm-release
@@ -40,14 +43,12 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
-      - name: Verify exact release tag
-        # 发布必须来自 tag 提交：防止 main 已前进、npm 发的却是旧代码
-        # Publishing must start from a tagged commit, so npm never ships code newer than the tag.
-        # beta tag 形如 v0.0.10-beta.1，package.json 仍保存稳定版号 0.0.10。
+      - name: Verify release tag and CHANGELOG
+        # 发布必须来自 tag 提交：防止 main 已前进、npm 发的却是旧代码。
+        # tag、package.json 与中英文 CHANGELOG 由脚本统一校验，beta 版本号写入 BETA_VERSION。
+        # Publishing must start from a tagged commit; the script checks the tag, version and both changelogs.
         run: |
-          # 同一提交可能同时打了主包与 press/主题 tag，git describe 只会随机返回一个，
-          # 因此优先使用触发本次运行的 tag（GITHUB_REF_NAME）。
-          # A commit may carry root, press and theme tags; prefer the triggering tag.
+          # 同一提交可能同时打了主包与文档包 tag，优先使用触发本次运行的 tag（GITHUB_REF_NAME）。
           TAG="$GITHUB_REF_NAME"
           if [ "$GITHUB_REF_TYPE" != "tag" ]; then
             TAG=$(git describe --tags --exact-match 2>/dev/null || true)
@@ -56,22 +57,7 @@ jobs:
             echo "::error::HEAD 不是 tag 提交，请从 tag 触发发布"
             exit 1
           fi
-          VERSION=$(node -p "require('./package.json').version")
-          if [[ "$TAG" == *-beta.* ]]; then
-            if [[ "$TAG" != "v${VERSION}-beta."* ]]; then
-              echo "::error::beta tag $TAG 必须以 v${VERSION}-beta. 开头"
-              exit 1
-            fi
-            echo "BETA_VERSION=${TAG#v}" >> "$GITHUB_ENV"
-            echo "release tag: $TAG (beta)"
-          else
-            EXPECTED="v$VERSION"
-            if [ "$TAG" != "$EXPECTED" ]; then
-              echo "::error::tag $TAG 与 package.json 版本 $EXPECTED 不一致"
-              exit 1
-            fi
-            echo "release tag: $TAG"
-          fi
+          node scripts/verify-release.mjs --tag "$TAG" --github-env
 
       - name: Build all packages
         run: pnpm build
@@ -109,14 +95,21 @@ jobs:
             name=$(node -p "require('./$dir/package.json').name")
             version=$(node -p "require('./$dir/package.json').version")
             tag_flag=""
-            if [ -n "$BETA_VERSION" ]; then tag_flag="--tag beta"; fi
+            if [ -n "$BETA_VERSION" ]; then
+              tag_flag="--tag beta"
+            elif [[ "$version" == *-* ]]; then
+              # 预发布版本的扩展包只能进 beta，避免抢占 latest
+              # Prerelease companion packages go to the beta dist-tag, never latest.
+              tag_flag="--tag beta"
+            fi
             if npm view "$name@$version" version >/dev/null 2>&1; then
               echo "skip $name@$version (already published)"
               return
             fi
             echo "publishing $name@$version"
             # 推 tag 与发布 Release 会各触发一次，后到的一次可能 409，确认已发布即视为成功
-            if ! (cd "$dir" && pnpm publish --access public --no-git-checks $tag_flag); then
+            # --provenance 生成 npm 来源证明，需要 id-token: write
+            if ! (cd "$dir" && pnpm publish --access public --no-git-checks $tag_flag --provenance); then
               if npm view "$name@$version" version >/dev/null 2>&1; then
                 echo "$name@$version already published by the other run, continue"
               else

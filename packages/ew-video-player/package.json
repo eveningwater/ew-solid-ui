@@ -1,6 +1,11 @@
 {
   "name": "ew-video-player-pro",
   "version": "0.0.5",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eveningwater/ew-solid-ui.git",
+    "directory": "packages/ew-video-player"
+  },
   "description": "原生 HTML5 视频播放器（TypeScript 实现，支持 HLS 清晰度切换，支持进度/音量/全屏/悬停预览）",
   "main": "dist/index.umd.js",
   "module": "dist/index.es.mjs",

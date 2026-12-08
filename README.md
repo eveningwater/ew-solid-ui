@@ -742,7 +742,7 @@ packages/
 └── cli/                    # create-ew-solid-ui: project scaffold
 examples/                   # local examples page (pnpm dev)
 docs/                       # documentation site + Playground (pnpm docs:dev)
-scripts/                    # build-css.mjs / vendor-color-picker-css.mjs / release.mjs
+scripts/                    # build-css.mjs / vendor-color-picker-css.mjs / release.mjs / verify-release.mjs / plan-release-tags.mjs
 ```
 
 ## Changelog
@@ -751,22 +751,28 @@ Release notes live in [CHANGELOG.md](./CHANGELOG.md) (Chinese: [CHANGELOG.zh-CN.
 
 ## Release
 
-`package.json` always keeps the stable version; beta builds are injected temporarily and restored after publishing:
+Releases are tag-driven and validated before anything reaches npm.
 
-```bash
-pnpm release:beta --version 0.0.0-beta.3   # npm publish --tag beta
-pnpm release:stable                        # npm publish --tag latest
-```
+1. In a feature PR, bump the target package version and add the same entry to both
+   `CHANGELOG.md` and `CHANGELOG.zh-CN.md`.
+2. Merge to `main`. The Release Bot verifies the version, tag shape and both changelogs, then creates
+   `v0.0.10` (stable) or `v0.0.10-beta.1` (beta).
+3. The tag triggers `Release`, which builds, typechecks, tests, publishes every package with npm
+   provenance, smoke-tests the published tarballs and creates the GitHub Release.
 
-CI can also publish a beta from a tag: `v0.0.10-beta.1` publishes the root package to the
-`beta` channel and skips the install smoke and GitHub Release, while `v0.0.10` stays stable.
-Betas ship the root only; when `ew-solid-pro` is installed its peer range does not accept
-prereleases, so use `npm i ew-solid-ui@beta --legacy-peer-deps`.
+`package.json` always keeps the stable version; beta builds are injected temporarily by the release
+workflow. Local `pnpm release:beta` / `pnpm release:stable` are emergency fallbacks: they run the same
+`verify-release.mjs` checks but do not produce provenance.
 
-| Channel | dist-tag | Install |
+| Channel | Version | Install |
 | --- | --- | --- |
-| beta | `beta` | `npm install ew-solid-ui@beta` |
-| stable | `latest` | `npm install ew-solid-ui` |
+| beta | `vX.Y.Z-beta.N` tag | `npm install ew-solid-ui@beta` |
+| nightly | `X.Y.Z-nightly.YYYYMMDD` | `npm install ew-solid-ui@nightly` |
+| stable | `vX.Y.Z` tag | `npm install ew-solid-ui` |
+
+Betas ship the root only; when `ew-solid-pro` is installed its peer range does not accept
+prereleases, so use `npm i ew-solid-ui@beta --legacy-peer-deps`. Every pull request also gets a
+pkg.pr.new preview build once the pkg.pr.new GitHub App is installed on the repository.
 
 ## Contributing
 

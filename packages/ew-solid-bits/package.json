@@ -1,6 +1,11 @@
 {
   "name": "ew-solid-bits",
   "version": "0.0.4",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eveningwater/ew-solid-ui.git",
+    "directory": "packages/ew-solid-bits"
+  },
   "description": "Dependency-free, token-driven micro interaction components for Solid.js",
   "keywords": [
     "solid-js",

@@ -1,6 +1,11 @@
 {
   "name": "ew-solid-press-theme-skins",
   "version": "0.0.2-beta.1",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eveningwater/ew-solid-ui.git",
+    "directory": "packages/ew-solid-press-theme/skins"
+  },
   "description": "Multi-palette theme for ew-solid-press: six color skins plus a custom palette built with ew-color-picker",
   "keywords": [
     "ew-solid-press",

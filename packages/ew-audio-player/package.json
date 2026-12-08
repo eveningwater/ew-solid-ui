@@ -1,6 +1,11 @@
 {
   "name": "ew-audio-player",
   "version": "0.0.1",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eveningwater/ew-solid-ui.git",
+    "directory": "packages/ew-audio-player"
+  },
   "description": "原生 HTML5 音乐播放器（TypeScript 实现，零依赖，支持播放列表/歌词跟随滚动/播放模式/进度/音量）",
   "main": "dist/index.umd.js",
   "module": "dist/index.es.js",

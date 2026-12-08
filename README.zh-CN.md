@@ -678,7 +678,7 @@ packages/
 └── cli/                    # create-ew-solid-ui：工程脚手架
 examples/                   # 本地示例页（pnpm dev）
 docs/                       # 官方文档站 + 在线 Playground（pnpm docs:dev）
-scripts/                    # build-css.mjs / vendor-color-picker-css.mjs / release.mjs
+scripts/                    # build-css.mjs / vendor-color-picker-css.mjs / release.mjs / verify-release.mjs / plan-release-tags.mjs
 ```
 
 ## 本地开发
@@ -742,21 +742,27 @@ vendor 样式按需内联进各自的组件 CSS。
 
 ## 发布
 
-`package.json` 里**始终保存稳定版号**，beta 版本发布时临时注入、发布后恢复：
+发布由 tag 驱动，进入 npm 之前会先完成整套校验。
 
-```bash
-pnpm release:beta --version 0.0.0-beta.3   # npm publish --tag beta
-pnpm release:stable                        # npm publish --tag latest
-```
+1. 在功能 PR 里升目标包的版本号，并同时在 `CHANGELOG.md` 与 `CHANGELOG.zh-CN.md` 写同一版本段。
+2. 合并到 `main`。Release Bot 校验版本号、tag 形态与双 CHANGELOG 后，自动创建
+   `v0.0.10`（稳定版）或 `v0.0.10-beta.1`（beta）。
+3. tag 触发 `Release`：构建、类型检查、测试，按固定顺序发布所有包并生成 npm provenance，
+   再在干净目录安装真实产物做冒烟，最后创建 GitHub Release。
 
-CI 也支持从 tag 发布 beta：`v0.0.10-beta.1` 这类 tag 会把主包发到 `beta` 通道，
-跳过安装冒烟与 GitHub Release；稳定版仍用 `v0.0.10`。beta 只发主包，若同时装了
-`ew-solid-pro`，peer 区间不接受预发布号，需要 `npm i ew-solid-ui@beta --legacy-peer-deps`。
+`package.json` 里**始终保存稳定版号**，beta 版本由发布流水线临时注入。本地
+`pnpm release:beta` / `pnpm release:stable` 只是应急手段：它们会执行同一套
+`verify-release.mjs` 校验，但不会生成 provenance。
 
-| 版本类型 | dist-tag | 安装命令 |
+| 版本类型 | 版本形态 | 安装命令 |
 |---|---|---|
-| beta | `beta` | `npm install ew-solid-ui@beta` |
-| stable | `latest` | `npm install ew-solid-ui` |
+| beta | `vX.Y.Z-beta.N` tag | `npm install ew-solid-ui@beta` |
+| nightly | `X.Y.Z-nightly.YYYYMMDD` | `npm install ew-solid-ui@nightly` |
+| stable | `vX.Y.Z` tag | `npm install ew-solid-ui` |
+
+beta 只发主包，若同时装了 `ew-solid-pro`，peer 区间不接受预发布号，需要
+`npm i ew-solid-ui@beta --legacy-peer-deps`。每个 PR 还会生成 pkg.pr.new 预览包，
+前提是仓库已安装 pkg.pr.new GitHub App。
 
 ## 从 ew-article-system 迁移
 
