@@ -12,6 +12,13 @@ All notable changes to this project are documented in this file. Versions follow
   `@ew-color-picker/utils` to `^2.0.29`, so the docs build resolves the same helpers as `ew-viewer`
   instead of a stale nested copy
 
+## [0.0.12-beta.16] - 2026-12-08
+
+### Fixed
+
+- `Dropdown`: the arrow detached from the menu card's rounded corner when clamped to the edge and
+  showed a full diamond; widen the arrow safe distance so its base meets the straight edge again
+
 ## [0.0.12-beta.15] - 2026-12-08
 
 ### Added

@@ -98,9 +98,15 @@ export function Dropdown(props: DropdownProps) {
       onVisibleChange={setOpen}
       disabled={local.disabled}
       enterable
-      options={
-        local.virtualRef ? { virtualTriggering: true, virtualRef: local.virtualRef } : undefined
-      }
+      options={{
+        // 上游箭头默认贴边 5px，小于菜单卡片 8px 圆角，贴边时箭头会露出完整菱形；
+        // 这里把安全距离加到 16px，保证箭头根部始终落在卡片直边上。
+        // Upstream clamps the arrow 5px from the edge, inside the card's 8px radius; a larger
+        // safe distance keeps the arrow base on the straight edge instead of the rounded corner.
+        arrowOffset: 16,
+        virtualTriggering: Boolean(local.virtualRef),
+        virtualRef: local.virtualRef,
+      }}
       class={cn(
         'ew-dropdown-trigger',
         local.virtualRef && 'ew-dropdown-trigger--virtual',
