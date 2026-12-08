@@ -2844,6 +2844,7 @@ setDefaultCodeHighlighter(createPrismHighlighter(Prism))`,
         },
         demo: () => <VendorThemeDemo />,
         code: `import { useThemeSwitcher } from 'ew-solid-ui'
+import 'ew-solid-ui/styles/vendor/ew-color-picker-theme.css' // 按需方案单独引入 / standalone setup
 
 function VendorTheme() {
   let host: HTMLDivElement | undefined

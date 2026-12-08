@@ -9,6 +9,12 @@
 
 - `ew-solid-press@0.0.6-beta.7` 与 `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.5`：把 `@ew-color-picker/utils` 对齐到 `^2.0.29`，文档构建不再解析到旧的嵌套副本，与 `ew-viewer` 使用同一份工具函数
 
+## [0.0.12-beta.14] - 2026-12-08
+
+### 修复
+
+- 补齐主题切换器的 vendor 样式产物：`useThemeSwitcher` 的 UI 样式现在会进入 `styles.css`，按需方案可通过 `styles/vendor/ew-color-picker-theme.css` 单独引入
+
 ## [0.0.12-beta.13] - 2026-12-08
 
 ### 新增

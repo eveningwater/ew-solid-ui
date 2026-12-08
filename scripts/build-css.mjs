@@ -114,6 +114,9 @@ const vendorFiles = [
   { file: 'vendor/ew-color-picker-select.css', components: ['select'] },
   { file: 'vendor/ew-color-picker-tooltip.css', components: ['tooltip'] },
   { file: 'vendor/ew-color-picker-input-number.css', components: ['number-input'] },
+  // 主题切换器 UI 由 useThemeSwitcher 挂载，不绑定具体组件；只进全量与 styles/vendor 独立入口
+  // The vendor theme switcher UI is mounted by useThemeSwitcher, not a component; bundled globally only
+  { file: 'vendor/ew-color-picker-theme.css', components: [] },
   { file: 'vendor/ew-message.css', components: ['toast'] },
   { file: 'vendor/ew-video-player.css', components: ['video-player'] },
   { file: 'vendor/ew-audio-player.css', components: ['audio-player'] },

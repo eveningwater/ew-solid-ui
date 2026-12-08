@@ -12,6 +12,13 @@ All notable changes to this project are documented in this file. Versions follow
   `@ew-color-picker/utils` to `^2.0.29`, so the docs build resolves the same helpers as `ew-viewer`
   instead of a stale nested copy
 
+## [0.0.12-beta.14] - 2026-12-08
+
+### Fixed
+
+- Ship the scoped vendor theme switcher stylesheet: the `useThemeSwitcher` UI styles are now bundled into
+  `styles.css`, and `styles/vendor/ew-color-picker-theme.css` is published for on-demand setups
+
 ## [0.0.12-beta.13] - 2026-12-08
 
 ### Added
