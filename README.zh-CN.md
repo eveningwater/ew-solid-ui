@@ -762,7 +762,7 @@ vendor 样式按需内联进各自的组件 CSS。
 
 beta 只发主包，若同时装了 `ew-solid-pro`，peer 区间不接受预发布号，需要
 `npm i ew-solid-ui@beta --legacy-peer-deps`。每个 PR 还会生成 pkg.pr.new 预览包，
-前提是仓库已安装 pkg.pr.new GitHub App。
+安装命令会直接评论在 PR 里。
 
 ## 从 ew-article-system 迁移
 

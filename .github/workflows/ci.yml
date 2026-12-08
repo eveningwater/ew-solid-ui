@@ -57,11 +57,10 @@ jobs:
         run: pnpm test:ssr
 
       # PR 预览包：pkg.pr.new 按提交发布可安装地址并评论到 PR，发布前就能验证真实产物。
-      # 需要先在仓库安装 pkg.pr.new GitHub App；未安装时该步骤失败但不阻塞 CI。
+      # 仓库已安装 pkg.pr.new GitHub App，预览发布失败会直接阻断 CI。
       # Preview builds let reviewers install the exact PR artifact before release.
       - name: Publish PR preview
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
-        continue-on-error: true
         run: |
           pnpm exec pkg-pr-new publish \
             './' \

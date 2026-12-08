@@ -772,7 +772,7 @@ workflow. Local `pnpm release:beta` / `pnpm release:stable` are emergency fallba
 
 Betas ship the root only; when `ew-solid-pro` is installed its peer range does not accept
 prereleases, so use `npm i ew-solid-ui@beta --legacy-peer-deps`. Every pull request also gets a
-pkg.pr.new preview build once the pkg.pr.new GitHub App is installed on the repository.
+pkg.pr.new preview build with install commands posted in the PR.
 
 ## Contributing
 
