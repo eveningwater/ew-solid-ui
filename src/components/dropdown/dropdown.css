@@ -4,12 +4,44 @@
   display: inline-flex;
 }
 
+/* 虚拟触发没有可见宿主，空 span 隐藏 / Virtual triggering keeps no visible host, so the empty span is hidden */
+.ew-dropdown-trigger--virtual {
+  display: none;
+}
+
 .ew-dropdown-popper,
 .ew-dropdown-popper.ewcp-tooltip {
   padding: 0;
   border: 0;
   background: transparent;
   box-shadow: none;
+}
+
+/* 箭头：卡片自带底色与描边，箭头单独补齐同色填充与外向描边 / The card owns the surface; the arrow repeats its fill and outward border */
+.ewcp-tooltip.ew-dropdown-popper .ewcp-tooltip__arrow {
+  z-index: 1;
+  border-color: transparent;
+  background: var(--ew-dropdown-bg, var(--ew-card));
+}
+
+.ewcp-tooltip.ew-dropdown-popper[data-placement^='top'] .ewcp-tooltip__arrow {
+  border-right-color: var(--ew-dropdown-border, var(--ew-line));
+  border-bottom-color: var(--ew-dropdown-border, var(--ew-line));
+}
+
+.ewcp-tooltip.ew-dropdown-popper[data-placement^='bottom'] .ewcp-tooltip__arrow {
+  border-left-color: var(--ew-dropdown-border, var(--ew-line));
+  border-top-color: var(--ew-dropdown-border, var(--ew-line));
+}
+
+.ewcp-tooltip.ew-dropdown-popper[data-placement^='left'] .ewcp-tooltip__arrow {
+  border-top-color: var(--ew-dropdown-border, var(--ew-line));
+  border-right-color: var(--ew-dropdown-border, var(--ew-line));
+}
+
+.ewcp-tooltip.ew-dropdown-popper[data-placement^='right'] .ewcp-tooltip__arrow {
+  border-left-color: var(--ew-dropdown-border, var(--ew-line));
+  border-bottom-color: var(--ew-dropdown-border, var(--ew-line));
 }
 
 .ew-dropdown {

@@ -12,6 +12,19 @@ All notable changes to this project are documented in this file. Versions follow
   `@ew-color-picker/utils` to `^2.0.29`, so the docs build resolves the same helpers as `ew-viewer`
   instead of a stale nested copy
 
+## [0.0.12-beta.15] - 2026-12-08
+
+### Added
+
+- `Dropdown`: adds virtual triggering through `virtualRef` plus controlled `open` / `onOpenChange`,
+  and `children` is now optional; any `getBoundingClientRect` anchor opens the menu outside the
+  trigger, such as at the pointer on right click, without binding the default trigger events
+
+### Changed
+
+- `Dropdown`: the popper shows its arrow again, with the arrow repeating the card fill and outward
+  border so it matches Tooltip and Popover popups
+
 ## [0.0.12-beta.14] - 2026-12-08
 
 ### Fixed

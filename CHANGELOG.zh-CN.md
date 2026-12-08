@@ -9,6 +9,16 @@
 
 - `ew-solid-press@0.0.6-beta.7` 与 `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.5`：把 `@ew-color-picker/utils` 对齐到 `^2.0.29`，文档构建不再解析到旧的嵌套副本，与 `ew-viewer` 使用同一份工具函数
 
+## [0.0.12-beta.15] - 2026-12-08
+
+### 新增
+
+- `Dropdown`：新增虚拟触发 `virtualRef` 与受控 `open` / `onOpenChange`，`children` 变为可选；传入任意 `getBoundingClientRect` 锚点即可在触发器之外（例如鼠标右键位置）弹出菜单，虚拟模式下不再绑定默认触发事件
+
+### 变更
+
+- `Dropdown`：浮层重新显示箭头，箭头补齐卡片底色与外向描边，与 Tooltip / Popover 的浮层观感一致
+
 ## [0.0.12-beta.14] - 2026-12-08
 
 ### 修复

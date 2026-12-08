@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { createSignal } from 'solid-js'
 import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
 import { Dropdown, type DropdownItem } from './Dropdown'
 import { Button } from '../button'
@@ -62,5 +63,48 @@ describe('Dropdown', () => {
     await waitFor(() => expect(screen.queryByRole('menu')).toBeTruthy())
 
     expect(screen.getByRole('menuitem', { name: '发布' })).toHaveProperty('disabled', true)
+  })
+
+  it('open 受控时只抛出 onOpenChange，不自行展开', async () => {
+    const onOpenChange = vi.fn()
+    const [open, setOpen] = createSignal(false)
+
+    render(() => (
+      <Dropdown items={items} open={open()} onOpenChange={onOpenChange}>
+        <Button>更多操作</Button>
+      </Dropdown>
+    ))
+
+    fireEvent.click(screen.getByRole('button', { name: '更多操作' }))
+    expect(onOpenChange).toHaveBeenCalledWith(true)
+    expect(screen.queryByRole('menu')).toBeNull()
+
+    setOpen(true)
+    await waitFor(() => expect(screen.getByRole('menu')).toBeTruthy())
+  })
+
+  it('virtualRef 使用虚拟锚点展开并隐藏宿主', async () => {
+    const rect = {
+      x: 12,
+      y: 24,
+      width: 0,
+      height: 0,
+      top: 24,
+      left: 12,
+      right: 12,
+      bottom: 24,
+    } as DOMRect
+
+    render(() => (
+      <Dropdown
+        items={items}
+        virtualRef={{ getBoundingClientRect: () => rect }}
+        open
+        placement="bottom-start"
+      />
+    ))
+
+    await waitFor(() => expect(screen.getByRole('menu')).toBeTruthy())
+    expect(document.querySelector('.ew-dropdown-trigger--virtual')).toBeTruthy()
   })
 })

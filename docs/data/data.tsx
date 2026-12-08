@@ -1403,6 +1403,40 @@ function DropdownDisabledDemo() {
   )
 }
 
+function DropdownVirtualDemo() {
+  const t = useDocT()
+  const [open, setOpen] = createSignal(false)
+  const [origin, setOrigin] = createSignal(DOMRect.fromRect())
+  const anchor = { getBoundingClientRect: () => origin() }
+
+  const showAt = (event: MouseEvent) => {
+    event.preventDefault()
+    setOrigin(DOMRect.fromRect({ x: event.clientX, y: event.clientY }))
+    setOpen(true)
+  }
+
+  return (
+    <div class="doc-col">
+      <div class="doc-dropdown-virtual" onContextMenu={showAt} onClick={() => setOpen(false)}>
+        {t('Right click anywhere in this area', '在区域内右键任意位置')}
+      </div>
+      <Dropdown
+        virtualRef={anchor}
+        open={open()}
+        onOpenChange={setOpen}
+        placement="bottom-start"
+        items={[
+          { key: 'edit', label: t('Edit', '编辑') },
+          { key: 'duplicate', label: t('Duplicate', '复制') },
+          { key: 'd1', label: '', divider: true },
+          { key: 'delete', label: t('Delete', '删除'), danger: true },
+        ]}
+        onSelect={key => toast.info(t(`Selected ${key}`, `选择了 ${key}`))}
+      />
+    </div>
+  )
+}
+
 function DescriptionsDemo() {
   const t = useDocT()
 
@@ -3289,11 +3323,52 @@ const items = [
   <Button size="sm" variant="ghost">Disabled trigger</Button>
 </Dropdown>`,
       },
+      {
+        title: { zh: '虚拟触发', en: 'Virtual trigger' },
+        since: '0.0.12',
+        desc: {
+          zh: 'virtualRef 传入任意 getBoundingClientRect 锚点，配合受控 open / onOpenChange，触发器可以放在组件外，例如在右键位置弹出菜单。',
+          en: 'Pass any getBoundingClientRect anchor through virtualRef with controlled open / onOpenChange, so the trigger can live outside the component — for example opening the menu at the pointer on right click.',
+        },
+        demo: () => <DropdownVirtualDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { Dropdown, toast } from 'ew-solid-ui'
+
+const [open, setOpen] = createSignal(false)
+const [origin, setOrigin] = createSignal(DOMRect.fromRect())
+const anchor = { getBoundingClientRect: () => origin() }
+
+const showAt = (event: MouseEvent) => {
+  event.preventDefault()
+  setOrigin(DOMRect.fromRect({ x: event.clientX, y: event.clientY }))
+  setOpen(true)
+}
+
+<div class="doc-dropdown-virtual" onContextMenu={showAt} onClick={() => setOpen(false)}>
+  Right click anywhere in this area
+</div>
+
+<Dropdown
+  virtualRef={anchor}
+  open={open()}
+  onOpenChange={setOpen}
+  placement="bottom-start"
+  items={[
+    { key: 'edit', label: 'Edit' },
+    { key: 'duplicate', label: 'Duplicate' },
+    { key: 'd1', label: '', divider: true },
+    { key: 'delete', label: 'Delete', danger: true },
+  ]}
+  onSelect={key => toast.info(key)}
+/>`,
+      },
     ],
     props: [
       { name: 'items', type: 'DropdownItem[]', desc: { zh: '菜单项（divider 为分割线）', en: 'Items; divider flag' } },
       { name: 'trigger', type: "'click' | 'hover'", default: "'click'", desc: { zh: '触发方式', en: 'Trigger' } },
       { name: 'placement', type: 'TooltipPlacement', default: "'bottom'", desc: { zh: '方位', en: 'Placement' } },
+      { name: 'open / onOpenChange', type: 'boolean / (open: boolean) => void', desc: { zh: '受控展开状态', en: 'Controlled open state' } },
+      { name: 'virtualRef', type: 'TooltipVirtualElement | HTMLElement', desc: { zh: '虚拟锚点，传入后不再绑定触发器', en: 'Virtual anchor; trigger events are skipped' } },
       { name: 'onSelect', type: '(key: string) => void', desc: { zh: '选中回调', en: 'Select handler' } },
       { name: 'disabled', type: 'boolean', desc: { zh: '禁用', en: 'Disabled' } },
     ],

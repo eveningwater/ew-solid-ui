@@ -48,8 +48,8 @@ export interface TooltipProps {
    * It is display-only and binding stays with useHotkey.
    */
   kbd?: string
-  /** 触发元素 / Trigger element */
-  children: JSX.Element
+  /** 触发元素；虚拟锚点场景可以省略 / Trigger element; optional for virtual anchors */
+  children?: JSX.Element
   placement?: TooltipPlacement
   effect?: TooltipEffect
   trigger?: TooltipTrigger | TooltipTrigger[]

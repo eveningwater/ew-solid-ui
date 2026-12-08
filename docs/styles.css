@@ -945,6 +945,21 @@ pre {
   gap: 12px;
 }
 
+/* Dropdown 虚拟触发示例的右键区域 */
+.doc-dropdown-virtual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 160px;
+  border: 1px dashed var(--ew-line);
+  border-radius: var(--ew-radius-md);
+  background: var(--ew-fill);
+  color: var(--ew-muted);
+  font-size: 13px;
+  cursor: context-menu;
+  user-select: none;
+}
+
 /* Button variant="plain" 的示例：外观全部由业务类接管 */
 .doc-plain-btn {
   padding: 6px 16px;
