@@ -3260,8 +3260,8 @@ const [selected, setSelected] = createSignal('home')
     group: 'data',
     name: { zh: 'Dropdown 下拉菜单', en: 'Dropdown' },
     desc: {
-      zh: '基于 Popover 的菜单浮层，支持点击/悬停触发、分割线与危险项。',
-      en: 'Menu overlay built on Popover with click / hover trigger, dividers and danger items.',
+      zh: '基于 Tooltip 定位层的菜单浮层，支持点击/悬停触发、分割线与危险项。',
+      en: 'Menu overlay built on the Tooltip positioning layer with click / hover trigger, dividers and danger items.',
     },
     demo: () => <DropdownDemo />,
     code: `import { Button, Dropdown } from 'ew-solid-ui'

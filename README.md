@@ -229,7 +229,7 @@ You can also import from `ew-solid-ui/locale` directly: `LocaleProvider`, `useLo
 | `Rate` | Star rating with half stars, clear-on-click and keyboard |
 | `Tabs` | Line / card tabs with four positions and arrow-key navigation |
 | `Menu` | vertical / inline / horizontal menu with submenus |
-| `Dropdown` | Popover-based menu with click / hover trigger and danger items |
+| `Dropdown` | Tooltip-positioned menu with click / hover trigger and danger items |
 | `Drawer` | Four-direction sliding panel with Esc / mask close |
 | `Popover` | Tooltip-based card overlay with title and enterable content |
 | `Descriptions` | Grid description list with span and bordered mode |

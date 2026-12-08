@@ -34,7 +34,7 @@ export interface DropdownProps {
   children?: JSX.Element
 }
 
-/** 下拉菜单：Popover 承载浮层与定位，菜单项为 role=menuitem / Dropdown menu: Popover hosts the layer and positioning, and items use role=menuitem */
+/** 下拉菜单：复用 Tooltip 承载浮层与定位，菜单项为 role=menuitem / Dropdown menu: reuses Tooltip for the layer and positioning, and items use role=menuitem */
 export function Dropdown(props: DropdownProps) {
   const [local] = splitProps(props, [
     'items',

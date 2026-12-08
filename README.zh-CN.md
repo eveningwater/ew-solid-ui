@@ -206,7 +206,7 @@ const ja: LocaleMessages = {
 | `Rate` | 星级评分，支持半星、再次点击清零与键盘操作 |
 | `Tabs` | line / card 标签页，四向位置与方向键切换 |
 | `Menu` | vertical / inline / horizontal 菜单，支持子菜单 |
-| `Dropdown` | 基于 Popover 的下拉菜单，点击/悬停触发与危险项 |
+| `Dropdown` | 基于 Tooltip 定位层的下拉菜单，点击/悬停触发与危险项 |
 | `Drawer` | 四向滑入抽屉，Esc / 遮罩关闭 |
 | `Popover` | 基于 Tooltip 的气泡卡片，标题与可移入内容 |
 | `Descriptions` | 网格描述列表，支持跨列与边框形态 |
