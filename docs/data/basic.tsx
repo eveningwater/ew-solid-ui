@@ -9,13 +9,16 @@ import {
   EWImage,
   Icon,
   InputField,
+  Kbd,
   Link,
   Markdown,
   Paragraph,
   StatusBadge,
   Text,
+  ThemeSwitcher,
   Title,
   Tooltip,
+  useThemeSwitcher,
   registerIcon,
   brandIconPaths,
   iconPaths,
@@ -29,7 +32,7 @@ import {
   type PictureName,
 } from 'ew-solid-ui'
 import type { DocEntry } from '../types'
-import { useDocT } from '../demo-i18n'
+import { useDocLang, useDocT } from '../demo-i18n'
 
 /* ---------------- Button ---------------- */
 
@@ -1326,6 +1329,49 @@ $$
 
 两处引用：质能方程 [1]，勾股定理 [2]。`
 
+function KbdHelpDemo() {
+  const t = useDocT()
+  return (
+    <div class="doc-col">
+      <div class="doc-row">
+        <Kbd keys={['⌘/Ctrl', 'drag']} aria-label="Hold Command or Control and drag" />
+        <span class="doc-note">{t('Move the canvas', '拖动画布')}</span>
+      </div>
+      <div class="doc-row">
+        <Kbd keys={['W', 'A', 'S', 'D']} separator="/" aria-label="WASD keys" />
+        <Kbd keys={['↑', '↓', '←', '→']} separator="/" aria-label="Arrow keys" />
+        <span class="doc-note">{t('Move the character', '角色移动')}</span>
+      </div>
+    </div>
+  )
+}
+
+function VendorThemeDemo() {
+  const t = useDocT()
+  const lang = useDocLang()
+  let host: HTMLDivElement | undefined
+  const switcher = useThemeSwitcher({
+    variant: 'tabs',
+    modes: ['light', 'dark', 'system'],
+    locale: lang === 'zh' ? 'zh' : 'en',
+    storageKey: 'ew-docs-vendor-theme',
+    target: () => host,
+  })
+  return (
+    <div class="doc-col">
+      <div
+        ref={node => {
+          host = node
+          switcher.el(node)
+        }}
+      />
+      <span class="doc-note">
+        {t('Vendor mode:', 'Vendor 模式：')} {switcher.mode() ?? 'system'}
+      </span>
+    </div>
+  )
+}
+
 export const basicEntries: DocEntry[] = [
   {
     id: 'typography',
@@ -1967,6 +2013,25 @@ const fits = ['cover', 'contain', 'fill', 'none', 'scale-down'] as const
 <EWImage src={cover} width={160} height={100} preview={false} />
 <EWImage src={gallery[2]} width={160} height={100} previewImgs={gallery} />`,
       },
+      {
+        title: { zh: '极简预览', en: 'Minimal preview' },
+        since: '0.0.12',
+        desc: {
+          zh: 'previewMode="minimal" 打开只含遮罩与图片的预览层：没有工具条、缩略图、标题与关闭按钮，遮罩带背景模糊，点击遮罩即可关闭。',
+          en: 'previewMode="minimal" opens a mask-and-image-only viewer: no toolbar, thumbnails, title or close button; the mask blurs the backdrop and clicking it closes the viewer.',
+        },
+        demo: () => (
+          <EWImage
+            src={SAMPLE_IMG}
+            width={220}
+            height={132}
+            radius="8px"
+            previewMode="minimal"
+            alt="Minimal preview"
+          />
+        ),
+        code: `<EWImage src={cover} width={220} height={132} previewMode="minimal" />`,
+      },
     ],
     props: [
       { name: 'src', type: 'string', desc: { zh: '图片地址', en: 'Image URL' } },
@@ -1996,6 +2061,15 @@ const fits = ['cover', 'contain', 'fill', 'none', 'scale-down'] as const
         type: 'boolean',
         default: 'true',
         desc: { zh: '点击打开大图预览，传 false 关闭', en: 'Click to preview; pass false to disable' },
+      },
+      {
+        name: 'previewMode',
+        type: "'default' | 'minimal'",
+        default: "'default'",
+        desc: {
+          zh: '预览形态：default 带工具条与缩略图；minimal 只保留遮罩与图片，点击遮罩关闭',
+          en: 'Preview variant: default keeps the toolbar and thumbnails; minimal keeps the mask and image only and closes on mask click',
+        },
       },
       {
         name: 'plain',
@@ -2043,6 +2117,92 @@ const fits = ['cover', 'contain', 'fill', 'none', 'scale-down'] as const
           en: 'Initial index; defaults to the position of src in the list',
         },
       },
+    ],
+  },
+  {
+    id: 'kbd',
+    group: 'basic',
+    name: { zh: 'Kbd 按键芯片', en: 'Kbd' },
+    desc: {
+      zh: '用原生 kbd 展示单个按键或组合键：等宽字体、键帽阴影与组合键分隔符，帮助弹窗里的快捷键说明不用再用 Tag 模拟。',
+      en: 'Shows a single key or a key combination on the native kbd element: monospace type, a keycap shadow and a separator, so help dialogs no longer fake shortcuts with Tag.',
+    },
+    demo: () => (
+      <div class="doc-row">
+        <Kbd>Esc</Kbd>
+        <Kbd keys={['⌘', 'K']} />
+        <Kbd keys={['Ctrl', 'Shift', 'P']} />
+      </div>
+    ),
+    code: `import { Kbd } from 'ew-solid-ui'
+
+<Kbd>Esc</Kbd>
+<Kbd keys={['⌘', 'K']} />
+<Kbd keys={['Ctrl', 'Shift', 'P']} />`,
+    demos: [
+      {
+        title: { zh: '帮助弹窗里的组合键', en: 'Shortcuts in a help dialog' },
+        since: '0.0.12',
+        desc: {
+          zh: 'keys 每个键一个键帽；⌘/Ctrl、方向键这类读屏不直观的组合可传 aria-label 说明。分隔符默认 +，可改成 / 等。',
+          en: 'keys renders one cap per key; pass aria-label for combinations like ⌘/Ctrl or arrow keys that do not read naturally. The separator defaults to + and can be changed.',
+        },
+        demo: () => <KbdHelpDemo />,
+        code: `<Kbd keys={['⌘/Ctrl', 'drag']} aria-label="Hold Command or Control and drag" />
+<Kbd keys={['W', 'A', 'S', 'D']} separator="/" aria-label="WASD keys" />
+<Kbd keys={['↑', '↓', '←', '→']} separator="/" aria-label="Arrow keys" />`,
+      },
+      {
+        title: { zh: '尺寸', en: 'Size' },
+        since: '0.0.12',
+        desc: {
+          zh: 'size="sm" 用于工具条、列表这类紧凑位置；默认 md 适合帮助弹窗与正文。',
+          en: 'size="sm" fits toolbars and lists; the default md suits help dialogs and prose.',
+        },
+        demo: () => (
+          <div class="doc-row">
+            <Kbd size="sm">Enter</Kbd>
+            <Kbd keys={['Alt', 'Enter']} size="sm" />
+            <Kbd>Enter</Kbd>
+            <Kbd keys={['Alt', 'Enter']} />
+          </div>
+        ),
+        code: `<Kbd size="sm">Enter</Kbd>
+<Kbd keys={['Alt', 'Enter']} size="sm" />
+<Kbd>Enter</Kbd>
+<Kbd keys={['Alt', 'Enter']} />`,
+      },
+    ],
+    props: [
+      {
+        name: 'keys',
+        type: '(string | number)[]',
+        desc: {
+          zh: '组合键列表，每个键一个键帽并插入分隔符；不传时渲染 children 作为单个按键',
+          en: 'Key combination, one cap per key with a separator; when omitted children render as a single key',
+        },
+      },
+      {
+        name: 'separator',
+        type: 'string',
+        default: "'+'",
+        desc: { zh: '组合键分隔符', en: 'Separator between keys' },
+      },
+      {
+        name: 'size',
+        type: "'sm' | 'md'",
+        default: "'md'",
+        desc: { zh: '尺寸', en: 'Size' },
+      },
+      {
+        name: 'aria-label',
+        type: 'string',
+        desc: {
+          zh: '可访问名称；组合键缺省用 " + " 拼接，⌘/Ctrl 这类写法建议显式传入',
+          en: 'Accessible name; combinations default to a " + " join, and forms like ⌘/Ctrl should pass an explicit label',
+        },
+      },
+      { name: 'class', type: 'string', desc: { zh: '追加类名', en: 'Extra class names' } },
     ],
   },
   {
@@ -2616,6 +2776,120 @@ setDefaultCodeHighlighter(createPrismHighlighter(Prism))`,
           zh: 'class 与其余属性（id、style、data-*、事件等）都会透传到根节点',
           en: 'class plus all remaining attributes (id, style, data-*, events) are forwarded to the root element',
         },
+      },
+    ],
+  },
+  {
+    id: 'theme-switcher',
+    group: 'basic',
+    name: { zh: 'ThemeSwitcher 主题切换', en: 'ThemeSwitcher' },
+    desc: {
+      zh: '读取 ThemeProvider 的 6 套主题并提供圆点 / 标签页 / 下拉三种形态，不用再手写主题选择器。',
+      en: 'Reads the six themes from ThemeProvider and offers dots, tabs or select variants, so theme pickers are no longer hand-rolled.',
+    },
+    demo: () => <ThemeSwitcher />,
+    code: `import { ThemeSwitcher } from 'ew-solid-ui'
+
+<ThemeSwitcher />
+<ThemeSwitcher variant="tabs" />
+<ThemeSwitcher variant="select" />`,
+    demos: [
+      {
+        title: { zh: '标签页与下拉形态', en: 'Tabs and select variants' },
+        since: '0.0.12',
+        desc: {
+          zh: 'variant="tabs" 复用 Tabs 的方向键与 roving tabindex，variant="select" 复用 Select 的下拉与键盘操作。',
+          en: 'variant="tabs" reuses Tabs arrow keys and roving tabindex; variant="select" reuses Select dropdown and keyboard behavior.',
+        },
+        demo: () => (
+          <div class="doc-col">
+            <ThemeSwitcher variant="tabs" />
+            <ThemeSwitcher variant="select" />
+          </div>
+        ),
+        code: `<ThemeSwitcher variant="tabs" />
+<ThemeSwitcher variant="select" />`,
+      },
+      {
+        title: { zh: '自定义主题名', en: 'Custom labels' },
+        since: '0.0.12',
+        desc: {
+          zh: 'labels 覆盖显示名，默认用主题自带的 name；aria-label 决定整组的可访问名称。',
+          en: 'labels overrides the display names, which default to each theme name; aria-label names the whole group.',
+        },
+        demo: () => (
+          <ThemeSwitcher
+            labels={{
+              classic: 'Classic',
+              ink: 'Ink',
+              mint: 'Mint',
+              sakura: 'Sakura',
+              sky: 'Sky',
+              glass: 'Glass',
+            }}
+            aria-label="Theme"
+          />
+        ),
+        code: `<ThemeSwitcher
+  labels={{ classic: 'Classic', ink: 'Ink', mint: 'Mint' }}
+  aria-label="Theme"
+/>`,
+      },
+      {
+        title: { zh: 'vendor 主题适配（useThemeSwitcher）', en: 'Vendor theme adapter (useThemeSwitcher)' },
+        since: '0.0.12',
+        desc: {
+          zh: '复用 @ew-color-picker/theme 的模式管理：light / dark / system、系统偏好与持久化，再挂载 vendor 的 tabs / select / panel 形态。它驱动的是 --ewcp-* 令牌，本库 --ew-* 主题仍由 ThemeProvider 负责。',
+          en: 'Reuses @ew-color-picker/theme for light / dark / system mode, system preference and persistence, then mounts the vendor tabs / select / panel UI. It drives --ewcp-* tokens; the library --ew-* themes stay in ThemeProvider.',
+        },
+        demo: () => <VendorThemeDemo />,
+        code: `import { useThemeSwitcher } from 'ew-solid-ui'
+
+function VendorTheme() {
+  let host: HTMLDivElement | undefined
+  const sw = useThemeSwitcher({
+    variant: 'tabs',
+    modes: ['light', 'dark', 'system'],
+    storageKey: 'ew-vendor-theme',
+    target: () => host,
+  })
+  return (
+    <div
+      ref={node => {
+        host = node
+        sw.el(node)
+      }}
+    />
+  )
+}`,
+      },
+    ],
+    props: [
+      {
+        name: 'variant',
+        type: "'dots' | 'tabs' | 'select'",
+        default: "'dots'",
+        desc: { zh: '形态：圆点、标签页、下拉', en: 'Variant: dots, tabs or select' },
+      },
+      {
+        name: 'labels',
+        type: 'Record<string, string>',
+        desc: { zh: '覆盖主题显示名，默认取主题的 name', en: 'Override theme labels; defaults to the theme name' },
+      },
+      {
+        name: 'aria-label',
+        type: 'string',
+        desc: { zh: '整组主题切换器的可访问名称，默认取 locale 的「主题」', en: 'Accessible name for the group, defaults to the locale "Theme" copy' },
+      },
+      {
+        name: 'onChange',
+        type: '(id: string) => void',
+        desc: { zh: '切换后的回调，主题已由 ThemeProvider 持久化', en: 'Fires after switching; persistence stays in ThemeProvider' },
+      },
+      {
+        name: 'class',
+        type: 'string',
+        desc: { zh: '追加到根节点的类名', en: 'Extra class names for the root' },
       },
     ],
   },

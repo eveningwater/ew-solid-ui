@@ -6,6 +6,8 @@ All notable changes to this project are documented in this file. Versions follow
 
 ## [Unreleased]
 
+## [0.0.12-beta.13] - 2026-12-08
+
 ### Added
 
 - New `glass` theme: a light translucent look with a soft gradient page, where cards, popups, inputs, buttons, segmented controls, tabs, layout chrome and table headers gain backdrop blur, an inner rim, an outer border and a specular sheen from `styles/glass.css`; it ships in the full `styles.css`, and the `core.css` plus per-component setup can import `ew-solid-ui/styles/glass.css` on its own. Browsers without `backdrop-filter`, and users who enable reduced transparency, fall back to an opaque surface
@@ -21,9 +23,34 @@ All notable changes to this project are documented in this file. Versions follow
 - `ew-solid-pro`: `ProLayout` adds `contentBare`, `contentClass` and `contentStyle`, so the content
   area can drop its default padding or take caller classes and inline styles without overriding
   `.ew-pro-layout__content`
+- `ThemeSwitcher`: reads the six themes from `ThemeProvider` and renders `variant="dots" | "tabs" |
+  "select"`, with `labels` for display names, `aria-label` for the group name and `onChange` after
+  switching; it reuses Button, Tabs and Select instead of a bespoke control
+- `ew-viewer@0.0.4-beta.1`: adds `mode: 'minimal'`, a mask-and-image-only preview with a blurred backdrop
+  where clicking the mask closes it, skipping the toolbar, thumbnails, title and close button
+- `EWImage`: `previewMode="minimal"` passes the minimal viewer mode through, so a click opens the
+  mask-and-image preview without toolbar, thumbnails, title or close button
+- `Kbd`: keycap component on the native `kbd` element with monospace type and a key shadow;
+  `keys` + `separator` render combinations, `size` takes `sm | md`, and `aria-label` names keys that
+  screen readers cannot spell out; the Tooltip `kbd` slot now reuses it
+- `useThemeSwitcher`: Solid adapter for `@ew-color-picker/theme`, mirroring the official react / vue
+  hooks; it mounts the vendor tabs / select / panel UI on a ref and exposes `state`, `mode`,
+  `resolved`, `setMode`, `setPalette`, `setCustom` and `reset` while the vendor manager handles
+  light / dark / system mode, system preference and persistence for `--ewcp-*` tokens
 
 ### Changed
 
+- `Tabs`: tab and panel ids normalize the key, so spaces or special characters can no longer break
+  `aria-controls` / `aria-labelledby`; a missing or disabled `activeKey` falls back to the first
+  enabled tab instead of rendering no panel
+- `Switch`: `name` / `value` / `required` render a hidden checkbox so native forms and `Form` submit
+  the same state as the switch, and `size` gains `lg`
+- Upgrade `@ew-color-picker/*` to `2.0.29` and add `@ew-color-picker/theme`; `ew-viewer@0.0.4-beta.1`
+  and `ew-auto-image@0.0.3-beta.1` take `createElement` / `escapeAttribute` / `toCssUrl` / `handleTemplate`
+  from `@ew-color-picker/utils` and bump their peer range to `^2.0.29`; the tooltip vendor CSS is
+  regenerated for the arrow border change, and the theme switcher UI ships as a scoped
+  `ew-color-picker-theme.css` under `.ewcp-theme-scope` so its `ew-*` classes cannot collide with
+  the library components
 - `CodeBlock`: the default highlighter is now a built-in lightweight synchronous one (`id: 'ew'`),
   so the main entry no longer depends on highlight.js; ts / tsx / js / jsx / css / html / json /
   bash / md and auto-detection are still built in, and the `CodeHighlighter` contract plus the
@@ -34,6 +61,9 @@ All notable changes to this project are documented in this file. Versions follow
 
 ### Fixed
 
+- `Tooltip`: drop the `requestHide` override that existed only because older `@ew-color-picker/tooltip`
+  bound pointer events on every popper; 2.0.29 binds them for hover triggers only, so click-triggered
+  popovers close again through outside click, Esc and `autoClose`
 - `Tabs`: items without `children` no longer render an empty `role="tabpanel"` or an `aria-controls`
   pointing at a missing panel, so admin tab bars no longer need a `display: none` override
 - The theme demo sites did not enable `markdown.math` and lacked KaTeX styles, so formulas in the
@@ -49,6 +79,10 @@ All notable changes to this project are documented in this file. Versions follow
 - The CodeBlock docs document the new default engine, the highlight.js subpath and the `highlighter` default
 - The Tabs docs document tab-list-only usage plus `closable` / `onClose`, and the ProLayout docs list the three content-area props
 - The theme docs now cover 6 themes and explain the glass layer, the `styles/glass.css` import and the fallbacks; the home page, README, `llms.txt` and the ColorPicker notes were updated to match
+- Adds a `ThemeSwitcher` page with dots / tabs / select demos, custom labels and the full prop table; the docs header, home page and README theme snippet now use the component instead of local theme dots
+- The Switch docs add the `lg` size, the `name` / `value` / `required` form demo and the hidden checkbox note
+- Adds a `Kbd` page with single / combination demos, help-dialog shortcuts, sizes and the prop table
+- The ThemeSwitcher page adds a live vendor adapter demo for `useThemeSwitcher`, covering light / dark / system mode
 
 ## [0.0.12-beta.12] - 2026-12-07
 

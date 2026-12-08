@@ -63,6 +63,7 @@ interface ViewerConfig {
   container?: HTMLElement | string;
   isClickOutside: boolean;
   previewMode: "bg" | "img";
+  mode: "default" | "minimal";
   showCloseBtn: boolean;
   showCloseBtnIcon: string;
   closeTime: number;
@@ -97,6 +98,7 @@ interface ViewerConfig {
 const DEFAULT_CONFIG: ViewerConfig = {
   isClickOutside: true,
   previewMode: "bg",
+  mode: "default",
   showCloseBtn: true,
   showCloseBtnIcon: closeIcon(handleClassName("ew-viewer-close-icon")),
   closeTime: 200,
@@ -325,10 +327,13 @@ class EWViewer {
     }
     const {
       previewMode,
-      showCloseBtn,
       showCloseBtnIcon,
-      showToolBar,
     } = this.config;
+    // 极简模式只保留遮罩与图片，工具条、缩略图、标题和关闭按钮一律不渲染
+    // Minimal mode keeps the mask and image only; toolbar, thumbnails, title and close button are skipped
+    const minimal = this.config.mode === "minimal";
+    const showCloseBtn = minimal ? false : this.config.showCloseBtn;
+    const showToolBar = minimal ? false : this.config.showToolBar;
     const currentImage = this.imageDataList[this.currentImageIndex] ?? "";
     const ratioText = `${Math.floor(this.computedImageRatio * 100)}%`;
     const hasMultiple = this.imageDataList.length > 1;
@@ -425,11 +430,7 @@ class EWViewer {
       )
       .join("");
 
-    const root = createElement<HTMLElement>(`<div class="ew-viewer hidden">
-      <div class="ew-viewer-mask" data-ew-role="mask">
-        <div class="ew-viewer-content" data-ew-role="content">${trackTemplate}</div>
-        <div class="ew-viewer-tooltip-ratio hidden" data-ew-role="tooltip">${ratioText}</div>
-        <div class="ew-viewer-footer" data-ew-role="footer">
+    const footerTemplate = `<div class="ew-viewer-footer" data-ew-role="footer">
           <div class="ew-viewer-title" data-ew-role="title"></div>
           ${handleTemplate(
             showToolBar,
@@ -439,7 +440,18 @@ class EWViewer {
             hasMultiple,
             `<div class="ew-viewer-thumb" data-ew-role="thumb">${imgThumbListTemplate}</div>`
           )}
-        </div>
+        </div>`;
+
+    const root = createElement<HTMLElement>(`<div class="ew-viewer${
+      minimal ? " ew-viewer--minimal" : ""
+    } hidden">
+      <div class="ew-viewer-mask" data-ew-role="mask">
+        <div class="ew-viewer-content" data-ew-role="content">${trackTemplate}</div>
+        ${handleTemplate(
+          !minimal,
+          `<div class="ew-viewer-tooltip-ratio hidden" data-ew-role="tooltip">${ratioText}</div>`
+        )}
+        ${handleTemplate(!minimal, footerTemplate)}
         ${handleTemplate(
           showCloseBtn,
           `<span class="ew-viewer-close-btn" data-ew-role="close">${showCloseBtnIcon}</span>`
@@ -503,7 +515,7 @@ class EWViewer {
     if (this.config.autoSize) {
       on(window, "resize", this.handleResize, { signal });
     }
-    if (this.config.zoomOnWheeling) {
+    if (this.config.zoomOnWheeling && this.config.mode !== "minimal") {
       on(el, "wheel", this.handleWheel, { signal });
     }
     const toolbar = this.$dom.$viewerToolbarElement;

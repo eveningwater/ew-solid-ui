@@ -78,21 +78,21 @@
 }
 
 .ewcp-tooltip[data-placement^=top] .ewcp-tooltip__arrow {
-  border-right-color: var(--ew-tooltip-border-color);
-  border-bottom-color: var(--ew-tooltip-border-color);
+  border-right-color: inherit;
+  border-bottom-color: inherit;
 }
 
 .ewcp-tooltip[data-placement^=bottom] .ewcp-tooltip__arrow {
-  border-left-color: var(--ew-tooltip-border-color);
-  border-top-color: var(--ew-tooltip-border-color);
+  border-left-color: inherit;
+  border-top-color: inherit;
 }
 
 .ewcp-tooltip[data-placement^=left] .ewcp-tooltip__arrow {
-  border-top-color: var(--ew-tooltip-border-color);
-  border-right-color: var(--ew-tooltip-border-color);
+  border-top-color: inherit;
+  border-right-color: inherit;
 }
 
 .ewcp-tooltip[data-placement^=right] .ewcp-tooltip__arrow {
-  border-left-color: var(--ew-tooltip-border-color);
-  border-bottom-color: var(--ew-tooltip-border-color);
+  border-left-color: inherit;
+  border-bottom-color: inherit;
 }

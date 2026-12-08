@@ -8,6 +8,7 @@ import type {
   TooltipTrigger,
 } from '@ew-color-picker/tooltip'
 import { isBoolean, isFunction, isHTMLElement, isNumber, isString, isUndefined } from '@ew-color-picker/utils'
+import { Kbd } from '../kbd'
 import { cn } from '../../utils/cn'
 
 /** 与 scripts/vendor-color-picker-css.mjs 的 PREFIX 保持一致 / Kept in sync with PREFIX in scripts/vendor-color-picker-css.mjs */
@@ -90,12 +91,6 @@ const defined = (options: Record<string, unknown>) =>
 
 const isText = (value: unknown): value is string | number => isString(value) || isNumber(value)
 
-const triggerList = (trigger?: TooltipTrigger | TooltipTrigger[]) =>
-  Array.isArray(trigger) ? trigger : [trigger ?? 'hover']
-
-const hasTrigger = (trigger: TooltipTrigger | TooltipTrigger[] | undefined, name: string) =>
-  triggerList(trigger).includes(name as TooltipTrigger)
-
 /**
  * 文字提示：行为、定位与浮层由 @ew-color-picker/tooltip 负责，
  * Tooltip: behavior, positioning and the popup come from @ew-color-picker/tooltip,
@@ -147,7 +142,11 @@ export function Tooltip(props: TooltipProps) {
       () => (
         <span class="ew-tooltip__body">
           {(isFunction(source) ? source() : source) as JSX.Element}
-          {kbd ? <kbd class="ew-tooltip__kbd">{kbd}</kbd> : null}
+          {kbd ? (
+            <Kbd size="sm" class="ew-tooltip__kbd">
+              {kbd}
+            </Kbd>
+          ) : null}
         </span>
       ),
       contentEl,
@@ -215,12 +214,6 @@ export function Tooltip(props: TooltipProps) {
     tooltip = new RawTooltip(buildOptions())
     hostEl.addEventListener('focusin', proxyFocusIn)
     hostEl.addEventListener('focusout', proxyFocusOut)
-    // 厂商 tooltip 会无条件给浮层绑定 mouseleave → requestHide， / The vendor tooltip always binds mouseleave on the popper to requestHide,
-    // click / contextmenu 这类完全由外部控制的触发方式不该因为鼠标离开浮层就关闭； / so click / contextmenu triggers, whose visibility is owned outside, must not close on mouse leave;
-    // hover 与 focus 依赖 requestHide（失焦关闭），必须保留。 / hover and focus rely on requestHide for blur, so keep it.
-    if (!hasTrigger(local.trigger, 'hover') && !hasTrigger(local.trigger, 'focus')) {
-      ;(tooltip as unknown as { requestHide: () => void }).requestHide = () => {}
-    }
   })
 
   // 文案 / 位置 / 受控状态等变化时同步给浮层 / Push content, placement and controlled state changes down to the popper

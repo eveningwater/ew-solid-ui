@@ -17,6 +17,7 @@
 @import './vendor/ew-color-picker-button.css';
 @import './vendor/ew-color-picker-checkbox.css';
 @import './vendor/ew-color-picker-select.css';
+@import './vendor/ew-color-picker-theme.css';
 @import './vendor/ew-message.css';
 @import './vendor/ew-video-player.css';
 @import './vendor/ew-audio-player.css';
@@ -83,6 +84,7 @@
 @import '../components/color-picker/color-picker.css';
 @import '../components/number-input/number-input.css';
 @import '../components/image/image.css';
+@import '../components/kbd/kbd.css';
 @import '../components/auto-image/auto-image.css';
 @import '../components/bubble/bubble.css';
 @import '../components/bubble-list/bubble-list.css';
@@ -95,6 +97,7 @@
 @import '../components/audio-player/audio-player.css';
 @import '../components/read-aloud/read-aloud.css';
 @import '../components/segmented/segmented.css';
+@import '../components/theme-switcher/theme-switcher.css';
 @import '../components/result/result.css';
 @import '../components/float-button/float-button.css';
 @import '../components/carousel/carousel.css';

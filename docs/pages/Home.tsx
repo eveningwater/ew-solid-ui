@@ -5,9 +5,9 @@ import {
   Icon,
   Link,
   StatusBadge,
+  ThemeSwitcher,
   brandIconPaths,
   iconPaths,
-  useTheme,
   type IconName,
 } from 'ew-solid-ui'
 import {
@@ -146,7 +146,6 @@ const GROUP_ICONS: Record<string, IconName> = {
 }
 
 export function Home(props: { lang: Lang }) {
-  const { themeId, themes, setTheme } = useTheme()
   const [menuOpen, setMenuOpen] = createSignal(false)
   const t = () => COPY[props.lang]
   const href = (page: string) => `#/${props.lang}/${page}`
@@ -233,24 +232,8 @@ export function Home(props: { lang: Lang }) {
               </Link>
             </div>
 
-            <div class="doc-themes" role="group" aria-label={props.lang === 'zh' ? '主题' : 'Theme'}>
-              <For each={themes}>
-                {theme => (
-                  <span
-                    class="doc-theme-dot-wrap"
-                    style={{ '--ew-doc-theme': theme.vars['--ew-accent'] }}
-                  >
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      class={`doc-theme-dot${themeId() === theme.id ? ' is-active' : ''}`}
-                      title={theme.name}
-                      aria-label={theme.name}
-                      onClick={() => setTheme(theme.id)}
-                    />
-                  </span>
-                )}
-              </For>
+            <div class="doc-themes">
+              <ThemeSwitcher aria-label={props.lang === 'zh' ? '主题' : 'Theme'} />
             </div>
 
             <Button variant="primary" size="sm" class="landing__start" href={href('components')}>

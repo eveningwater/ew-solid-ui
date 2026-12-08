@@ -11,6 +11,8 @@ export interface EWViewerOptions {
   showCloseBtnIcon?: string;
   container?: HTMLElement | string;
   previewMode?: "bg" | "img";
+  /** 预览模式：default 完整工具条；minimal 极简，只保留遮罩与图片，点击遮罩即可关闭 */
+  mode?: "default" | "minimal";
   zoomOnWheeling?: boolean;
   minImageRatio?: number;
   maxImageRatio?: number;

@@ -1,5 +1,18 @@
 import { render, fireEvent } from '@solidjs/testing-library'
+import { vi } from 'vitest'
 import { EWImage } from './EWImage'
+
+const viewerOptions: Record<string, unknown>[] = []
+
+vi.mock('ew-viewer', () => ({
+  default: class {
+    constructor(options: Record<string, unknown>) {
+      viewerOptions.push(options)
+    }
+    viewImage() {}
+    destroy() {}
+  },
+}))
 
 const SRC = 'https://example.com/a.png'
 
@@ -45,6 +58,26 @@ describe('EWImage', () => {
     expect(img.classList.contains('cell')).toBe(true)
     expect(img.id).toBe('cover')
     expect(img.getAttribute('data-kind')).toBe('plain')
+  })
+
+  it('previewMode="minimal" 把极简模式透传给预览层', () => {
+    const { getByAltText } = render(() => (
+      <EWImage src={SRC} alt="示例图片" previewMode="minimal" />
+    ))
+
+    fireEvent.click(getByAltText('示例图片'))
+
+    const options = viewerOptions.at(-1)
+    expect(options?.mode).toBe('minimal')
+    expect(options?.img).toEqual([SRC])
+  })
+
+  it('默认预览模式为 default', () => {
+    const { getByAltText } = render(() => <EWImage src={SRC} alt="示例图片" />)
+
+    fireEvent.click(getByAltText('示例图片'))
+
+    expect(viewerOptions.at(-1)?.mode).toBe('default')
   })
 
   it('普通形态下 id 与 data-* 落到根容器', () => {

@@ -1373,11 +1373,16 @@ function SwitchSizeDemo() {
           uncheckedText={t('Off', '关闭')}
           checkedText={t('On', '开启')}
         />
+        <Switch
+          size="lg"
+          checked={checked()}
+          onChange={setChecked}
+        />
       </div>
       <Text type="secondary">
         {t(
-          'Both sizes share one state, making labels and track proportions easy to compare.',
-          '两种尺寸共享同一状态，便于对比文案与轨道比例。',
+          'The three sizes share one state, making labels and track proportions easy to compare.',
+          '三种尺寸共享同一状态，便于对比文案与轨道比例。',
         )}
       </Text>
     </div>
@@ -1435,6 +1440,42 @@ function SwitchLabelDemo() {
         )}
       </Text>
     </div>
+  )
+}
+
+function SwitchFormDemo() {
+  const t = useDocT()
+  const [checked, setChecked] = createSignal(true)
+  const [submitted, setSubmitted] = createSignal('—')
+  return (
+    <form
+      class="doc-col"
+      onSubmit={event => {
+        event.preventDefault()
+        const value = new FormData(event.currentTarget).get('notify')
+        setSubmitted(value === null ? t('not submitted', '未提交') : String(value))
+      }}
+    >
+      <Switch
+        name="notify"
+        value="on"
+        label={t('Email notifications', '邮件通知')}
+        checked={checked()}
+        onChange={setChecked}
+      />
+      <div class="doc-row">
+        <Button type="submit" size="sm">
+          {t('Submit', '提交')}
+        </Button>
+        <Text type="secondary">{submitted()}</Text>
+      </div>
+      <Text type="secondary">
+        {t(
+          'name / value put a hidden checkbox into the form, so submitData reads the same state as the switch.',
+          'name / value 会输出一个隐藏 checkbox 到表单里，提交时拿到的值与开关状态一致。',
+        )}
+      </Text>
+    </form>
   )
 }
 
@@ -3205,8 +3246,8 @@ const [tone, setTone] = createSignal<string | number>('warm')
       {
         title: { zh: '尺寸与开关文案', en: 'Sizes and labels' },
         desc: {
-          zh: 'size 支持 sm / md，checkedText 与 uncheckedText 可分别展示开 / 关文案。',
-          en: 'size takes sm / md, and checkedText / uncheckedText render the on / off labels.',
+          zh: 'size 支持 sm / md / lg，checkedText 与 uncheckedText 可分别展示开 / 关文案。',
+          en: 'size takes sm / md / lg, and checkedText / uncheckedText render the on / off labels.',
         },
         demo: () => <SwitchSizeDemo />,
         code: `import { createSignal } from 'solid-js'
@@ -3257,13 +3298,35 @@ const [checked, setChecked] = createSignal(true)
 <Switch label="Night mode" checked={checked()} onChange={setChecked} />
 <Switch label={<Icon name="moon" />} aria-label="Night mode" checked={checked()} onChange={setChecked} />`,
       },
+      {
+        title: { zh: '表单提交', en: 'Form submission' },
+        since: '0.0.12',
+        desc: {
+          zh: '传 name / value 后组件会输出一个隐藏 checkbox，配合原生 form 或 Form 组件都能直接提交；disabled 时不参与提交。',
+          en: 'With name / value the component renders a hidden checkbox, so native forms and the Form component both submit it; a disabled switch is left out.',
+        },
+        demo: () => <SwitchFormDemo />,
+        code: `import { createSignal } from 'solid-js'
+import { Button, Switch } from 'ew-solid-ui'
+
+const [checked, setChecked] = createSignal(true)
+
+<form onSubmit={event => {
+  event.preventDefault()
+  const value = new FormData(event.currentTarget).get('notify')
+}}>
+  <Switch name="notify" value="on" label="Email notifications" checked={checked()} onChange={setChecked} />
+  <Button type="submit" size="sm">Submit</Button>
+</form>`,
+      },
     ],
     props: [
       { name: 'checked', type: 'boolean', desc: { zh: '受控状态', en: 'Controlled state' } },
       { name: 'onChange', type: '(checked: boolean) => void', desc: { zh: '变化回调', en: 'Change handler' } },
-      { name: 'size', type: "'sm' | 'md'", default: "'md'", desc: { zh: '尺寸', en: 'Size' } },
+      { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", desc: { zh: '尺寸', en: 'Size' } },
       { name: 'loading / disabled', type: 'boolean', desc: { zh: '加载 / 禁用', en: 'Loading / disabled' } },
       { name: 'checkedText / uncheckedText', type: 'string', desc: { zh: '开关文案', en: 'Labels' } },
+      { name: 'name / value / required', type: 'string / string / boolean', desc: { zh: '表单字段名、提交值与必填标记，按需输出隐藏 checkbox', en: 'Form field name, submitted value and required flag; a hidden checkbox carries them' } },
       { name: 'label', type: 'JSX.Element', desc: { zh: '整行包进 <label>，点文字也能切换；字符串同时作为可访问名称', en: 'Wraps the row in a <label> so clicking the text toggles it; a string also becomes the accessible name' } },
       { name: 'aria-label / id', type: 'string', desc: { zh: 'label 为复杂节点时的可访问名称，以及开关按钮的 id', en: 'Accessible name for rich labels, plus the switch button id' } },
     ],

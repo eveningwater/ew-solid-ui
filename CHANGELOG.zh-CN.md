@@ -5,21 +5,31 @@
 
 ## [Unreleased]
 
+## [0.0.12-beta.13] - 2026-12-08
+
 ### 新增
 
 - 新增 `glass`（琉璃）主题：浅色玻璃视觉，页面底色为柔和渐变，卡片、弹层、输入框、按钮、分段控制器、标签页、布局与表格表头通过 `styles/glass.css` 获得背景模糊、内圈高光、外圈描边与斜向镜面；全量 `styles.css` 已内置，`core.css + 按组件 CSS` 方案可单独引入 `ew-solid-ui/styles/glass.css`，不支持 `backdrop-filter` 或开启降低透明度时回退为实色表面
 - `ew-solid-press@0.0.6-beta.6`：内置主题为 Markdown 代码块补上卡片外观与复制按钮，示例源码的复制按钮挂在示例工具条右侧并在构建期预高亮；组件页源码默认纯文本，通过 `themeConfig.codeBlock.highlight` 与 `setCodeHighlighter` 注册站点自己的高亮器后才着色，运行时包不内置任何高亮依赖；新增 `themeConfig.codeBlock`（`true | false | 选项对象`）控制开关、文案、恢复延迟与容器类名，运行时导出 `CodeCopyButton`、`CodeSource` / `HighlightedCode` 与 `resolveCodeBlockOptions`
-- `ew-solid-press@0.0.6-beta.6`：示例源码在构建期用 shiki 预高亮，组件页内联代码按需在客户端高亮，运行时导出 `HighlightedCode`，与 Markdown 代码块共用 github-light / github-dark 配色
 - `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.4` 与 `ew-solid-press-theme-minimal@0.0.1-beta.2`：补充代码块卡片与复制按钮样式，统一使用 `.ew-code-copy` / `.ew-code-copy--copied`
 - `ew-solid-pro`：`ProLayout` 新增 `contentBare`、`contentClass`、`contentStyle`，内容区可以去掉默认内边距或交给业务类名与内联样式，后台布局不再需要覆盖 `.ew-pro-layout__content`
+- `ThemeSwitcher`：读取 `ThemeProvider` 的 6 套主题，提供 `variant="dots" | "tabs" | "select"` 三种形态，支持 `labels` 覆盖显示名、`aria-label` 指定整组名称、`onChange` 切换回调；内部复用 Button、Tabs、Select，不再单独造控件
+- `ew-viewer@0.0.4-beta.1`：新增 `mode: 'minimal'` 极简预览，只保留遮罩与图片，遮罩带背景模糊、点击遮罩即可关闭，不渲染工具条、缩略图、标题与关闭按钮
+- `EWImage`：新增 `previewMode="minimal"`，点击图片即可打开极简预览层，不再渲染工具条、缩略图、标题与关闭按钮
+- `Kbd`：基于原生 `kbd` 的按键芯片，等宽字体加键帽阴影；`keys` + `separator` 渲染组合键，`size` 支持 `sm | md`，`aria-label` 用于 ⌘/Ctrl 这类读屏不直观的按键；Tooltip 的 `kbd` 插槽改为复用它
+- `useThemeSwitcher`：`@ew-color-picker/theme` 的 Solid 适配层，对齐官方 react / vue hooks；通过 ref 挂载 vendor 的 tabs / select / panel 形态，暴露 `state`、`mode`、`resolved`、`setMode`、`setPalette`、`setCustom`、`reset`，明暗模式、系统偏好与持久化交给 vendor manager，作用于 `--ewcp-*` 令牌
 
 ### 变更
 
+- `Tabs`：标签与面板 id 会对 key 做归一化，空格或特殊字符不再破坏 `aria-controls` / `aria-labelledby`；`activeKey` 失效或命中禁用项时回退到首个可用标签，不再出现无面板
+- `Switch`：新增 `name` / `value` / `required`，按需输出隐藏 checkbox，原生 form 与 `Form` 提交到的值与开关状态一致；`size` 增加 `lg`
+- 升级 `@ew-color-picker/*` 到 `2.0.29` 并新增 `@ew-color-picker/theme`；`ew-viewer@0.0.4-beta.1` 与 `ew-auto-image@0.0.3-beta.1` 的 `createElement` / `escapeAttribute` / `toCssUrl` / `handleTemplate` 改为使用 `@ew-color-picker/utils`，peer 区间同步升到 `^2.0.29`；同步重新生成 tooltip 的 vendor 样式以适配箭头描边变化，主题切换器 UI 以 `.ewcp-theme-scope` 作用域输出 `ew-color-picker-theme.css`，避免 `ew-*` 类名与本库组件冲突
 - `CodeBlock`：默认高亮器改为内置轻量同步高亮器（`id: 'ew'`），主入口不再依赖 highlight.js，仍内置 ts / tsx / js / jsx / css / html / json / bash / md 与自动检测；`CodeHighlighter` 契约与 `highlighter` prop 保持不变
 - `highlight.js` 从 `dependencies` 移到可选 `peerDependencies`（`devDependencies` 保留给测试与文档）；`highlightJsHighlighter`、`registerCodeLanguages` 迁移到 `ew-solid-ui/components/code-block/hljs`，需要显式注册后使用
 
 ### 修复
 
+- `Tooltip`：去掉只为旧版 `@ew-color-picker/tooltip` 兜底的 `requestHide` 覆写；2.0.29 只在 hover 触发时才绑定浮层指针事件，click 打开的浮层重新支持外部点击、Esc 与 `autoClose` 关闭
 - `Tabs`：没有 `children` 的标签不再渲染空的 `role="tabpanel"` 面板，也不再输出指向空面板的 `aria-controls`；后台纯标签栏不用再额外写 `display: none`
 - 主题演示站未开启 `markdown.math` 且缺少 KaTeX 样式，编写指南里的公式显示为原始 LaTeX；四个主题配置统一继承 `math: true` 并引入 KaTeX 样式
 
@@ -32,6 +42,10 @@
 - CodeBlock 文档更新默认引擎、highlight.js 子入口的接入方式与 `highlighter` 默认值
 - Tabs 文档补充纯标签栏语义与 `closable` / `onClose`，ProLayout 文档补充内容区三个新属性
 - 主题文档更新为 6 套主题，补充琉璃主题的玻璃层、`styles/glass.css` 接入方式与降级说明；首页、README、`llms.txt` 与颜色选择器说明同步更新
+- 新增 `ThemeSwitcher` 组件页，包含圆点 / 标签页 / 下拉三种形态、自定义主题名与完整属性表；文档站顶栏、首页与 README 主题示例改用该组件，不再各自维护主题圆点
+- Switch 文档补充 `lg` 尺寸、`name` / `value` / `required` 表单提交示例与隐藏 checkbox 说明
+- 新增 `Kbd` 组件页，包含单键 / 组合键、帮助弹窗快捷键、尺寸示例与完整属性表
+- ThemeSwitcher 页新增 `useThemeSwitcher` 的 vendor 适配示例，覆盖 light / dark / system 模式
 
 ## [0.0.12-beta.12] - 2026-12-07
 

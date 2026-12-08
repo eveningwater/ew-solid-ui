@@ -1533,6 +1533,40 @@ export const componentVariables: VariableGroup[] = [
     ]
   },
   {
+    "component": "kbd",
+    "selector": ".ew-kbd, .ew-kbd__key",
+    "vars": [
+      {
+        "name": "--ew-kbd-font",
+        "value": "ui-monospace, SFMono-Regular, Menlo, Consolas, \"Liberation Mono\", monospace"
+      },
+      {
+        "name": "--ew-kbd-bg",
+        "value": "var(--ew-card)"
+      },
+      {
+        "name": "--ew-kbd-border",
+        "value": "var(--ew-line-strong)"
+      },
+      {
+        "name": "--ew-kbd-color",
+        "value": "var(--ew-ink)"
+      },
+      {
+        "name": "--ew-kbd-font-size",
+        "value": "var(--ew-font-size-xs)"
+      },
+      {
+        "name": "--ew-kbd-height",
+        "value": "22px"
+      },
+      {
+        "name": "--ew-kbd-padding",
+        "value": "0 6px"
+      }
+    ]
+  },
+  {
     "component": "layout",
     "selector": ".ew-layout",
     "vars": [
@@ -2937,6 +2971,28 @@ export const componentVariables: VariableGroup[] = [
       {
         "name": "--ew-tag-padding-x",
         "value": "8px"
+      }
+    ]
+  },
+  {
+    "component": "theme-switcher",
+    "selector": ".ew-theme-switcher",
+    "vars": [
+      {
+        "name": "--ew-theme-switcher-size",
+        "value": "18px"
+      },
+      {
+        "name": "--ew-theme-switcher-gap",
+        "value": "var(--ew-space-2)"
+      },
+      {
+        "name": "--ew-theme-switcher-dot",
+        "value": "var(--ew-accent)"
+      },
+      {
+        "name": "--ew-theme-switcher-dot-border",
+        "value": "var(--ew-line-strong)"
       }
     ]
   },

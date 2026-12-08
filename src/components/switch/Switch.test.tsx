@@ -61,4 +61,26 @@ describe('Switch', () => {
     fireEvent.click(getByText('夜间模式'))
     expect(onChange).toHaveBeenCalledWith(true)
   })
+
+  it('name / value 输出隐藏 checkbox，表单数据跟随开关状态', () => {
+    const [checked, setChecked] = createSignal(true)
+    const { container } = render(() => (
+      <form>
+        <Switch name="notify" value="on" checked={checked()} onChange={setChecked} />
+      </form>
+    ))
+
+    const input = container.querySelector<HTMLInputElement>('input[name="notify"]')
+    expect(input?.checked).toBe(true)
+    expect(input?.value).toBe('on')
+    expect(input?.hidden).toBe(false)
+
+    setChecked(false)
+    expect(input?.checked).toBe(false)
+  })
+
+  it('size="lg" 输出对应类名', () => {
+    const { container } = render(() => <Switch size="lg" />)
+    expect(container.firstElementChild?.classList.contains('ew-switch--lg')).toBe(true)
+  })
 })

@@ -229,6 +229,10 @@ export interface LocaleMessages {
   tabs: {
     close: string
   }
+  /** 主题切换器文案 */
+  theme: {
+    label: string
+  }
   /** 后台管理方案（ew-solid-ui-admin）文案 */
   admin: {
     signIn: string

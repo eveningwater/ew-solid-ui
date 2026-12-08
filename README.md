@@ -145,16 +145,10 @@ In other words, `renderToString` will not throw, but the first HTML response is 
 Components never hard-code colors; a theme only overrides CSS variables, so switching themes touches no selector.
 
 ```tsx
-import { useTheme } from 'ew-solid-ui'
+import { ThemeSwitcher } from 'ew-solid-ui'
 
-function ThemeSwitch() {
-  const { themeId, themes, setTheme } = useTheme()
-  return themes.map(theme => (
-    <button aria-pressed={themeId() === theme.id} onClick={() => setTheme(theme.id)}>
-      {theme.name}
-    </button>
-  ))
-}
+<ThemeSwitcher variant="dots" />
+<ThemeSwitcher variant="tabs" />
 ```
 
 | Theme id | Name | Type |
@@ -229,6 +223,7 @@ You can also import from `ew-solid-ui/locale` directly: `LocaleProvider`, `useLo
 | `Form` | `createForm` + `Form` / `FormItem`: values, rules, validation, layouts |
 | `Radio` | `Radio` / `RadioGroup` with options or children, horizontal / vertical |
 | `Switch` | `role=switch` toggle with sizes, loading and labels |
+| `ThemeSwitcher` | Theme picker with dots / tabs / select variants, reading `ThemeProvider` |
 | `Slider` | Native range slider with gradient track and step |
 | `SliderPro` | antd-style custom slider: range, marks, tooltip, vertical and keyboard |
 | `Rate` | Star rating with half stars, clear-on-click and keyboard |

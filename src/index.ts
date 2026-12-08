@@ -90,6 +90,7 @@ export * from './components/date-picker'
 export * from './components/color-picker'
 export * from './components/number-input'
 export * from './components/image'
+export * from './components/kbd'
 export * from './components/auto-image'
 
 /* AI 对话 */
@@ -117,6 +118,7 @@ export * from './components/rich-text-editor'
 export * from './components/code-editor'
 
 /* 主题 */
+export * from './components/theme-switcher'
 export * from './theme'
 
 /* 组件文案 */

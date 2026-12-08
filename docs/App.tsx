@@ -9,10 +9,10 @@ import {
   Notifications,
   StatusBadge,
   ThemeProvider,
+  ThemeSwitcher,
   Toasts,
   enUS,
   useLocale,
-  useTheme,
   zhCN,
   type IconName,
 } from 'ew-solid-ui'
@@ -244,7 +244,6 @@ function Shell(props: {
   page: string
   navigate: (lang: Lang, page: string) => void
 }) {
-  const { themeId, themes, setTheme } = useTheme()
   const [menuOpen, setMenuOpen] = createSignal(false)
   const t = (zh: string, en: string) => (props.lang === 'zh' ? zh : en)
 
@@ -310,24 +309,8 @@ function Shell(props: {
             </Button>
           </div>
 
-          <div class="doc-themes" role="group" aria-label={t('主题', 'Theme')}>
-            <For each={themes}>
-              {theme => (
-                <span
-                  class="doc-theme-dot-wrap"
-                  style={{ '--ew-doc-theme': theme.vars['--ew-accent'] }}
-                >
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    class={`doc-theme-dot${themeId() === theme.id ? ' is-active' : ''}`}
-                    title={theme.name}
-                    aria-label={theme.name}
-                    onClick={() => setTheme(theme.id)}
-                  />
-                </span>
-              )}
-            </For>
+          <div class="doc-themes">
+            <ThemeSwitcher aria-label={t('主题', 'Theme')} />
           </div>
         </div>
       </header>

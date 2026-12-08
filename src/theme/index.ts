@@ -22,3 +22,9 @@ export {
   type ThemeProviderProps,
 } from './provider'
 export { ThemeContext, useTheme, type ThemeContextValue } from './useTheme'
+export {
+  useThemeSwitcher,
+  type ThemeSwitcherFactory,
+  type UseThemeSwitcherOptions,
+  type UseThemeSwitcherReturn,
+} from './useThemeSwitcher'

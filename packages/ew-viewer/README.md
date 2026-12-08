@@ -2,7 +2,7 @@
 
 English | [简体中文](./README.zh-CN.md)
 
-A lightweight image preview plugin: zoom, rotate, flip, fullscreen, thumbnails and carousel. No third-party UI dependency; one peer dependency, `@ew-color-picker/utils@^2.0.23`.
+A lightweight image preview plugin: zoom, rotate, flip, fullscreen, thumbnails and carousel. No third-party UI dependency; one peer dependency, `@ew-color-picker/utils@^2.0.29`.
 
 Release notes live in [CHANGELOG.md](./CHANGELOG.md).
 
@@ -55,6 +55,20 @@ new EWViewer([img1, img2]).viewImage();
 
 ESM and CJS builds keep `@ew-color-picker/utils` external (installed once, shared with `ew-color-picker`); the IIFE build inlines it and exposes the `EWViewer` global.
 
+### Minimal preview
+
+`mode: 'minimal'` keeps the mask and the image only: no toolbar, thumbnails, title, close button or ratio hint. The mask gets a backdrop blur, the image centers in the full viewport, and clicking the mask (or the blank area around the image) closes the viewer.
+
+```ts
+new EWViewer({
+  img: "/poster.png",
+  previewMode: "img",
+  mode: "minimal",
+}).viewImage();
+```
+
+The `minimal` mode ignores `showToolBar`, `showCloseBtn` and `zoomOnWheeling`; set `isClickOutside: false` if the mask should not close it.
+
 ### Styles
 
 The package does **not** inject styles at runtime, so you need to import the CSS yourself:
@@ -72,6 +86,7 @@ With the CDN build, use the `<link>` shown above to load `dist/style.css`. Impor
 | `img` | `string \| HTMLImageElement \| (string \| HTMLImageElement)[]` | - | Image URL or element |
 | `container` | `HTMLElement \| string` | `document.body` | Mount container of the viewer |
 | `previewMode` | `'bg' \| 'img'` | `'bg'` | Render as background image or `<img>` |
+| `mode` | `'default' \| 'minimal'` | `'default'` | `minimal` keeps only the mask and image, with a blurred backdrop; clicking the mask closes |
 | `isClickOutside` | `boolean` | `true` | Close when clicking the mask |
 | `showCloseBtn` | `boolean` | `true` | Show the close button |
 | `closeTime` | `number` | `200` | Open/close animation delay (ms) |

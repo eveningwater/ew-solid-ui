@@ -1,0 +1,58 @@
+/* ===== ThemeSwitcher ===== */
+
+.ew-theme-switcher {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-theme-switcher-size: 18px;
+  --ew-theme-switcher-gap: var(--ew-space-2);
+  --ew-theme-switcher-dot: var(--ew-accent);
+  --ew-theme-switcher-dot-border: var(--ew-line-strong);
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ew-theme-switcher-gap);
+}
+
+.ew-theme-switcher--tabs,
+.ew-theme-switcher--select {
+  display: block;
+}
+
+.ew-theme-switcher__dot-wrap {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* 圆点用各主题自己的强调色，选中时加双层描边 / Dots take each theme's accent; the active one gets a double ring */
+.ewcp-button.ew-theme-switcher__dot {
+  width: var(--ew-theme-switcher-size);
+  height: var(--ew-theme-switcher-size);
+  min-width: var(--ew-theme-switcher-size);
+  padding: 0;
+  border: 1px solid var(--ew-theme-switcher-dot-border);
+  border-radius: var(--ew-radius-full);
+  background: var(--ew-theme-switcher-dot);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    transform 0.15s;
+}
+
+.ewcp-button.ew-theme-switcher__dot:hover:not(:disabled) {
+  border-color: var(--ew-ink);
+  transform: translateY(-1px);
+}
+
+.ewcp-button.ew-theme-switcher__dot:focus-visible {
+  outline: 2px solid var(--ew-accent);
+  outline-offset: 2px;
+}
+
+.ewcp-button.ew-theme-switcher__dot--active {
+  box-shadow:
+    0 0 0 2px var(--ew-card),
+    0 0 0 4px var(--ew-theme-switcher-dot);
+}
+
+.ew-theme-switcher__select {
+  min-width: 160px;
+}

@@ -33,6 +33,8 @@ export interface EWImageProps {
   preview?: boolean
   /** 预览使用的高清图，缺省复用 src / High-resolution image used for preview; falls back to src */
   previewSrc?: string
+  /** 预览形态：default 带工具条与缩略图；minimal 只保留遮罩与图片，点击遮罩关闭 / Preview variant: default keeps the toolbar and thumbnails; minimal keeps only the mask and image, closed by clicking the mask */
+  previewMode?: 'default' | 'minimal'
   /** 多图预览列表；传入后点击打开带缩略图与左右切换的画廊 / Multi-image preview list; when set, clicking opens a gallery with thumbnails and prev/next navigation */
   previewImgs?: string[]
   /** 极简形态：直出原生 img，不带容器、骨架、兜底与预览 / Plain form: renders a raw img with no container, skeleton, fallback or preview */
@@ -71,6 +73,7 @@ export function EWImage(props: EWImageProps) {
     'placeholderText',
     'preview',
     'previewSrc',
+    'previewMode',
     'previewImgs',
     'previewIndex',
     'plain',
@@ -130,6 +133,7 @@ export function EWImage(props: EWImageProps) {
     viewer = new EWViewer({
       img: list,
       previewMode: 'img',
+      mode: local.previewMode ?? 'default',
     })
     viewer.viewImage(clamp(startIndex(), 0, list.length - 1))
   }

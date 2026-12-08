@@ -4,6 +4,16 @@ English | [简体中文](./CHANGELOG.zh-CN.md)
 
 All notable changes to `ew-auto-image` are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.3-beta.1] - 2026-12-08
+
+### Changed
+
+- The template helper `createElement` now comes from `@ew-color-picker/utils`, so the package no longer keeps its own node-creation copy.
+
+### Dependencies
+
+- Bump the `@ew-color-picker/utils` peer dependency to `^2.0.29`.
+
 ## [0.0.2] - 2026-12-01
 
 ### Changed

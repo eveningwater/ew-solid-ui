@@ -169,6 +169,52 @@ describe("EWViewer 渲染与多实例", () => {
   });
 });
 
+describe("EWViewer 极简模式", () => {
+  it("只渲染遮罩与图片，不渲染工具条、缩略图、标题与关闭按钮", async () => {
+    const viewer = create({
+      img: ["img-0.png", "img-1.png"],
+      container,
+      previewMode: "img",
+      mode: "minimal",
+    });
+    await flush();
+
+    const root = viewer.$dom.$el!;
+    expect(root.classList.contains("ew-viewer--minimal")).toBe(true);
+    expect(root.querySelector(".ew-viewer-mask")).not.toBeNull();
+    expect(root.querySelector(".ew-viewer-img")).not.toBeNull();
+    expect(root.querySelector(".ew-viewer-footer")).toBeNull();
+    expect(root.querySelector(".ew-viewer-title")).toBeNull();
+    expect(root.querySelector(".ew-viewer-button")).toBeNull();
+    expect(root.querySelector(".ew-viewer-thumb")).toBeNull();
+    expect(root.querySelector(".ew-viewer-tooltip-ratio")).toBeNull();
+    expect(root.querySelector(".ew-viewer-close-btn")).toBeNull();
+  });
+
+  it("点击遮罩关闭，点击图片不关闭", async () => {
+    const viewer = create({
+      img: ["img-0.png"],
+      container,
+      previewMode: "img",
+      mode: "minimal",
+    });
+    await flush();
+    const root = viewer.$dom.$el!;
+    viewer.open(1);
+    await flush(20);
+
+    const image = root.querySelector(".ew-viewer-img") as HTMLElement;
+    image.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    await flush(20);
+    expect(root.classList.contains("hidden")).toBe(false);
+
+    const mask = root.querySelector(".ew-viewer-mask") as HTMLElement;
+    mask.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    await flush(260);
+    expect(root.classList.contains("hidden")).toBe(true);
+  });
+});
+
 describe("EWViewer 生命周期", () => {
   it("destroy 后移除节点、解绑监听并清空定时器", async () => {
     const viewer = create({

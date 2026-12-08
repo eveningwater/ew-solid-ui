@@ -1,0 +1,56 @@
+/* ===== Kbd 按键芯片 / Keycap chips ===== */
+
+.ew-kbd,
+.ew-kbd__key {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-kbd-font: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --ew-kbd-bg: var(--ew-card);
+  --ew-kbd-border: var(--ew-line-strong);
+  --ew-kbd-color: var(--ew-ink);
+  --ew-kbd-font-size: var(--ew-font-size-xs);
+  --ew-kbd-height: 22px;
+  --ew-kbd-padding: 0 6px;
+}
+
+.ew-kbd {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--ew-kbd-font);
+  vertical-align: middle;
+}
+
+.ew-kbd__key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--ew-kbd-height);
+  min-height: var(--ew-kbd-height);
+  padding: var(--ew-kbd-padding);
+  border: 1px solid var(--ew-kbd-border);
+  /* 下边框加粗 + 内阴影，模拟键帽按压面 / Thicker bottom border plus an inset shadow mimics a keycap */
+  border-bottom-width: 2px;
+  border-radius: var(--ew-radius-xs);
+  background: var(--ew-kbd-bg);
+  color: var(--ew-kbd-color);
+  font-family: var(--ew-kbd-font);
+  font-size: var(--ew-kbd-font-size);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--ew-kbd-color) 12%, transparent);
+}
+
+.ew-kbd__key--sm,
+.ew-kbd--sm .ew-kbd__key {
+  --ew-kbd-font-size: var(--ew-font-size-2xs);
+  --ew-kbd-height: 18px;
+  --ew-kbd-padding: 0 4px;
+}
+
+.ew-kbd__sep {
+  color: var(--ew-muted);
+  font-family: var(--ew-kbd-font);
+  font-size: var(--ew-font-size-2xs);
+  line-height: 1;
+}

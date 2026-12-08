@@ -121,16 +121,10 @@ import 'ew-solid-ui/components/button.css' // 只用 Button 时
 组件 CSS 只引用 `var(--ew-*)`，**主题 = 一组变量值**，切换主题不涉及任何组件选择器改动。
 
 ```tsx
-import { useTheme } from 'ew-solid-ui'
+import { ThemeSwitcher } from 'ew-solid-ui'
 
-function ThemeSwitch() {
-  const { themeId, themes, setTheme } = useTheme()
-  return themes.map(theme => (
-    <button aria-pressed={themeId() === theme.id} onClick={() => setTheme(theme.id)}>
-      {theme.name}
-    </button>
-  ))
-}
+<ThemeSwitcher variant="dots" />
+<ThemeSwitcher variant="tabs" />
 ```
 
 | 主题 id | 名称 | 类型 |
@@ -206,6 +200,7 @@ const ja: LocaleMessages = {
 | `Form` | `createForm` + `Form` / `FormItem`：值、规则、校验与布局 |
 | `Radio` | `Radio` / `RadioGroup`，支持选项数组或子元素、横向/纵向 |
 | `Switch` | `role=switch` 开关，支持尺寸、加载态与文案 |
+| `ThemeSwitcher` | 主题切换器，圆点 / 标签页 / 下拉三种形态，读取 `ThemeProvider` |
 | `Slider` | 原生 range 滑块，渐变轨道与步长 |
 | `SliderPro` | antd 风格自定义滑块：双滑块、刻度、Tooltip、垂直与键盘 |
 | `Rate` | 星级评分，支持半星、再次点击清零与键盘操作 |

@@ -4,6 +4,20 @@
 
 `ew-viewer` 的重要变更都记录在这里。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.0.4-beta.1] - 2026-12-08
+
+### 新增
+
+- 新增 `mode: 'minimal'` 极简预览：只保留遮罩与图片，不渲染工具条、缩略图、标题、关闭按钮与缩放比例提示；遮罩带背景模糊，图片在整屏内居中，点击遮罩（或图片周围空白）即可关闭。该模式会忽略 `showToolBar`、`showCloseBtn` 与 `zoomOnWheeling`。
+
+### 变更
+
+- 模板工具（`createElement`、`escapeAttribute`、`toCssUrl`、`handleTemplate`）改为直接使用 `@ew-color-picker/utils`，不再自带转义与节点创建实现。
+
+### 依赖
+
+- `@ew-color-picker/utils` peer 依赖升级到 `^2.0.29`。
+
 ## [0.0.3] - 2026-12-07
 
 ### 修复

@@ -223,6 +223,9 @@ export const enUS: LocaleMessages = {
   tabs: {
     close: 'Close tab',
   },
+  theme: {
+    label: 'Theme',
+  },
   admin: {
     signIn: 'Sign in',
     signInTitle: 'Sign in to the console',

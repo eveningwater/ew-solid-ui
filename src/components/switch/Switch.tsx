@@ -9,7 +9,7 @@ export interface SwitchProps {
   checked?: boolean
   disabled?: boolean
   loading?: boolean
-  size?: 'sm' | 'md'
+  size?: 'sm' | 'md' | 'lg'
   checkedText?: string
   uncheckedText?: string
   /** 标签：整体包进 <label>，点文字也能切换 / Label: wraps the control in a <label>, so clicking the text also toggles it */
@@ -17,6 +17,12 @@ export interface SwitchProps {
   /** 开关本体的可访问名称，label 为复杂节点时使用 / Accessible name for the switch, used when label holds rich content */
   'aria-label'?: string
   id?: string
+  /** 表单字段名；提供后同步输出一个隐藏 checkbox 参与表单提交 / Form field name; a hidden checkbox is rendered so the value submits with the form */
+  name?: string
+  /** 表单提交值，缺省为浏览器默认的 on / Submitted value, defaults to the browser "on" */
+  value?: string
+  /** 表单必填标记 / Mark the hidden checkbox as required */
+  required?: boolean
   onChange?: (checked: boolean) => void
   class?: string
 }
@@ -39,6 +45,9 @@ export function Switch(props: SwitchProps) {
     'label',
     'aria-label',
     'id',
+    'name',
+    'value',
+    'required',
     'onChange',
     'class',
   ])
@@ -64,6 +73,7 @@ export function Switch(props: SwitchProps) {
         'ew-switch',
         checked() && 'ew-switch--checked',
         local.size === 'sm' && 'ew-switch--sm',
+        local.size === 'lg' && 'ew-switch--lg',
         inactive() && 'ew-switch--disabled',
         local.class,
       )}
@@ -92,6 +102,18 @@ export function Switch(props: SwitchProps) {
           </Show>
         </span>
       </Button>
+      {/* 隐藏 checkbox 只负责表单提交，交互仍由上面的 button 承担 / The hidden checkbox only carries form submission; interaction stays on the button above */}
+      <input
+        type="checkbox"
+        class="ew-switch__input"
+        name={local.name}
+        value={local.value}
+        checked={checked()}
+        required={local.required}
+        disabled={inactive()}
+        aria-hidden="true"
+        tabindex={-1}
+      />
     </Dynamic>
   )
 }

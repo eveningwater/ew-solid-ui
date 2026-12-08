@@ -59,4 +59,29 @@ describe('Tabs', () => {
     expect(container.querySelector('.ew-tabs__panel')).toBeNull()
     expect(getAllByRole('tab')[0].getAttribute('aria-controls')).toBeNull()
   })
+
+  it('key 含空格等字符时 id 归一化，aria 关联仍然成立', () => {
+    const { getAllByRole, getByRole } = render(() => (
+      <Tabs items={[{ key: 'user info', label: 'User', children: '用户信息' }]} />
+    ))
+
+    const tab = getAllByRole('tab')[0]
+    expect(tab.id).toBe('ew-tabs-tab-user-info')
+    expect(getByRole('tabpanel').getAttribute('aria-labelledby')).toBe(tab.id)
+  })
+
+  it('activeKey 失效或首项禁用时回退到首个可用项', () => {
+    const { getAllByRole, getByRole } = render(() => (
+      <Tabs
+        activeKey="missing"
+        items={[
+          { key: 'off', label: 'Off', disabled: true, children: '禁用面板' },
+          { key: 'on', label: 'On', children: '可用面板' },
+        ]}
+      />
+    ))
+
+    expect(getAllByRole('tab')[1].getAttribute('aria-selected')).toBe('true')
+    expect(getByRole('tabpanel').textContent).toBe('可用面板')
+  })
 })

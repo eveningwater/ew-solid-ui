@@ -26,6 +26,9 @@ export interface TabsProps {
   class?: string
 }
 
+/** 把 key 归一化成合法 id 片段，避免空格与特殊字符破坏 aria 关联 / Normalize a key into a valid id fragment so spaces and special characters cannot break aria wiring */
+const sanitizeId = (key: string) => key.replace(/[^a-zA-Z0-9_-]/g, '-')
+
 /**
  * 标签页：role=tablist / tab / tabpanel，方向键切换。
  * Tabs: role=tablist / tab / tabpanel with arrow-key navigation.
@@ -45,13 +48,27 @@ export function Tabs(props: TabsProps) {
     'onClose',
     'class',
   ])
-  const [inner, setInner] = createSignal(local.defaultActiveKey ?? local.items[0]?.key ?? '')
 
-  const active = () => local.activeKey ?? inner()
+  const firstEnabledKey = () => local.items.find(item => !item.disabled)?.key ?? ''
+
+  /** 传入的 key 不存在或已禁用时回退到首个可用项 / Fall back to the first enabled tab when the key is missing or disabled */
+  const resolveKey = (key?: string) => {
+    if (!key) return firstEnabledKey()
+    const item = local.items.find(entry => entry.key === key)
+    return item && !item.disabled ? key : firstEnabledKey()
+  }
+
+  const [inner, setInner] = createSignal(resolveKey(local.defaultActiveKey))
+
+  const active = () => (local.activeKey === undefined ? inner() : resolveKey(local.activeKey))
   const current = createMemo(() => local.items.find(item => item.key === active()))
   const vertical = () => local.position === 'left' || local.position === 'right'
+  const tabId = (key: string) => `ew-tabs-tab-${sanitizeId(key)}`
+  const panelId = (key: string) => `ew-tabs-panel-${sanitizeId(key)}`
 
   const select = (key: string) => {
+    const item = local.items.find(entry => entry.key === key)
+    if (!item || item.disabled) return
     setInner(key)
     local.onChange?.(key)
   }
@@ -107,8 +124,8 @@ export function Tabs(props: TabsProps) {
                 role="tab"
                 class={cn('ew-tabs__tab', item.key === active() && 'ew-tabs__tab--active')}
                 aria-selected={item.key === active()}
-                aria-controls={item.children !== undefined ? `ew-tabs-panel-${item.key}` : undefined}
-                id={`ew-tabs-tab-${item.key}`}
+                aria-controls={item.children !== undefined ? panelId(item.key) : undefined}
+                id={tabId(item.key)}
                 tabindex={item.key === active() ? 0 : -1}
                 disabled={item.disabled}
                 onClick={() => select(item.key)}
@@ -141,8 +158,8 @@ export function Tabs(props: TabsProps) {
             <div
               class="ew-tabs__panel"
               role="tabpanel"
-              id={`ew-tabs-panel-${item().key}`}
-              aria-labelledby={`ew-tabs-tab-${item().key}`}
+              id={panelId(item().key)}
+              aria-labelledby={tabId(item().key)}
               tabindex={0}
             >
               {item().children}

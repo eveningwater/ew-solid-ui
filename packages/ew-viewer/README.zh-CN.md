@@ -2,7 +2,7 @@
 
 [English](./README.md) | 简体中文
 
-轻量图片预览插件：缩放、旋转、翻转、全屏、缩略图与自动轮播。无第三方 UI 依赖；有一个 peer 依赖 `@ew-color-picker/utils@^2.0.23`。
+轻量图片预览插件：缩放、旋转、翻转、全屏、缩略图与自动轮播。无第三方 UI 依赖；有一个 peer 依赖 `@ew-color-picker/utils@^2.0.29`。
 
 更新记录见 [CHANGELOG.zh-CN.md](./CHANGELOG.zh-CN.md)。
 
@@ -55,6 +55,20 @@ new EWViewer([img1, img2]).viewImage();
 
 ESM / CJS 产物把 `@ew-color-picker/utils` 保持为外部依赖（只装一份，与 `ew-color-picker` 共用）；IIFE 产物内联它，并暴露 `EWViewer` 全局变量。
 
+### 极简模式
+
+`mode: 'minimal'` 只保留遮罩与图片：不渲染工具条、缩略图、标题、关闭按钮与缩放比例提示。遮罩对页面做背景模糊，图片在整屏内居中，点击遮罩（或图片周围的空白）即可关闭。
+
+```ts
+new EWViewer({
+  img: "/poster.png",
+  previewMode: "img",
+  mode: "minimal",
+}).viewImage();
+```
+
+极简模式会忽略 `showToolBar`、`showCloseBtn` 与 `zoomOnWheeling`；如果不想点遮罩关闭，传 `isClickOutside: false`。
+
 ### 样式
 
 包内不做运行时样式注入，需要由使用方自行引入一份 CSS：
@@ -72,6 +86,7 @@ CDN 场景用上面的 `<link>` 引入 `dist/style.css`。样式只在文档中�
 | `img` | `string \| HTMLImageElement \| (string \| HTMLImageElement)[]` | - | 图片地址或元素 |
 | `container` | `HTMLElement \| string` | `document.body` | 预览层挂载容器 |
 | `previewMode` | `'bg' \| 'img'` | `'bg'` | 背景图渲染或 `<img>` 渲染 |
+| `mode` | `'default' \| 'minimal'` | `'default'` | `minimal` 只保留遮罩与图片，遮罩带背景模糊，点击遮罩即可关闭 |
 | `isClickOutside` | `boolean` | `true` | 点击遮罩是否关闭 |
 | `showCloseBtn` | `boolean` | `true` | 是否显示关闭按钮 |
 | `closeTime` | `number` | `200` | 打开/关闭动画延时（ms） |

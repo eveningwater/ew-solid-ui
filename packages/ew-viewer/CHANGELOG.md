@@ -4,6 +4,20 @@ English | [简体中文](./CHANGELOG.zh-CN.md)
 
 All notable changes to `ew-viewer` are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.4-beta.1] - 2026-12-08
+
+### Added
+
+- `mode: 'minimal'` preview: keeps the mask and image only — no toolbar, thumbnails, title, close button or ratio hint; the mask adds a backdrop blur, the image centers in the full viewport, and clicking the mask (or the blank area around the image) closes the viewer. `showToolBar`, `showCloseBtn` and `zoomOnWheeling` are ignored in this mode.
+
+### Changed
+
+- Template helpers (`createElement`, `escapeAttribute`, `toCssUrl`, `handleTemplate`) now come from `@ew-color-picker/utils`, so the package no longer keeps its own escaping and node-creation copies.
+
+### Dependencies
+
+- Bump the `@ew-color-picker/utils` peer dependency to `^2.0.29`.
+
 ## [0.0.3] - 2026-12-07
 
 ### Fixed

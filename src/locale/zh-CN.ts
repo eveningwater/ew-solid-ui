@@ -223,6 +223,9 @@ export const zhCN: LocaleMessages = {
   tabs: {
     close: '关闭标签',
   },
+  theme: {
+    label: '主题',
+  },
   admin: {
     signIn: '登录',
     signInTitle: '登录管理后台',

@@ -1,0 +1,803 @@
+/* ==========================================================================
+ * ew-color-picker 样式（自动生成，请勿手改）
+ * 来源：@ew-color-picker/style/dist/{theme.css,switch.css,tabs.css,select.css}
+ * 变换：所有选择器加 .ewcp-theme-scope 前缀，类名保持不变
+ * 重新生成：pnpm vendor:css
+ * ========================================================================== */
+
+/* ---------- @ew-color-picker/style/dist/theme.css ---------- */
+.ewcp-theme-scope .ew-theme-switcher {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  color: var(--ewcp-color-text);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.ewcp-theme-scope .ew-theme-switcher__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--ewcp-radius-md);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: color 0.2s, background-color 0.2s, border-color 0.2s;
+}
+.ewcp-theme-scope .ew-theme-switcher__trigger:hover {
+  background: var(--ewcp-color-bg-hover);
+  border-color: var(--ewcp-color-border-light);
+}
+.ewcp-theme-scope .ew-theme-switcher__trigger:focus-visible {
+  outline: 2px solid var(--ewcp-color-primary);
+  outline-offset: 2px;
+}
+.ewcp-theme-scope .ew-theme-switcher__trigger[aria-expanded=true] {
+  color: var(--ewcp-color-primary);
+  background: var(--ewcp-color-bg-hover);
+  border-color: var(--ewcp-color-border);
+}
+
+.ewcp-theme-scope .ew-theme-switcher__select {
+  min-width: 140px;
+}
+
+.ewcp-theme-scope .ew-theme-switcher__panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: var(--ewcp-z-popper);
+  width: 320px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 96px);
+  padding: 14px;
+  overflow-y: auto;
+  border: 1px solid var(--ewcp-color-border-light);
+  border-radius: var(--ewcp-radius-lg);
+  background: var(--ewcp-color-bg);
+  box-shadow: var(--ewcp-shadow-popper);
+}
+.ewcp-theme-scope .ew-theme-switcher__panel[hidden] {
+  display: none;
+}
+
+.ewcp-theme-scope .ew-theme-switcher__section {
+  margin-bottom: 14px;
+}
+.ewcp-theme-scope .ew-theme-switcher__section[hidden] {
+  display: none;
+}
+.ewcp-theme-scope .ew-theme-switcher__section:last-of-type {
+  margin-bottom: 10px;
+}
+
+.ewcp-theme-scope .ew-theme-switcher__section-title {
+  margin-bottom: 8px;
+  color: var(--ewcp-color-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ewcp-theme-scope .ew-theme-switcher__modes {
+  display: flex;
+  gap: 6px;
+}
+
+.ewcp-theme-scope .ew-theme-switcher__mode {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--ewcp-color-border);
+  border-radius: var(--ewcp-radius-md);
+  background: var(--ewcp-color-bg);
+  color: var(--ewcp-color-text-secondary);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+}
+.ewcp-theme-scope .ew-theme-switcher__mode:hover {
+  color: var(--ewcp-color-text);
+  border-color: var(--ewcp-color-border-hover);
+}
+.ewcp-theme-scope .ew-theme-switcher__mode:focus-visible {
+  outline: 2px solid var(--ewcp-color-primary);
+  outline-offset: 2px;
+}
+.ewcp-theme-scope .ew-theme-switcher__mode.is-active {
+  color: var(--ewcp-color-primary);
+  border-color: var(--ewcp-color-primary);
+  background: var(--ewcp-color-bg-hover);
+}
+
+.ewcp-theme-scope .ew-theme-switcher__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ewcp-theme-scope .ew-theme-switcher__preset {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--ewcp-color-border-light);
+  border-radius: var(--ewcp-radius-md);
+  background: var(--ewcp-color-bg);
+  color: var(--ewcp-color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.ewcp-theme-scope .ew-theme-switcher__preset:hover {
+  border-color: var(--ewcp-color-border-hover);
+}
+.ewcp-theme-scope .ew-theme-switcher__preset:focus-visible {
+  outline: 2px solid var(--ewcp-color-primary);
+  outline-offset: 2px;
+}
+.ewcp-theme-scope .ew-theme-switcher__preset.is-active {
+  border-color: var(--ewcp-color-primary);
+  box-shadow: 0 0 0 1px var(--ewcp-color-primary);
+}
+
+.ewcp-theme-scope .ew-theme-switcher__preset-swatch {
+  height: 24px;
+  border-radius: var(--ewcp-radius-sm);
+  background-image: var(--ewcp-theme-accent-image, none);
+}
+
+.ewcp-theme-scope .ew-theme-switcher__preset-name {
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ewcp-theme-scope .ew-theme-switcher__preset-desc {
+  overflow: hidden;
+  color: var(--ewcp-color-text-tertiary);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ewcp-theme-scope .ew-theme-switcher__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ewcp-theme-scope .ew-theme-switcher__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  position: relative;
+}
+
+.ewcp-theme-scope .ew-theme-switcher__row-label {
+  flex: 1 1 auto;
+  color: var(--ewcp-color-text-secondary);
+}
+
+.ewcp-theme-scope .ew-theme-switcher__row-picker {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+}
+
+.ewcp-theme-scope .ew-theme-switcher__row-fallback {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--ewcp-color-border-light);
+  border-radius: var(--ewcp-radius-md);
+  background: var(--ewcp-color-bg);
+  cursor: pointer;
+}
+.ewcp-theme-scope .ew-theme-switcher__row-fallback:focus-visible {
+  outline: 2px solid var(--ewcp-color-primary);
+  outline-offset: 1px;
+}
+
+.ewcp-theme-scope .ew-theme-switcher__row-fallback-swatch {
+  display: block;
+  width: 18px;
+  height: 18px;
+  margin: auto;
+  border: 1px solid var(--ewcp-color-border-light);
+  border-radius: var(--ewcp-radius-sm);
+}
+
+.ewcp-theme-scope .ew-theme-switcher__switch {
+  margin-top: 8px;
+}
+
+.ewcp-theme-scope .ew-theme-switcher__gradient-preview {
+  height: 8px;
+  margin-top: 8px;
+  border-radius: 999px;
+  background-color: var(--ewcp-color-primary);
+  background-image: var(--ewcp-theme-accent-image, none);
+}
+
+.ewcp-theme-scope .ew-theme-switcher__native-color {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ewcp-theme-scope .ew-theme-switcher__reset {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--ewcp-color-border);
+  border-radius: var(--ewcp-radius-md);
+  background: transparent;
+  color: var(--ewcp-color-text-secondary);
+  font: inherit;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+.ewcp-theme-scope .ew-theme-switcher__reset:hover {
+  color: var(--ewcp-color-primary);
+  border-color: var(--ewcp-color-primary);
+}
+.ewcp-theme-scope .ew-theme-switcher__reset:focus-visible {
+  outline: 2px solid var(--ewcp-color-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ewcp-theme-scope .ew-theme-switcher__trigger, .ewcp-theme-scope .ew-theme-switcher__mode, .ewcp-theme-scope .ew-theme-switcher__preset, .ewcp-theme-scope .ew-theme-switcher__reset {
+    transition: none;
+  }
+}
+
+/* ---------- @ew-color-picker/style/dist/switch.css ---------- */
+.ewcp-theme-scope .ew-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--switch-gap, 6px);
+  color: var(--ewcp-color-text-secondary, #666);
+  font-family: inherit;
+  font-size: var(--switch-font-size, 12px);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  box-sizing: border-box;
+}
+
+.ewcp-theme-scope .ew-switch__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+  opacity: 0;
+}
+
+.ewcp-theme-scope .ew-switch__track {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 var(--switch-width, 32px);
+  width: var(--switch-width, 32px);
+  height: var(--switch-height, 18px);
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--ewcp-color-checkbox-border, #d9d9d9);
+  box-sizing: border-box;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ewcp-theme-scope .ew-switch__thumb {
+  display: block;
+  width: calc(var(--switch-height, 18px) - 4px);
+  height: calc(var(--switch-height, 18px) - 4px);
+  border-radius: 50%;
+  background: var(--ewcp-color-bg, #fff);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s ease;
+}
+
+.ewcp-theme-scope .ew-switch__input:checked + .ew-switch__track {
+  background: var(--ewcp-color-primary, #4096ef);
+}
+
+.ewcp-theme-scope .ew-switch__input:checked + .ew-switch__track .ew-switch__thumb {
+  transform: translateX(calc(var(--switch-width, 32px) - var(--switch-height, 18px)));
+}
+
+.ewcp-theme-scope .ew-switch__input:focus-visible + .ew-switch__track {
+  box-shadow: 0 0 0 2px rgba(64, 150, 239, 0.18);
+}
+
+.ewcp-theme-scope .ew-switch--disabled {
+  color: var(--ewcp-color-text-disabled, #ccc);
+  cursor: not-allowed;
+}
+
+.ewcp-theme-scope .ew-switch--disabled .ew-switch__track {
+  background: var(--ewcp-color-checkbox-disabled-bg, #f7f8fa);
+}
+
+.ewcp-theme-scope .ew-switch--disabled .ew-switch__input:checked + .ew-switch__track {
+  background: var(--ewcp-color-checkbox-disabled-checked, #c8c9cc);
+}
+
+.ewcp-theme-scope .ew-switch--small {
+  gap: 4px;
+  --switch-width: 28px;
+  --switch-height: 16px;
+}
+
+.ewcp-theme-scope .ew-switch--large {
+  gap: 8px;
+  font-size: 14px;
+  --switch-width: 40px;
+  --switch-height: 22px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ewcp-theme-scope .ew-switch__track, .ewcp-theme-scope .ew-switch__thumb {
+    transition: none;
+  }
+}
+
+/* ---------- @ew-color-picker/style/dist/tabs.css ---------- */
+.ewcp-theme-scope .ew-tabs {
+  --ew-tabs-gap: 4px;
+  --ew-tabs-padding-x: 12px;
+  --ew-tabs-padding-y: 6px;
+  --ew-tabs-font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--ewcp-color-text);
+  font-size: var(--ew-tabs-font-size);
+  line-height: 1.5;
+}
+
+.ewcp-theme-scope .ew-tabs--small {
+  --ew-tabs-gap: 3px;
+  --ew-tabs-padding-x: 10px;
+  --ew-tabs-padding-y: 4px;
+  --ew-tabs-font-size: 12px;
+}
+
+.ewcp-theme-scope .ew-tabs--large {
+  --ew-tabs-padding-x: 16px;
+  --ew-tabs-padding-y: 8px;
+  --ew-tabs-font-size: 15px;
+}
+
+.ewcp-theme-scope .ew-tabs--vertical {
+  flex-direction: row;
+  align-items: stretch;
+}
+
+.ewcp-theme-scope .ew-tabs__nav {
+  display: flex;
+  align-items: center;
+  gap: var(--ew-tabs-gap);
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ewcp-theme-scope .ew-tabs__nav::-webkit-scrollbar {
+  display: none;
+}
+
+.ewcp-theme-scope .ew-tabs--vertical .ew-tabs__nav {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.ewcp-theme-scope .ew-tabs__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: var(--ew-tabs-padding-y) var(--ew-tabs-padding-x);
+  border: 0;
+  border-radius: var(--ewcp-radius-md);
+  background: transparent;
+  color: var(--ewcp-color-text-secondary);
+  font: inherit;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.ewcp-theme-scope .ew-tabs__tab:hover {
+  color: var(--ewcp-color-text);
+  background: var(--ewcp-color-bg-hover);
+}
+.ewcp-theme-scope .ew-tabs__tab:focus-visible {
+  outline: 2px solid var(--ewcp-color-primary);
+  outline-offset: 2px;
+}
+
+.ewcp-theme-scope .ew-tabs__tab--active {
+  color: var(--ewcp-color-primary);
+}
+
+.ewcp-theme-scope .ew-tabs__tab--disabled {
+  color: var(--ewcp-color-text-disabled);
+  background: transparent;
+  cursor: not-allowed;
+}
+
+.ewcp-theme-scope .ew-tabs__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ewcp-theme-scope .ew-tabs__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  margin-left: 2px;
+  border-radius: 50%;
+  color: var(--ewcp-color-text-tertiary);
+  font-size: 14px;
+  line-height: 1;
+}
+.ewcp-theme-scope .ew-tabs__close:hover {
+  color: var(--ewcp-color-text);
+  background: var(--ewcp-color-bg-disabled);
+}
+
+.ewcp-theme-scope .ew-tabs__body {
+  padding-top: 12px;
+}
+
+.ewcp-theme-scope .ew-tabs__panel {
+  outline: none;
+}
+.ewcp-theme-scope .ew-tabs__panel[hidden] {
+  display: none;
+}
+
+.ewcp-theme-scope .ew-tabs--line .ew-tabs__nav {
+  gap: 2px;
+  border-bottom: 1px solid var(--ewcp-color-border-light);
+}
+.ewcp-theme-scope .ew-tabs--line .ew-tabs__tab {
+  border-radius: var(--ewcp-radius-md) var(--ewcp-radius-md) 0 0;
+  background: transparent;
+}
+.ewcp-theme-scope .ew-tabs--line .ew-tabs__tab--active {
+  background: transparent;
+  box-shadow: inset 0 -2px 0 var(--ewcp-color-primary);
+}
+
+.ewcp-theme-scope .ew-tabs--card .ew-tabs__nav {
+  gap: 0;
+  border-bottom: 1px solid var(--ewcp-color-border-light);
+}
+.ewcp-theme-scope .ew-tabs--card .ew-tabs__tab {
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: var(--ewcp-radius-md) var(--ewcp-radius-md) 0 0;
+}
+.ewcp-theme-scope .ew-tabs--card .ew-tabs__tab--active {
+  color: var(--ewcp-color-text);
+  background: var(--ewcp-color-bg);
+  border-color: var(--ewcp-color-border-light);
+}
+
+.ewcp-theme-scope .ew-tabs--segmented .ew-tabs__nav {
+  gap: 2px;
+  padding: 2px;
+  background: var(--ewcp-color-bg-secondary);
+  border-radius: var(--ewcp-radius-md);
+}
+.ewcp-theme-scope .ew-tabs--segmented .ew-tabs__tab {
+  border-radius: var(--ewcp-radius-sm);
+}
+.ewcp-theme-scope .ew-tabs--segmented .ew-tabs__tab--active {
+  color: var(--ewcp-color-text);
+  background: var(--ewcp-color-bg);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.ewcp-theme-scope .ew-tabs--pill .ew-tabs__tab {
+  border-radius: 999px;
+}
+.ewcp-theme-scope .ew-tabs--pill .ew-tabs__tab--active {
+  color: #fff;
+  background: var(--ewcp-color-primary);
+}
+.ewcp-theme-scope .ew-tabs--pill .ew-tabs__tab--active:hover {
+  color: #fff;
+  background: var(--ewcp-color-primary-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ewcp-theme-scope .ew-tabs__tab {
+    transition: none;
+  }
+}
+
+/* ---------- @ew-color-picker/style/dist/select.css ---------- */
+
+.ewcp-theme-scope .ew-select {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+  min-width: 0;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.ewcp-theme-scope .ew-select__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  width: 100%;
+  height: var(--select-height, 32px);
+  padding: var(--select-padding, 0 10px);
+  border: var(--select-border-width, 1.5px) solid var(--ewcp-color-border, #d9d9d9);
+  border-radius: var(--select-radius, 8px);
+  background: var(--ewcp-color-bg, #fff);
+  color: var(--ewcp-color-text, #222);
+  font-family: inherit;
+  font-size: var(--select-font-size, 14px);
+  line-height: 1;
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: border-color 0.2s;
+}
+
+.ewcp-theme-scope .ew-select__trigger:focus {
+  outline: none;
+  border-color: var(--ewcp-color-primary, #4096ef);
+}
+
+.ewcp-theme-scope .ew-select--open .ew-select__trigger {
+  border-color: var(--ewcp-color-primary, #4096ef);
+}
+
+.ewcp-theme-scope .ew-select__value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ewcp-theme-scope .ew-select__value--placeholder {
+  color: var(--ewcp-color-text-tertiary, #999);
+}
+
+
+.ewcp-theme-scope .ew-select__trigger--input {
+  cursor: text;
+}
+
+.ewcp-theme-scope .ew-select__input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  cursor: inherit;
+}
+
+.ewcp-theme-scope .ew-select__input::placeholder {
+  color: var(--ewcp-color-text-tertiary, #999);
+}
+
+.ewcp-theme-scope .ew-select--disabled .ew-select__input {
+  cursor: not-allowed;
+}
+
+
+.ewcp-theme-scope .ew-select__value--rich {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ewcp-theme-scope .ew-select__clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 var(--select-clear-size, 12px);
+  width: var(--select-clear-size, 12px);
+  height: var(--select-clear-size, 12px);
+  color: var(--ewcp-color-text-tertiary, #999);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.ewcp-theme-scope .ew-select__clear:hover {
+  color: var(--ewcp-color-text-secondary, #666);
+}
+
+.ewcp-theme-scope .ew-select__clear--hidden {
+  display: none;
+}
+
+.ewcp-theme-scope .ew-select__clear-icon {
+  display: block;
+  width: var(--select-clear-size, 12px);
+  height: var(--select-clear-size, 12px);
+  pointer-events: none;
+}
+
+.ewcp-theme-scope .ew-select__arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 var(--select-arrow-size, 12px);
+  width: var(--select-arrow-size, 12px);
+  height: var(--select-arrow-size, 12px);
+  color: var(--ewcp-color-text-tertiary, #999);
+  transition: transform 0.2s;
+}
+
+.ewcp-theme-scope .ew-select--open .ew-select__arrow {
+  transform: rotate(180deg);
+}
+
+.ewcp-theme-scope .ew-select__arrow-icon {
+  display: block;
+  width: var(--select-arrow-size, 12px);
+  height: var(--select-arrow-size, 12px);
+  pointer-events: none;
+}
+
+.ewcp-theme-scope .ew-select__dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: var(--ewcp-z-popper, 3);
+  display: none;
+  max-height: 200px;
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--ewcp-color-border-light, #e5e6eb);
+  border-radius: 8px;
+  background: var(--ewcp-color-bg, #fff);
+  box-shadow: var(--ewcp-shadow-popper, 0 4px 16px rgba(0, 0, 0, 0.12));
+  box-sizing: border-box;
+}
+
+.ewcp-theme-scope .ew-select--open .ew-select__dropdown {
+  display: block;
+}
+
+.ewcp-theme-scope .ew-select__dropdown--open {
+  display: block;
+}
+
+.ewcp-theme-scope .ew-select__search {
+  position: sticky;
+  top: -4px;
+  z-index: 1;
+  padding: 2px 2px 6px;
+  background: var(--ewcp-color-bg, #fff);
+}
+
+.ewcp-theme-scope .ew-select__search-input {
+  width: 100%;
+  height: var(--select-search-height, 26px);
+  padding: 0 8px;
+  border: 1px solid var(--ewcp-color-border-light, #e5e6eb);
+  border-radius: 6px;
+  background: var(--ewcp-color-bg, #fff);
+  color: var(--ewcp-color-text, #222);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1;
+  box-sizing: border-box;
+}
+
+.ewcp-theme-scope .ew-select__search-input:focus {
+  outline: none;
+  border-color: var(--ewcp-color-primary, #4096ef);
+}
+
+.ewcp-theme-scope .ew-select__empty, .ewcp-theme-scope .ew-select__loading {
+  padding: 8px 10px;
+  color: var(--ewcp-color-text-tertiary, #999);
+  font-size: 13px;
+  text-align: center;
+}
+
+.ewcp-theme-scope .ew-select__option {
+  padding: 6px 10px;
+  border-radius: 6px;
+  color: var(--ewcp-color-text, #333);
+  font-size: 13px;
+  line-height: 20px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.ewcp-theme-scope .ew-select__option--rich {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-overflow: clip;
+}
+
+.ewcp-theme-scope .ew-select__option:hover, .ewcp-theme-scope .ew-select__option--active {
+  background: var(--ewcp-color-bg-hover, #f0f8ff);
+}
+
+.ewcp-theme-scope .ew-select__option--selected {
+  color: var(--ewcp-color-primary, #4096ef);
+  font-weight: 500;
+}
+
+.ewcp-theme-scope .ew-select__option--disabled {
+  color: var(--ewcp-color-text-disabled, #ccc);
+  background: transparent;
+  cursor: not-allowed;
+}
+
+.ewcp-theme-scope .ew-select--disabled {
+  cursor: not-allowed;
+}
+
+.ewcp-theme-scope .ew-select--disabled .ew-select__trigger {
+  border-color: var(--ewcp-color-border-light, #e5e6eb);
+  background: var(--ewcp-color-bg-disabled, #f7f8fa);
+  color: var(--ewcp-color-text-disabled, #ccc);
+  cursor: not-allowed;
+}
+
+.ewcp-theme-scope .ew-select--small .ew-select__trigger {
+  height: 24px;
+  padding: 0 8px;
+  font-size: 12px;
+  border-radius: 6px;
+}
+
+.ewcp-theme-scope .ew-select--small .ew-select__option {
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+.ewcp-theme-scope .ew-select--large .ew-select__trigger {
+  height: 40px;
+  padding: 0 12px;
+  font-size: 15px;
+}
+
+.ewcp-theme-scope .ew-select--large .ew-select__option {
+  padding: 8px 12px;
+  font-size: 14px;
+}

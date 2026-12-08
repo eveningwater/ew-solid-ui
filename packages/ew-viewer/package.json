@@ -1,6 +1,6 @@
 {
   "name": "ew-viewer",
-  "version": "0.0.3",
+  "version": "0.0.4-beta.1",
   "description": "轻量图片预览插件：缩放、旋转、翻转、全屏、缩略图与自动轮播",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -37,10 +37,10 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@ew-color-picker/utils": "^2.0.26"
+    "@ew-color-picker/utils": "^2.0.29"
   },
   "peerDependencies": {
-    "@ew-color-picker/utils": "^2.0.26"
+    "@ew-color-picker/utils": "^2.0.29"
   },
   "keywords": [
     "viewer",
