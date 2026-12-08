@@ -1924,12 +1924,14 @@ pre {
   font-weight: 400;
   justify-content: flex-start;
   text-align: left;
+  text-decoration: none;
   box-shadow: none;
 }
 
 .doc-sidebar .doc-sidebar__link .ew-btn__content {
   display: flex;
   align-items: flex-start;
+  justify-content: flex-start;
   gap: 8px;
   width: 100%;
   white-space: normal;
@@ -1946,6 +1948,7 @@ pre {
 .doc-sidebar .doc-sidebar__link:hover {
   background: var(--ew-fill);
   color: var(--ew-ink);
+  text-decoration: none;
 }
 
 .doc-sidebar .doc-sidebar__link.is-active {

@@ -259,7 +259,7 @@ const ja: LocaleMessages = {
 | `ChipGroup` | 受控 Chip / Tab 组，支持角标与 `allowEmpty` |
 | `StatusBadge` | 通用语义徽章（`default` / `muted` / `primary` / `success` / `warning` / `danger`） |
 | `Icon` | 内置 130 个 24×24 描边图标 + 3 个品牌图标 + 1 个多色插画，`name` / `size` / `color` / `spin` / `ariaLabel` |
-| `CodeBlock` | 基于 highlight.js 的代码高亮块（tsx/css/html/json/bash/md），内置复制按钮，令牌主题 |
+| `CodeBlock` | 内置轻量高亮器的代码高亮块（tsx/css/html/json/bash/md），可选 highlight.js 入口，内置复制按钮，令牌主题 |
 | `RichTextEditor` | adapter 模式富文本容器：contenteditable 兜底、wangEditor 适配器工厂、受控值、readOnly / disabled、loading 与错误插槽 |
 | `CodeEditor` | adapter 模式代码编辑器：默认嵌入 ew-code-editor（postMessage 双向同步）、Monaco 适配器工厂、语言 / 主题切换、自动布局与受控值 |
 | `Markdown` | 基于 marked 的 Markdown 渲染，每种节点的渲染都可替换（图片换 `EWImage` 预览、代码换 `CodeBlock` 高亮） |

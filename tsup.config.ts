@@ -102,6 +102,9 @@ const shared: Options = {
     charts: 'src/charts/index.ts',
     bits: 'src/bits/index.ts',
     pro: 'src/pro/index.ts',
+    // 可选高亮器走独立入口，主入口不引入 highlight.js
+    // The optional highlighter has its own entry so the main entry stays free of highlight.js
+    'components/code-block/hljs': 'src/components/code-block/hljs.ts',
     ...Object.fromEntries(
       componentEntries.map(name => [`components/${name}`, `src/components/${name}/index.ts`]),
     ),

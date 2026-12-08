@@ -282,7 +282,7 @@ You can also import from `ew-solid-ui/locale` directly: `LocaleProvider`, `useLo
 | `ChipGroup` | Controlled chip / tab group with counts and `allowEmpty` |
 | `StatusBadge` | Semantic badge (`default` / `muted` / `primary` / `success` / `warning` / `danger`) |
 | `Icon` | 130 bundled 24×24 line icons plus 3 brand marks and 1 multi-color picture, `currentColor`, zero dependencies |
-| `CodeBlock` | highlight.js-based code block (tsx/css/html/json/bash/md), copy button, token-themed |
+| `CodeBlock` | built-in lightweight code block (tsx/css/html/json/bash/md) with optional highlight.js entry, copy button, token-themed |
 | `RichTextEditor` | Adapter-based rich text container: contenteditable fallback, wangEditor adapter factory, controlled value, readOnly / disabled, loading and error slots |
 | `CodeEditor` | Adapter-based code editor: embeds ew-code-editor by default with two-way postMessage, Monaco adapter factory, language / theme switching, auto layout and controlled value |
 | `Markdown` | marked-based renderer where every node renderer can be replaced (images → `EWImage` preview, code → `CodeBlock` highlighting) |

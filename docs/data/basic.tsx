@@ -1094,8 +1094,8 @@ function CodeBlockLanguageDemo() {
       />
       <div class="doc-note">
         {t(
-          'Omit language to let highlight.js detect it. Unregistered languages render as plain text; use registerCodeLanguages to add more and setDefaultCodeHighlighter to swap the engine.',
-          '省略 language 时由 highlight.js 自动检测；未注册的语言按纯文本渲染。可以用 registerCodeLanguages 扩充语言，用 setDefaultCodeHighlighter 切换高亮引擎。',
+          'Omit language to let the built-in highlighter detect it. Unknown languages render as plain text; switch to highlight.js or Prism with setDefaultCodeHighlighter, or pass a highlighter to one instance.',
+          '省略 language 时由内置高亮器自动检测；未知语言按纯文本渲染。可以用 setDefaultCodeHighlighter 切换到 highlight.js 或 Prism，也可以只给单个实例传 highlighter。',
         )}
       </div>
     </div>
@@ -1110,7 +1110,7 @@ export function Snippet() {
   return <CodeBlock code={code()} collapsible />
 }`
 
-/** 演示用轻量高亮器：只把关键字染成强调色，用来替换默认的 highlight.js / Demo-only lightweight highlighter that paints keywords with the accent token */
+/** 演示用轻量高亮器：只把关键字染成强调色，用来替换默认高亮器 / Demo-only lightweight highlighter that paints keywords with the accent token */
 const miniHighlighter: CodeHighlighter = {
   id: 'mini',
   name: 'Mini',
@@ -1130,7 +1130,7 @@ function CodeBlockEngineDemo() {
     <div class="doc-col">
       <CodeBlock
         language="tsx"
-        title={t('highlight.js (default)', 'highlight.js（默认）')}
+        title={t('Built-in (default)', '内置（默认）')}
         copyable={false}
         code={ENGINE_SNIPPET}
       />
@@ -2278,8 +2278,8 @@ const [open, setOpen] = createSignal(false)
     group: 'basic',
     name: { zh: 'CodeBlock 代码块', en: 'CodeBlock' },
     desc: {
-      zh: '开箱使用 highlight.js 的代码高亮块，内置复制按钮；省略 language 时自动检测，高亮引擎可切换为 Prism 或自研实现，颜色全部映射到主题令牌。',
-      en: 'Code block powered by highlight.js out of the box with a built-in copy button; language is auto-detected when omitted, and the engine can be swapped for Prism or a custom one; all colors map to theme tokens.',
+      zh: '内置轻量高亮器的代码高亮块，内置复制按钮；省略 language 时自动检测，可切换为 highlight.js、Prism 或自研实现，颜色全部映射到主题令牌。',
+      en: 'Code block backed by a built-in lightweight highlighter with a copy button; language is auto-detected when omitted, and the engine can be swapped for highlight.js, Prism or a custom one; all colors map to theme tokens.',
     },
     demo: () => (
       <CodeBlock
@@ -2379,16 +2379,15 @@ const [visible, setVisible] = createSignal(true)
         title: { zh: '语言、自动检测与引擎切换', en: 'Languages, auto detection and engines' },
         since: '0.0.10',
         desc: {
-          zh: 'language 决定高亮规则，省略时 highlight.js 自动检测；未注册语言按纯文本。copyable={false} 隐藏复制按钮，wrap 让长行换行。高亮引擎可替换为 Prism 或自研实现。',
-          en: 'language selects the rules and is auto-detected when omitted; unknown languages fall back to plain text. copyable={false} hides the copy button, wrap soft-wraps lines. The engine can be swapped for Prism or a custom one.',
+          zh: 'language 决定高亮规则，省略时由内置高亮器自动检测；未知语言按纯文本。copyable={false} 隐藏复制按钮，wrap 让长行换行。需要更多语法时可切到 highlight.js，或替换为 Prism / 自研实现。',
+          en: 'language selects the rules and is auto-detected when omitted; unknown languages fall back to plain text. copyable={false} hides the copy button, wrap soft-wraps lines. Switch to highlight.js for more grammars, or swap in Prism / a custom engine.',
         },
         demo: () => <CodeBlockLanguageDemo />,
-        code: `import {
-  CodeBlock,
-  createPrismHighlighter,
+        code: `import { CodeBlock, createPrismHighlighter, setDefaultCodeHighlighter } from 'ew-solid-ui'
+import {
+  highlightJsHighlighter,
   registerCodeLanguages,
-  setDefaultCodeHighlighter,
-} from 'ew-solid-ui'
+} from 'ew-solid-ui/components/code-block/hljs'
 import Prism from 'prismjs'
 
 <CodeBlock language="bash" title="Install" copyable={false} code="pnpm add ew-solid-ui" />
@@ -2396,7 +2395,8 @@ import Prism from 'prismjs'
 <CodeBlock code={snippet} />  {/* 省略 language：自动检测 */}
 <CodeBlock language="unknown-lang" title="Unregistered language" code={snippet} wrap />
 
-// 扩充 highlight.js 语言
+// 切到 highlight.js 后再扩充语言
+setDefaultCodeHighlighter(highlightJsHighlighter)
 registerCodeLanguages({ rust })
 // 或整体换成 Prism（也可通过 highlighter prop 只作用于单个实例）
 setDefaultCodeHighlighter(createPrismHighlighter(Prism))`,
@@ -2449,14 +2449,14 @@ setDefaultCodeHighlighter(createPrismHighlighter(Prism))`,
         type: 'string',
         default: "'自动检测'",
         desc: {
-          zh: '省略时由高亮器自动检测；内置 ts / tsx / js / jsx / css / html / json / bash / md，可用 registerCodeLanguages 扩充，未注册语言按纯文本展示',
-          en: 'Auto-detected when omitted; ships ts / tsx / js / jsx / css / html / json / bash / md, extend with registerCodeLanguages, unknown languages render as plain text',
+          zh: '省略时由内置高亮器自动检测；内置 ts / tsx / js / jsx / css / html / json / bash / md。需要更多语法时切到 highlight.js，再用 registerCodeLanguages 扩充；未知语言按纯文本展示',
+          en: 'Auto-detected by the built-in highlighter when omitted; ships ts / tsx / js / jsx / css / html / json / bash / md. Switch to highlight.js and extend with registerCodeLanguages for more grammars; unknown languages render as plain text',
         },
       },
       {
         name: 'highlighter',
         type: 'CodeHighlighter',
-        default: 'highlight.js',
+        default: '内置轻量高亮器 / built-in lightweight',
         desc: {
           zh: '自定义高亮器；可用 setDefaultCodeHighlighter 全局切换，或 createPrismHighlighter(Prism) 接入 Prism',
           en: 'Custom highlighter; switch globally with setDefaultCodeHighlighter or plug Prism with createPrismHighlighter(Prism)',

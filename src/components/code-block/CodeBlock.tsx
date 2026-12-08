@@ -14,7 +14,7 @@ export interface CodeBlockProps {
   code: string
   /** 语言标识，省略时由高亮器自动检测 / Language identifier; auto-detected when omitted */
   language?: string
-  /** 高亮器，默认使用全局的 highlight.js（可用 setDefaultCodeHighlighter 切换） / Highlighter; defaults to the global highlight.js one */
+  /** 高亮器，默认使用内置轻量高亮器（可用 setDefaultCodeHighlighter 切换） / Highlighter; defaults to the built-in lightweight one (switch with setDefaultCodeHighlighter) */
   highlighter?: CodeHighlighter
   /** 头部标题，默认展示语言名 / Header title, defaults to the language name */
   title?: string
@@ -36,9 +36,9 @@ export interface CodeBlockProps {
 }
 
 /**
- * 代码高亮块：highlight.js 负责分词着色，组件只处理主题、复制与横向滚动。
- * Code highlight block: highlight.js handles tokenizing and coloring, while this
- * component only covers theming, copying and horizontal scrolling.
+ * 代码高亮块：高亮器负责分词着色，组件只处理主题、复制与横向滚动。
+ * Code highlight block: the highlighter handles tokenizing and coloring, while
+ * this component only covers theming, copying and horizontal scrolling.
  */
 export function CodeBlock(props: CodeBlockProps) {
   const t = useLocale()

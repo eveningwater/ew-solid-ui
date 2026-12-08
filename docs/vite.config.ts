@@ -15,6 +15,9 @@ export default defineConfig({
       'ew-solid-ui/styles.css': fileURLToPath(new URL('../src/styles/index.css', import.meta.url)),
       'ew-solid-ui/headless': fileURLToPath(new URL('../src/headless/index.ts', import.meta.url)),
       'ew-solid-ui/locale': fileURLToPath(new URL('../src/locale/index.ts', import.meta.url)),
+      'ew-solid-ui/components/code-block/hljs': fileURLToPath(
+        new URL('../src/components/code-block/hljs.ts', import.meta.url),
+      ),
       'ew-solid-ui': fileURLToPath(new URL('../src/index.ts', import.meta.url)),
       'ew-solid-charts/styles.css': fileURLToPath(
         new URL('../packages/ew-solid-charts/src/charts.css', import.meta.url),

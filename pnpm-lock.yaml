@@ -56,9 +56,6 @@ importers:
       ew-viewer:
         specifier: workspace:*
         version: link:packages/ew-viewer
-      highlight.js:
-        specifier: ^11.12.0
-        version: 11.12.0
       marked:
         specifier: ^18.4.0
         version: 18.4.0
@@ -108,6 +105,9 @@ importers:
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
+      highlight.js:
+        specifier: ^11.12.0
+        version: 11.12.0
       jsdom:
         specifier: ^31.0.1
         version: 31.0.1

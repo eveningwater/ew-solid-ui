@@ -11,6 +11,11 @@
 - `ew-solid-press@0.0.6-beta.6`：示例源码在构建期用 shiki 预高亮，组件页内联代码按需在客户端高亮，运行时导出 `HighlightedCode`，与 Markdown 代码块共用 github-light / github-dark 配色
 - `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.4` 与 `ew-solid-press-theme-minimal@0.0.1-beta.2`：补充代码块卡片与复制按钮样式，统一使用 `.ew-code-copy` / `.ew-code-copy--copied`
 
+### 变更
+
+- `CodeBlock`：默认高亮器改为内置轻量同步高亮器（`id: 'ew'`），主入口不再依赖 highlight.js，仍内置 ts / tsx / js / jsx / css / html / json / bash / md 与自动检测；`CodeHighlighter` 契约与 `highlighter` prop 保持不变
+- `highlight.js` 从 `dependencies` 移到可选 `peerDependencies`（`devDependencies` 保留给测试与文档）；`highlightJsHighlighter`、`registerCodeLanguages` 迁移到 `ew-solid-ui/components/code-block/hljs`，需要显式注册后使用
+
 ### 修复
 
 - 主题演示站未开启 `markdown.math` 且缺少 KaTeX 样式，编写指南里的公式显示为原始 LaTeX；四个主题配置统一继承 `math: true` 并引入 KaTeX 样式
@@ -20,6 +25,8 @@
 - press 配置参考补充 `themeConfig.codeBlock` 与代码块样式钩子
 - 新增「AI 最佳实践」页面，按包覆盖 ew-solid-ui、pro、bits、charts、press 与主题、admin、CLI 及媒体工具，并附提示词模板与提交前自查清单
 - `llms.txt` 更新到 0.0.12，补齐全部包说明、宿主与 bare 用法、`core.css` 接入方式与最佳实践入口
+- 文档站侧栏导航恢复左对齐：图标与文字不再被 Button 内容层居中，外链项悬停不再出现下划线
+- CodeBlock 文档更新默认引擎、highlight.js 子入口的接入方式与 `highlighter` 默认值
 
 ## [0.0.12-beta.12] - 2026-12-07
 

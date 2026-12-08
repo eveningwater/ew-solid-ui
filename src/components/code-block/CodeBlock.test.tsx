@@ -1,6 +1,7 @@
 import { render } from '@solidjs/testing-library'
 import { CodeBlock } from './CodeBlock'
 import { createPrismHighlighter, type CodeHighlighter } from './highlighter'
+import { highlightJsHighlighter } from './hljs'
 
 describe('CodeBlock', () => {
   it('渲染代码内容与默认标题', () => {
@@ -35,9 +36,23 @@ describe('CodeBlock', () => {
       <CodeBlock code={'const answer = 42'} copyable={false} />
     ))
     const code = container.querySelector('code')
-    expect(code?.classList.contains('hljs')).toBe(true)
-    expect(code?.querySelector('span')).toBeTruthy()
+    expect(code?.getAttribute('data-highlighter')).toBe('ew')
+    expect(code?.querySelector('span.hljs-keyword')).toBeTruthy()
     expect(getByText(/JAVASCRIPT|TYPESCRIPT/)).toBeTruthy()
+  })
+
+  it('可选 highlight.js 高亮器仍输出 hljs 结构', () => {
+    const { container } = render(() => (
+      <CodeBlock
+        code={'const answer = 42'}
+        language="js"
+        highlighter={highlightJsHighlighter}
+        copyable={false}
+      />
+    ))
+    const code = container.querySelector('code')
+    expect(code?.classList.contains('hljs')).toBe(true)
+    expect(code?.querySelector('span.hljs-keyword')).toBeTruthy()
   })
 
   it('支持传入自定义高亮器', () => {

@@ -18,6 +18,16 @@ All notable changes to this project are documented in this file. Versions follow
 - `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.4` and `ew-solid-press-theme-minimal@0.0.1-beta.2`:
   add the code block card and copy button styles through `.ew-code-copy` / `.ew-code-copy--copied`
 
+### Changed
+
+- `CodeBlock`: the default highlighter is now a built-in lightweight synchronous one (`id: 'ew'`),
+  so the main entry no longer depends on highlight.js; ts / tsx / js / jsx / css / html / json /
+  bash / md and auto-detection are still built in, and the `CodeHighlighter` contract plus the
+  `highlighter` prop are unchanged
+- `highlight.js` moves from `dependencies` to an optional `peerDependencies` entry (kept in
+  `devDependencies` for tests and docs); `highlightJsHighlighter` and `registerCodeLanguages` move
+  to `ew-solid-ui/components/code-block/hljs` and must be registered explicitly
+
 ### Fixed
 
 - The theme demo sites did not enable `markdown.math` and lacked KaTeX styles, so formulas in the
@@ -29,6 +39,8 @@ All notable changes to this project are documented in this file. Versions follow
 - The press configuration reference documents `themeConfig.codeBlock` and the code block style hooks
 - Adds an "AI best practices" page covering ew-solid-ui, pro, bits, charts, press and themes, admin, the CLI and the media utilities, with a prompt template and a pre-commit checklist
 - `llms.txt` moves to 0.0.12 and gains the full package list, host and bare usages, the `core.css` entry and the best-practices link
+- Docs sidebar entries are left-aligned again: the Button content layer no longer centers icons and labels, and external entries no longer underline on hover
+- The CodeBlock docs document the new default engine, the highlight.js subpath and the `highlighter` default
 
 ## [0.0.12-beta.12] - 2026-12-07
 

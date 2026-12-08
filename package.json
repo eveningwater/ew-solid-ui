@@ -117,6 +117,7 @@
     "ew-solid-bits": "^0.0.4",
     "ew-solid-charts": "^0.0.4",
     "ew-solid-pro": ">=0.0.6 <0.1.0",
+    "highlight.js": ">=11.0.0",
     "solid-js": "^1.9.0",
     "three": ">=0.160.0"
   },
@@ -131,6 +132,9 @@
       "optional": true
     },
     "ew-solid-pro": {
+      "optional": true
+    },
+    "highlight.js": {
       "optional": true
     },
     "three": {
@@ -151,6 +155,7 @@
     "ew-solid-charts": "workspace:*",
     "ew-solid-pro": "workspace:*",
     "happy-dom": "^21.0.4",
+    "highlight.js": "^11.12.0",
     "jsdom": "^31.0.1",
     "lottie-web": "^5.13.0",
     "solid-js": "^1.9.5",
@@ -178,7 +183,6 @@
     "ew-responsive-store": "^0.0.5",
     "ew-video-player-pro": "workspace:*",
     "ew-viewer": "workspace:*",
-    "highlight.js": "^11.12.0",
     "marked": "^18.4.0",
     "qrcode": "^1.5.4"
   }
