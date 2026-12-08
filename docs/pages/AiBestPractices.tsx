@@ -142,8 +142,8 @@ const PACKAGES: ApiRow[] = [
   {
     name: 'ew-solid-ui',
     desc: {
-      zh: '核心包：组件、5 套主题、headless、图标、中英文文案；样式走 styles.css 或 core + 按需。',
-      en: 'Core package: components, 5 themes, headless, icons and locales; styles via styles.css or core plus per-component files.',
+      zh: '核心包：组件、6 套主题、headless、图标、中英文文案；样式走 styles.css 或 core + 按需。',
+      en: 'Core package: components, 6 themes, headless, icons and locales; styles via styles.css or core plus per-component files.',
     },
   },
   {

@@ -1,0 +1,198 @@
+/* ==========================================================================
+ * ew-solid-ui · 琉璃主题玻璃层
+ * Glass layer for the `glass` theme.
+ *
+ * 只在 [data-theme='glass'] 下生效，不改组件源码：表面统一加背景模糊、
+ * 内圈高光、外圈描边与斜向镜面；不支持 backdrop-filter 或用户要求降低
+ * 透明度时回退到实色表面。
+ * Scoped to [data-theme='glass']; components keep their own DOM. Every
+ * surface gets backdrop blur, an inner rim, an outer border and a diagonal
+ * specular; unsupported browsers and reduced-transparency users fall back
+ * to an opaque surface.
+ * ========================================================================== */
+
+/* ---------- 浮层与卡片 / Cards and popups ---------- */
+
+[data-theme='glass'] .ew-card:not(.ew-card--bare),
+[data-theme='glass'] .ew-modal,
+[data-theme='glass'] .ew-popover,
+[data-theme='glass'] .ew-dropdown,
+[data-theme='glass'] .ewcp-select__dropdown,
+[data-theme='glass'] .ew-tooltip-popper.ewcp-tooltip--light,
+[data-theme='glass'] .ew-toaster .ew-message:not(.ew-message-success):not(.ew-message-warning):not(.ew-message-error) {
+  border: 1px solid var(--ew-glass-rim-outer);
+  background:
+    linear-gradient(140deg, var(--ew-glass-specular) 0%, transparent 36%),
+    var(--ew-glass-surface-strong);
+  box-shadow:
+    inset 0 1px 0 var(--ew-glass-rim),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.18),
+    var(--ew-glass-shadow);
+  -webkit-backdrop-filter: blur(var(--ew-glass-blur)) saturate(var(--ew-glass-saturate));
+  backdrop-filter: blur(var(--ew-glass-blur)) saturate(var(--ew-glass-saturate));
+}
+
+[data-theme='glass'] .ew-card--hoverable:hover {
+  border-color: var(--ew-glass-rim);
+  box-shadow:
+    inset 0 1px 0 var(--ew-glass-rim),
+    var(--ew-glass-shadow);
+}
+
+/* 轻提示默认是深色实底，玻璃主题下改为浅色玻璃，文字回到主文字色
+ * Default toasts use a solid dark fill; the glass theme turns them into
+ * light glass with regular text. */
+[data-theme='glass'] .ew-toaster .ew-message:not(.ew-message-success):not(.ew-message-warning):not(.ew-message-error) {
+  --ew-message-color: var(--ew-ink);
+}
+
+/* 弹窗遮罩本身也做一层轻模糊，让底层页面退后 / Blur the page behind a modal */
+[data-theme='glass'] .ew-modal-overlay {
+  -webkit-backdrop-filter: blur(6px) saturate(120%);
+  backdrop-filter: blur(6px) saturate(120%);
+}
+
+/* ---------- 按钮 / Button ---------- */
+
+[data-theme='glass'] .ewcp-button--default {
+  border-color: var(--ew-glass-rim-outer);
+  background:
+    linear-gradient(140deg, var(--ew-glass-specular) 0%, transparent 42%),
+    var(--ew-glass-surface);
+  box-shadow:
+    inset 0 1px 0 var(--ew-glass-rim),
+    0 6px 18px -10px rgba(34, 58, 92, 0.35);
+  -webkit-backdrop-filter: blur(calc(var(--ew-glass-blur) * 0.55)) saturate(var(--ew-glass-saturate));
+  backdrop-filter: blur(calc(var(--ew-glass-blur) * 0.55)) saturate(var(--ew-glass-saturate));
+}
+
+[data-theme='glass'] .ewcp-button--default:hover {
+  border-color: var(--ew-accent);
+  background:
+    linear-gradient(140deg, var(--ew-glass-specular) 0%, transparent 42%),
+    var(--ew-glass-surface-strong);
+}
+
+/* 主色与危险按钮保持实色，只补一层顶部高光 / Solid variants keep their fill and only gain a top highlight */
+[data-theme='glass'] .ewcp-button--primary,
+[data-theme='glass'] .ewcp-button--danger {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    0 8px 20px -12px rgba(34, 58, 92, 0.45);
+}
+
+/* ---------- 表单控件 / Form controls ---------- */
+
+[data-theme='glass'] .ew-field:not(.ew-field--plain):not(.ew-field--ghost) .ew-field__control {
+  border-color: var(--ew-glass-rim-outer);
+  background: var(--ew-glass-surface);
+  box-shadow: inset 0 1px 0 var(--ew-glass-rim);
+  -webkit-backdrop-filter: blur(calc(var(--ew-glass-blur) * 0.5)) saturate(var(--ew-glass-saturate));
+  backdrop-filter: blur(calc(var(--ew-glass-blur) * 0.5)) saturate(var(--ew-glass-saturate));
+}
+
+/* ---------- 分段控制器 / Segmented ---------- */
+
+[data-theme='glass'] .ew-segmented {
+  border: 1px solid var(--ew-glass-rim-outer);
+  background: var(--ew-glass-surface);
+  box-shadow: inset 0 1px 0 var(--ew-glass-rim);
+  -webkit-backdrop-filter: blur(calc(var(--ew-glass-blur) * 0.55)) saturate(var(--ew-glass-saturate));
+  backdrop-filter: blur(calc(var(--ew-glass-blur) * 0.55)) saturate(var(--ew-glass-saturate));
+}
+
+[data-theme='glass'] .ew-segmented__thumb {
+  background:
+    linear-gradient(140deg, var(--ew-glass-specular) 0%, transparent 46%),
+    var(--ew-glass-surface-strong);
+  box-shadow:
+    inset 0 1px 0 var(--ew-glass-rim),
+    0 2px 8px rgba(34, 58, 92, 0.14);
+}
+
+/* ---------- 标签页 / Tabs ---------- */
+
+[data-theme='glass'] .ew-tabs:not(.ew-tabs--left):not(.ew-tabs--right) .ew-tabs__nav {
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--ew-glass-rim-outer);
+  border-radius: var(--ew-radius-full);
+  background: var(--ew-glass-surface);
+  box-shadow:
+    inset 0 1px 0 var(--ew-glass-rim),
+    var(--ew-shadow-sm);
+  -webkit-backdrop-filter: blur(calc(var(--ew-glass-blur) * 0.55)) saturate(var(--ew-glass-saturate));
+  backdrop-filter: blur(calc(var(--ew-glass-blur) * 0.55)) saturate(var(--ew-glass-saturate));
+}
+
+[data-theme='glass'] .ew-tabs:not(.ew-tabs--left):not(.ew-tabs--right) .ew-tabs__tab {
+  border-radius: var(--ew-radius-full);
+}
+
+/* 玻璃主题用滑块代替底部下划线 / The glass theme uses a thumb instead of an underline */
+[data-theme='glass'] .ew-tabs--top .ew-tabs__tab--active::after,
+[data-theme='glass'] .ew-tabs--bottom .ew-tabs__tab--active::after {
+  display: none;
+}
+
+[data-theme='glass'] .ewcp-button.ew-tabs__tab--active {
+  background:
+    linear-gradient(140deg, var(--ew-glass-specular) 0%, transparent 46%),
+    var(--ew-glass-surface-strong);
+  box-shadow:
+    inset 0 1px 0 var(--ew-glass-rim),
+    0 2px 8px rgba(34, 58, 92, 0.14);
+}
+
+/* ---------- 布局 / Layout ---------- */
+
+[data-theme='glass'] .ew-layout__header,
+[data-theme='glass'] .ew-layout__sider:not(.ew-layout__sider--dark) {
+  border-color: var(--ew-glass-rim-outer);
+  background: var(--ew-glass-surface);
+  box-shadow: inset 0 1px 0 var(--ew-glass-rim);
+  -webkit-backdrop-filter: blur(var(--ew-glass-blur)) saturate(var(--ew-glass-saturate));
+  backdrop-filter: blur(var(--ew-glass-blur)) saturate(var(--ew-glass-saturate));
+}
+
+/* ---------- 表格 / Table ---------- */
+
+[data-theme='glass'] .ew-table {
+  --ew-table-head-bg: color-mix(in srgb, var(--ew-glass-surface) 88%, transparent);
+}
+
+/* ---------- 降级 / Fallbacks ---------- */
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-theme='glass'] .ew-card:not(.ew-card--bare),
+  [data-theme='glass'] .ew-modal,
+  [data-theme='glass'] .ew-popover,
+  [data-theme='glass'] .ew-dropdown,
+  [data-theme='glass'] .ewcp-select__dropdown,
+  [data-theme='glass'] .ew-tooltip-popper.ewcp-tooltip--light,
+  [data-theme='glass'] .ewcp-button--default,
+  [data-theme='glass'] .ew-field:not(.ew-field--plain):not(.ew-field--ghost) .ew-field__control,
+  [data-theme='glass'] .ew-segmented,
+  [data-theme='glass'] .ew-layout__header,
+  [data-theme='glass'] .ew-layout__sider:not(.ew-layout__sider--dark) {
+    background: var(--ew-glass-fallback);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  [data-theme='glass'] .ew-card:not(.ew-card--bare),
+  [data-theme='glass'] .ew-modal,
+  [data-theme='glass'] .ew-popover,
+  [data-theme='glass'] .ew-dropdown,
+  [data-theme='glass'] .ewcp-select__dropdown,
+  [data-theme='glass'] .ew-tooltip-popper.ewcp-tooltip--light,
+  [data-theme='glass'] .ewcp-button--default,
+  [data-theme='glass'] .ew-field:not(.ew-field--plain):not(.ew-field--ghost) .ew-field__control,
+  [data-theme='glass'] .ew-segmented,
+  [data-theme='glass'] .ew-layout__header,
+  [data-theme='glass'] .ew-layout__sider:not(.ew-layout__sider--dark) {
+    background: var(--ew-glass-fallback);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

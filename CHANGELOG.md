@@ -8,6 +8,7 @@ All notable changes to this project are documented in this file. Versions follow
 
 ### Added
 
+- New `glass` theme: a light translucent look with a soft gradient page, where cards, popups, inputs, buttons, segmented controls, tabs, layout chrome and table headers gain backdrop blur, an inner rim, an outer border and a specular sheen from `styles/glass.css`; it ships in the full `styles.css`, and the `core.css` plus per-component setup can import `ew-solid-ui/styles/glass.css` on its own. Browsers without `backdrop-filter`, and users who enable reduced transparency, fall back to an opaque surface
 - `ew-solid-press@0.0.6-beta.6`: code blocks render as cards with a copy button, demo source keeps
   its copy button in the demo toolbar and is highlighted at build time, while component page source
   stays plain text by default and opts into a site-registered highlighter through
@@ -47,6 +48,7 @@ All notable changes to this project are documented in this file. Versions follow
 - Docs sidebar entries are left-aligned again: the Button content layer no longer centers icons and labels, and external entries no longer underline on hover
 - The CodeBlock docs document the new default engine, the highlight.js subpath and the `highlighter` default
 - The Tabs docs document tab-list-only usage plus `closable` / `onClose`, and the ProLayout docs list the three content-area props
+- The theme docs now cover 6 themes and explain the glass layer, the `styles/glass.css` import and the fallbacks; the home page, README, `llms.txt` and the ColorPicker notes were updated to match
 
 ## [0.0.12-beta.12] - 2026-12-07
 

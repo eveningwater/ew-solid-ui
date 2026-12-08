@@ -153,3 +153,50 @@
   --ew-shadow-md: 0 4px 12px rgba(30, 43, 58, 0.09);
   --ew-shadow-lg: 0 8px 24px rgba(30, 43, 58, 0.13);
 }
+
+/* 琉璃（玻璃） / Glass
+ * 浅色玻璃主题：页面底色是可透视的柔和渐变，表面由 glass.css 加上
+ * backdrop-filter、内圈高光与斜向镜面。只在此主题下生效。
+ * Light glass theme: the page is a soft gradient, and glass.css adds the
+ * backdrop blur, rim highlight and specular sheen to the surfaces. */
+[data-theme='glass'] {
+  color-scheme: light;
+  --ew-ink: #16202e;
+  --ew-ink-soft: #3f4d60;
+  --ew-muted: #6b7a8d;
+  --ew-on-accent: #ffffff;
+  --ew-paper: linear-gradient(135deg, #eef4ff 0%, #f6f1ff 34%, #eafaf6 68%, #fff5ee 100%);
+  --ew-card: #ffffff;
+  --ew-fill: #eef3fa;
+  --ew-fill-strong: #e1e9f4;
+  --ew-line: #dbe4f0;
+  --ew-line-strong: #c4d2e4;
+  --ew-accent: #2f6fed;
+  --ew-accent-strong: #1e56c8;
+  --ew-accent-soft: #e2ecff;
+  --ew-ok: #1f8a5b;
+  --ew-ok-soft: #e1f4ea;
+  --ew-warn: #b26a00;
+  --ew-warn-soft: #fbefd9;
+  --ew-danger: #cc3a30;
+  --ew-danger-strong: #a92a22;
+  --ew-danger-soft: #fbe6e3;
+  --ew-mask: rgba(18, 30, 48, 0.34);
+  --ew-shadow-sm: 0 1px 2px rgba(34, 58, 92, 0.08);
+  --ew-shadow-md: 0 6px 18px rgba(34, 58, 92, 0.12);
+  --ew-shadow-lg: 0 18px 46px rgba(34, 58, 92, 0.18);
+
+  /* 玻璃材质 / Glass material */
+  --ew-glass-blur: 22px;
+  --ew-glass-saturate: 170%;
+  --ew-glass-surface: rgba(255, 255, 255, 0.52);
+  --ew-glass-surface-strong: rgba(255, 255, 255, 0.72);
+  --ew-glass-tint: rgba(255, 255, 255, 0.16);
+  --ew-glass-rim: rgba(255, 255, 255, 0.72);
+  --ew-glass-rim-outer: rgba(120, 145, 180, 0.22);
+  --ew-glass-specular: rgba(255, 255, 255, 0.6);
+  --ew-glass-shadow:
+    0 18px 50px -10px rgba(38, 58, 92, 0.2),
+    0 4px 14px -4px rgba(38, 58, 92, 0.12);
+  --ew-glass-fallback: rgba(248, 251, 255, 0.97);
+}

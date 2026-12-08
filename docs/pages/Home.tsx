@@ -34,7 +34,7 @@ const COPY = {
   zh: {
     eyebrow: `v${VERSION} · Solid.js · TypeScript`,
     sub: '一套完整的 Solid.js 组件库',
-    desc: `${COMPONENT_COUNT} 个开箱即用的基础组件，另有 ProComponents、bits 动效与 charts 图表；5 套主题、内置中英文文案、零 CSS-in-JS 运行时。按需引入，类型完整，键盘与读屏友好。`,
+    desc: `${COMPONENT_COUNT} 个开箱即用的基础组件，另有 ProComponents、bits 动效与 charts 图表；6 套主题、内置中英文文案、零 CSS-in-JS 运行时。按需引入，类型完整，键盘与读屏友好。`,
     start: '开始使用',
     docs: '查看文档',
     install: '安装',
@@ -57,7 +57,7 @@ const COPY = {
   en: {
     eyebrow: `v${VERSION} · Solid.js · TypeScript`,
     sub: 'A complete component library for Solid.js',
-    desc: `${COMPONENT_COUNT} production-ready core components, plus ProComponents, bits effects and ECharts charts — 5 themes, built-in zh/en copy and no CSS-in-JS runtime. Tree-shakeable, fully typed, keyboard and screen-reader friendly.`,
+    desc: `${COMPONENT_COUNT} production-ready core components, plus ProComponents, bits effects and ECharts charts — 6 themes, built-in zh/en copy and no CSS-in-JS runtime. Tree-shakeable, fully typed, keyboard and screen-reader friendly.`,
     start: 'Get started',
     docs: 'Read the docs',
     install: 'Install',
@@ -82,8 +82,8 @@ const COPY = {
 const FEATURES = [
   {
     icon: 'sun' as IconName,
-    zh: { title: '5 套主题', desc: '纸韵 / 墨夜 / 薄荷 / 樱粉 / 晴空，切换只改一组 CSS 变量。' },
-    en: { title: '5 themes', desc: 'Classic / Ink / Mint / Sakura / Sky, switched by CSS variables only.' },
+    zh: { title: '6 套主题', desc: '纸韵 / 墨夜 / 薄荷 / 樱粉 / 晴空 / 琉璃，切换只改一组 CSS 变量。' },
+    en: { title: '6 themes', desc: 'Classic / Ink / Mint / Sakura / Sky / Glass, switched by CSS variables only.' },
   },
   {
     icon: 'image' as IconName,

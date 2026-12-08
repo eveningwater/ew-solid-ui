@@ -120,6 +120,21 @@
   --ew-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
   --ew-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
 
+  /* ---------- 玻璃材质 / Glass material ----------
+   * 只在 glass 主题下被 glass.css 消费；其它主题保留中性默认值。
+   * Consumed by glass.css under the glass theme only; other themes keep
+   * these neutral defaults untouched. */
+  --ew-glass-blur: 16px; /* 背景模糊半径 / Backdrop blur radius */
+  --ew-glass-saturate: 150%; /* 背景饱和度 / Backdrop saturation */
+  --ew-glass-surface: rgba(255, 255, 255, 0.5); /* 普通玻璃表面 / Regular glass surface */
+  --ew-glass-surface-strong: rgba(255, 255, 255, 0.72); /* 浮层玻璃表面 / Raised glass surface */
+  --ew-glass-tint: rgba(255, 255, 255, 0.16); /* 轻染色层 / Light tint layer */
+  --ew-glass-rim: rgba(255, 255, 255, 0.7); /* 内圈高光 / Inner rim highlight */
+  --ew-glass-rim-outer: rgba(120, 145, 180, 0.2); /* 外圈描边 / Outer rim border */
+  --ew-glass-specular: rgba(255, 255, 255, 0.55); /* 斜向镜面高光 / Diagonal specular highlight */
+  --ew-glass-shadow: 0 16px 44px -10px rgba(30, 45, 70, 0.18); /* 玻璃投影 / Glass shadow */
+  --ew-glass-fallback: rgba(255, 255, 255, 0.96); /* 不支持模糊时的实色兜底 / Opaque fallback when blur is unsupported */
+
   /* ---------- 控件高度 / Control heights ---------- */
   --ew-control-sm: 28px; /* 小号控件 / Small control */
   --ew-control-md: 36px; /* 默认控件 / Default control */

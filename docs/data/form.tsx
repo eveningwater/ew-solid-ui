@@ -4179,8 +4179,8 @@ const [range, setRange] = createSignal<DateTimeRangeValue>([
     group: 'form',
     name: { zh: 'ColorPicker 取色器', en: 'ColorPicker' },
     desc: {
-      zh: '基于 ew-color-picker 封装，面板样式全部使用本库设计令牌，5 套主题与深色模式自动适配；传 gradient 可切换成渐变取色面板。2.0.27 起支持 Hex / RGB / HSL 模式切换、吸管取色、复制颜色与分组预置色板。',
-      en: 'Wraps ew-color-picker; the panel is fully themed with this library’s tokens across all 5 themes and dark mode. Pass gradient for the gradient panel. Since 2.0.27 it also supports Hex / RGB / HSL modes, eyedropper picking, copy-color and grouped presets.',
+      zh: '基于 ew-color-picker 封装，面板样式全部使用本库设计令牌，6 套主题与深色模式自动适配；传 gradient 可切换成渐变取色面板。2.0.27 起支持 Hex / RGB / HSL 模式切换、吸管取色、复制颜色与分组预置色板。',
+      en: 'Wraps ew-color-picker; the panel is fully themed with this library’s tokens across all 6 themes and dark mode. Pass gradient for the gradient panel. Since 2.0.27 it also supports Hex / RGB / HSL modes, eyedropper picking, copy-color and grouped presets.',
     },
     demo: () => <ColorDemo />,
     more: {

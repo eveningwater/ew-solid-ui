@@ -56,7 +56,7 @@
 
 | 包名 | 内容 | peerDependencies |
 | --- | --- | --- |
-| `ew-solid-ui` | 90 个有样式组件、5 套主题、中英文案、无头 hooks、纯函数工具、图标集 | `solid-js` ^1.9 |
+| `ew-solid-ui` | 90 个有样式组件、6 套主题、中英文案、无头 hooks、纯函数工具、图标集 | `solid-js` ^1.9 |
 | `ew-solid-pro` | `ProCard` / `ProDescriptions` / `ProTable` / `ProForm` / `ProList` / `ProLayout` / `JsonSchemaForm` | `ew-solid-ui`、`solid-js` |
 | `ew-solid-bits` | 文字特效、Lottie 播放、边框光束与四种动态背景 | `solid-js`（`lottie-web` 可选） |
 | `ew-solid-charts` | ECharts 封装：line / area / bar / pie / donut / scatter | `solid-js`（`echarts` 可选） |

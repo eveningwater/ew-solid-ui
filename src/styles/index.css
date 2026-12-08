@@ -118,3 +118,7 @@
 @import '../components/control-panel/control-panel.css';
 @import '../components/rich-text-editor/rich-text-editor.css';
 @import '../components/code-editor/code-editor.css';
+
+/* 琉璃主题的玻璃层，作用域限定在 [data-theme='glass']
+ * Glass layer for the glass theme, scoped to [data-theme='glass'] */
+@import './glass.css';

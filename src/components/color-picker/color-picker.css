@@ -1,7 +1,7 @@
 /* ==========================================================================
  * ColorPicker（包装 ew-color-picker / wraps ew-color-picker）
- * 面板样式全部走 --ew-* 令牌，5 套主题（含墨夜深色）自动适配。
- * Panel styles all go through --ew-* tokens, so the 5 themes (including ink dark) adapt automatically.
+ * 面板样式全部走 --ew-* 令牌，6 套主题（含墨夜深色与琉璃玻璃）自动适配。
+ * Panel styles all go through --ew-* tokens, so the 6 themes (including ink dark and glass) adapt automatically.
  * 选择器统一以 .ew-color-field 收口，避免影响库外同名类。
  * Selectors are all scoped under .ew-color-field so same-named classes outside the library are untouched.
  * ========================================================================== */

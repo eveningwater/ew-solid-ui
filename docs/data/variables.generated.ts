@@ -415,6 +415,86 @@ export const globalTokens: VariableRow[] = [
     "value": "0 8px 24px rgba(0, 0, 0, 0.12)"
   },
   {
+    "name": "--ew-glass-blur",
+    "value": "16px",
+    "note": {
+      "zh": "背景模糊半径",
+      "en": "Backdrop blur radius"
+    }
+  },
+  {
+    "name": "--ew-glass-saturate",
+    "value": "150%",
+    "note": {
+      "zh": "背景饱和度",
+      "en": "Backdrop saturation"
+    }
+  },
+  {
+    "name": "--ew-glass-surface",
+    "value": "rgba(255, 255, 255, 0.5)",
+    "note": {
+      "zh": "普通玻璃表面",
+      "en": "Regular glass surface"
+    }
+  },
+  {
+    "name": "--ew-glass-surface-strong",
+    "value": "rgba(255, 255, 255, 0.72)",
+    "note": {
+      "zh": "浮层玻璃表面",
+      "en": "Raised glass surface"
+    }
+  },
+  {
+    "name": "--ew-glass-tint",
+    "value": "rgba(255, 255, 255, 0.16)",
+    "note": {
+      "zh": "轻染色层",
+      "en": "Light tint layer"
+    }
+  },
+  {
+    "name": "--ew-glass-rim",
+    "value": "rgba(255, 255, 255, 0.7)",
+    "note": {
+      "zh": "内圈高光",
+      "en": "Inner rim highlight"
+    }
+  },
+  {
+    "name": "--ew-glass-rim-outer",
+    "value": "rgba(120, 145, 180, 0.2)",
+    "note": {
+      "zh": "外圈描边",
+      "en": "Outer rim border"
+    }
+  },
+  {
+    "name": "--ew-glass-specular",
+    "value": "rgba(255, 255, 255, 0.55)",
+    "note": {
+      "zh": "斜向镜面高光",
+      "en": "Diagonal specular highlight"
+    }
+  },
+  {
+    "name": "--ew-glass-shadow",
+    "value": "0 16px 44px -10px rgba(30, 45, 70, 0.18)",
+    "note": {
+      "zh": "玻璃投影",
+      "en": "Glass shadow"
+    }
+  },
+  {
+    "name": "--ew-glass-fallback",
+    "value": "rgba(255, 255, 255, 0.96)",
+    "note": {
+      "zh": "不支持模糊时的实色兜底",
+      "en": "Opaque fallback when blur is unsupported"
+    }
+  },
+  {
     "name": "--ew-control-sm",
     "value": "28px",
     "note": {

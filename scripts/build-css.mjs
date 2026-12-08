@@ -160,6 +160,11 @@ async function build() {
     chunks.push(`\n/* ---------- components/${name}/${name}.css ---------- */\n${stripImports(css)}`)
   }
 
+  /* 琉璃主题玻璃层：全量样式内置，另出 dist/styles/glass.css 供 core + 按需方案单独引入
+   * Glass layer: bundled into the full stylesheet and also emitted standalone for core + on-demand users */
+  const glassCss = await read('styles/glass.css')
+  chunks.push(`\n/* ---------- styles/glass.css ---------- */\n${stripImports(glassCss)}`)
+
   await writeFile(path.join(distDir, 'styles.css'), chunks.join('\n'))
 
   /* 2. dist/styles/*.css —— 可单独引入的令牌 / 主题 / reset / vendor 样式 */
@@ -168,6 +173,7 @@ async function build() {
     const css = await read(`styles/${file}`)
     await writeFile(path.join(distDir, 'styles', file), stripImports(css))
   }
+  await writeFile(path.join(distDir, 'styles', 'glass.css'), stripImports(glassCss))
   for (const vendor of vendorFiles) {
     const css = await read(`styles/${vendor.file}`)
     await writeFile(path.join(distDir, 'styles', vendor.file), css)

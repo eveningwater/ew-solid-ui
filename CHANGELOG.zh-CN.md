@@ -7,6 +7,7 @@
 
 ### 新增
 
+- 新增 `glass`（琉璃）主题：浅色玻璃视觉，页面底色为柔和渐变，卡片、弹层、输入框、按钮、分段控制器、标签页、布局与表格表头通过 `styles/glass.css` 获得背景模糊、内圈高光、外圈描边与斜向镜面；全量 `styles.css` 已内置，`core.css + 按组件 CSS` 方案可单独引入 `ew-solid-ui/styles/glass.css`，不支持 `backdrop-filter` 或开启降低透明度时回退为实色表面
 - `ew-solid-press@0.0.6-beta.6`：内置主题为 Markdown 代码块补上卡片外观与复制按钮，示例源码的复制按钮挂在示例工具条右侧并在构建期预高亮；组件页源码默认纯文本，通过 `themeConfig.codeBlock.highlight` 与 `setCodeHighlighter` 注册站点自己的高亮器后才着色，运行时包不内置任何高亮依赖；新增 `themeConfig.codeBlock`（`true | false | 选项对象`）控制开关、文案、恢复延迟与容器类名，运行时导出 `CodeCopyButton`、`CodeSource` / `HighlightedCode` 与 `resolveCodeBlockOptions`
 - `ew-solid-press@0.0.6-beta.6`：示例源码在构建期用 shiki 预高亮，组件页内联代码按需在客户端高亮，运行时导出 `HighlightedCode`，与 Markdown 代码块共用 github-light / github-dark 配色
 - `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.4` 与 `ew-solid-press-theme-minimal@0.0.1-beta.2`：补充代码块卡片与复制按钮样式，统一使用 `.ew-code-copy` / `.ew-code-copy--copied`
@@ -30,6 +31,7 @@
 - 文档站侧栏导航恢复左对齐：图标与文字不再被 Button 内容层居中，外链项悬停不再出现下划线
 - CodeBlock 文档更新默认引擎、highlight.js 子入口的接入方式与 `highlighter` 默认值
 - Tabs 文档补充纯标签栏语义与 `closable` / `onClose`，ProLayout 文档补充内容区三个新属性
+- 主题文档更新为 6 套主题，补充琉璃主题的玻璃层、`styles/glass.css` 接入方式与降级说明；首页、README、`llms.txt` 与颜色选择器说明同步更新
 
 ## [0.0.12-beta.12] - 2026-12-07
 

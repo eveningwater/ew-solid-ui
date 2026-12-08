@@ -1,6 +1,6 @@
 # ew-solid-ui
 
-> A complete Solid.js UI library driven by plain CSS design tokens: 90 core components, ProComponents (ProTable / ProForm / ProLayout / JsonSchemaForm), bits effects, ECharts wrappers, 5 accessible themes, zh-CN / en-US copy, a headless hook layer and 130 bundled line icons. No CSS-in-JS runtime.
+> A complete Solid.js UI library driven by plain CSS design tokens: 90 core components, ProComponents (ProTable / ProForm / ProLayout / JsonSchemaForm), bits effects, ECharts wrappers, 6 accessible themes, zh-CN / en-US copy, a headless hook layer and 130 bundled line icons. No CSS-in-JS runtime.
 
 - Version: 0.0.12
 - Framework: Solid.js >= 1.9 (peer dependency)
@@ -22,7 +22,7 @@ pnpm add ew-solid-charts   # ECharts wrappers (peer: echarts)
 
 ## Packages
 
-- `ew-solid-ui` — core components, 5 themes, headless hooks, icons and locales (this package)
+- `ew-solid-ui` — core components, 6 themes, headless hooks, icons and locales (this package)
 - `ew-solid-pro` — ProTable / ProForm / ProLayout / JsonSchemaForm, with `ew-solid-pro/styles.css`
 - `ew-solid-bits` — decorative motion components, with `ew-solid-bits/styles.css`
 - `ew-solid-charts` — ECharts wrappers; `echarts` is a peer, with `ew-solid-charts/styles.css`
@@ -47,13 +47,13 @@ import { Button, Field, InputField, Modal } from 'ew-solid-ui'
 
 ```tsx
 // switch theme: a theme is just a set of CSS variables
-document.documentElement.setAttribute('data-theme', 'ink') // classic | ink | mint | sakura | sky
+document.documentElement.setAttribute('data-theme', 'ink') // classic | ink | mint | sakura | sky | glass
 ```
 
 ## Rules for generating correct code
 
 - Solid.js, not React: use `class` (not `className`), `onInput` (not `onChange` for text), `createSignal` / `createMemo` / `Show` / `For`, and pass values as functions when they must stay reactive.
-- Import styles once at the app entry: `import 'ew-solid-ui/styles.css'`. For per-component styles use `import 'ew-solid-ui/styles/core.css'` plus `import 'ew-solid-ui/components/button.css'`; the per-component files already carry their vendor styles.
+- Import styles once at the app entry: `import 'ew-solid-ui/styles.css'`. For per-component styles use `import 'ew-solid-ui/styles/core.css'` plus `import 'ew-solid-ui/components/button.css'`; the per-component files already carry their vendor styles. The `glass` theme needs the full stylesheet, or `ew-solid-ui/styles/glass.css` alongside core + per-component files.
 - Reuse library primitives instead of native elements: `Button` (not `<button>`), `InputField` / `Field` (not `<input>`), `Checkbox`, `Select`, `Icon` (not inline `<svg>`), `Modal`, `Toast`.
 - Compose with the base components; do not restyle with new one-off classes when a token or component variable exists.
 - Theme by overriding CSS variables, never by overriding `.ew-*` component selectors.

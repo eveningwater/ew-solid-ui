@@ -5,14 +5,14 @@ import type { Lang } from '../types'
 const HERO = {
   zh: {
     title: '一套完整的 Solid.js 组件库',
-    sub: '90 个组件，外加 ProComponents（ProTable / ProForm / ProLayout / JsonSchemaForm）、bits 动效与 charts 图表；5 套主题、内置中英文文案、零 CSS-in-JS 运行时。',
+    sub: '90 个组件，外加 ProComponents（ProTable / ProForm / ProLayout / JsonSchemaForm）、bits 动效与 charts 图表；6 套主题、内置中英文文案、零 CSS-in-JS 运行时。',
     install: '安装',
     quick: '快速开始',
     features: '特性',
   },
   en: {
     title: 'A complete component library for Solid.js',
-    sub: '85 components plus ProComponents (ProTable / ProForm / ProLayout / JsonSchemaForm), bits effects and ECharts charts — 5 themes, built-in zh/en copy, no CSS-in-JS runtime.',
+    sub: '85 components plus ProComponents (ProTable / ProForm / ProLayout / JsonSchemaForm), bits effects and ECharts charts — 6 themes, built-in zh/en copy, no CSS-in-JS runtime.',
     install: 'Install',
     quick: 'Quick start',
     features: 'Features',
@@ -22,8 +22,8 @@ const HERO = {
 const FEATURES = [
   {
     icon: 'sun' as const,
-    zh: { title: '5 套主题', desc: '纸韵 / 墨夜 / 薄荷 / 樱粉 / 晴空，只切换 CSS 变量。' },
-    en: { title: '5 themes', desc: 'Classic / Ink / Mint / Sakura / Sky, switched purely by CSS variables.' },
+    zh: { title: '6 套主题', desc: '纸韵 / 墨夜 / 薄荷 / 樱粉 / 晴空 / 琉璃，只切换 CSS 变量。' },
+    en: { title: '6 themes', desc: 'Classic / Ink / Mint / Sakura / Sky / Glass, switched purely by CSS variables.' },
   },
   {
     icon: 'menu' as const,
@@ -148,7 +148,7 @@ export function ThemeGuide(props: { lang: Lang }) {
   const labels = () =>
     props.lang === 'zh'
       ? Object.fromEntries(themes.map(theme => [theme.id, theme.name]))
-      : { classic: 'Classic', ink: 'Ink', mint: 'Mint', sakura: 'Sakura', sky: 'Sky' }
+      : { classic: 'Classic', ink: 'Ink', mint: 'Mint', sakura: 'Sakura', sky: 'Sky', glass: 'Glass' }
 
   return (
     <div class="doc-page">
@@ -180,6 +180,12 @@ export function ThemeGuide(props: { lang: Lang }) {
           )}
         </For>
       </div>
+
+      <p class="doc-note">
+        {props.lang === 'zh'
+          ? '琉璃（glass）是玻璃主题：页面底色是一层柔和渐变，卡片、弹层、输入框与按钮由 glass.css 加上背景模糊、内圈高光与斜向镜面。全量 styles.css 已内置；若用 core.css + 按组件 CSS，需要额外引入 ew-solid-ui/styles/glass.css。不支持 backdrop-filter 或系统开启“降低透明度”时会回退为实色表面。'
+          : 'Glass is the translucent theme: the page is a soft gradient, while cards, popups, inputs and buttons get backdrop blur, an inner rim and a specular sheen from glass.css. It ships inside the full styles.css; with core.css plus per-component files, also import ew-solid-ui/styles/glass.css. Browsers without backdrop-filter, and users who enable reduced transparency, fall back to an opaque surface.'}
+      </p>
 
       <CodeBlock
         language="tsx"

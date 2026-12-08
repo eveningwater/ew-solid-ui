@@ -54,6 +54,18 @@ export const designTokens = {
   shadowMd: '--ew-shadow-md',
   shadowLg: '--ew-shadow-lg',
 
+  /* 玻璃材质 */
+  glassBlur: '--ew-glass-blur',
+  glassSaturate: '--ew-glass-saturate',
+  glassSurface: '--ew-glass-surface',
+  glassSurfaceStrong: '--ew-glass-surface-strong',
+  glassTint: '--ew-glass-tint',
+  glassRim: '--ew-glass-rim',
+  glassRimOuter: '--ew-glass-rim-outer',
+  glassSpecular: '--ew-glass-specular',
+  glassShadow: '--ew-glass-shadow',
+  glassFallback: '--ew-glass-fallback',
+
   /* 控件高度 */
   controlSm: '--ew-control-sm',
   controlMd: '--ew-control-md',
