@@ -27,6 +27,8 @@ All notable changes to this project are documented in this file. Versions follow
 ### Docs
 
 - The press configuration reference documents `themeConfig.codeBlock` and the code block style hooks
+- Adds an "AI best practices" page covering ew-solid-ui, pro, bits, charts, press and themes, admin, the CLI and the media utilities, with a prompt template and a pre-commit checklist
+- `llms.txt` moves to 0.0.12 and gains the full package list, host and bare usages, the `core.css` entry and the best-practices link
 
 ## [0.0.12-beta.12] - 2026-12-07
 

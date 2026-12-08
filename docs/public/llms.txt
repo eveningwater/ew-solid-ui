@@ -1,12 +1,13 @@
 # ew-solid-ui
 
-> A complete Solid.js UI library driven by plain CSS design tokens: 90 core components, ProComponents (ProTable / ProForm / ProLayout / JsonSchemaForm), bits effects, ECharts wrappers, 5 accessible themes, zh-CN / en-US copy, a headless hook layer and 127 bundled icons. No CSS-in-JS runtime.
+> A complete Solid.js UI library driven by plain CSS design tokens: 90 core components, ProComponents (ProTable / ProForm / ProLayout / JsonSchemaForm), bits effects, ECharts wrappers, 5 accessible themes, zh-CN / en-US copy, a headless hook layer and 130 bundled line icons. No CSS-in-JS runtime.
 
-- Version: 0.0.9
+- Version: 0.0.12
 - Framework: Solid.js >= 1.9 (peer dependency)
 - Styling: plain CSS variables (`--ew-*`), no runtime style injection
 - Repository: https://github.com/eveningwater/ew-solid-ui
 - Docs: https://eveningwater.github.io/ew-solid-ui/
+- AI best practices: https://eveningwater.github.io/ew-solid-ui/#/en/ai-best-practices
 - License: MIT
 
 ## Install
@@ -18,6 +19,17 @@ pnpm add ew-solid-pro      # ProTable / ProForm / ProLayout / JsonSchemaForm
 pnpm add ew-solid-bits     # animated backgrounds and micro-interactions
 pnpm add ew-solid-charts   # ECharts wrappers (peer: echarts)
 ```
+
+## Packages
+
+- `ew-solid-ui` — core components, 5 themes, headless hooks, icons and locales (this package)
+- `ew-solid-pro` — ProTable / ProForm / ProLayout / JsonSchemaForm, with `ew-solid-pro/styles.css`
+- `ew-solid-bits` — decorative motion components, with `ew-solid-bits/styles.css`
+- `ew-solid-charts` — ECharts wrappers; `echarts` is a peer, with `ew-solid-charts/styles.css`
+- `ew-solid-press` plus `ew-solid-press-theme-ew-solid-ui` / `ew-solid-press-theme-minimal` — docs framework and themes
+- `ew-solid-ui-admin` — admin solution, not published; the CLI template writes it to `src/admin`
+- `create-ew-solid-ui` — scaffold with admin / full / chat / minimal templates
+- `ew-viewer` / `ew-auto-image` / `ew-audio-player` / `ew-video-player-pro` — media utilities, also reachable through the core components
 
 ## Quick start
 
@@ -41,10 +53,15 @@ document.documentElement.setAttribute('data-theme', 'ink') // classic | ink | mi
 ## Rules for generating correct code
 
 - Solid.js, not React: use `class` (not `className`), `onInput` (not `onChange` for text), `createSignal` / `createMemo` / `Show` / `For`, and pass values as functions when they must stay reactive.
-- Import styles once at the app entry: `import 'ew-solid-ui/styles.css'`. For a single component use `import 'ew-solid-ui/components/button.css'`.
+- Import styles once at the app entry: `import 'ew-solid-ui/styles.css'`. For per-component styles use `import 'ew-solid-ui/styles/core.css'` plus `import 'ew-solid-ui/components/button.css'`; the per-component files already carry their vendor styles.
 - Reuse library primitives instead of native elements: `Button` (not `<button>`), `InputField` / `Field` (not `<input>`), `Checkbox`, `Select`, `Icon` (not inline `<svg>`), `Modal`, `Toast`.
 - Compose with the base components; do not restyle with new one-off classes when a token or component variable exists.
 - Theme by overriding CSS variables, never by overriding `.ew-*` component selectors.
+- Layout containers use the built-in escape hatches instead of CSS patches: `<Link bare>` / `<Card bare>` / `<LayoutHeader bare>` / `<LayoutContent bare>` / `<LayoutFooter bare>` / `<LayoutSider bare>`.
+- Floating triggers use the host outlets: `<Tooltip hostClass hostStyle>` and `<Popover hostClass hostStyle>`.
+- Responsive grids use `auto-fit`: `<List grid={{ column: 'auto-fit', minColumnWidth: 180 }} />`; `Segmented` accepts `minItemWidth` to avoid ellipsis on short labels.
+- `id` and `data-*` are forwarded by `Button`, typography components and `Image` (plain mode puts them on the native `<img>`).
+- Choose the right package: core for primitives, `ew-solid-pro` for schema tables and forms, `ew-solid-bits` for decoration, `ew-solid-charts` for ECharts, `ew-solid-press` for docs sites, `ew-solid-ui-admin` plus `create-ew-solid-ui` for admin templates.
 
 ## Theming: three override layers
 
@@ -133,10 +150,11 @@ All components, grouped by docs section — every entry has a live demo and API 
 
 ## Icons
 
-`<Icon name="check" size="md" color="var(--ew-accent)" spin ariaLabel="Done" />` — 124 line icons plus GitHub / Gitee / GitCode marks and wide illustrations, exposed as `iconPaths`, `brandIconPaths` and `illustrationPaths`. Multi-color pictures live in `picturePaths` with their own `viewBox` / default size and per-node `fill` / `stroke` / `transform` (e.g. `<Icon name="upload-picture" size={84} />`). Non 24×24 graphics pass `viewBox` and are sized with CSS.
+`<Icon name="check" size="md" color="var(--ew-accent)" spin ariaLabel="Done" />` — 130 line icons plus GitHub / Gitee / GitCode marks and wide illustrations, exposed as `iconPaths`, `brandIconPaths` and `illustrationPaths`. Multi-color pictures live in `picturePaths` with their own `viewBox` / default size and per-node `fill` / `stroke` / `transform` (e.g. `<Icon name="upload-picture" size={84} />`). Non 24×24 graphics pass `viewBox` and are sized with CSS.
 
 ## Optional
 
+- [AI best practices](https://eveningwater.github.io/ew-solid-ui/#/en/ai-best-practices): per-package conventions for core, pro, bits, charts, press, admin and the CLI
 - [Design variables](https://eveningwater.github.io/ew-solid-ui/#/en/variables): full list of global tokens and per-component variables
 - [Themes](https://eveningwater.github.io/ew-solid-ui/#/en/theme): theming guide and presets
 - [Headless](https://eveningwater.github.io/ew-solid-ui/#/en/headless): hook layer

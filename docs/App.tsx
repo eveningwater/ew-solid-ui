@@ -27,6 +27,7 @@ import { JsonSchemaFormGuide } from './pages/JsonSchemaFormGuide'
 import { AdminGuide } from './pages/AdminGuide'
 import { CliGuide } from './pages/CliGuide'
 import { HeadlessGuide } from './pages/HeadlessGuide'
+import { AiBestPracticesGuide } from './pages/AiBestPractices'
 import { Changelog } from './pages/Changelog'
 import { Chat } from './pages/Chat'
 import { ComponentsGallery, Home } from './pages/Home'
@@ -218,6 +219,7 @@ const GUIDE_NAV: GuideNavItem[] = [
   { id: 'chat', zh: 'AI 在线对话', en: 'AI chat', icon: 'message' },
   { id: 'cli', zh: 'CLI 脚手架', en: 'CLI scaffold', icon: 'terminal' },
   { id: 'headless', zh: 'Headless 无头逻辑', en: 'Headless', icon: 'code' },
+  { id: 'ai-best-practices', zh: 'AI 最佳实践', en: 'AI best practices', icon: 'bookmark' },
   { id: 'i18n', zh: '国际化', en: 'i18n', icon: 'link' },
   { id: 'playground', zh: 'Playground', en: 'Playground', icon: 'edit' },
   { id: 'changelog', zh: '更新日志', en: 'Changelog', icon: 'history' },
@@ -424,6 +426,9 @@ function Shell(props: {
         </Show>
         <Show when={props.page === 'headless'}>
           <HeadlessGuide lang={props.lang} />
+        </Show>
+        <Show when={props.page === 'ai-best-practices'}>
+          <AiBestPracticesGuide lang={props.lang} />
         </Show>
         <Show when={props.page === 'i18n'}>
           <I18nGuide

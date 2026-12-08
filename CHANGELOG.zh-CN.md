@@ -18,6 +18,8 @@
 ### 文档
 
 - press 配置参考补充 `themeConfig.codeBlock` 与代码块样式钩子
+- 新增「AI 最佳实践」页面，按包覆盖 ew-solid-ui、pro、bits、charts、press 与主题、admin、CLI 及媒体工具，并附提示词模板与提交前自查清单
+- `llms.txt` 更新到 0.0.12，补齐全部包说明、宿主与 bare 用法、`core.css` 接入方式与最佳实践入口
 
 ## [0.0.12-beta.12] - 2026-12-07
 
