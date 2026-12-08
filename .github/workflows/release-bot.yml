@@ -33,6 +33,9 @@ jobs:
           # 需要完整历史：读取 HEAD^ 的版本，并确认 tag 是否已存在
           fetch-depth: 0
           fetch-tags: true
+          # 不持久化 GITHUB_TOKEN，避免与下面 PAT 的 Authorization 头重复
+          # Do not persist GITHUB_TOKEN so the PAT header below is the only one sent.
+          persist-credentials: false
 
       - uses: actions/setup-node@v7
         with:
@@ -52,19 +55,14 @@ jobs:
             exit 1
           fi
 
-          # 通过 header 传 token，避免出现在 remote URL 与日志里
-          # Pass the token through a header instead of embedding it in the remote URL.
+          # 通过命令级 header 传 token，既不写进 git config，也不会出现在日志里
+          # Pass the token through a command-scoped header; it is never written to git config.
           AUTH=$(printf 'x-access-token:%s' "$RELEASE_BOT_TOKEN" | base64 | tr -d '\n')
           git config user.name "ew-solid-ui release bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          # checkout 已把 GITHUB_TOKEN 写进 git extraheader，先移除再换成 PAT，
-          # 否则两个 Authorization 头会同时发送导致推送失败。
-          # Replace the checkout token header with the PAT instead of appending a second one.
-          git config --local --unset-all http.https://github.com/.extraheader || true
-          git config --local http.https://github.com/.extraheader "AUTHORIZATION: basic $AUTH"
-
           for tag in ${{ steps.plan.outputs.tags }}; do
             git tag -a "$tag" -m "release $tag"
-            git push origin "refs/tags/$tag"
+            git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $AUTH" \
+              push origin "refs/tags/$tag"
           done
