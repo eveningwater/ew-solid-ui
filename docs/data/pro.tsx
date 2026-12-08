@@ -931,6 +931,8 @@ import 'ew-solid-pro/styles.css'
       { name: 'headerExtra', type: 'JSX.Element', desc: { zh: '顶栏右侧操作区', en: 'Header right-side actions' } },
       { name: 'siderWidth', type: 'number', desc: { zh: '侧栏宽度', en: 'Sider width' } },
       { name: 'collapsed / onCollapse', type: 'boolean / (collapsed) => void', desc: { zh: '侧栏折叠', en: 'Sider collapse control' } },
+      { name: 'contentBare', type: 'boolean', default: 'false', desc: { zh: '去掉内容区默认内边距，后台可自行控制留白', en: 'Drops the default content padding so the admin controls its own spacing' } },
+      { name: 'contentClass / contentStyle', type: 'string / JSX.CSSProperties', desc: { zh: '内容区类名与内联样式', en: 'Class and inline styles for the content area' } },
       { name: 'footer', type: 'JSX.Element', desc: { zh: '页脚内容', en: 'Footer content' } },
     ],
   },

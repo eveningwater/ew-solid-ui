@@ -48,4 +48,15 @@ describe('Tabs', () => {
     expect(getAllByRole('tab')[1].getAttribute('aria-selected')).toBe('true')
     expect(getByRole('tabpanel').textContent).toBe('API 面板内容')
   })
+
+  it('没有 children 时只渲染标签栏，不生成空面板', () => {
+    const { container, getAllByRole, queryByRole } = render(() => (
+      <Tabs items={[{ key: 'a', label: 'A' }, { key: 'b', label: 'B' }]} />
+    ))
+
+    expect(getAllByRole('tab')).toHaveLength(2)
+    expect(queryByRole('tabpanel')).toBeNull()
+    expect(container.querySelector('.ew-tabs__panel')).toBeNull()
+    expect(getAllByRole('tab')[0].getAttribute('aria-controls')).toBeNull()
+  })
 })

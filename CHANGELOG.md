@@ -17,6 +17,9 @@ All notable changes to this project are documented in this file. Versions follow
   so no highlighter dependency is bundled
 - `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.4` and `ew-solid-press-theme-minimal@0.0.1-beta.2`:
   add the code block card and copy button styles through `.ew-code-copy` / `.ew-code-copy--copied`
+- `ew-solid-pro`: `ProLayout` adds `contentBare`, `contentClass` and `contentStyle`, so the content
+  area can drop its default padding or take caller classes and inline styles without overriding
+  `.ew-pro-layout__content`
 
 ### Changed
 
@@ -30,6 +33,8 @@ All notable changes to this project are documented in this file. Versions follow
 
 ### Fixed
 
+- `Tabs`: items without `children` no longer render an empty `role="tabpanel"` or an `aria-controls`
+  pointing at a missing panel, so admin tab bars no longer need a `display: none` override
 - The theme demo sites did not enable `markdown.math` and lacked KaTeX styles, so formulas in the
   writing guide rendered as raw LaTeX; all four theme configs now inherit `math: true` and load the
   KaTeX styles
@@ -41,6 +46,7 @@ All notable changes to this project are documented in this file. Versions follow
 - `llms.txt` moves to 0.0.12 and gains the full package list, host and bare usages, the `core.css` entry and the best-practices link
 - Docs sidebar entries are left-aligned again: the Button content layer no longer centers icons and labels, and external entries no longer underline on hover
 - The CodeBlock docs document the new default engine, the highlight.js subpath and the `highlighter` default
+- The Tabs docs document tab-list-only usage plus `closable` / `onClose`, and the ProLayout docs list the three content-area props
 
 ## [0.0.12-beta.12] - 2026-12-07
 

@@ -29,6 +29,12 @@ export interface ProLayoutProps {
   collapsed?: boolean
   onCollapse?: (collapsed: boolean) => void
   siderTheme?: 'light' | 'dark'
+  /** 裸内容区：去掉默认内边距 / Bare content area: drops the default padding */
+  contentBare?: boolean
+  /** 内容区类名 / Class for the content area */
+  contentClass?: string
+  /** 内容区内联样式 / Inline styles for the content area */
+  contentStyle?: JSX.CSSProperties
   class?: string
   children?: JSX.Element
 }
@@ -49,6 +55,9 @@ export function ProLayout(props: ProLayoutProps) {
     'collapsed',
     'onCollapse',
     'siderTheme',
+    'contentBare',
+    'contentClass',
+    'contentStyle',
     'class',
     'children',
   ])
@@ -95,7 +104,13 @@ export function ProLayout(props: ProLayoutProps) {
           </Show>
         </LayoutHeader>
 
-        <LayoutContent class="ew-pro-layout__content">{local.children}</LayoutContent>
+        <LayoutContent
+          bare={local.contentBare}
+          class={cn('ew-pro-layout__content', local.contentClass)}
+          style={local.contentStyle}
+        >
+          {local.children}
+        </LayoutContent>
 
         <Show when={local.footer}>
           <LayoutFooter class="ew-pro-layout__footer">{local.footer}</LayoutFooter>

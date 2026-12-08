@@ -107,7 +107,7 @@ export function Tabs(props: TabsProps) {
                 role="tab"
                 class={cn('ew-tabs__tab', item.key === active() && 'ew-tabs__tab--active')}
                 aria-selected={item.key === active()}
-                aria-controls={`ew-tabs-panel-${item.key}`}
+                aria-controls={item.children !== undefined ? `ew-tabs-panel-${item.key}` : undefined}
                 id={`ew-tabs-tab-${item.key}`}
                 tabindex={item.key === active() ? 0 : -1}
                 disabled={item.disabled}
@@ -136,15 +136,18 @@ export function Tabs(props: TabsProps) {
       </div>
       <Show when={current()}>
         {item => (
-          <div
-            class="ew-tabs__panel"
-            role="tabpanel"
-            id={`ew-tabs-panel-${item().key}`}
-            aria-labelledby={`ew-tabs-tab-${item().key}`}
-            tabindex={0}
-          >
-            {item().children}
-          </div>
+          // 没有 children 时只渲染标签栏，不生成空面板 / Render the tab list only when no panel content is provided
+          <Show when={item().children !== undefined}>
+            <div
+              class="ew-tabs__panel"
+              role="tabpanel"
+              id={`ew-tabs-panel-${item().key}`}
+              aria-labelledby={`ew-tabs-tab-${item().key}`}
+              tabindex={0}
+            >
+              {item().children}
+            </div>
+          </Show>
         )}
       </Show>
     </div>

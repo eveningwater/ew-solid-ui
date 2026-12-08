@@ -3050,8 +3050,8 @@ const [keys, setKeys] = createSignal<string[]>(['profile'])
     group: 'data',
     name: { zh: 'Tabs 标签页', en: 'Tabs' },
     desc: {
-      zh: 'line / card 两种形态、四向位置、方向键切换与禁用标签。',
-      en: 'Line or card style, four positions, arrow-key navigation and disabled tabs.',
+      zh: 'line / card 两种形态、四向位置、方向键切换与禁用标签。不传 children 时只渲染标签栏，可直接做后台多页签。',
+      en: 'Line or card style, four positions, arrow-key navigation and disabled tabs. Items without children render a tab list only, ready for admin tab bars.',
     },
     demo: () => <TabsDemo />,
     code: `import { Tabs } from 'ew-solid-ui'
@@ -3131,10 +3131,11 @@ const [active, setActive] = createSignal('week')
       },
     ],
     props: [
-      { name: 'items', type: 'TabItem[]', desc: { zh: '标签与面板', en: 'Tabs and panels' } },
+      { name: 'items', type: 'TabItem[]', desc: { zh: '标签与面板；不传 children 时只渲染标签栏', en: 'Tabs and panels; items without children render a tab list only' } },
       { name: 'activeKey / defaultActiveKey', type: 'string', desc: { zh: '受控 / 默认选中', en: 'Controlled / default key' } },
       { name: 'position', type: "'top' | 'bottom' | 'left' | 'right'", default: "'top'", desc: { zh: '位置', en: 'Position' } },
       { name: 'type', type: "'line' | 'card'", default: "'line'", desc: { zh: '形态', en: 'Style' } },
+      { name: 'closable / onClose', type: 'boolean / (key) => void', default: 'false', desc: { zh: '全部标签可关闭与关闭回调', en: 'Make every tab closable and handle close' } },
       { name: 'onChange', type: '(key: string) => void', desc: { zh: '切换回调', en: 'Change handler' } },
     ],
   },

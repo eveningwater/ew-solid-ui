@@ -10,6 +10,7 @@
 - `ew-solid-press@0.0.6-beta.6`：内置主题为 Markdown 代码块补上卡片外观与复制按钮，示例源码的复制按钮挂在示例工具条右侧并在构建期预高亮；组件页源码默认纯文本，通过 `themeConfig.codeBlock.highlight` 与 `setCodeHighlighter` 注册站点自己的高亮器后才着色，运行时包不内置任何高亮依赖；新增 `themeConfig.codeBlock`（`true | false | 选项对象`）控制开关、文案、恢复延迟与容器类名，运行时导出 `CodeCopyButton`、`CodeSource` / `HighlightedCode` 与 `resolveCodeBlockOptions`
 - `ew-solid-press@0.0.6-beta.6`：示例源码在构建期用 shiki 预高亮，组件页内联代码按需在客户端高亮，运行时导出 `HighlightedCode`，与 Markdown 代码块共用 github-light / github-dark 配色
 - `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.4` 与 `ew-solid-press-theme-minimal@0.0.1-beta.2`：补充代码块卡片与复制按钮样式，统一使用 `.ew-code-copy` / `.ew-code-copy--copied`
+- `ew-solid-pro`：`ProLayout` 新增 `contentBare`、`contentClass`、`contentStyle`，内容区可以去掉默认内边距或交给业务类名与内联样式，后台布局不再需要覆盖 `.ew-pro-layout__content`
 
 ### 变更
 
@@ -18,6 +19,7 @@
 
 ### 修复
 
+- `Tabs`：没有 `children` 的标签不再渲染空的 `role="tabpanel"` 面板，也不再输出指向空面板的 `aria-controls`；后台纯标签栏不用再额外写 `display: none`
 - 主题演示站未开启 `markdown.math` 且缺少 KaTeX 样式，编写指南里的公式显示为原始 LaTeX；四个主题配置统一继承 `math: true` 并引入 KaTeX 样式
 
 ### 文档
@@ -27,6 +29,7 @@
 - `llms.txt` 更新到 0.0.12，补齐全部包说明、宿主与 bare 用法、`core.css` 接入方式与最佳实践入口
 - 文档站侧栏导航恢复左对齐：图标与文字不再被 Button 内容层居中，外链项悬停不再出现下划线
 - CodeBlock 文档更新默认引擎、highlight.js 子入口的接入方式与 `highlighter` 默认值
+- Tabs 文档补充纯标签栏语义与 `closable` / `onClose`，ProLayout 文档补充内容区三个新属性
 
 ## [0.0.12-beta.12] - 2026-12-07
 
