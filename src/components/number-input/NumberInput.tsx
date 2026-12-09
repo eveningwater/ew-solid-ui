@@ -5,6 +5,7 @@ import {
   type InputNumberOptions,
 } from '@ew-color-picker/input-number'
 import { isNumber } from '@ew-color-picker/utils'
+import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
 import { UI_PREFIX } from '../../utils/prefix'
 
@@ -85,6 +86,11 @@ export interface NumberInputProps {
    * Use the dedicated props above for controlled values because they sync at runtime.
    */
   options?: NumberInputRawOptions
+  /**
+   * 输入框的可访问名称；不传时依次回退到 placeholder 与内置文案
+   * Accessible name of the input; falls back to placeholder and then the built-in text
+   */
+  'aria-label'?: string
   class?: string
 }
 
@@ -126,8 +132,11 @@ export function NumberInput(props: NumberInputProps) {
     'addonBefore',
     'addonAfter',
     'options',
+    'aria-label',
     'class',
   ])
+
+  const t = useLocale()
 
   let hostEl: HTMLDivElement | undefined
   let instance: RawInputNumber | undefined
@@ -171,35 +180,72 @@ export function NumberInput(props: NumberInputProps) {
 
   let lastKey = ''
 
+  /**
+   * 输入框的可访问名称：显式 aria-label 优先，其次 placeholder，最后用内置文案；
+   * 已有外部 label / aria-labelledby 时不覆盖
+   * Accessible name of the input: explicit aria-label first, then placeholder, then the built-in
+   * text; fields that are already labelled externally are left alone
+   */
+  const inputLabel = () => {
+    const attrs = local.options?.attrs ?? {}
+    if (local['aria-label']) return local['aria-label']
+    if (attrs['aria-label'] || attrs['aria-labelledby'] || local.options?.id || attrs.id) {
+      return undefined
+    }
+    return local.placeholder ?? t.numberInput.label
+  }
+
+  /** vendor 的步进 / 清除按钮只有图标，挂载后补可访问名称 / The vendor buttons show icons only, so add accessible names after mount */
+  const decorateControls = () => {
+    if (!hostEl) return
+    const names: [string, string][] = [
+      ['.ewcp-input-number__button--up', t.numberInput.increase],
+      ['.ewcp-input-number__button--down', t.numberInput.decrease],
+    ]
+    names.forEach(([selector, label]) => {
+      hostEl!.querySelectorAll<HTMLElement>(selector).forEach(button => {
+        button.setAttribute('aria-label', label)
+      })
+    })
+    const clear = hostEl.querySelector<HTMLElement>('.ewcp-input-number__clear')
+    if (clear && !clear.getAttribute('aria-label')) clear.setAttribute('aria-label', t.numberInput.clear)
+  }
+
   /** 运行时实例与 SSR 静态标记共用的参数 / Options shared by the runtime instance and the SSR static markup */
-  const buildOptions = (): Record<string, unknown> => ({
-    // 使用方传入的底层选项优先，受控项与 prefix 仍由本组件接管
-    // Caller options win, while controlled values and prefix stay owned by this component
-    ...(local.options ?? {}),
-    prefix: PREFIX,
-    value: local.value ?? null,
-    min: local.min,
-    max: local.max,
-    step: local.step,
-    precision: local.precision,
-    disabled: local.disabled ?? false,
-    readOnly: local.readOnly,
-    placeholder: local.placeholder,
-    size: local.size,
-    allowClear: local.allowClear,
-    // vendor 会把 controls 对象里的字符串图标原样拼进静态 HTML，这里只放行布尔值 / The vendor inlines string icons from the controls object into static HTML, so only booleans are passed through
-    controls: local.controls === undefined ? undefined : local.controls !== false,
-    controlsPosition: local.controlsPosition,
-    keyboard: local.keyboard,
-    changeOnBlur: local.changeOnBlur,
-    changeOnWheel: local.changeOnWheel,
-    status: local.status,
-    variant: local.variant,
-    prefixContent: local.prefixContent,
-    suffixContent: local.suffixContent,
-    addonBefore: local.addonBefore,
-    addonAfter: local.addonAfter,
-  })
+  const buildOptions = (): Record<string, unknown> => {
+    const label = inputLabel()
+    return {
+      // 使用方传入的底层选项优先，受控项与 prefix 仍由本组件接管
+      // Caller options win, while controlled values and prefix stay owned by this component
+      ...(local.options ?? {}),
+      attrs: label
+        ? { ...(local.options?.attrs ?? {}), 'aria-label': label }
+        : local.options?.attrs,
+      prefix: PREFIX,
+      value: local.value ?? null,
+      min: local.min,
+      max: local.max,
+      step: local.step,
+      precision: local.precision,
+      disabled: local.disabled ?? false,
+      readOnly: local.readOnly,
+      placeholder: local.placeholder,
+      size: local.size,
+      allowClear: local.allowClear,
+      // vendor 会把 controls 对象里的字符串图标原样拼进静态 HTML，这里只放行布尔值 / The vendor inlines string icons from the controls object into static HTML, so only booleans are passed through
+      controls: local.controls === undefined ? undefined : local.controls !== false,
+      controlsPosition: local.controlsPosition,
+      keyboard: local.keyboard,
+      changeOnBlur: local.changeOnBlur,
+      changeOnWheel: local.changeOnWheel,
+      status: local.status,
+      variant: local.variant,
+      prefixContent: local.prefixContent,
+      suffixContent: local.suffixContent,
+      addonBefore: local.addonBefore,
+      addonAfter: local.addonAfter,
+    }
+  }
 
   /** 去掉 undefined，避免覆盖 ew-color-picker 的默认值 / Drop undefined so ew-color-picker defaults are not overridden */
   const definedOptions = () =>
@@ -213,6 +259,7 @@ export function NumberInput(props: NumberInputProps) {
     } as InputNumberOptions)
     const element = instance.getElement()
     if (element) hostEl.replaceChildren(element)
+    decorateControls()
   }
 
   onMount(() => {

@@ -364,4 +364,14 @@ export interface LocaleMessages {
     toggle: string
     reset: string
   }
+  /** 数字输入 / Number input */
+  numberInput: {
+    /** 输入框缺省可访问名称 / Default accessible name of the input */
+    label: string
+    /** 步进按钮名称 / Step button names */
+    increase: string
+    decrease: string
+    /** 清除按钮名称 / Clear button name */
+    clear: string
+  }
 }

@@ -431,6 +431,7 @@ export function ControlPanel(props: ControlPanelProps) {
           <span class="ew-control-panel__control">
             <NumberInput
               size="small"
+              aria-label={row.label}
               value={Number(valueOf(row.key) ?? 0)}
               min={row.min}
               max={row.max}

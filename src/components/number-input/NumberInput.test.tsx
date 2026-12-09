@@ -40,4 +40,32 @@ describe('NumberInput', () => {
     expect(input.disabled).toBe(true)
     expect(input.getAttribute('placeholder')).toBe('请输入数量')
   })
+
+  it('输入框与步进按钮都有可访问名称', () => {
+    const { getByRole, container } = render(() => <NumberInput value={1} />)
+    expect(getByRole('spinbutton').getAttribute('aria-label')).toBe('数字输入')
+    expect(
+      container.querySelector('.ewcp-input-number__button--up')?.getAttribute('aria-label'),
+    ).toBe('增加数值')
+    expect(
+      container.querySelector('.ewcp-input-number__button--down')?.getAttribute('aria-label'),
+    ).toBe('减少数值')
+  })
+
+  it('aria-label 优先于 placeholder，已有外部 label 时不覆盖', () => {
+    const labeled = render(() => (
+      <NumberInput value={1} placeholder="数量" aria-label="每页条数" />
+    ))
+    expect(labeled.getByRole('spinbutton').getAttribute('aria-label')).toBe('每页条数')
+    labeled.unmount()
+
+    const placeholderOnly = render(() => <NumberInput value={1} placeholder="数量" />)
+    expect(placeholderOnly.getByRole('spinbutton').getAttribute('aria-label')).toBe('数量')
+    placeholderOnly.unmount()
+
+    const external = render(() => (
+      <NumberInput value={1} options={{ attrs: { 'aria-labelledby': 'qty-label' } }} />
+    ))
+    expect(external.getByRole('spinbutton').getAttribute('aria-label')).toBeNull()
+  })
 })

@@ -13,6 +13,12 @@
 
 - `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.7`：修复主题包 typecheck 引用主包源码时报 `classifyCss` 参数未使用的错误；`0.0.8-beta.6` 的文档包发布在 typecheck 阶段中止，未发到 npm
 
+## [0.0.12-beta.21] - 2026-12-09
+
+### 修复
+
+- `NumberInput`：输入框补可访问名称（显式 `aria-label` > placeholder > 内置文案），步进与清除按钮挂载后自动补 `aria-label`，新增 `numberInput` 本地化文案（`label` / `increase` / `decrease` / `clear`）；`ControlPanel` 的数字行改用行标签作为名称，修复 `/control-panel` 页面 axe 报的 `label` / `button-name` 违规
+
 ## [0.0.12-beta.20] - 2026-12-09
 
 ### 修复

@@ -353,4 +353,10 @@ export const zhCN: LocaleMessages = {
     toggle: '打开控制面板',
     reset: '重置',
   },
+  numberInput: {
+    label: '数字输入',
+    increase: '增加数值',
+    decrease: '减少数值',
+    clear: '清空数值',
+  },
 }

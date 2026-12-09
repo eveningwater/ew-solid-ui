@@ -353,4 +353,10 @@ export const enUS: LocaleMessages = {
     toggle: 'Open controls',
     reset: 'Reset',
   },
+  numberInput: {
+    label: 'Number input',
+    increase: 'Increase value',
+    decrease: 'Decrease value',
+    clear: 'Clear value',
+  },
 }

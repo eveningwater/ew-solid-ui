@@ -4560,6 +4560,14 @@ const [amount, setAmount] = createSignal(1234567)
         type: '(value: number | null, info) => void',
         desc: { zh: '值变化回调', en: 'Change handler' },
       },
+      {
+        name: 'aria-label',
+        type: 'string',
+        desc: {
+          zh: '输入框的可访问名称，缺省回退到 placeholder 与内置文案；步进、清除按钮会自动补名称',
+          en: 'Accessible name of the input, falling back to placeholder and the built-in text; the step and clear buttons get their names automatically',
+        },
+      },
       { name: 'min / max', type: 'number', desc: { zh: '取值范围', en: 'Value bounds' } },
       { name: 'step', type: 'number', default: '1', desc: { zh: '步长', en: 'Step' } },
       { name: 'precision', type: 'number', desc: { zh: '小数位数，自动推断', en: 'Decimal precision, inferred by default' } },
