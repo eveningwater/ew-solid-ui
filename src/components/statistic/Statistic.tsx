@@ -1,4 +1,5 @@
 import { Show, splitProps, type JSX } from 'solid-js'
+import { Dynamic } from 'solid-js/web'
 import { isNumber, isString } from '@ew-color-picker/utils'
 import { Skeleton } from '../skeleton'
 import { cn } from '../../utils/cn'
@@ -13,6 +14,15 @@ export interface StatisticProps {
   groupSeparator?: string
   decimalSeparator?: string
   loading?: boolean
+  /**
+   * 数值容器标签：随交互实时变化的读数用 output，读屏会按 status 播报；
+   * 静态统计保持 div，避免每次刷新都打扰读屏
+   * Tag of the value wrapper: use output for live readouts announced as status, while static
+   * statistics stay a div so refreshes do not interrupt screen readers
+   */
+  as?: 'div' | 'output'
+  /** output 的 for，关联被读数的表单控件 id / for attribute of output, linking the controls it reports */
+  for?: string
   class?: string
 }
 
@@ -27,6 +37,8 @@ export function Statistic(props: StatisticProps) {
     'groupSeparator',
     'decimalSeparator',
     'loading',
+    'as',
+    'for',
     'class',
   ])
 
@@ -47,7 +59,11 @@ export function Statistic(props: StatisticProps) {
         <div class="ew-statistic__title">{local.title}</div>
       </Show>
       <Show when={!local.loading} fallback={<Skeleton rows={1} title={false} />}>
-        <div class="ew-statistic__value">
+        <Dynamic
+          component={local.as === 'output' ? 'output' : 'div'}
+          class="ew-statistic__value"
+          for={local.as === 'output' ? local.for : undefined}
+        >
           <Show when={local.prefix}>
             <span class="ew-statistic__prefix">{local.prefix}</span>
           </Show>
@@ -55,7 +71,7 @@ export function Statistic(props: StatisticProps) {
           <Show when={local.suffix}>
             <span class="ew-statistic__suffix">{local.suffix}</span>
           </Show>
-        </div>
+        </Dynamic>
       </Show>
     </div>
   )

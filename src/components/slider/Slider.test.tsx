@@ -39,4 +39,13 @@ describe('Slider', () => {
     const { getByRole } = render(() => <Slider value={10} disabled />)
     expect((getByRole('slider') as HTMLInputElement).disabled).toBe(true)
   })
+
+  it('读数 output 通过 for 关联到 range', () => {
+    const { container, getByRole } = render(() => <Slider value={30} showValue />)
+    const input = getByRole('slider') as HTMLInputElement
+    const output = container.querySelector('output') as HTMLOutputElement
+    expect(input.id).toBeTruthy()
+    expect(output.getAttribute('for')).toBe(input.id)
+    expect(output.textContent).toBe('30')
+  })
 })

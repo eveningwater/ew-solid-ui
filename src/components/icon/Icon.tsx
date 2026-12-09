@@ -120,6 +120,8 @@ const shapeAttrs = (part: IconShapeStyle) => ({
   opacity: part.opacity,
   'stroke-linecap': part.strokeLinecap,
   'stroke-linejoin': part.strokeLinejoin,
+  'fill-rule': part.fillRule,
+  'clip-rule': part.clipRule,
 })
 
 /** 递归渲染图标节点；字符串与旧版 { d } 对象都按 path 处理 / Recursively render icon nodes; strings and legacy { d } objects are both treated as paths */

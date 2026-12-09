@@ -1,4 +1,4 @@
-import { Show, createSignal, splitProps } from 'solid-js'
+import { Show, createSignal, createUniqueId, splitProps } from 'solid-js'
 import { cn } from '../../utils/cn'
 
 export interface SliderProps {
@@ -32,6 +32,9 @@ export function Slider(props: SliderProps) {
     'class',
   ])
   const [inner, setInner] = createSignal(props.value ?? props.min ?? 0)
+  // 读数 output 通过 for 关联到 range，读屏会把两者当成一组
+  // The readout output links to the range with for so assistive tech treats them as a pair
+  const inputId = createUniqueId()
 
   const min = () => local.min ?? 0
   const max = () => local.max ?? 100
@@ -47,6 +50,7 @@ export function Slider(props: SliderProps) {
     <div class={cn('ew-slider', local.disabled && 'ew-slider--disabled', local.class)}>
       <input
         type="range"
+        id={inputId}
         class="ew-slider__input"
         min={min()}
         max={max()}
@@ -60,7 +64,7 @@ export function Slider(props: SliderProps) {
         onKeyUp={() => local.onAfterChange?.(current())}
       />
       <Show when={local.showValue}>
-        <output class="ew-slider__value">{current()}</output>
+        <output class="ew-slider__value" for={inputId}>{current()}</output>
       </Show>
     </div>
   )

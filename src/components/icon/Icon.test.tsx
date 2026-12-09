@@ -14,6 +14,27 @@ describe('Icon', () => {
     expect(svg?.getAttribute('fill')).toBe('none')
   })
 
+  it('自定义图形支持 fillRule 与 clipRule', () => {
+    const { container } = render(() => (
+      <Icon
+        paths={[
+          {
+            tag: 'path',
+            d: 'M2 2h20v20H2z M8 8h8v8H8z',
+            fillRule: 'evenodd',
+            clipRule: 'evenodd',
+          },
+        ]}
+      />
+    ))
+    const path = container.querySelector('path')
+    expect(path?.getAttribute('fill-rule')).toBe('evenodd')
+    expect(path?.getAttribute('clip-rule')).toBe('evenodd')
+
+    const plain = render(() => <Icon paths={['M2 12h20']} />)
+    expect(plain.container.querySelector('path')?.hasAttribute('fill-rule')).toBe(false)
+  })
+
   it('registerIcon 注册后可按 name 渲染，unregisterIcon 后移除', () => {
     registerIcon('bird-test', ['M4 18c6-10 10-10 16 0'])
     const registered = render(() => <Icon name="bird-test" />)

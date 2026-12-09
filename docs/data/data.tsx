@@ -2844,6 +2844,15 @@ const rows = Array.from({ length: 1000 }, (_, index) => ({
       { name: 'prefix / suffix', type: 'JSX.Element | string', desc: { zh: '前后缀', en: 'Prefix / suffix' } },
       { name: 'groupSeparator', type: 'string', default: "','", desc: { zh: '千分位符', en: 'Group separator' } },
       { name: 'loading', type: 'boolean', default: 'false', desc: { zh: '加载骨架', en: 'Loading' } },
+      {
+        name: 'as / for',
+        type: "'div' | 'output' / string",
+        default: "'div'",
+        desc: {
+          zh: '数值容器标签；实时变化的读数用 as="output" 获得原生 status 语义，for 关联被读数的表单控件 id，静态统计保持默认 div',
+          en: 'Value wrapper tag; use as="output" for live readouts to get native status semantics, with for linking the controls it reports; static statistics keep the default div',
+        },
+      },
     ],
   },
   {

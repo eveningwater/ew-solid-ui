@@ -27,6 +27,10 @@ export interface IconShapeStyle {
   strokeLinecap?: 'butt' | 'round' | 'square'
   /** 线接 / Stroke line join */
   strokeLinejoin?: 'miter' | 'round' | 'bevel'
+  /** 填充规则，evenodd 可做镂空 / Fill rule; evenodd punches holes in the shape */
+  fillRule?: 'nonzero' | 'evenodd'
+  /** 裁剪规则，配合 fillRule 处理自相交路径 / Clip rule, paired with fillRule for self-intersecting paths */
+  clipRule?: 'nonzero' | 'evenodd'
 }
 
 /** 单条路径（兼容旧写法，可带 class 与 pathLength） / A single path (legacy form, optionally with class and pathLength) */

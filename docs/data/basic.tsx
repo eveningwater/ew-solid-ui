@@ -1799,8 +1799,8 @@ registerIcon('bird', [
         name: 'paths',
         type: 'readonly IconPart[]',
         desc: {
-          zh: '自定义图形节点（路径字符串或带 tag 的形状），优先于 name 与注册表；业务图标不必改注册表。配合 registerIcon(name, paths) 可按名字复用，unregisterIcon 移除',
-          en: 'Custom shape nodes (path strings or tagged shapes) that win over name and the registry, so product icons need no registry change. Pair it with registerIcon(name, paths) for reuse by name and unregisterIcon to remove',
+          zh: '自定义图形节点（路径字符串或带 tag 的形状），优先于 name 与注册表；业务图标不必改注册表。配合 registerIcon(name, paths) 可按名字复用，unregisterIcon 移除。形状样式支持 fillRule / clipRule（nonzero | evenodd），evenodd 可做镂空图形',
+          en: 'Custom shape nodes (path strings or tagged shapes) that win over name and the registry, so product icons need no registry change. Pair it with registerIcon(name, paths) for reuse by name and unregisterIcon to remove. Shape styles accept fillRule / clipRule (nonzero | evenodd), where evenodd punches holes',
         },
       },
       {

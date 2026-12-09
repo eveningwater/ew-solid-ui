@@ -35,4 +35,14 @@ describe('Statistic', () => {
     expect(queryByText('0')).toBeNull()
     expect(container.querySelector('.ew-skeleton')).toBeTruthy()
   })
+
+  it('as="output" 时数值区使用 output 语义并支持 for', () => {
+    const { container } = render(() => <Statistic value={42} as="output" for="qty" />)
+    const output = container.querySelector('output')
+    expect(output?.textContent).toBe('42')
+    expect(output?.getAttribute('for')).toBe('qty')
+
+    const plain = render(() => <Statistic value={1} />)
+    expect(plain.container.querySelector('output')).toBeNull()
+  })
 })
