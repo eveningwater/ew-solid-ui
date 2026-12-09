@@ -1,18 +1,19 @@
 import { For, Show } from 'solid-js'
 import { Button, CodeBlock, Icon, enUS, useLocale, useTheme, zhCN, type LocaleMessages } from 'ew-solid-ui'
 import type { Lang } from '../types'
+import { COMPONENT_COUNT } from '../version'
 
 const HERO = {
   zh: {
     title: '一套完整的 Solid.js 组件库',
-    sub: '90 个组件，外加 ProComponents（ProTable / ProForm / ProLayout / JsonSchemaForm）、bits 动效与 charts 图表；6 套主题、内置中英文文案、零 CSS-in-JS 运行时。',
+    sub: `${COMPONENT_COUNT} 个组件，外加 ProComponents（ProTable / ProForm / ProLayout / JsonSchemaForm）、bits 动效与 charts 图表；6 套主题、内置中英文文案、零 CSS-in-JS 运行时。`,
     install: '安装',
     quick: '快速开始',
     features: '特性',
   },
   en: {
     title: 'A complete component library for Solid.js',
-    sub: '85 components plus ProComponents (ProTable / ProForm / ProLayout / JsonSchemaForm), bits effects and ECharts charts — 6 themes, built-in zh/en copy, no CSS-in-JS runtime.',
+    sub: `${COMPONENT_COUNT} components plus ProComponents (ProTable / ProForm / ProLayout / JsonSchemaForm), bits effects and ECharts charts — 6 themes, built-in zh/en copy, no CSS-in-JS runtime.`,
     install: 'Install',
     quick: 'Quick start',
     features: 'Features',
