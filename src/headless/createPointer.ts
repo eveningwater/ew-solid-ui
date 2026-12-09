@@ -1,5 +1,5 @@
 import { createEffect, createSignal, onCleanup, type Accessor } from 'solid-js'
-import { canUseDOM, off, on } from '@ew-color-picker/utils'
+import { off, on } from '@ew-color-picker/utils'
 import { resolveElement } from '../utils/dom'
 
 export interface PointerOptions {
@@ -40,7 +40,6 @@ export function createPointer(
   const [isDown, setIsDown] = createSignal(false)
 
   createEffect(() => {
-    if (!canUseDOM()) return
     const element = resolveElement(target)
     if (!element) return
 
