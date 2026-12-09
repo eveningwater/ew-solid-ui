@@ -40,6 +40,65 @@ describe('Button', () => {
     expect(onClick).toHaveBeenCalledTimes(1)
   })
 
+  it('plain 的 style 落原生元素，非 plain 落宿主 span', () => {
+    const plain = render(() => (
+      <Button variant="plain" style={{ '--cell-size': '40px' }}>
+        Cell
+      </Button>
+    ))
+    expect(plain.getByRole('button').style.getPropertyValue('--cell-size')).toBe('40px')
+    plain.unmount()
+
+    const host = render(() => <Button style={{ '--cell-size': '40px' }}>Cell</Button>)
+    const hostEl = host.container.querySelector('.ew-btn-host') as HTMLElement
+    expect(hostEl.style.getPropertyValue('--cell-size')).toBe('40px')
+  })
+
+  it('plain 下 ref 指向原生按钮，并可接收指针与滚轮事件', () => {
+    const onPointerDown = vi.fn()
+    const onWheel = vi.fn()
+    let element: HTMLButtonElement | HTMLAnchorElement | undefined
+    const { getByRole } = render(() => (
+      <Button
+        variant="plain"
+        ref={el => {
+          element = el
+        }}
+        onPointerDown={onPointerDown}
+        onWheel={onWheel}
+      >
+        Knob
+      </Button>
+    ))
+
+    const button = getByRole('button')
+    expect(element).toBe(button)
+    fireEvent.pointerDown(button)
+    fireEvent.wheel(button)
+    expect(onPointerDown).toHaveBeenCalledTimes(1)
+    expect(onWheel).toHaveBeenCalledTimes(1)
+  })
+
+  it('非 plain 下 ref 指向内部按钮，事件同样可用', () => {
+    const onPointerUp = vi.fn()
+    let element: HTMLButtonElement | HTMLAnchorElement | undefined
+    const { getByRole } = render(() => (
+      <Button
+        ref={el => {
+          element = el
+        }}
+        onPointerUp={onPointerUp}
+      >
+        Emoji
+      </Button>
+    ))
+
+    const button = getByRole('button')
+    expect(element).toBe(button)
+    fireEvent.pointerUp(button)
+    expect(onPointerUp).toHaveBeenCalledTimes(1)
+  })
+
   it('透传 aria-label 作为可访问名称', () => {
     const { getByRole } = render(() => <Button aria-label="关闭弹窗">×</Button>)
     expect(getByRole('button', { name: '关闭弹窗' })).toBeTruthy()

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fireEvent, render, screen } from '@solidjs/testing-library'
+import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library'
 import { Tooltip } from './Tooltip'
 
 describe('Tooltip', () => {
@@ -71,5 +71,37 @@ describe('Tooltip', () => {
     expect(tooltip.textContent).toContain('Fly off')
     expect(tooltip.querySelector('.ew-tooltip__kbd')?.textContent).toBe('F')
     expect(container.querySelector('.ew-tooltip')).toBeTruthy()
+  })
+
+  it('click 触发时外部点击与 Esc 都能关闭', async () => {
+    render(() => (
+      <Tooltip content="点击提示" trigger="click">
+        <button>触发</button>
+      </Tooltip>
+    ))
+
+    const popper = () => document.querySelector('.ewcp-tooltip') as HTMLElement
+    fireEvent.click(screen.getByText('触发'))
+    expect(popper().classList.contains('ewcp-tooltip--visible')).toBe(true)
+
+    // happy-dom 没有布局，坐标给到远处才不会命中 0 尺寸的 rect 兜底
+    // happy-dom has no layout, so use far-away coordinates to miss the zero-sized rect fallback
+    fireEvent.click(document.body, { clientX: 999, clientY: 999 })
+    await waitFor(() => expect(popper().classList.contains('ewcp-tooltip--visible')).toBe(false))
+  })
+
+  it('click 触发的浮层按 Esc 关闭', async () => {
+    render(() => (
+      <Tooltip content="点击提示" trigger="click">
+        <button>触发</button>
+      </Tooltip>
+    ))
+
+    const popper = () => document.querySelector('.ewcp-tooltip') as HTMLElement
+    fireEvent.click(screen.getByText('触发'))
+    expect(popper().classList.contains('ewcp-tooltip--visible')).toBe(true)
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+    await waitFor(() => expect(popper().classList.contains('ewcp-tooltip--visible')).toBe(false))
   })
 })

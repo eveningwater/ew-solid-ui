@@ -74,6 +74,31 @@ test.describe('浮层定位 E2E', () => {
     await expectInsideViewport(page, panel)
   })
 
+  test('Dropdown：箭头贴在卡片直边内，不越过圆角', async ({ page }) => {
+    await openDoc(page, 'dropdown')
+    await firstPreview(page).locator('.ew-dropdown-trigger').first().click()
+
+    const popper = page.locator('.ew-dropdown-popper.ewcp-tooltip--visible')
+    await expect(popper).toHaveCount(1)
+    const card = popper.locator('.ew-dropdown')
+    const arrow = popper.locator('.ewcp-tooltip__arrow')
+    await expect(arrow).toBeVisible()
+
+    const cardBox = await card.boundingBox()
+    const arrowBox = await arrow.boundingBox()
+    // 水平方向完整落在卡片内，竖向贴着卡片边缘
+    // Inside the card horizontally and touching its edge vertically
+    expect(arrowBox!.x).toBeGreaterThanOrEqual(cardBox!.x)
+    expect(arrowBox!.x + arrowBox!.width).toBeLessThanOrEqual(cardBox!.x + cardBox!.width)
+    const gap = Math.min(
+      Math.abs(arrowBox!.y + arrowBox!.height - cardBox!.y),
+      Math.abs(arrowBox!.y - (cardBox!.y + cardBox!.height)),
+    )
+    // 箭头是旋转 45° 的方块，包围盒会略有外扩，留 8px 容差
+    // The arrow is a 45° rotated square, so its box extends slightly; allow 8px
+    expect(gap).toBeLessThanOrEqual(8)
+  })
+
   test('Popover：卡片贴合 popper，箭头沿用卡片配色', async ({ page }) => {
     await openDoc(page, 'popover')
     await firstPreview(page).getByRole('button', { name: 'Click to view' }).click()
