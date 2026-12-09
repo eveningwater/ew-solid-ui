@@ -6,6 +6,7 @@ import {
   type ButtonSize as RawButtonSize,
   type ButtonType as RawButtonType,
 } from '@ew-color-picker/button'
+import { off, on } from '@ew-color-picker/utils'
 import { cn } from '../../utils/cn'
 import { UI_PREFIX, withStaticPrefix } from '../../utils/prefix'
 import { staticText } from '../../utils/ssr'
@@ -211,10 +212,10 @@ const enabledClassList = (value?: Record<string, boolean>) =>
     } satisfies ButtonComponentOptions)
     instance.mount(hostEl)
     const element = instance.getElement()
-    element?.addEventListener('mousedown', handleMouseDown)
-    element?.addEventListener('mouseenter', handleMouseEnter)
-    element?.addEventListener('pointermove', handlePointerMove)
-    element?.addEventListener('keydown', handleKeyDown)
+    on(element, 'mousedown', handleMouseDown as EventListener)
+    on(element, 'mouseenter', handleMouseEnter as EventListener)
+    on(element, 'pointermove', handlePointerMove as EventListener)
+    on(element, 'keydown', handleKeyDown as EventListener)
     // 由 syncClass 统一补齐形状类 / syncClass adds every shape token after mount
     appliedClassTokens = []
     syncClass()
@@ -222,10 +223,10 @@ const enabledClassList = (value?: Record<string, boolean>) =>
 
   const destroyInstance = () => {
     const element = instance?.getElement()
-    element?.removeEventListener('mousedown', handleMouseDown)
-    element?.removeEventListener('mouseenter', handleMouseEnter)
-    element?.removeEventListener('pointermove', handlePointerMove)
-    element?.removeEventListener('keydown', handleKeyDown)
+    off(element, 'mousedown', handleMouseDown as EventListener)
+    off(element, 'mouseenter', handleMouseEnter as EventListener)
+    off(element, 'pointermove', handlePointerMove as EventListener)
+    off(element, 'keydown', handleKeyDown as EventListener)
     instance?.destroy()
     instance = undefined
   }

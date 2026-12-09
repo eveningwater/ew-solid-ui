@@ -1,5 +1,5 @@
 import { createEffect, createSignal, onCleanup, type Accessor } from 'solid-js'
-import { canUseDOM } from '@ew-color-picker/utils'
+import { canUseDOM, off, on } from '@ew-color-picker/utils'
 
 export interface AnimationLoopFrame {
   /** 距上一帧的毫秒数 / Milliseconds since the previous frame */
@@ -101,8 +101,8 @@ export function createAnimationLoop(
         frame = requestAnimationFrame(tick)
       }
     }
-    document.addEventListener('visibilitychange', onVisibilityChange)
-    onCleanup(() => document.removeEventListener('visibilitychange', onVisibilityChange))
+    on(document, 'visibilitychange', onVisibilityChange)
+    onCleanup(() => off(document, 'visibilitychange', onVisibilityChange))
   })
 
   onCleanup(() => cancel())

@@ -10,7 +10,7 @@ import {
   splitProps,
   type JSX,
 } from 'solid-js'
-import { isNumber } from '@ew-color-picker/utils'
+import { isNumber, off, on } from '@ew-color-picker/utils'
 import { Button } from '../button'
 import { Drawer } from '../drawer'
 import { Icon } from '../icon'
@@ -212,8 +212,8 @@ export function ControlPanel(props: ControlPanelProps) {
     const query = window.matchMedia(`(max-width: ${local.mobileBreakpoint ?? 640}px)`)
     const sync = () => setNarrow(query.matches)
     sync()
-    query.addEventListener('change', sync)
-    onCleanup(() => query.removeEventListener('change', sync))
+    on(query, 'change', sync)
+    onCleanup(() => off(query, 'change', sync))
   })
 
   const { setRootRef } = useDismiss({

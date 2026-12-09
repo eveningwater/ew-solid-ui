@@ -1,5 +1,5 @@
 import { For, Index, Show, createEffect, createMemo, createSignal, onCleanup, splitProps, type JSX } from 'solid-js'
-import { clamp, isFunction, isNumber, isString } from '@ew-color-picker/utils'
+import { clamp, isFunction, isNumber, isString, off, on } from '@ew-color-picker/utils'
 import { Tooltip, type TooltipPlacement } from '../tooltip'
 import { cn } from '../../utils/cn'
 
@@ -318,9 +318,9 @@ export function SliderPro(props: SliderProProps) {
   }
 
   function detachWindow() {
-    window.removeEventListener('pointermove', onWindowPointerMove)
-    window.removeEventListener('pointerup', onWindowPointerUp)
-    window.removeEventListener('pointercancel', onWindowPointerUp)
+    off(window, 'pointermove', onWindowPointerMove as EventListener)
+    off(window, 'pointerup', onWindowPointerUp)
+    off(window, 'pointercancel', onWindowPointerUp)
   }
 
   function onWindowPointerMove(event: PointerEvent) {
@@ -339,9 +339,9 @@ export function SliderPro(props: SliderProProps) {
   }
 
   function attachWindow() {
-    window.addEventListener('pointermove', onWindowPointerMove)
-    window.addEventListener('pointerup', onWindowPointerUp)
-    window.addEventListener('pointercancel', onWindowPointerUp)
+    on(window, 'pointermove', onWindowPointerMove as EventListener)
+    on(window, 'pointerup', onWindowPointerUp)
+    on(window, 'pointercancel', onWindowPointerUp)
   }
 
   const focusHandle = (index: number) => handleEls[index]?.focus({ preventScroll: true })

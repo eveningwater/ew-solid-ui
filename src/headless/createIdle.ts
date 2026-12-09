@@ -1,5 +1,5 @@
 import { createEffect, createSignal, onCleanup, type Accessor } from 'solid-js'
-import { canUseDOM } from '@ew-color-picker/utils'
+import { canUseDOM, off, on } from '@ew-color-picker/utils'
 
 export interface IdleOptions {
   /** 空闲判定时长（ms），默认 3000 / Idle threshold in ms, defaults to 3000 */
@@ -48,10 +48,10 @@ export function createIdle(options: IdleOptions = {}): IdleReturn {
     const target = options.target ?? document
     const events = options.events ?? DEFAULT_EVENTS
     const onActivity = () => reset()
-    for (const name of events) target.addEventListener(name, onActivity, { passive: true })
+    for (const name of events) on(target, name, onActivity, { passive: true })
     if (options.initial !== false) reset()
     onCleanup(() => {
-      for (const name of events) target.removeEventListener(name, onActivity)
+      for (const name of events) off(target, name, onActivity)
       clear()
     })
   })

@@ -5,6 +5,7 @@ import {
   type AudioTrack,
   type PlayMode,
 } from 'ew-audio-player'
+import { off, on } from '@ew-color-picker/utils'
 import { cn } from '../../utils/cn'
 
 export interface AudioPlayerProps {
@@ -73,17 +74,17 @@ export function AudioPlayer(props: AudioPlayerProps) {
   }
 
   const bindEvents = (instance: AudioPlayerInstance) => {
-    instance.audio.addEventListener('play', handlePlay)
-    instance.audio.addEventListener('pause', handlePause)
-    instance.audio.addEventListener('ended', handleEnded)
-    instance.audio.addEventListener('loadedmetadata', handleLoadedMetadata)
+    on(instance.audio, 'play', handlePlay)
+    on(instance.audio, 'pause', handlePause)
+    on(instance.audio, 'ended', handleEnded)
+    on(instance.audio, 'loadedmetadata', handleLoadedMetadata)
   }
 
   const unbindEvents = (instance: AudioPlayerInstance) => {
-    instance.audio.removeEventListener('play', handlePlay)
-    instance.audio.removeEventListener('pause', handlePause)
-    instance.audio.removeEventListener('ended', handleEnded)
-    instance.audio.removeEventListener('loadedmetadata', handleLoadedMetadata)
+    off(instance.audio, 'play', handlePlay)
+    off(instance.audio, 'pause', handlePause)
+    off(instance.audio, 'ended', handleEnded)
+    off(instance.audio, 'loadedmetadata', handleLoadedMetadata)
   }
 
   const create = () => {

@@ -1,5 +1,5 @@
 import { createEffect, createSignal, onCleanup, type Accessor } from 'solid-js'
-import { canUseDOM } from '@ew-color-picker/utils'
+import { canUseDOM, off, on } from '@ew-color-picker/utils'
 import { resolveElement } from '../utils/dom'
 
 export interface FullscreenOptions {
@@ -126,19 +126,19 @@ export function createFullscreen(
   createEffect(() => {
     if (!canUseDOM()) return
     sync()
-    document.addEventListener('fullscreenchange', sync)
-    document.addEventListener('webkitfullscreenchange', sync)
+    on(document, 'fullscreenchange', sync)
+    on(document, 'webkitfullscreenchange', sync)
     // iPhone 视频全屏事件不触发 fullscreenchange，单独监听 / iPhone video fullscreen does not fire fullscreenchange
     const video = defaultElement() as FullscreenElement | undefined
     const onVideoBegin = () => setVideoFullscreen(true)
     const onVideoEnd = () => setVideoFullscreen(false)
-    video?.addEventListener('webkitbeginfullscreen', onVideoBegin)
-    video?.addEventListener('webkitendfullscreen', onVideoEnd)
+    on(video, 'webkitbeginfullscreen', onVideoBegin)
+    on(video, 'webkitendfullscreen', onVideoEnd)
     onCleanup(() => {
-      document.removeEventListener('fullscreenchange', sync)
-      document.removeEventListener('webkitfullscreenchange', sync)
-      video?.removeEventListener('webkitbeginfullscreen', onVideoBegin)
-      video?.removeEventListener('webkitendfullscreen', onVideoEnd)
+      off(document, 'fullscreenchange', sync)
+      off(document, 'webkitfullscreenchange', sync)
+      off(video, 'webkitbeginfullscreen', onVideoBegin)
+      off(video, 'webkitendfullscreen', onVideoEnd)
     })
   })
 

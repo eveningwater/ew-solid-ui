@@ -7,6 +7,7 @@ import {
   onMount,
   type JSX,
 } from 'solid-js'
+import { off, on } from '@ew-color-picker/utils'
 import { cn } from '../../utils/cn'
 import { createFrameScheduler } from '../../utils/dom'
 import { createElementSize } from '../../headless/createElementSize'
@@ -103,8 +104,8 @@ function createScreens() {
     }
     update()
     const offs = queries.map(query => {
-      query.addEventListener('change', update)
-      return () => query.removeEventListener('change', update)
+      on(query, 'change', update)
+      return () => off(query, 'change', update)
     })
     onCleanup(() => offs.forEach(off => off()))
   })
@@ -254,12 +255,12 @@ export function Masonry<T = unknown>(props: MasonryProps<T>) {
     measure()
     if (!rootEl) return
     const onAssetLoad = () => scheduler.schedule()
-    rootEl.addEventListener('load', onAssetLoad, true)
-    rootEl.addEventListener('error', onAssetLoad, true)
+    on(rootEl, 'load', onAssetLoad, true)
+    on(rootEl, 'error', onAssetLoad, true)
 
     onCleanup(() => {
-      rootEl?.removeEventListener('load', onAssetLoad, true)
-      rootEl?.removeEventListener('error', onAssetLoad, true)
+      off(rootEl, 'load', onAssetLoad, true)
+      off(rootEl, 'error', onAssetLoad, true)
       scheduler.cancel()
     })
   })

@@ -1,5 +1,5 @@
 import { createEffect, createSignal, onCleanup, type Accessor } from 'solid-js'
-import { canUseDOM } from '@ew-color-picker/utils'
+import { canUseDOM, off, on } from '@ew-color-picker/utils'
 
 /**
  * 页面是否可见：基于 document.visibilityState，监听 visibilitychange。
@@ -13,8 +13,8 @@ export function createPageVisible(): Accessor<boolean> {
 
   createEffect(() => {
     const sync = () => setVisible(document.visibilityState !== 'hidden')
-    document.addEventListener('visibilitychange', sync)
-    onCleanup(() => document.removeEventListener('visibilitychange', sync))
+    on(document, 'visibilitychange', sync)
+    onCleanup(() => off(document, 'visibilitychange', sync))
   })
 
   return visible

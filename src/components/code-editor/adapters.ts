@@ -1,3 +1,5 @@
+import { off, on } from '@ew-color-picker/utils'
+
 /** 代码编辑器挂载上下文：组件把受控状态与回调一次性交给适配器 / Mount context handed to the adapter once */
 export interface CodeEditorAdapterContext {
   value: string
@@ -220,7 +222,7 @@ export function createEwCodeEditorAdapter(
         }
       }
 
-      window.addEventListener('message', handleMessage)
+      on(window, 'message', handleMessage as EventListener)
       container.appendChild(iframe)
 
       return {
@@ -240,7 +242,7 @@ export function createEwCodeEditorAdapter(
           if (ready) postReadOnly()
         },
         destroy() {
-          window.removeEventListener('message', handleMessage)
+          off(window, 'message', handleMessage as EventListener)
           iframe.remove()
         },
         raw: iframe,

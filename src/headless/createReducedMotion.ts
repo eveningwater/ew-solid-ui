@@ -1,5 +1,5 @@
 import { createEffect, createSignal, onCleanup, type Accessor } from 'solid-js'
-import { canUseDOM } from '@ew-color-picker/utils'
+import { canUseDOM, off, on } from '@ew-color-picker/utils'
 
 /**
  * 是否开启了系统「减少动态效果」：读取 matchMedia 并监听 change。
@@ -16,8 +16,9 @@ export function createReducedMotion(defaultValue = false): Accessor<boolean> {
 
   createEffect(() => {
     if (typeof query.addEventListener === 'function') {
-      query.addEventListener('change', onChange)
-      onCleanup(() => query.removeEventListener('change', onChange))
+      const listener = (event: Event) => onChange(event as MediaQueryListEvent)
+      on(query, 'change', listener)
+      onCleanup(() => off(query, 'change', listener))
       return
     }
     // 老版 Safari 只有 addListener / Old Safari only ships addListener

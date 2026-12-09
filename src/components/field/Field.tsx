@@ -11,6 +11,7 @@ import {
 } from 'solid-js'
 import { isServer } from 'solid-js/web'
 import { Input as RawInput, type InputComponentOptions } from '@ew-color-picker/input'
+import { off, on } from '@ew-color-picker/utils'
 import { Button } from '../button'
 import { Icon } from '../icon'
 import { useLocale } from '../../locale'
@@ -218,7 +219,7 @@ export function InputField(props: InputFieldProps) {
     } satisfies InputComponentOptions)
     instance.mount(hostEl)
     inputEl = hostEl.querySelector('input') ?? undefined
-    inputEl?.addEventListener('keydown', handleKeydown)
+    on(inputEl, 'keydown', handleKeydown as EventListener)
     lastDisabled = local.disabled ?? false
   })
 
@@ -241,7 +242,7 @@ export function InputField(props: InputFieldProps) {
   })
 
   onCleanup(() => {
-    inputEl?.removeEventListener('keydown', handleKeydown)
+    off(inputEl, 'keydown', handleKeydown as EventListener)
     instance?.destroy()
     instance = undefined
     inputEl = undefined

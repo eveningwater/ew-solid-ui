@@ -1,4 +1,5 @@
 import { Show, createEffect, createSignal, onCleanup, onMount, splitProps, type JSX } from 'solid-js'
+import { off, on } from '@ew-color-picker/utils'
 import { createElementSize } from '../../headless/createElementSize'
 import { createAnimationLoop } from '../../headless/createAnimationLoop'
 import { useLocale } from '../../locale'
@@ -304,8 +305,8 @@ export function Canvas(props: CanvasProps) {
   onMount(() => {
     const canvas = surfaceEl
     if (!canvas) return
-    canvas.addEventListener('webglcontextlost', handleLost)
-    canvas.addEventListener('webglcontextrestored', handleRestored)
+    on(canvas, 'webglcontextlost', handleLost)
+    on(canvas, 'webglcontextrestored', handleRestored)
     attach()
   })
 
@@ -339,8 +340,8 @@ export function Canvas(props: CanvasProps) {
 
   onCleanup(() => {
     const canvas = surfaceEl
-    canvas?.removeEventListener('webglcontextlost', handleLost)
-    canvas?.removeEventListener('webglcontextrestored', handleRestored)
+    off(canvas, 'webglcontextlost', handleLost)
+    off(canvas, 'webglcontextrestored', handleRestored)
     loop?.stop()
   })
 

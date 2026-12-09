@@ -1,5 +1,5 @@
 import { createEffect, createSignal, onCleanup, type Accessor } from 'solid-js'
-import { canUseDOM, isFunction } from '@ew-color-picker/utils'
+import { canUseDOM, isFunction, off, on } from '@ew-color-picker/utils'
 
 export interface ElementSizeOptions {
   /** 是否追踪设备像素比，默认 true / Track device pixel ratio, defaults to true */
@@ -60,8 +60,8 @@ export function createElementSize(
       onCleanup(() => observer.disconnect())
       return
     }
-    window.addEventListener('resize', measure)
-    onCleanup(() => window.removeEventListener('resize', measure))
+    on(window, 'resize', measure)
+    onCleanup(() => off(window, 'resize', measure))
   })
 
   createEffect(() => {
@@ -70,8 +70,8 @@ export function createElementSize(
     if (options.dpr === false) return
     const update = () => setDpr(readDpr())
     // 窗口拖到不同像素比的屏幕时需要重新读取 / Re-read after moving the window to another screen
-    window.addEventListener('resize', update)
-    onCleanup(() => window.removeEventListener('resize', update))
+    on(window, 'resize', update)
+    onCleanup(() => off(window, 'resize', update))
   })
 
   return {

@@ -1,4 +1,5 @@
 import { Show, createSignal, splitProps, type JSX } from 'solid-js'
+import { off, on } from '@ew-color-picker/utils'
 import { cn } from '../../utils/cn'
 
 export interface SplitterPanel {
@@ -57,11 +58,11 @@ export function Splitter(props: SplitterProps) {
     }
     const up = () => {
       setDragging(false)
-      window.removeEventListener('pointermove', move)
-      window.removeEventListener('pointerup', up)
+      off(window, 'pointermove', move as EventListener)
+      off(window, 'pointerup', up)
     }
-    window.addEventListener('pointermove', move)
-    window.addEventListener('pointerup', up)
+    on(window, 'pointermove', move as EventListener)
+    on(window, 'pointerup', up)
   }
 
   const onKeyDown = (event: KeyboardEvent) => {

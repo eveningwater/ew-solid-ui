@@ -7,7 +7,7 @@ import type {
   TooltipPlacement,
   TooltipTrigger,
 } from '@ew-color-picker/tooltip'
-import { isBoolean, isFunction, isHTMLElement, isNumber, isString, isUndefined } from '@ew-color-picker/utils'
+import { isBoolean, isFunction, isHTMLElement, isNumber, isString, isUndefined, off, on } from '@ew-color-picker/utils'
 import { Kbd } from '../kbd'
 import { cn } from '../../utils/cn'
 
@@ -212,8 +212,8 @@ export function Tooltip(props: TooltipProps) {
   onMount(() => {
     if (!hostEl) return
     tooltip = new RawTooltip(buildOptions())
-    hostEl.addEventListener('focusin', proxyFocusIn)
-    hostEl.addEventListener('focusout', proxyFocusOut)
+    on(hostEl, 'focusin', proxyFocusIn)
+    on(hostEl, 'focusout', proxyFocusOut as EventListener)
   })
 
   // 文案 / 位置 / 受控状态等变化时同步给浮层 / Push content, placement and controlled state changes down to the popper
@@ -224,8 +224,8 @@ export function Tooltip(props: TooltipProps) {
   })
 
   onCleanup(() => {
-    hostEl?.removeEventListener('focusin', proxyFocusIn)
-    hostEl?.removeEventListener('focusout', proxyFocusOut)
+    off(hostEl, 'focusin', proxyFocusIn)
+    off(hostEl, 'focusout', proxyFocusOut as EventListener)
     tooltip?.destroy()
     tooltip = undefined
     disposeContent?.()

@@ -1,5 +1,5 @@
 import { createEffect, createSignal, onCleanup, type Accessor } from 'solid-js'
-import { isBrowser } from '@ew-color-picker/utils'
+import { isBrowser, off, on } from '@ew-color-picker/utils'
 
 export interface UseFileDropOptions {
   /** 松手时回调，拿到文件列表 / Called with the dropped files */
@@ -74,15 +74,15 @@ export function useFileDrop(options: UseFileDropOptions = {}): UseFileDropReturn
       handler?.(Array.from(drag.dataTransfer?.files ?? []))
     }
 
-    target.addEventListener('dragenter', onEnter)
-    target.addEventListener('dragleave', onLeave)
-    target.addEventListener('dragover', onOver)
-    target.addEventListener('drop', onDrop)
+    on(target, 'dragenter', onEnter)
+    on(target, 'dragleave', onLeave)
+    on(target, 'dragover', onOver)
+    on(target, 'drop', onDrop)
     onCleanup(() => {
-      target.removeEventListener('dragenter', onEnter)
-      target.removeEventListener('dragleave', onLeave)
-      target.removeEventListener('dragover', onOver)
-      target.removeEventListener('drop', onDrop)
+      off(target, 'dragenter', onEnter)
+      off(target, 'dragleave', onLeave)
+      off(target, 'dragover', onOver)
+      off(target, 'drop', onDrop)
     })
   })
 

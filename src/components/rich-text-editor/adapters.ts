@@ -1,3 +1,5 @@
+import { off, on } from '@ew-color-picker/utils'
+
 /** 富文本适配器挂载上下文：组件把受控状态与回调一次性交给适配器 / Mount context handed to the adapter once */
 export interface RichTextAdapterContext {
   value: string
@@ -65,7 +67,7 @@ export function createContentEditableAdapter(): RichTextAdapter {
       if (disabled) el.setAttribute('aria-disabled', 'true')
 
       const handleInput = () => context.onChange(el.innerHTML)
-      el.addEventListener('input', handleInput)
+      on(el, 'input', handleInput)
       container.appendChild(el)
 
       return {
@@ -86,7 +88,7 @@ export function createContentEditableAdapter(): RichTextAdapter {
           syncEditable()
         },
         destroy() {
-          el.removeEventListener('input', handleInput)
+          off(el, 'input', handleInput)
           el.remove()
         },
         raw: el,

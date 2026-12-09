@@ -9,6 +9,8 @@
  * keep-alive pings are ignored; `retry` only matters for EventSource reconnects and is skipped.
  */
 
+import { off, on } from '@ew-color-picker/utils'
+
 export interface ServerSentEvent {
   /** `event` 字段，缺省为 `message` / The `event` field, `message` by default */
   event: string
@@ -116,7 +118,7 @@ export async function* readServerSentEvents(
   const onAbort = () => {
     reader.cancel(signal?.reason).catch(() => {})
   }
-  signal?.addEventListener('abort', onAbort, { once: true })
+  on(signal, 'abort', onAbort, { once: true })
   // TextDecoder 默认会去掉开头的 BOM；stream: true 保证多字节字符跨分片时不被截断 / TextDecoder drops a leading BOM; stream: true keeps multi-byte characters intact across chunks
   const textDecoder = new TextDecoder()
   const decoder = new ServerSentEventDecoder()
@@ -133,7 +135,7 @@ export async function* readServerSentEvents(
       yield* decoder.push(textDecoder.decode(value, { stream: true }))
     }
   } finally {
-    signal?.removeEventListener('abort', onAbort)
+    off(signal, 'abort', onAbort)
     if (!finished) {
       reader.cancel().catch(() => {})
     }

@@ -1,4 +1,5 @@
 import { onCleanup, onMount, type Accessor } from 'solid-js'
+import { off, on } from '@ew-color-picker/utils'
 
 export interface UseDismissOptions {
   /** 仅在弹层打开时生效 */
@@ -40,11 +41,11 @@ export function useDismiss(options: UseDismissOptions): UseDismissReturn {
       options.onDismiss()
     }
 
-    document.addEventListener('mousedown', onPointerDown)
-    document.addEventListener('keydown', onKeyDown)
+    on(document, 'mousedown', onPointerDown as EventListener)
+    on(document, 'keydown', onKeyDown as EventListener)
     onCleanup(() => {
-      document.removeEventListener('mousedown', onPointerDown)
-      document.removeEventListener('keydown', onKeyDown)
+      off(document, 'mousedown', onPointerDown as EventListener)
+      off(document, 'keydown', onKeyDown as EventListener)
     })
   })
 

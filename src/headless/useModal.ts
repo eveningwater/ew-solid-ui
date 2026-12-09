@@ -1,4 +1,5 @@
 import { createEffect, onCleanup, onMount, type Accessor } from 'solid-js'
+import { off, on } from '@ew-color-picker/utils'
 
 export interface UseModalOptions {
   open: Accessor<boolean>
@@ -52,8 +53,8 @@ export function useModal(options: UseModalOptions): UseModalReturn {
       if (event.key !== 'Escape' || !options.open() || !closeOnEsc()) return
       options.onClose()
     }
-    document.addEventListener('keydown', onKeyDown)
-    onCleanup(() => document.removeEventListener('keydown', onKeyDown))
+    on(document, 'keydown', onKeyDown as EventListener)
+    onCleanup(() => off(document, 'keydown', onKeyDown as EventListener))
   })
 
   createEffect(() => {

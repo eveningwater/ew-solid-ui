@@ -1,5 +1,5 @@
 import { Show, createEffect, createSignal, onCleanup, onMount, splitProps, type JSX } from 'solid-js'
-import { isBrowser, isNumber } from '@ew-color-picker/utils'
+import { isBrowser, isNumber, off, on } from '@ew-color-picker/utils'
 import { Button } from '../button'
 import { Icon } from '../icon'
 import { useLocale } from '../../locale'
@@ -135,8 +135,8 @@ export function LayoutSider(props: LayoutSiderProps) {
       local.onCollapse?.(true)
     }
     sync()
-    query.addEventListener('change', sync)
-    onCleanup(() => query.removeEventListener('change', sync))
+    on(query, 'change', sync)
+    onCleanup(() => off(query, 'change', sync))
   })
 
   const toggle = () => {

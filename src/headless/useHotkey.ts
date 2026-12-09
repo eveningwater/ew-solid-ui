@@ -1,5 +1,5 @@
 import { createEffect, onCleanup } from 'solid-js'
-import { canUseDOM, isFunction } from '@ew-color-picker/utils'
+import { canUseDOM, isFunction, off, on } from '@ew-color-picker/utils'
 
 export interface HotkeyOptions {
   /** 监听目标，默认 document / Listen target, document by default */
@@ -118,7 +118,7 @@ export function useHotkey(
       }
     }
 
-    target.addEventListener(type, onEvent)
-    onCleanup(() => target.removeEventListener(type, onEvent))
+    on(target, type, onEvent)
+    onCleanup(() => off(target, type, onEvent))
   })
 }

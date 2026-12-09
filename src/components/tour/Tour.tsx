@@ -1,5 +1,6 @@
 import { Show, createEffect, createSignal, onCleanup, onMount, splitProps, type JSX } from 'solid-js'
 import { Portal } from 'solid-js/web'
+import { off, on } from '@ew-color-picker/utils'
 import { Button } from '../button'
 import { Icon } from '../icon'
 import { useLocale } from '../../locale'
@@ -108,13 +109,13 @@ export function Tour(props: TourProps) {
       if (local.open && event.key === 'Escape') local.onClose?.()
     }
     // capture 阶段监听，覆盖内部滚动容器 / Listen in the capture phase so inner scroll containers are covered
-    window.addEventListener('scroll', onScroll, true)
-    window.addEventListener('resize', onScroll)
-    document.addEventListener('keydown', onKeyDown)
+    on(window, 'scroll', onScroll, true)
+    on(window, 'resize', onScroll)
+    on(document, 'keydown', onKeyDown as EventListener)
     onCleanup(() => {
-      window.removeEventListener('scroll', onScroll, true)
-      window.removeEventListener('resize', onScroll)
-      document.removeEventListener('keydown', onKeyDown)
+      off(window, 'scroll', onScroll, true)
+      off(window, 'resize', onScroll)
+      off(document, 'keydown', onKeyDown as EventListener)
     })
   })
 

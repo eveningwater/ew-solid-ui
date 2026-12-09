@@ -5,6 +5,7 @@ import {
   type PlayerInstance,
   type PlayerQuality,
 } from 'ew-video-player-pro'
+import { off, on } from '@ew-color-picker/utils'
 import { cn } from '../../utils/cn'
 
 export interface VideoPlayerProps {
@@ -96,19 +97,19 @@ export function VideoPlayer(props: VideoPlayerProps) {
   }
 
   const bindEvents = (instance: PlayerInstance) => {
-    instance.video.addEventListener('play', handlePlay)
-    instance.video.addEventListener('pause', handlePause)
-    instance.video.addEventListener('timeupdate', handleTimeUpdate)
-    instance.video.addEventListener('ended', handleEnded)
-    instance.video.addEventListener('error', handleError)
+    on(instance.video, 'play', handlePlay)
+    on(instance.video, 'pause', handlePause)
+    on(instance.video, 'timeupdate', handleTimeUpdate)
+    on(instance.video, 'ended', handleEnded)
+    on(instance.video, 'error', handleError)
   }
 
   const unbindEvents = (instance: PlayerInstance) => {
-    instance.video.removeEventListener('play', handlePlay)
-    instance.video.removeEventListener('pause', handlePause)
-    instance.video.removeEventListener('timeupdate', handleTimeUpdate)
-    instance.video.removeEventListener('ended', handleEnded)
-    instance.video.removeEventListener('error', handleError)
+    off(instance.video, 'play', handlePlay)
+    off(instance.video, 'pause', handlePause)
+    off(instance.video, 'timeupdate', handleTimeUpdate)
+    off(instance.video, 'ended', handleEnded)
+    off(instance.video, 'error', handleError)
   }
 
   const create = () => {

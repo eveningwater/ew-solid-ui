@@ -1,5 +1,5 @@
 import { createEffect, createSignal, onCleanup, type Accessor } from 'solid-js'
-import { canUseDOM, isFunction } from '@ew-color-picker/utils'
+import { canUseDOM, isFunction, off, on } from '@ew-color-picker/utils'
 
 export interface PointerOptions {
   /** 是否在 window 上监听 pointerup，避免移出元素后 isDown 卡住，默认 true / Listen for pointerup on window so isDown never sticks, defaults to true */
@@ -63,20 +63,20 @@ export function createPointer(
     const up = () => setIsDown(false)
     const leave = () => setInside(false)
 
-    element.addEventListener('pointermove', move as EventListener, { passive: true })
-    element.addEventListener('pointerdown', down as EventListener, { passive: true })
-    element.addEventListener('pointerleave', leave)
+    on(element, 'pointermove', move as EventListener, { passive: true })
+    on(element, 'pointerdown', down as EventListener, { passive: true })
+    on(element, 'pointerleave', leave)
     const releaseTarget: HTMLElement | Window =
       options.trackRelease === false ? element : window
-    releaseTarget.addEventListener('pointerup', up)
-    releaseTarget.addEventListener('pointercancel', up)
+    on(releaseTarget, 'pointerup', up)
+    on(releaseTarget, 'pointercancel', up)
 
     onCleanup(() => {
-      element.removeEventListener('pointermove', move as EventListener)
-      element.removeEventListener('pointerdown', down as EventListener)
-      element.removeEventListener('pointerleave', leave)
-      releaseTarget.removeEventListener('pointerup', up)
-      releaseTarget.removeEventListener('pointercancel', up)
+      off(element, 'pointermove', move as EventListener)
+      off(element, 'pointerdown', down as EventListener)
+      off(element, 'pointerleave', leave)
+      off(releaseTarget, 'pointerup', up)
+      off(releaseTarget, 'pointercancel', up)
     })
   })
 

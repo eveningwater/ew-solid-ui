@@ -1,5 +1,5 @@
 import { Show, createSignal, onCleanup, onMount, splitProps } from 'solid-js'
-import { isFunction } from '@ew-color-picker/utils'
+import { isFunction, off, on } from '@ew-color-picker/utils'
 import { Button } from '../button'
 import { Icon } from '../icon'
 import { Skeleton } from '../skeleton'
@@ -103,9 +103,9 @@ export function SliderCaptcha(props: SliderCaptchaProps) {
   })
 
   const detach = () => {
-    window.removeEventListener('pointermove', onPointerMove)
-    window.removeEventListener('pointerup', onPointerUp)
-    window.removeEventListener('pointercancel', onPointerUp)
+    off(window, 'pointermove', onPointerMove as EventListener)
+    off(window, 'pointerup', onPointerUp)
+    off(window, 'pointercancel', onPointerUp)
   }
 
   const reset = () => {
@@ -186,9 +186,9 @@ export function SliderCaptcha(props: SliderCaptchaProps) {
     pointerX = event.clientX
     baseOffset = offset()
     setDragging(true)
-    window.addEventListener('pointermove', onPointerMove)
-    window.addEventListener('pointerup', onPointerUp)
-    window.addEventListener('pointercancel', onPointerUp)
+    on(window, 'pointermove', onPointerMove as EventListener)
+    on(window, 'pointerup', onPointerUp)
+    on(window, 'pointercancel', onPointerUp)
   }
 
   /** 键盘：方向键微调偏移（不回调），Enter / 空格等同松手提交 / Keyboard: arrow keys nudge the offset (no callback); Enter / Space submits like releasing */

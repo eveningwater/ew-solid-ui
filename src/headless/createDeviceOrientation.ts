@@ -1,5 +1,5 @@
 import { createSignal, onCleanup, type Accessor } from 'solid-js'
-import { canUseDOM, clamp } from '@ew-color-picker/utils'
+import { canUseDOM, clamp, off, on } from '@ew-color-picker/utils'
 
 export type DeviceOrientationStatus = 'idle' | 'granted' | 'denied' | 'unsupported'
 
@@ -72,7 +72,7 @@ export function createDeviceOrientation(
   }
 
   const stop = () => {
-    if (canUseDOM() && listening) window.removeEventListener('deviceorientation', onOrientation)
+    if (canUseDOM() && listening) off(window, 'deviceorientation', onOrientation)
     listening = false
     setStatus(supported() ? 'idle' : 'unsupported')
   }
@@ -93,7 +93,7 @@ export function createDeviceOrientation(
         }
       }
       if (!listening) {
-        window.addEventListener('deviceorientation', onOrientation)
+        on(window, 'deviceorientation', onOrientation)
         listening = true
       }
       setStatus('granted')
@@ -104,7 +104,7 @@ export function createDeviceOrientation(
 
   onCleanup(() => {
     if (!canUseDOM() || !listening) return
-    window.removeEventListener('deviceorientation', onOrientation)
+    off(window, 'deviceorientation', onOrientation)
     listening = false
   })
 
