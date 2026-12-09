@@ -104,6 +104,7 @@
     "docs:build": "node scripts/build-variables.mjs && node scripts/build-use-examples.mjs && vite build --config docs/vite.config.ts",
     "build:site": "pnpm docs:build && pnpm build:press-demo && pnpm build:press-default && pnpm build:press-minimal && pnpm build:press-skins && pnpm build:examples && ADMIN_DEMO_BASE=${ADMIN_DEMO_BASE:-/admin/} pnpm build:admin-demo && FULL_DEMO_BASE=${FULL_DEMO_BASE:-/full/} pnpm build:full-demo && node scripts/assemble-site.mjs",
     "typecheck": "tsc --noEmit",
+    "typecheck:packages": "pnpm -r --filter '!ew-solid-ui' --if-present typecheck",
     "test": "vitest run",
     "test:ssr": "vitest run --config vitest.ssr.config.ts",
     "test:component:e2e": "playwright test --config playwright.config.ts",

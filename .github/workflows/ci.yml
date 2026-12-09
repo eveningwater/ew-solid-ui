@@ -47,6 +47,12 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      # 各扩展包使用自己的 tsconfig（更严格的未使用变量检查、独立 baseUrl/paths），
+      # 根 typecheck 覆盖不到，需要逐包再跑一次
+      # Each workspace package uses its own tsconfig, which the root typecheck does not cover.
+      - name: Typecheck packages
+        run: pnpm typecheck:packages
+
       - name: Check peer ranges
         run: pnpm check:peers
 
