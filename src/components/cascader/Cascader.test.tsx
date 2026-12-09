@@ -1,6 +1,22 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render } from '@solidjs/testing-library'
 import { Cascader } from './Cascader'
+
+/** 与 getViewportBounds 的回退保持一致 / Mirrors the fallback in getViewportBounds */
+const viewportHeight = () => document.documentElement.clientHeight || window.innerHeight
+
+const createRect = (top: number, height: number) =>
+  ({
+    top,
+    bottom: top + height,
+    left: 0,
+    right: 240,
+    width: 240,
+    height,
+    x: 0,
+    y: top,
+    toJSON: () => ({}),
+  }) as DOMRect
 
 const OPTIONS = [
   {
@@ -59,4 +75,28 @@ describe('Cascader', () => {
     fireEvent.click(trigger)
     expect(queryAllByRole('option')).toHaveLength(0)
   })
+
+  it('下方空间不足时给面板加上向上翻转的类名', () => {
+    // happy-dom 没有布局：拦下 rAF 手动触发，面板高度打桩 / No layout in happy-dom: capture rAF and stub the panel height
+    const frames: FrameRequestCallback[] = []
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+      frames.push(callback)
+      return frames.length
+    })
+
+    const { getByRole, container } = render(() => <Cascader options={OPTIONS} />)
+    const root = container.querySelector('.ew-cascader') as HTMLElement
+    root.getBoundingClientRect = () => createRect(viewportHeight() - 40, 32)
+
+    fireEvent.click(getByRole('button', { name: /请选择/ }))
+    const panel = container.querySelector('.ew-cascader__panel') as HTMLElement
+    Object.defineProperty(panel, 'offsetHeight', { configurable: true, value: 300 })
+    frames.forEach(callback => callback(0))
+
+    expect(panel.classList.contains('ew-cascader__panel--top')).toBe(true)
+  })
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
 })
