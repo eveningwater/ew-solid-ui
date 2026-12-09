@@ -2,6 +2,8 @@ import {
   canUseDOM,
   isFunction,
   isString,
+  off,
+  on,
   resolveElement as resolveVendorElement,
 } from '@ew-color-picker/utils'
 
@@ -72,12 +74,12 @@ export const bindScroll = (
   const { resize = true, listenWindow = true } = options
   const source: HTMLElement | Window = resolveElement(target) ?? window
   const alsoListenWindow = listenWindow && source !== window
-  source.addEventListener('scroll', handler, { passive: true })
-  if (alsoListenWindow) window.addEventListener('scroll', handler, { passive: true })
-  if (resize) window.addEventListener('resize', handler)
+  on(source, 'scroll', handler, { passive: true })
+  if (alsoListenWindow) on(window, 'scroll', handler, { passive: true })
+  if (resize) on(window, 'resize', handler)
   return () => {
-    source.removeEventListener('scroll', handler)
-    if (alsoListenWindow) window.removeEventListener('scroll', handler)
-    if (resize) window.removeEventListener('resize', handler)
+    off(source, 'scroll', handler)
+    if (alsoListenWindow) off(window, 'scroll', handler)
+    if (resize) off(window, 'resize', handler)
   }
 }
