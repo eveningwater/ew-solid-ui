@@ -22,9 +22,8 @@ export interface UseStorageReturn<T> {
 }
 
 /**
- * 把 @ew-color-picker/utils/solid 的 Solid 适配器包装成对象形式。
- * 适配器返回的元组首项实际是信号访问器，但类型标注为 T，
- * 这里修正为 Accessor<T>，其余能力原样透传。
+ * 把 @ew-color-picker/utils/solid 的 Solid 适配器包装成对象形式，
+ * 访问器与 actions 原样透传。
  */
 export function useStorage<T>(
   key: string,
@@ -34,7 +33,7 @@ export function useStorage<T>(
   const [value, setValue, actions] = useSolidStorage<T>(key, initialValue, options)
 
   return {
-    value: value as unknown as Accessor<T>,
+    value,
     setValue,
     remove: actions.remove,
     clear: actions.clear,
