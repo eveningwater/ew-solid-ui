@@ -124,18 +124,26 @@ function ButtonPlainDemo() {
   ]
 
   return (
-    <div class="doc-row">
-      <For each={options()}>
-        {option => (
-          <Button
-            variant="plain"
-            class={`doc-plain-btn${active() === option.value ? ' doc-plain-btn--active' : ''}`}
-            onClick={() => setActive(option.value)}
-          >
-            {option.label}
-          </Button>
+    <div class="doc-col">
+      <div class="doc-row">
+        <For each={options()}>
+          {option => (
+            <Button
+              variant="plain"
+              class={`doc-plain-btn${active() === option.value ? ' doc-plain-btn--active' : ''}`}
+              onClick={() => setActive(option.value)}
+            >
+              {option.label}
+            </Button>
+          )}
+        </For>
+      </div>
+      <div class="doc-note">
+        {t(
+          'Non-plain buttons render as span.ew-btn-host (display: contents) around the button, so child selectors such as .toolbar > button no longer match; use .toolbar .ew-btn instead, or plain to keep your own classes.',
+          '非 plain 按钮渲染为 span.ew-btn-host（display: contents）包住按钮，`.toolbar > button` 这类子代选择器不再命中；请改用 `.toolbar .ew-btn`，或直接用 plain 让业务类接管外观。',
         )}
-      </For>
+      </div>
     </div>
   )
 }
@@ -1623,6 +1631,22 @@ const types = ['default', 'secondary', 'success', 'warning', 'danger'] as const
         desc: {
           zh: '列表项等场景的鼠标事件透传，分别用于阻止聚焦转移与悬停联动',
           en: 'Mouse events forwarded to the root element for list rows (prevent focus shift, hover state)',
+        },
+      },
+      {
+        name: 'onPointerDown / onPointerUp / onPointerCancel / onWheel',
+        type: '(event: PointerEvent | WheelEvent) => void',
+        desc: {
+          zh: '自绘拖拽控件（旋钮、滑块）需要的指针与滚轮事件，plain 与其余形态都会触发',
+          en: 'Pointer and wheel events for custom drag controls such as knobs and sliders, fired for both plain and other variants',
+        },
+      },
+      {
+        name: 'ref',
+        type: '(el: HTMLButtonElement | HTMLAnchorElement) => void',
+        desc: {
+          zh: '原生根元素引用：plain 指向直出的 button / a，其余形态指向内部按钮，适合 setPointerCapture 这类场景',
+          en: 'Native root ref: the plain button / a, or the inner button for other variants, useful for setPointerCapture',
         },
       },
       {

@@ -77,6 +77,19 @@ export interface ButtonProps {
   onMouseEnter?: (event: MouseEvent) => void
   /** 指针移动：评分、滑动选择等需要连续位置反馈的控件 / Pointer movement: for controls needing continuous position feedback such as rating and slider selection */
   onPointerMove?: (event: PointerEvent) => void
+  /** 指针按下：自绘拖拽控件（旋钮、滑块）用 / Pointer down: for custom drag controls such as knobs and sliders */
+  onPointerDown?: (event: PointerEvent) => void
+  onPointerUp?: (event: PointerEvent) => void
+  onPointerCancel?: (event: PointerEvent) => void
+  /** 滚轮：按住拖拽之外还要支持滚轮微调的控件 / Wheel: for controls that also nudge values with the wheel while dragging */
+  onWheel?: (event: WheelEvent) => void
+  /**
+   * 原生根元素引用：plain 指向直出的 button / a，其余形态指向内部按钮，
+   * 适合 setPointerCapture 这类拿不到可靠 currentTarget 的场景
+   * Native root ref: the plain button / a, or the inner button for other variants, for cases
+   * such as setPointerCapture where currentTarget is not reliable
+   */
+  ref?: (el: HTMLButtonElement | HTMLAnchorElement) => void
   /** 复合控件的方向键导航 / Arrow-key navigation for composite widgets */
   onKeyDown?: (event: KeyboardEvent) => void
 }
@@ -126,7 +139,12 @@ export function Button(props: ButtonProps) {
     'onMouseDown',
     'onMouseEnter',
     'onPointerMove',
+    'onPointerDown',
+    'onPointerUp',
+    'onPointerCancel',
+    'onWheel',
     'onKeyDown',
+    'ref',
   ])
 
   let hostEl: HTMLSpanElement | undefined
@@ -153,6 +171,10 @@ const enabledClassList = (value?: Record<string, boolean>) =>
   const handleMouseDown = (event: MouseEvent) => props.onMouseDown?.(event)
   const handleMouseEnter = (event: MouseEvent) => props.onMouseEnter?.(event)
   const handlePointerMove = (event: PointerEvent) => props.onPointerMove?.(event)
+  const handlePointerDown = (event: PointerEvent) => props.onPointerDown?.(event)
+  const handlePointerUp = (event: PointerEvent) => props.onPointerUp?.(event)
+  const handlePointerCancel = (event: PointerEvent) => props.onPointerCancel?.(event)
+  const handleWheel = (event: WheelEvent) => props.onWheel?.(event)
   const handleKeyDown = (event: KeyboardEvent) => props.onKeyDown?.(event)
 
   const plain = () => local.variant === 'plain'
@@ -222,7 +244,12 @@ const enabledClassList = (value?: Record<string, boolean>) =>
     on(element, 'mousedown', handleMouseDown as EventListener)
     on(element, 'mouseenter', handleMouseEnter as EventListener)
     on(element, 'pointermove', handlePointerMove as EventListener)
+    on(element, 'pointerdown', handlePointerDown as EventListener)
+    on(element, 'pointerup', handlePointerUp as EventListener)
+    on(element, 'pointercancel', handlePointerCancel as EventListener)
+    on(element, 'wheel', handleWheel as EventListener)
     on(element, 'keydown', handleKeyDown as EventListener)
+    if (element) local.ref?.(element as HTMLButtonElement | HTMLAnchorElement)
     // 由 syncClass 统一补齐形状类 / syncClass adds every shape token after mount
     appliedClassTokens = []
     syncClass()
@@ -233,6 +260,10 @@ const enabledClassList = (value?: Record<string, boolean>) =>
     off(element, 'mousedown', handleMouseDown as EventListener)
     off(element, 'mouseenter', handleMouseEnter as EventListener)
     off(element, 'pointermove', handlePointerMove as EventListener)
+    off(element, 'pointerdown', handlePointerDown as EventListener)
+    off(element, 'pointerup', handlePointerUp as EventListener)
+    off(element, 'pointercancel', handlePointerCancel as EventListener)
+    off(element, 'wheel', handleWheel as EventListener)
     off(element, 'keydown', handleKeyDown as EventListener)
     instance?.destroy()
     instance = undefined
@@ -293,15 +324,17 @@ const enabledClassList = (value?: Record<string, boolean>) =>
    */
   const plainElement = () => {
     // role 在本组件里是宽松的 string，展开到原生元素时按 DOM 属性类型收敛；
-    // ref 由 Button 自己管理，不对使用方开放
+    // ref 与指针 / 滚轮事件由下面显式绑定，方便拿到真实原生元素
     // role is a loose string in this component and is narrowed to DOM attribute types
-    // when spread onto the native element; ref is managed by Button and not exposed.
+    // when spread onto the native element; ref and the pointer / wheel events are bound
+    // explicitly below so consumers get the real native element
     const attrs = rest as Omit<JSX.HTMLAttributes<HTMLElement>, 'ref'>
 
     if (local.href !== undefined) {
       return (
         <a
           {...attrs}
+          ref={local.ref}
           class={cn('ew-btn-plain', shapeTokens().join(' '), local.class)}
           classList={local.classList}
           style={local.style}
@@ -313,6 +346,10 @@ const enabledClassList = (value?: Record<string, boolean>) =>
           onMouseDown={handleMouseDown}
           onMouseEnter={handleMouseEnter}
           onPointerMove={handlePointerMove}
+          onPointerDown={handlePointerDown}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerCancel}
+          onWheel={handleWheel}
           onKeyDown={handleKeyDown}
         >
           {local.children}
@@ -323,6 +360,7 @@ const enabledClassList = (value?: Record<string, boolean>) =>
     return (
       <button
         {...attrs}
+        ref={local.ref}
         class={cn('ew-btn-plain', shapeTokens().join(' '), local.class)}
         classList={local.classList}
         style={local.style}
@@ -331,7 +369,11 @@ const enabledClassList = (value?: Record<string, boolean>) =>
         onClick={handleClick}
         onMouseDown={handleMouseDown}
         onMouseEnter={handleMouseEnter}
-          onPointerMove={handlePointerMove}
+        onPointerMove={handlePointerMove}
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerCancel}
+        onWheel={handleWheel}
         onKeyDown={handleKeyDown}
       >
         {local.children}

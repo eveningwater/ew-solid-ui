@@ -6,6 +6,16 @@ All notable changes to this project are documented in this file. Versions follow
 
 ## [Unreleased]
 
+### Added
+
+- `Button`: `ButtonProps` now declares `ref` plus `onPointerDown` / `onPointerUp` /
+  `onPointerCancel` / `onWheel`; the plain `ref` is the native `button` / `a`, other variants point
+  at the inner button, so custom drag controls (knobs, brush size) no longer need a file-wide
+  `@ts-nocheck`
+- Docs: the Button page explains that the non-plain `.ew-btn-host` wrapper breaks child selectors,
+  and the Guide gains a "Mounting inside Shadow DOM" section covering the `?inline` injection order
+  and where overlays live
+
 ### Changed
 
 - `ew-solid-press@0.0.6-beta.7` and `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.5`: align

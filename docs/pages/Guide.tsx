@@ -252,6 +252,33 @@ setTheme('ink')`}
           : 'See “Design variables” in the sidebar for the full list of global tokens and customizable variables across 83 components.'}
       </p>
 
+      <h2>{props.lang === 'zh' ? 'Shadow DOM 挂载' : 'Mounting inside Shadow DOM'}</h2>
+      <p class="doc-note">
+        {props.lang === 'zh'
+          ? '组件样式不会自动进入 shadow root；不注入时按钮、输入框、下拉浮层会退回浏览器默认外观，--ew-* 变量与浮层样式也一起丢失。用 ?inline 引入样式插入 shadow root，并且必须排在页面样式之前，页面规则才能压过库的基础样式。'
+          : 'Component CSS does not cross into a shadow root by itself; without injecting it, buttons, inputs and dropdowns fall back to browser defaults and the --ew-* variables and popup styles are lost. Import the CSS with ?inline, append it to the shadow root and keep it before your page styles so page rules can still override the base.'}
+      </p>
+      <CodeBlock
+        language="ts"
+        code={`import baseCss from 'ew-solid-ui/styles.css?inline'
+// 只用 core + 按组件样式时逐个引入 / With core plus per-component files, import them one by one
+import coreCss from 'ew-solid-ui/styles/core.css?inline'
+import buttonCss from 'ew-solid-ui/styles/button.css?inline'
+
+const host = document.createElement('div')
+const shadow = host.attachShadow({ mode: 'open' })
+const style = document.createElement('style')
+style.textContent = baseCss
+// 顺序：库样式在前，页面样式在后，后者才能覆盖前者
+// Order: library styles first, page styles after, so the page can override the base
+shadow.append(style, pageStyle, stage)`}
+      />
+      <p class="doc-note">
+        {props.lang === 'zh'
+          ? '浮层类组件（Popover / Tooltip / Select 下拉等）默认挂到 document.body，位于 shadow root 之外：要么在 document 里也保留一份库样式，要么把浮层容器一并放进 shadow 并在 :root 上重设 --ew-* 变量。'
+          : 'Overlays (Popover / Tooltip / Select dropdowns and friends) mount on document.body, outside the shadow root: either keep a copy of the library CSS on the document, or bring the overlay container into the shadow and redefine the --ew-* variables on :root.'}
+      </p>
+
       <p class="doc-note">
         {props.lang === 'zh'
           ? '需要按 JSON Schema 生成表单时，使用 ew-solid-pro 的 JsonSchemaForm（真实复用库内控件），见侧栏「JSON Schema 表单」。'

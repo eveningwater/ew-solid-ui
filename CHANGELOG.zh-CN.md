@@ -5,6 +5,11 @@
 
 ## [Unreleased]
 
+### 新增
+
+- `Button`：`ButtonProps` 补 `ref` 与 `onPointerDown` / `onPointerUp` / `onPointerCancel` / `onWheel`；plain 的 `ref` 指向直出的原生 `button` / `a`，其余形态指向内部按钮，自绘拖拽控件（旋钮、画笔尺寸）不用再整文件 `@ts-nocheck`
+- 文档：Button 补非 plain 形态 `.ew-btn-host` 包裹导致子代选择器失效的说明，Guide 新增「Shadow DOM 挂载」一节（`?inline` 注入顺序与浮层位置）
+
 ### 变更
 
 - `ew-solid-press@0.0.6-beta.7` 与 `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.5`：把 `@ew-color-picker/utils` 对齐到 `^2.0.29`，文档构建不再解析到旧的嵌套副本，与 `ew-viewer` 使用同一份工具函数
