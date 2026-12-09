@@ -1,3 +1,4 @@
+import { createSignal } from 'solid-js'
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render } from '@solidjs/testing-library'
 import { Slider } from './Slider'
@@ -47,5 +48,21 @@ describe('Slider', () => {
     expect(input.id).toBeTruthy()
     expect(output.getAttribute('for')).toBe(input.id)
     expect(output.textContent).toBe('30')
+  })
+
+  it('外部 id 用于 range 与读数关联', () => {
+    const { container, getByRole } = render(() => <Slider value={10} id="brush-size" showValue />)
+    expect((getByRole('slider') as HTMLInputElement).id).toBe('brush-size')
+    expect(container.querySelector('output')?.getAttribute('for')).toBe('brush-size')
+  })
+
+  it('受控值外部变化时读数同步', () => {
+    const [value, setValue] = createSignal(20)
+    const { container } = render(() => <Slider value={value()} showValue />)
+    const readout = () => container.querySelector('output') as HTMLOutputElement
+    expect(readout().textContent).toBe('20')
+
+    setValue(80)
+    expect(readout().textContent).toBe('80')
   })
 })

@@ -23,6 +23,13 @@ export interface StatisticProps {
   as?: 'div' | 'output'
   /** output 的 for，关联被读数的表单控件 id / for attribute of output, linking the controls it reports */
   for?: string
+  /**
+   * 是否让读屏播报 output 的变化；默认 false，output 会带 aria-live="off"，
+   * 拖动中的高频读数不会刷屏，需要播报时显式打开
+   * Whether screen readers announce output changes; defaults to false so the output carries
+   * aria-live="off" and high-frequency readouts do not flood the reader; opt in explicitly
+   */
+  live?: boolean
   class?: string
 }
 
@@ -39,6 +46,7 @@ export function Statistic(props: StatisticProps) {
     'loading',
     'as',
     'for',
+    'live',
     'class',
   ])
 
@@ -63,6 +71,7 @@ export function Statistic(props: StatisticProps) {
           component={local.as === 'output' ? 'output' : 'div'}
           class="ew-statistic__value"
           for={local.as === 'output' ? local.for : undefined}
+          aria-live={local.as === 'output' && !local.live ? 'off' : undefined}
         >
           <Show when={local.prefix}>
             <span class="ew-statistic__prefix">{local.prefix}</span>

@@ -45,4 +45,12 @@ describe('Statistic', () => {
     const plain = render(() => <Statistic value={1} />)
     expect(plain.container.querySelector('output')).toBeNull()
   })
+
+  it('as="output" 默认关闭 live 播报，live 时交回原生 status', () => {
+    const quiet = render(() => <Statistic value={1} as="output" />)
+    expect(quiet.container.querySelector('output')?.getAttribute('aria-live')).toBe('off')
+
+    const loud = render(() => <Statistic value={1} as="output" live />)
+    expect(loud.container.querySelector('output')?.hasAttribute('aria-live')).toBe(false)
+  })
 })

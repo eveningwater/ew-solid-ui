@@ -5,9 +5,11 @@
 
 ## [Unreleased]
 
+## [0.0.12-beta.21] - 2026-12-09
+
 ### 新增
 
-- `Statistic`：新增 `as="output"` 与 `for`，实时读数可用原生 `<output>` 的 status 语义并关联表单控件，静态统计仍默认 `div`；`Slider` 的数值输出补 `for`，与内部 range 建立关联
+- `Statistic`：新增 `as="output"`、`for` 与 `live`，实时读数可用原生 `<output>` 的 status 语义并关联表单控件，`live` 默认关闭（`aria-live="off"`）避免高频读数刷屏，静态统计仍默认 `div`；`Slider` 的数值输出补 `for`，并支持外部 `id` 关联内部 range
 - `Icon`：`IconShapeStyle` 补 `fillRule` / `clipRule`（`nonzero | evenodd`），配合 `paths` 自定义图形可以直接做镂空
 - `Button`：`ButtonProps` 补 `ref` 与 `onPointerDown` / `onPointerUp` / `onPointerCancel` / `onWheel`；plain 的 `ref` 指向直出的原生 `button` / `a`，其余形态指向内部按钮，自绘拖拽控件（旋钮、画笔尺寸）不用再整文件 `@ts-nocheck`
 - 文档：Button 补非 plain 形态 `.ew-btn-host` 包裹导致子代选择器失效的说明，Guide 新增「Shadow DOM 挂载」一节（`?inline` 注入顺序与浮层位置）

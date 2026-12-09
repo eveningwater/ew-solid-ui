@@ -2853,6 +2853,15 @@ const rows = Array.from({ length: 1000 }, (_, index) => ({
           en: 'Value wrapper tag; use as="output" for live readouts to get native status semantics, with for linking the controls it reports; static statistics keep the default div',
         },
       },
+      {
+        name: 'live',
+        type: 'boolean',
+        default: 'false',
+        desc: {
+          zh: 'as="output" 时是否让读屏播报数值变化；默认关闭（aria-live="off"），避免拖动中的高频读数刷屏，需要播报时显式打开',
+          en: 'Whether screen readers announce value changes for as="output"; off by default (aria-live="off") so high-frequency readouts do not flood the reader, opt in explicitly',
+        },
+      },
     ],
   },
   {

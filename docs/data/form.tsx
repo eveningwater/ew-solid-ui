@@ -3386,6 +3386,14 @@ const [temp, setTemp] = createSignal(24)
       { name: 'value', type: 'number', desc: { zh: '受控值', en: 'Value' } },
       { name: 'min / max / step', type: 'number', default: '0 / 100 / 1', desc: { zh: '范围与步长', en: 'Range and step' } },
       { name: 'showValue', type: 'boolean', default: 'false', desc: { zh: '显示当前值', en: 'Show value' } },
+      {
+        name: 'id',
+        type: 'string',
+        desc: {
+          zh: '内部 range 的 id，外层读数可用 for 关联；缺省自动生成',
+          en: 'Id of the inner range so an external output can link it with for; generated when omitted',
+        },
+      },
       { name: 'onChange / onAfterChange', type: '(v: number) => void', desc: { zh: '变化 / 拖动结束', en: 'Change / after change' } },
       { name: 'ariaLabel', type: 'string', desc: { zh: '无可见文字时的可访问名称', en: 'Accessible name when no visible label is present' } },
     ],

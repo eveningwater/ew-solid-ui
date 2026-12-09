@@ -6,11 +6,14 @@ All notable changes to this project are documented in this file. Versions follow
 
 ## [Unreleased]
 
+## [0.0.12-beta.21] - 2026-12-09
+
 ### Added
 
-- `Statistic`: new `as="output"` and `for`, letting live readouts use the native `<output>` status
-  semantics and link the controls they report, while static statistics stay a `div`; the `Slider`
-  readout now carries `for` to pair with its range input
+- `Statistic`: new `as="output"`, `for` and `live`, letting live readouts use the native `<output>`
+  status semantics and link the controls they report; `live` is off by default (`aria-live="off"`)
+  so high-frequency readouts do not flood the reader, while static statistics stay a `div`; the
+  `Slider` readout now carries `for` and accepts an external `id` to pair with its range input
 - `Icon`: `IconShapeStyle` gains `fillRule` / `clipRule` (`nonzero | evenodd`), so custom `paths`
   shapes can punch holes directly
 - `Button`: `ButtonProps` now declares `ref` plus `onPointerDown` / `onPointerUp` /

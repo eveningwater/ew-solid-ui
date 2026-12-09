@@ -14,6 +14,11 @@ export interface SliderProps {
   onAfterChange?: (value: number) => void
   /** 无可见文字标签时提供可访问名称 / Accessible name when no visible text label is present */
   ariaLabel?: string
+  /**
+   * 内部 range 的 id，外层 `<output for>` 可据此关联；缺省自动生成
+   * Id of the inner range so an external `<output for>` can link to it; generated when omitted
+   */
+  id?: string
   class?: string
 }
 
@@ -29,12 +34,15 @@ export function Slider(props: SliderProps) {
     'onChange',
     'onAfterChange',
     'ariaLabel',
+    'id',
     'class',
   ])
   const [inner, setInner] = createSignal(props.value ?? props.min ?? 0)
-  // 读数 output 通过 for 关联到 range，读屏会把两者当成一组
-  // The readout output links to the range with for so assistive tech treats them as a pair
-  const inputId = createUniqueId()
+  // 读数 output 通过 for 关联到 range，读屏会把两者当成一组；外部传 id 时沿用
+  // The readout output links to the range with for so assistive tech treats them as a pair;
+  // an external id wins over the generated one
+  const generatedId = createUniqueId()
+  const inputId = () => local.id ?? generatedId
 
   const min = () => local.min ?? 0
   const max = () => local.max ?? 100
@@ -50,7 +58,7 @@ export function Slider(props: SliderProps) {
     <div class={cn('ew-slider', local.disabled && 'ew-slider--disabled', local.class)}>
       <input
         type="range"
-        id={inputId}
+        id={inputId()}
         class="ew-slider__input"
         min={min()}
         max={max()}
@@ -64,7 +72,7 @@ export function Slider(props: SliderProps) {
         onKeyUp={() => local.onAfterChange?.(current())}
       />
       <Show when={local.showValue}>
-        <output class="ew-slider__value" for={inputId}>{current()}</output>
+        <output class="ew-slider__value" for={inputId()}>{current()}</output>
       </Show>
     </div>
   )
