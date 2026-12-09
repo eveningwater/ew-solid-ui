@@ -6,6 +6,13 @@ All notable changes to this project are documented in this file. Versions follow
 
 ## [Unreleased]
 
+### Changed
+
+- Docs: the Overview gains a "Migrating from Ant Design / Element Plus" section with two tables —
+  18 antd mappings and 22 Element Plus mappings (v-model, el-* child components, scoped slots,
+  createForm validation, ElMessageBox and friends) — plus notes on the controlled convention, CSS
+  variables and the reactivity model
+
 ## [0.0.12-beta.21] - 2026-12-09
 
 ### Added

@@ -5,6 +5,10 @@
 
 ## [Unreleased]
 
+### 变更
+
+- 文档：Overview 新增「从 Ant Design / Element Plus 迁移」，拆成 antd 18 组、Element Plus 22 组两张对照表（含 v-model、el-* 子组件、scoped slot、createForm 校验、ElMessageBox 等专有写法），并补充受控约定、CSS 变量与响应式模型三条迁移说明
+
 ## [0.0.12-beta.21] - 2026-12-09
 
 ### 新增

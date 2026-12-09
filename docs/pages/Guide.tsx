@@ -1,7 +1,18 @@
 import { For, Show } from 'solid-js'
-import { Button, CodeBlock, Icon, enUS, useLocale, useTheme, zhCN, type LocaleMessages } from 'ew-solid-ui'
-import type { Lang } from '../types'
+import {
+  Button,
+  CodeBlock,
+  Icon,
+  enUS,
+  useLocale,
+  useTheme,
+  zhCN,
+  type LocaleMessages,
+  type TableColumn,
+} from 'ew-solid-ui'
+import type { Lang, Localized } from '../types'
 import { COMPONENT_COUNT } from '../version'
+import { GuideTable } from '../components/GuideTable'
 
 const HERO = {
   zh: {
@@ -67,8 +78,234 @@ render(
   document.getElementById('root')!,
 )`
 
+/** 迁移对照表中的一行：源框架写法 → 本库写法 / One migration row: source framework to this library */
+interface MigrationRow {
+  legacy: string
+  ew: string
+  desc: Localized
+}
+
+const ANTD_ROWS: MigrationRow[] = [
+  {
+    legacy: 'Button type="primary"',
+    ew: 'variant="primary"',
+    desc: {
+      zh: 'danger / ghost / link / text 也统一走 variant，type 只保留原生语义',
+      en: 'danger / ghost / link / text also move to variant; type keeps the native meaning only',
+    },
+  },
+  {
+    legacy: 'Modal open / onCancel',
+    ew: 'open / onClose',
+    desc: { zh: '受控写法，关闭原因由使用方判断', en: 'Controlled; the consumer decides what a close means' },
+  },
+  {
+    legacy: 'maskClosable / keyboard',
+    ew: 'closeOnMask / closeOnEsc',
+    desc: { zh: '遮罩与 Esc 的关闭开关', en: 'Toggles for closing on mask click and Escape' },
+  },
+  {
+    legacy: 'Select showSearch / notFoundContent',
+    ew: 'filterable / emptyText',
+    desc: { zh: '搜索与空态文案', en: 'Search toggle and empty-state text' },
+  },
+  {
+    legacy: 'Select onChange(value, option)',
+    ew: 'onSelect(value)',
+    desc: { zh: '只回传 value，需要 option 时用 renderLabel 或外部映射', en: 'Only the value comes back; use renderLabel or your own map for the option' },
+  },
+  {
+    legacy: 'Tabs items / activeKey / tabPosition',
+    ew: 'items / activeKey / position',
+    desc: { zh: 'items 数组化，不再用子组件声明页签', en: 'Panels come as an items array instead of child components' },
+  },
+  {
+    legacy: 'Table dataSource / columns',
+    ew: 'data / columns',
+    desc: { zh: 'columns 支持 render、field、sorter，与 antd 的列模型一致', en: 'Columns support render, field and sorter, matching the antd column model' },
+  },
+  {
+    legacy: 'Pagination current',
+    ew: 'page',
+    desc: { zh: '页码字段改为 page，pageSize / total / onChange 同名', en: 'The page field is page; pageSize / total / onChange keep their names' },
+  },
+  {
+    legacy: 'Tooltip open（v5）/ visible（v4）',
+    ew: 'visible',
+    desc: { zh: 'Tooltip 这一处保留 visible，Popover 才是 open', en: 'Tooltip keeps visible; Popover is the one using open' },
+  },
+  {
+    legacy: 'Popover open / onOpenChange',
+    ew: 'open / onOpenChange',
+    desc: { zh: '展开状态完全受控，同时支持 trigger="click" | "hover"', en: 'Fully controlled, with trigger="click" | "hover"' },
+  },
+  {
+    legacy: 'Dropdown menu={{ items }}',
+    ew: 'items',
+    desc: { zh: 'items 直接挂在 Dropdown 上，onSelect 回传 key', en: 'Items sit directly on Dropdown and onSelect returns the key' },
+  },
+  {
+    legacy: 'Menu selectedKeys',
+    ew: 'selectedKey / defaultSelectedKey',
+    desc: { zh: '当前实现是单选字符串，多选需要外层自己维护', en: 'Selection is a single key; multi-select needs to be tracked outside' },
+  },
+  {
+    legacy: 'Upload fileList',
+    ew: 'files / defaultFiles',
+    desc: { zh: '同样是受控数组，customRequest / beforeUpload 语义一致', en: 'Still a controlled array; customRequest / beforeUpload behave the same' },
+  },
+  {
+    legacy: 'Switch checkedChildren',
+    ew: 'checkedText / uncheckedText',
+    desc: { zh: '开关两侧文案拆成两个属性', en: 'The two side labels are split into two props' },
+  },
+  {
+    legacy: 'Form labelCol',
+    ew: 'labelWidth',
+    desc: { zh: '没有栅格列配置，标签宽度直接用长度值', en: 'No grid column config; the label width is a plain length' },
+  },
+  {
+    legacy: 'Input',
+    ew: 'InputField',
+    desc: { zh: '输入框叫 InputField，避免和原生 Input 混淆', en: 'The text input is InputField, named apart from the native Input' },
+  },
+  {
+    legacy: 'DatePicker.RangePicker',
+    ew: 'DateRangePicker',
+    desc: { zh: '日期 / 时间 / 日期时间三种范围各有独立组件', en: 'Date, time and datetime ranges each have their own component' },
+  },
+  {
+    legacy: 'message.success(...)',
+    ew: 'toast.success(...)',
+    desc: { zh: '命令式调用，需要在根节点挂一次 <Toasts />', en: 'Imperative call; mount <Toasts /> once at the root' },
+  },
+]
+
+const EP_ROWS: MigrationRow[] = [
+  {
+    legacy: 'v-model 双向绑定',
+    ew: 'value + onInput / onSelect / onOpenChange',
+    desc: { zh: '全部受控，没有 v-model；状态留在使用方的 signal 里', en: 'Everything is controlled; there is no v-model, state lives in your signal' },
+  },
+  {
+    legacy: 'el-button type="primary" / plain',
+    ew: 'variant="primary" / variant="plain"',
+    desc: { zh: 'plain 直出原生元素，只保留交互底座', en: 'plain renders the native element with only the interaction base' },
+  },
+  {
+    legacy: 'el-dialog v-model / @close',
+    ew: 'Modal open / onClose',
+    desc: { zh: '打开状态受控，关闭由 onClose 回写', en: 'Open state is controlled and onClose writes back' },
+  },
+  {
+    legacy: 'close-on-click-modal / close-on-press-escape',
+    ew: 'closeOnMask / closeOnEsc',
+    desc: { zh: '遮罩与 Esc 的关闭开关', en: 'Toggles for closing on mask click and Escape' },
+  },
+  {
+    legacy: 'el-select v-model + el-option',
+    ew: 'Select value + options',
+    desc: { zh: '选项用 options 数组，不再用子组件声明', en: 'Options come as an array instead of child components' },
+  },
+  {
+    legacy: 'filterable / no-data-text / @change',
+    ew: 'filterable / emptyText / onSelect',
+    desc: { zh: 'filterable 同名，空态与变更回调改名', en: 'filterable keeps its name; the empty state and change callback are renamed' },
+  },
+  {
+    legacy: 'el-input v-model',
+    ew: 'InputField value + onInput(value, event)',
+    desc: { zh: '输入回调同时给值和原生事件', en: 'The input callback hands back both the value and the native event' },
+  },
+  {
+    legacy: 'el-form :model :rules + formRef.validate()',
+    ew: 'createForm({ rules }) + form.validate()',
+    desc: { zh: '校验规则挂在 createForm 上，validate / validateField 返回 Promise<boolean>', en: 'Rules live on createForm; validate / validateField return Promise<boolean>' },
+  },
+  {
+    legacy: 'el-form-item prop',
+    ew: 'FormItem name',
+    desc: { zh: '字段名用 name，help / status 控制错误展示', en: 'The field is name, with help / status for error display' },
+  },
+  {
+    legacy: 'el-table :data + el-table-column prop / label',
+    ew: 'DataTable data + columns field / title',
+    desc: { zh: '列定义是数组，不再用子组件', en: 'Columns are an array instead of child components' },
+  },
+  {
+    legacy: 'el-table-column 的 scoped slot',
+    ew: 'columns[].render',
+    desc: { zh: 'render 返回 JSX，拿得到 row 与 index', en: 'render returns JSX and receives row plus index' },
+  },
+  {
+    legacy: 'el-pagination current-page',
+    ew: 'Pagination page',
+    desc: { zh: '页码字段改为 page，pageSize / total / onChange 同名', en: 'The page field is page; pageSize / total / onChange keep their names' },
+  },
+  {
+    legacy: 'el-tabs v-model + el-tab-pane',
+    ew: 'Tabs activeKey + items',
+    desc: { zh: '页签用 items 数组，activeKey 受控', en: 'Panels are an items array with a controlled activeKey' },
+  },
+  {
+    legacy: 'el-tree :data node-key / show-checkbox',
+    ew: 'Tree data + selectedKeys / checkable',
+    desc: { zh: '选中是 keys 数组，默认展开用 defaultExpandedKeys 而不是 default-expand-all', en: 'Selection is a key array; expansion uses defaultExpandedKeys instead of default-expand-all' },
+  },
+  {
+    legacy: 'el-date-picker type="daterange"',
+    ew: 'DateRangePicker',
+    desc: { zh: '日期 / 时间 / 日期时间三种范围各有独立组件', en: 'Date, time and datetime ranges each have their own component' },
+  },
+  {
+    legacy: 'el-upload :file-list',
+    ew: 'Upload files / defaultFiles',
+    desc: { zh: '同样是受控数组，customRequest / beforeUpload 语义一致', en: 'Still a controlled array; customRequest / beforeUpload behave the same' },
+  },
+  {
+    legacy: 'el-switch active-text',
+    ew: 'Switch checkedText / uncheckedText',
+    desc: { zh: '开关两侧文案拆成两个属性', en: 'The two side labels are split into two props' },
+  },
+  {
+    legacy: 'el-tooltip / el-popover',
+    ew: 'Tooltip visible / Popover open + onOpenChange',
+    desc: { zh: '两处受控字段不同：Tooltip 是 visible，Popover 是 open', en: 'The controlled fields differ: visible on Tooltip, open on Popover' },
+  },
+  {
+    legacy: 'ElMessage.success(...)',
+    ew: 'toast.success(...)',
+    desc: { zh: '命令式调用，需要在根节点挂一次 <Toasts />', en: 'Imperative call; mount <Toasts /> once at the root' },
+  },
+  {
+    legacy: 'ElMessageBox.confirm(...)',
+    ew: 'confirmDialog(...)',
+    desc: { zh: '返回 Promise<boolean>，取消为 false', en: 'Returns Promise<boolean>, resolved false on cancel' },
+  },
+  {
+    legacy: '@element-plus/icons-vue',
+    ew: 'Icon name / registerIcon / paths',
+    desc: { zh: '内置图标按名字取，业务图标用 registerIcon 或直接传 paths', en: 'Built-in icons come by name; product icons use registerIcon or raw paths' },
+  },
+  {
+    legacy: '--el-color-primary / ElConfigProvider',
+    ew: '--ew-accent / ThemeProvider + LocaleProvider',
+    desc: { zh: '主题色是 CSS 变量，语言包由 LocaleProvider 注入', en: 'The accent is a CSS variable and the locale comes from LocaleProvider' },
+  },
+]
+
 export function Overview(props: { lang: Lang }) {
   const t = () => HERO[props.lang]
+
+  const migrationColumns = (title: string): TableColumn<MigrationRow>[] => [
+    { key: 'legacy', title, render: row => <code>{row.legacy}</code> },
+    { key: 'ew', title: 'ew-solid-ui', render: row => <code>{row.ew}</code> },
+    {
+      key: 'desc',
+      title: props.lang === 'zh' ? '说明' : 'Note',
+      render: row => row.desc[props.lang],
+    },
+  ]
 
   return (
     <div class="doc-page">
@@ -115,6 +352,34 @@ export function Overview(props: { lang: Lang }) {
             )}
           </For>
         </div>
+      </section>
+
+      <section class="doc-section">
+        <h2>{props.lang === 'zh' ? '从 Ant Design / Element Plus 迁移' : 'Migrating from Ant Design / Element Plus'}</h2>
+        <p class="doc-note">
+          {props.lang === 'zh'
+            ? '组件结构沿用 antd：Tabs / Menu / Dropdown / Select 用 items 数组，Table 用 columns + render，Modal 用 open / footer；命名又吸收了 Element Plus 的 filterable、labelWidth、colon 等细节。两边的经验都能直接用，真正需要改的是下面两张表里的字段。'
+            : 'Structure follows antd: Tabs / Menu / Dropdown / Select take an items array, Table takes columns + render, Modal takes open / footer. Naming also borrows Element Plus details such as filterable, labelWidth and colon, so experience from either side carries over; the two tables below list what actually changes.'}
+        </p>
+        <h3>Ant Design</h3>
+        <GuideTable columns={migrationColumns('Ant Design')} rows={ANTD_ROWS} rowKey={row => row.legacy} />
+        <h3>Element Plus</h3>
+        <GuideTable columns={migrationColumns('Element Plus')} rows={EP_ROWS} rowKey={row => row.legacy} />
+        <p class="doc-note">
+          {props.lang === 'zh'
+            ? '统一约定：没有 v-model，全部受控——值用 value / checked / open / activeKey，变更用 onChange / onSelect / onOpenChange；列表型组件统一用 items 数组而非子组件声明；插槽用 children 与 render 类属性（renderLabel / render / footer），没有 render props 与 scoped slot。'
+            : 'One convention throughout: no v-model, everything is controlled — value / checked / open / activeKey in, onChange / onSelect / onOpenChange out; list-like components take an items array instead of child components; slots are children plus render-style props (renderLabel / render / footer), with no render props or scoped slots.'}
+        </p>
+        <p class="doc-note">
+          {props.lang === 'zh'
+            ? '样式体系不同：antd 的 ConfigProvider token、Element Plus 的 --el-* 变量在这里都是 CSS 变量，用 ThemeProvider 切主题、setCssVar 覆写单个令牌，不存在 CSS-in-JS 运行时；国际化统一用 LocaleProvider 配 zhCN / enUS。'
+            : 'Styling differs: antd ConfigProvider tokens and Element Plus --el-* variables both become CSS variables here, with ThemeProvider for themes and setCssVar for a single token, and no CSS-in-JS runtime; i18n always goes through LocaleProvider with zhCN / enUS.'}
+        </p>
+        <p class="doc-note">
+          {props.lang === 'zh'
+            ? '迁移时最该先适应的是响应式模型：Solid 的 props 是 getter，条件与列表用 Show / For 表达，没有 VDOM 重渲染，因此「组件本身怎么写」比「属性叫什么」更影响上手速度。'
+            : 'The reactivity model is the part worth learning first: Solid props are getters, conditions and lists are expressed with Show / For, and there is no VDOM re-render, so how components are written matters more than what the props are called.'}
+        </p>
       </section>
 
       <section class="doc-section">
