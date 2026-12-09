@@ -136,6 +136,12 @@
   box-shadow: var(--ew-shadow-lg);
 }
 
+/* 下方空间不足时向上翻转 / Flips upward when there is not enough space below */
+.ew-cascader__panel--top {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
 .ew-cascader__column {
   min-width: 140px;
   max-height: 280px;

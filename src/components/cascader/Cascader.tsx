@@ -2,6 +2,7 @@ import { For, Show, createSignal, splitProps, type JSX } from 'solid-js'
 import { Button } from '../button'
 import { Icon } from '../icon'
 import { useDismiss } from '../../headless/useDismiss'
+import { useDropUp } from '../../headless/useDropUp'
 import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
 
@@ -47,6 +48,9 @@ export function Cascader(props: CascaderProps) {
     onDismiss: () => setOpen(false),
     ignoreSelector: '[data-ew-popover]',
   })
+
+  // 面板靠近视口底部时向上翻转 / Flips up when the panel would run past the viewport bottom
+  const { setRootEl, dropUp } = useDropUp(open, '.ew-cascader__panel', () => 'start')
 
   const columns = () => {
     const cols: CascaderOption[][] = [local.options]
@@ -101,7 +105,13 @@ export function Cascader(props: CascaderProps) {
   }
 
   return (
-    <div ref={setRootRef} class={cn('ew-cascader', local.class)}>
+    <div
+      ref={el => {
+        setRootEl(el)
+        setRootRef(el)
+      }}
+      class={cn('ew-cascader', local.class)}
+    >
       <div class="ew-cascader__field">
         {/* 触发器是输入框外观的复合控件，用 plain 变体接管外观，语义与禁用行为交给 Button / The trigger looks like an input but is a composite control: the plain variant owns the visuals while semantics and disabled behavior come from Button */}
         <Button
@@ -146,7 +156,11 @@ export function Cascader(props: CascaderProps) {
       </div>
 
       <Show when={open()}>
-        <div class="ew-cascader__panel" data-ew-popover>
+        <div
+          class="ew-cascader__panel"
+          classList={{ 'ew-cascader__panel--top': dropUp() }}
+          data-ew-popover
+        >
           <For each={columns()}>
             {(column, level) => (
               <ul class="ew-cascader__column" role="listbox">

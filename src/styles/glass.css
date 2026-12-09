@@ -32,6 +32,13 @@
   backdrop-filter: blur(var(--ew-glass-blur)) saturate(var(--ew-glass-saturate));
 }
 
+[data-theme='glass'] .ew-popover-popper.ewcp-tooltip.ew-tooltip-popper .ewcp-tooltip__arrow {
+  border-color: var(--ew-glass-rim-outer);
+  background: var(--ew-glass-surface-strong);
+  -webkit-backdrop-filter: blur(var(--ew-glass-blur)) saturate(var(--ew-glass-saturate));
+  backdrop-filter: blur(var(--ew-glass-blur)) saturate(var(--ew-glass-saturate));
+}
+
 [data-theme='glass'] .ew-card--hoverable:hover {
   border-color: var(--ew-glass-rim);
   box-shadow:

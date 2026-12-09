@@ -18,6 +18,26 @@ All notable changes to this project are documented in this file. Versions follow
   unused `classifyCss` parameter when it pulls in the main package sources; the `0.0.8-beta.6`
   docs-package release stopped at typecheck and never reached npm
 
+## [0.0.12-beta.20] - 2026-12-09
+
+### Fixed
+
+- `Popover`: the `padding: 0` reset on the popper lost to the equally weighted
+  `.ew-tooltip-popper.ewcp-tooltip` rule from `tooltip.css`, so the card was inset by 6 / 10px and the
+  arrow sat 6px above it; the reset now uses a triple-class selector to win, and the arrow picks up
+  `--ew-card` / `--ew-line` (plus a glass override) instead of inheriting the tooltip's transparent
+  fill and faint border
+- `Button`: `plain` now forwards `style`, so custom palettes no longer have to be pushed into the
+  inner `span`; other variants apply it to the host span
+- `DatePicker` / `TimePicker`, the date / time range panels and the `AutoComplete` / `Mentions` /
+  `Cascader` / `TreeSelect` dropdowns: panels were pinned below the trigger and ran out of the
+  viewport near the bottom; they now measure the space below on open (reusing the popper geometry
+  from `@ew-color-picker/utils`) and flip above it when needed, with the gap matching each panel's
+  CSS (4px / 6px)
+- `Tour`: the panel now uses the same geometry, flipping to the opposite side when the preferred
+  `placement` does not fit and clamping the cross axis back into the viewport (with 5px padding);
+  the `translate(-50%)` centering is gone
+
 ## [0.0.12-beta.19] - 2026-12-09
 
 ### Added

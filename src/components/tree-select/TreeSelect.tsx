@@ -3,6 +3,7 @@ import { Button } from '../button'
 import { Icon } from '../icon'
 import { Tree, type TreeNode } from '../tree'
 import { useDismiss } from '../../headless/useDismiss'
+import { useDropUp } from '../../headless/useDropUp'
 import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
 
@@ -46,6 +47,9 @@ export function TreeSelect(props: TreeSelectProps) {
     ignoreSelector: '[data-ew-popover]',
   })
 
+  // 面板靠近视口底部时向上翻转 / Flips up when the panel would run past the viewport bottom
+  const { setRootEl, dropUp } = useDropUp(open, '.ew-tree-select__panel', () => 'start')
+
   const nodeMap = createMemo(() => {
     const map = new Map<string, TreeNode>()
     const walk = (nodes: TreeNode[]) => {
@@ -76,7 +80,13 @@ export function TreeSelect(props: TreeSelectProps) {
   }
 
   return (
-    <div ref={setRootRef} class={cn('ew-tree-select', local.class)}>
+    <div
+      ref={el => {
+        setRootEl(el)
+        setRootRef(el)
+      }}
+      class={cn('ew-tree-select', local.class)}
+    >
       <div class="ew-tree-select__field">
         {/* 触发器是输入框外观的复合控件，用 plain 变体接管外观，语义与禁用行为交给 Button / The trigger looks like an input but is a composite control: the plain variant owns the look, Button keeps the semantics and disabled behavior */}
         <Button
@@ -114,7 +124,11 @@ export function TreeSelect(props: TreeSelectProps) {
       </div>
 
       <Show when={open()}>
-        <div class="ew-tree-select__panel" data-ew-popover>
+        <div
+          class="ew-tree-select__panel"
+          classList={{ 'ew-tree-select__panel--top': dropUp() }}
+          data-ew-popover
+        >
           <Tree
             data={local.data}
             checkable={local.checkable}

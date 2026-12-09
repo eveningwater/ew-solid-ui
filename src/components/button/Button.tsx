@@ -34,6 +34,12 @@ export interface ButtonProps {
   block?: boolean
   type?: 'button' | 'submit' | 'reset'
   class?: string
+  /**
+   * 根元素内联样式；plain 直出到原生元素，其余形态落在宿主 span 上，适合传 CSS 变量
+   * Inline styles for the root element; plain forwards them to the native element, other
+   * variants apply them to the host span, suitable for CSS variables
+   */
+  style?: JSX.CSSProperties
   /** 响应式类名开关，与 Solid 的 classList 语义一致，由适配层同步增删 / Reactive class toggles matching Solid's classList, synced by the adapter */
   classList?: Record<string, boolean>
   /** 非 plain 形态的内容层类名；plain 直出原生元素，没有内容层 / Class name for the content layer of non-plain variants; plain has no content layer */
@@ -109,6 +115,7 @@ export function Button(props: ButtonProps) {
     'block',
     'type',
     'class',
+    'style',
     'classList',
     'contentClass',
     'children',
@@ -297,6 +304,7 @@ const enabledClassList = (value?: Record<string, boolean>) =>
           {...attrs}
           class={cn('ew-btn-plain', shapeTokens().join(' '), local.class)}
           classList={local.classList}
+          style={local.style}
           href={local.href}
           target={local.target}
           rel={local.rel}
@@ -317,6 +325,7 @@ const enabledClassList = (value?: Record<string, boolean>) =>
         {...attrs}
         class={cn('ew-btn-plain', shapeTokens().join(' '), local.class)}
         classList={local.classList}
+        style={local.style}
         type={local.type ?? 'button'}
         disabled={local.disabled}
         onClick={handleClick}
@@ -340,6 +349,7 @@ const enabledClassList = (value?: Record<string, boolean>) =>
     return (
       <span
         class="ew-btn-host"
+        style={local.style}
         innerHTML={RawButton.renderStatic(
           withStaticPrefix({
             text: staticText(local.children),
@@ -362,6 +372,7 @@ const enabledClassList = (value?: Record<string, boolean>) =>
   return (
     <span
       class="ew-btn-host"
+      style={local.style}
       ref={el => {
         hostEl = el
       }}

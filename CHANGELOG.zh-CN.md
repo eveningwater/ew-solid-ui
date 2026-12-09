@@ -13,6 +13,15 @@
 
 - `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.7`：修复主题包 typecheck 引用主包源码时报 `classifyCss` 参数未使用的错误；`0.0.8-beta.6` 的文档包发布在 typecheck 阶段中止，未发到 npm
 
+## [0.0.12-beta.20] - 2026-12-09
+
+### 修复
+
+- `Popover`：popper 上的 `padding: 0` 被 `tooltip.css` 中同权重的 `.ew-tooltip-popper.ewcp-tooltip` 覆盖，卡片内缩 6 / 10px、箭头浮在卡片上方 6px；重置改用三连类名压过 tooltip，箭头改用自己的 `--ew-card` / `--ew-line` 配色（glass 主题单独覆盖），不再继承 tooltip 的透明底与浅色描边
+- `Button`：`plain` 补上 `style` 透传，自定义配色不用再塞到内层 `span`；其余形态落在宿主 span 上
+- `DatePicker` / `TimePicker`、日期 / 时间范围面板、`AutoComplete` / `Mentions` / `Cascader` / `TreeSelect` 的下拉面板：原先固定向下展开，靠近视口底部会跑出屏幕；现在打开时测量下方空间（复用 `@ew-color-picker/utils` 的浮层几何计算），不足时自动上翻，间距与各自 CSS 对齐（4px / 6px）
+- `Tour`：面板定位改用同一套几何计算，首选 `placement` 放不下时翻到对侧，交叉轴夹回视口（含 5px 留白），不再依赖 `translate(-50%)` 居中
+
 ## [0.0.12-beta.19] - 2026-12-09
 
 ### 新增

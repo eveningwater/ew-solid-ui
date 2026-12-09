@@ -3,6 +3,7 @@ import { isString } from '@ew-color-picker/utils'
 import { Button } from '../button'
 import { TextareaField } from '../field'
 import { useDismiss } from '../../headless/useDismiss'
+import { useDropUp } from '../../headless/useDropUp'
 import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
 import { createFrameScheduler } from '../../utils/dom'
@@ -59,6 +60,9 @@ export function Mentions(props: MentionsProps) {
     onDismiss: () => setOpen(false),
     ignoreSelector: '[data-ew-popover]',
   })
+
+  // 面板靠近视口底部时向上翻转，间距与 CSS 的 4px 一致 / Flips up near the viewport bottom; the gap matches the 4px in CSS
+  const { setRootEl, dropUp } = useDropUp(open, '.ew-mentions__panel', () => 'start', 4)
 
   const filtered = createMemo(() => {
     const keyword = query().toLowerCase()
@@ -145,6 +149,7 @@ export function Mentions(props: MentionsProps) {
     <div
       ref={el => {
         rootEl = el
+        setRootEl(el)
         setRootRef(el)
       }}
       class={cn('ew-mentions', local.class)}
@@ -158,7 +163,11 @@ export function Mentions(props: MentionsProps) {
         onKeyDown={onKeyDown}
       />
       <Show when={open() && !local.disabled}>
-        <div class="ew-mentions__panel" data-ew-popover>
+        <div
+          class="ew-mentions__panel"
+          classList={{ 'ew-mentions__panel--top': dropUp() }}
+          data-ew-popover
+        >
           <Show
             when={filtered().length > 0}
             fallback={<div class="ew-mentions__empty">{t.mentions.empty}</div>}

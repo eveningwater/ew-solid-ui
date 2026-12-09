@@ -16,6 +16,7 @@ import {
   yearPageStart,
 } from '../../utils/date'
 import { cn } from '../../utils/cn'
+import { useDropUp } from '../../headless/useDropUp'
 
 /** 范围值：[开始, 结束]，未选择时为空字符串 / Range value: [start, end]; empty strings when nothing is selected */
 export type DateRangeValue = [string, string]
@@ -180,8 +181,21 @@ export function DateRangePicker(props: DateRangePickerProps) {
     setViewMonth(shifted.month)
   }
 
+  // 面板靠近视口底部时向上翻转 / Flips up when the panel would run past the viewport bottom
+  const { setRootEl, dropUp } = useDropUp(
+    open,
+    '.ew-date-picker__panel',
+    () => (local.placement === 'bottom-right' ? 'end' : 'start'),
+  )
+
   return (
-    <div ref={setRootRef} class={cn('ew-date-picker ew-date-range-picker', local.class)}>
+    <div
+      ref={el => {
+        setRootEl(el)
+        setRootRef(el)
+      }}
+      class={cn('ew-date-picker ew-date-range-picker', local.class)}
+    >
       <div class="ew-date-picker__field">
         {/* 触发器由 Button 组合图标、区间值与清空位，焦点与禁用行为跟基础按钮保持一致 / The trigger is a Button combining the icon, range value and clear slot, so focus and disabled behavior match the base button */}
         <Button
@@ -214,7 +228,10 @@ export function DateRangePicker(props: DateRangePickerProps) {
       <Show when={open()}>
         <div
           class="ew-date-picker__panel ew-date-range-picker__panel"
-          classList={{ 'ew-date-picker__panel--right': local.placement === 'bottom-right' }}
+          classList={{
+            'ew-date-picker__panel--right': local.placement === 'bottom-right',
+            'ew-date-picker__panel--top': dropUp(),
+          }}
           data-ew-popover
         >
           <div class="ew-date-picker__header">
@@ -388,6 +405,9 @@ export function TimeRangePicker(props: TimeRangePickerProps) {
     ignoreSelector: '[data-ew-popover]',
   })
 
+  // 面板靠近视口底部时向上翻转 / Flips up when the panel would run past the viewport bottom
+  const { setRootEl, dropUp } = useDropUp(open, '.ew-time-picker__panel', () => 'start')
+
   const openPanel = () => {
     if (local.disabled) return
     const now = new Date()
@@ -474,7 +494,13 @@ export function TimeRangePicker(props: TimeRangePickerProps) {
   )
 
   return (
-    <div ref={setRootRef} class={cn('ew-time-picker ew-time-range-picker', local.class)}>
+    <div
+      ref={el => {
+        setRootEl(el)
+        setRootRef(el)
+      }}
+      class={cn('ew-time-picker ew-time-range-picker', local.class)}
+    >
       <div class="ew-date-picker__field">
         {/* 触发器由 Button 组合图标、区间值与清空位，焦点与禁用行为跟基础按钮保持一致 / The trigger is a Button combining the icon, range value and clear slot, so focus and disabled behavior match the base button */}
         <Button
@@ -505,7 +531,11 @@ export function TimeRangePicker(props: TimeRangePickerProps) {
       </div>
 
       <Show when={open()}>
-        <div class="ew-time-picker__panel ew-time-range-picker__panel" data-ew-popover>
+        <div
+          class="ew-time-picker__panel ew-time-range-picker__panel"
+          classList={{ 'ew-time-picker__panel--top': dropUp() }}
+          data-ew-popover
+        >
           <div class="ew-time-range-picker__sections">
             <div class="ew-time-range-picker__section">
               <p class="ew-time-range-picker__caption">{t.timePicker.start}</p>

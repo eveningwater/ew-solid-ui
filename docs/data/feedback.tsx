@@ -2504,8 +2504,8 @@ let box: HTMLDivElement | undefined
     group: 'feedback',
     name: { zh: 'Tour 引导', en: 'Tour' },
     desc: {
-      zh: '分步引导：聚光灯高亮目标元素，面板按 placement 跟随定位并做视口滚动校正；无 target 时居中展示。',
-      en: 'Step-by-step tour with a spotlight and placement-aware panel; centered when a step has no target.',
+      zh: '分步引导：聚光灯高亮目标元素，面板按 placement 跟随定位并做视口滚动校正，首选方向放不下时自动翻到对侧、越界时夹回视口；无 target 时居中展示。',
+      en: 'Step-by-step tour with a spotlight and placement-aware panel; it flips to the opposite side when the preferred one does not fit, clamps into the viewport and centers when a step has no target.',
     },
     demo: () => <TourDemo />,
     code: `import { Button, Tour } from 'ew-solid-ui'

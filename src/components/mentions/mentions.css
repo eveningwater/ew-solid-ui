@@ -31,6 +31,12 @@
   box-shadow: var(--ew-shadow-md);
 }
 
+/* 下方空间不足时向上翻转 / Flips upward when there is not enough space below */
+.ew-mentions__panel--top {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
 .ew-mentions__list {
   margin: 0;
   padding: 0;

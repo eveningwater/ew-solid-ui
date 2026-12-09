@@ -4,14 +4,21 @@
   display: inline-flex;
 }
 
-/* 外层由厂商 popper 承载定位，这里只重置外观 / The vendor popper handles positioning; only the look is reset here */
+/* 外层由厂商 popper 承载定位，这里只重置外观；三连类名压过 tooltip 的同权重 padding / The vendor popper handles positioning; only the look is reset here, and the triple class beats the tooltip padding */
 .ew-popover-popper,
-.ew-popover-popper.ewcp-tooltip {
+.ew-popover-popper.ewcp-tooltip,
+.ew-popover-popper.ewcp-tooltip.ew-tooltip-popper {
   padding: 0;
   border: 0;
   background: transparent;
   box-shadow: none;
   max-width: 360px;
+}
+
+/* 箭头跟随卡片配色，不复用 tooltip 的透明底与浅色描边 / The arrow follows the card palette instead of the tooltip surface */
+.ew-popover-popper.ewcp-tooltip.ew-tooltip-popper .ewcp-tooltip__arrow {
+  background: var(--ew-card);
+  border-color: var(--ew-line);
 }
 
 .ew-popover {

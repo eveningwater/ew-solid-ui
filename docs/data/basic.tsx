@@ -1634,6 +1634,14 @@ const types = ['default', 'secondary', 'success', 'warning', 'danger'] as const
         },
       },
       {
+        name: 'style',
+        type: 'JSX.CSSProperties',
+        desc: {
+          zh: '根元素内联样式：plain 直接落到原生 button / a，其余形态落在宿主 span 上，适合传 CSS 变量',
+          en: 'Inline styles for the root: plain applies them to the native button / a, other variants to the host span, suitable for CSS variables',
+        },
+      },
+      {
         name: 'id / data-*',
         type: 'string',
         desc: { zh: '原生 id 与 data-* 属性，透传到原生 button / a', en: 'Native id and data-* attributes forwarded to the native button or a' },

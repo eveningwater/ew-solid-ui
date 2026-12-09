@@ -1,6 +1,14 @@
 import { Show, createEffect, createSignal, onCleanup, onMount, splitProps, type JSX } from 'solid-js'
 import { Portal } from 'solid-js/web'
-import { off, on } from '@ew-color-picker/utils'
+import {
+  computePlacementCoords,
+  getOppositePlacement,
+  getViewportBounds,
+  off,
+  on,
+  resolvePlacement,
+  shiftIntoBounds,
+} from '@ew-color-picker/utils'
 import { Button } from '../button'
 import { Icon } from '../icon'
 import { useLocale } from '../../locale'
@@ -41,6 +49,9 @@ interface Rect {
 
 const resolveTarget = (target: TourStep['target']) => resolveElement(target)
 
+/** 面板与目标的间距 / Gap between the panel and its target */
+const PANEL_GAP = 12
+
 /** 引导：聚光灯高亮目标 + 跟随定位的面板，Esc 关闭 / Tour: a spotlight highlights the target and a panel follows it; Esc closes */
 export function Tour(props: TourProps) {
   const t = useLocale()
@@ -56,6 +67,7 @@ export function Tour(props: TourProps) {
   ])
   const [inner, setInner] = createSignal(local.current ?? 0)
   const [rect, setRect] = createSignal<Rect | null>(null)
+  const [panelSize, setPanelSize] = createSignal<{ width: number; height: number } | null>(null)
   let panelEl: HTMLDivElement | undefined
 
   const index = () => clamp(local.current ?? inner(), 0, Math.max(local.steps.length - 1, 0))
@@ -119,35 +131,50 @@ export function Tour(props: TourProps) {
     })
   })
 
+  // 面板尺寸决定翻转与夹边，内容变化后重新测量 / The panel size drives the flip and clamping, so re-measure after content changes
+  createEffect(() => {
+    rect()
+    index()
+    if (!local.open || !panelEl) return
+    setPanelSize({ width: panelEl.offsetWidth, height: panelEl.offsetHeight })
+  })
+
+  /**
+   * 面板优先放在 step.placement 一侧，放不下时翻到对侧，再把交叉轴夹进视口；
+   * 几何计算复用 @ew-color-picker/utils，与 Tooltip / 日期面板口径一致
+   * The panel prefers the step placement, falls back to the opposite side and then clamps the
+   * cross axis into the viewport; the geometry comes from @ew-color-picker/utils, matching
+   * Tooltip and the date panels
+   */
   const panelStyle = (): JSX.CSSProperties => {
     const box = rect()
-    if (!box) return {}
-    const gap = 12
-    switch (step()?.placement ?? 'bottom') {
-      case 'top':
-        return {
-          top: `${box.top - gap}px`,
-          left: `${box.left + box.width / 2}px`,
-          transform: 'translate(-50%, -100%)',
-        }
-      case 'left':
-        return {
-          top: `${box.top}px`,
-          left: `${box.left - gap}px`,
-          transform: 'translate(-100%, 0)',
-        }
-      case 'right':
-        return {
-          top: `${box.top}px`,
-          left: `${box.left + box.width + gap}px`,
-        }
-      default:
-        return {
-          top: `${box.top + box.height + gap}px`,
-          left: `${box.left + box.width / 2}px`,
-          transform: 'translate(-50%, 0)',
-        }
+    const size = panelSize()
+    if (!box || !size) return {}
+    const anchor = {
+      top: box.top,
+      left: box.left,
+      width: box.width,
+      height: box.height,
+      right: box.left + box.width,
+      bottom: box.top + box.height,
     }
+    const bounds = getViewportBounds()
+    const preferred = step()?.placement ?? 'bottom'
+    const placement = resolvePlacement(
+      preferred,
+      anchor,
+      size,
+      bounds,
+      [getOppositePlacement(preferred)],
+      PANEL_GAP,
+    )
+    const { top, left } = shiftIntoBounds(
+      placement,
+      computePlacementCoords(placement, anchor, size, PANEL_GAP),
+      size,
+      bounds,
+    )
+    return { top: `${top}px`, left: `${left}px` }
   }
 
   return (

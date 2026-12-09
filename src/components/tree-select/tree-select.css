@@ -132,3 +132,9 @@
   background: var(--ew-tree-select-panel-bg);
   box-shadow: var(--ew-shadow-lg);
 }
+
+/* 下方空间不足时向上翻转 / Flips upward when there is not enough space below */
+.ew-tree-select__panel--top {
+  top: auto;
+  bottom: calc(100% + 6px);
+}

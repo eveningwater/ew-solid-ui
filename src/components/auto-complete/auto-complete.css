@@ -38,6 +38,12 @@
   list-style: none;
 }
 
+/* 下方空间不足时向上翻转 / Flips upward when there is not enough space below */
+.ew-auto-complete__panel--top {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
 /* 候选项复用 Button（variant="text"），这里把按钮外观收敛成整行选项 */
 /* Options reuse Button (variant="text"); here the button look is flattened into a full-width row */
 .ewcp-button.ew-auto-complete__option {

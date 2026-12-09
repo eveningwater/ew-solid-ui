@@ -3942,8 +3942,8 @@ const [open, setOpen] = createSignal(false)
     group: 'form',
     name: { zh: 'DatePicker 日期时间', en: 'Date & Time Pickers' },
     desc: {
-      zh: 'DatePicker / TimePicker / DateTimePicker 三个受控组件，值均为字符串。',
-      en: 'DatePicker / TimePicker / DateTimePicker, all controlled with string values.',
+      zh: 'DatePicker / TimePicker / DateTimePicker 三个受控组件，值均为字符串；面板默认向下展开，下方空间不足时自动向上翻转。',
+      en: 'DatePicker / TimePicker / DateTimePicker, all controlled with string values; panels open downward and flip up automatically when space below is short.',
     },
     demo: () => <DateDemo />,
     code: `import { DatePicker, TimePicker, DateTimePicker } from 'ew-solid-ui'

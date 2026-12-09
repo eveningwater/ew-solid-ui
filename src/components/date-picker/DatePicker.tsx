@@ -6,6 +6,7 @@ import { useDismiss } from '../../headless/useDismiss'
 import { useLocale } from '../../locale'
 import { formatDate, formatTime, parseDateTime, parseTime } from '../../utils/date'
 import { cn } from '../../utils/cn'
+import { useDropUp } from '../../headless/useDropUp'
 
 export interface DatePickerProps {
   /** 值格式 YYYY-MM-DD / Value format YYYY-MM-DD */
@@ -47,8 +48,21 @@ export function DatePicker(props: DatePickerProps) {
     disabled: () => local.disabled,
   })
 
+  // 面板靠近视口底部时向上翻转 / Flips up when the panel would run past the viewport bottom
+  const { setRootEl, dropUp } = useDropUp(
+    picker.open,
+    '.ew-date-picker__panel',
+    () => (local.placement === 'bottom-right' ? 'end' : 'start'),
+  )
+
   return (
-    <div ref={picker.setRootRef} class={cn('ew-date-picker', local.class)}>
+    <div
+      ref={el => {
+        setRootEl(el)
+        picker.setRootRef(el)
+      }}
+      class={cn('ew-date-picker', local.class)}
+    >
       <div class="ew-date-picker__field">
         {/* 触发器由 Button 组合图标、值与清空位，焦点与禁用行为跟基础按钮保持一致 / The trigger is a Button combining the icon, value and clear slot, so focus and disabled behavior match the base button */}
         <Button
@@ -83,7 +97,10 @@ export function DatePicker(props: DatePickerProps) {
       <Show when={picker.open()}>
         <div
           class="ew-date-picker__panel"
-          classList={{ 'ew-date-picker__panel--right': local.placement === 'bottom-right' }}
+          classList={{
+            'ew-date-picker__panel--right': local.placement === 'bottom-right',
+            'ew-date-picker__panel--top': dropUp(),
+          }}
           data-ew-popover
         >
           <div class="ew-date-picker__header">
@@ -261,6 +278,9 @@ export function TimePicker(props: TimePickerProps) {
     ignoreSelector: '[data-ew-popover]',
   })
 
+  // 面板靠近视口底部时向上翻转 / Flips up when the panel would run past the viewport bottom
+  const { setRootEl, dropUp } = useDropUp(open, '.ew-time-picker__panel', () => 'start')
+
   // 外部禁用时自动收起，避免停在不可用状态 / Close automatically when disabled from outside so it never stays open in an unusable state
   createEffect(() => {
     if (local.disabled) setOpen(false)
@@ -281,7 +301,13 @@ export function TimePicker(props: TimePickerProps) {
   }
 
   return (
-    <div ref={setRootRef} class={cn('ew-time-picker', local.class)}>
+    <div
+      ref={el => {
+        setRootEl(el)
+        setRootRef(el)
+      }}
+      class={cn('ew-time-picker', local.class)}
+    >
       {/* 触发器由 Button 组合图标与值，焦点与禁用行为跟基础按钮保持一致 / The trigger is a Button combining the icon and value, so focus and disabled behavior match the base button */}
       <Button
         class={cn('ew-time-picker__trigger', {
@@ -300,7 +326,11 @@ export function TimePicker(props: TimePickerProps) {
       </Button>
 
       <Show when={open()}>
-        <div class="ew-time-picker__panel" data-ew-popover>
+        <div
+          class="ew-time-picker__panel"
+          classList={{ 'ew-time-picker__panel--top': dropUp() }}
+          data-ew-popover
+        >
           <div class="ew-time-picker__col">
             <div class="ew-time-picker__col-title">{t.timePicker.hour}</div>
             <div class="ew-time-picker__scroller">

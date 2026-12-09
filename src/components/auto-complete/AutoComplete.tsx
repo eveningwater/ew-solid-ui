@@ -2,6 +2,7 @@ import { For, Show, createMemo, createSignal, splitProps, type JSX } from 'solid
 import { Button } from '../button'
 import { InputField } from '../field'
 import { useDismiss } from '../../headless/useDismiss'
+import { useDropUp } from '../../headless/useDropUp'
 import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
 
@@ -48,6 +49,9 @@ export function AutoComplete(props: AutoCompleteProps) {
     onDismiss: () => setOpen(false),
     ignoreSelector: '[data-ew-popover]',
   })
+
+  // 面板靠近视口底部时向上翻转，间距与 CSS 的 4px 一致 / Flips up near the viewport bottom; the gap matches the 4px in CSS
+  const { setRootEl, dropUp } = useDropUp(open, '.ew-auto-complete__panel', () => 'start', 4)
 
   const filtered = createMemo(() => {
     const keyword = value().trim().toLowerCase()
@@ -97,7 +101,13 @@ export function AutoComplete(props: AutoCompleteProps) {
   }
 
   return (
-    <div ref={setRootRef} class={cn('ew-auto-complete', local.class)}>
+    <div
+      ref={el => {
+        setRootEl(el)
+        setRootRef(el)
+      }}
+      class={cn('ew-auto-complete', local.class)}
+    >
       <InputField
         value={value()}
         disabled={local.disabled}
@@ -107,7 +117,11 @@ export function AutoComplete(props: AutoCompleteProps) {
         onKeyDown={onKeyDown}
       />
       <Show when={open() && !local.disabled}>
-        <div class="ew-auto-complete__panel" data-ew-popover>
+        <div
+          class="ew-auto-complete__panel"
+          classList={{ 'ew-auto-complete__panel--top': dropUp() }}
+          data-ew-popover
+        >
           <Show
             when={filtered().length > 0}
             fallback={<div class="ew-auto-complete__empty">{t.autoComplete.empty}</div>}
