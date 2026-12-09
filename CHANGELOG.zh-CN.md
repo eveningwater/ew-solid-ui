@@ -9,6 +9,10 @@
 
 - `ew-solid-press@0.0.6-beta.7` 与 `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.5`：把 `@ew-color-picker/utils` 对齐到 `^2.0.29`，文档构建不再解析到旧的嵌套副本，与 `ew-viewer` 使用同一份工具函数
 
+### 修复
+
+- `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.7`：修复主题包 typecheck 引用主包源码时报 `classifyCss` 参数未使用的错误；`0.0.8-beta.6` 的文档包发布在 typecheck 阶段中止，未发到 npm
+
 ## [0.0.12-beta.17] - 2026-12-09
 
 ### 变更

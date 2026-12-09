@@ -249,7 +249,7 @@ const classifyShell = (word: string, context: IdentifierContext): string | undef
   return undefined
 }
 
-const classifyCss = (word: string, context: IdentifierContext): string | undefined => {
+const classifyCss = (_word: string, context: IdentifierContext): string | undefined => {
   if (context.nextChar === ':') return 'attr'
   if (context.nextChar === '{' || context.nextChar === ',') return 'selector-tag'
   return undefined

@@ -12,6 +12,12 @@ All notable changes to this project are documented in this file. Versions follow
   `@ew-color-picker/utils` to `^2.0.29`, so the docs build resolves the same helpers as `ew-viewer`
   instead of a stale nested copy
 
+### Fixed
+
+- `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.7`: fix the theme package typecheck error about the
+  unused `classifyCss` parameter when it pulls in the main package sources; the `0.0.8-beta.6`
+  docs-package release stopped at typecheck and never reached npm
+
 ## [0.0.12-beta.17] - 2026-12-09
 
 ### Changed
