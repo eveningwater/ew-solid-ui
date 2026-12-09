@@ -12,6 +12,17 @@ All notable changes to this project are documented in this file. Versions follow
   `@ew-color-picker/utils` to `^2.0.29`, so the docs build resolves the same helpers as `ew-viewer`
   instead of a stale nested copy
 
+## [0.0.12-beta.17] - 2026-12-09
+
+### Changed
+
+- Upgrade `@ew-color-picker/*` to `2.0.30` and regenerate the vendored styles (the color picker gains
+  compare rows and a contrast badge); `useStorage` / `ThemeProvider` now import from
+  `@ew-color-picker/utils/solid`, so `ew-responsive-store` is no longer a direct dependency;
+  `ew-viewer@0.0.4-beta.2`, `ew-auto-image@0.0.3-beta.2`, `ew-solid-press@0.0.6-beta.8`,
+  `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.6` and `ew-solid-press-theme-skins@0.0.2-beta.2`
+  realign to `^2.0.30`
+
 ## [0.0.12-beta.16] - 2026-12-08
 
 ### Fixed

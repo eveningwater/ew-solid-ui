@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createRoot } from 'solid-js'
-import { StoreType } from 'ew-responsive-store/solid'
+import { StoreType } from '@ew-color-picker/utils/solid'
 import { useStorage, type UseStorageReturn } from './useStorage'
 
 let seed = 0

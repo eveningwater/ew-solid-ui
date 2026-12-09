@@ -4,7 +4,7 @@ import {
   type IStorageManager,
   type SolidStoreOptions,
   type StorageUpdater,
-} from 'ew-responsive-store/solid'
+} from '@ew-color-picker/utils/solid'
 
 export interface UseStorageOptions<T> extends SolidStoreOptions<T> {}
 
@@ -22,7 +22,7 @@ export interface UseStorageReturn<T> {
 }
 
 /**
- * 把 ew-responsive-store 的 Solid 适配器包装成对象形式。
+ * 把 @ew-color-picker/utils/solid 的 Solid 适配器包装成对象形式。
  * 适配器返回的元组首项实际是信号访问器，但类型标注为 T，
  * 这里修正为 Accessor<T>，其余能力原样透传。
  */

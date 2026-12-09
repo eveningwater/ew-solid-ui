@@ -108,7 +108,7 @@ export {
   useSolidStorage,
   useVanillaStorage,
   globalStorage,
-} from 'ew-responsive-store/solid'
+} from '@ew-color-picker/utils/solid'
 export type {
   ParseMode,
   StorageErrorContext,
@@ -118,7 +118,7 @@ export type {
   SolidStoreOptions,
   StorageReturn,
   IStorageManager,
-} from 'ew-responsive-store/solid'
+} from '@ew-color-picker/utils/solid'
 
 /* 3D / 沉浸式场景能力 / 3D and immersive capabilities */
 export {

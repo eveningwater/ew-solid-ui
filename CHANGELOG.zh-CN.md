@@ -9,6 +9,12 @@
 
 - `ew-solid-press@0.0.6-beta.7` 与 `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.5`：把 `@ew-color-picker/utils` 对齐到 `^2.0.29`，文档构建不再解析到旧的嵌套副本，与 `ew-viewer` 使用同一份工具函数
 
+## [0.0.12-beta.17] - 2026-12-09
+
+### 变更
+
+- 升级 `@ew-color-picker/*` 到 `2.0.30` 并重新生成 vendor 样式（颜色选择器新增对比行与对比度徽标）；`useStorage` / `ThemeProvider` 改为从 `@ew-color-picker/utils/solid` 引入，`ew-responsive-store` 不再作为直接依赖；`ew-viewer@0.0.4-beta.2`、`ew-auto-image@0.0.3-beta.2`、`ew-solid-press@0.0.6-beta.8`、`ew-solid-press-theme-ew-solid-ui@0.0.8-beta.6` 与 `ew-solid-press-theme-skins@0.0.2-beta.2` 同步对齐到 `^2.0.30`
+
 ## [0.0.12-beta.16] - 2026-12-08
 
 ### 修复

@@ -43,8 +43,7 @@ jobs:
             @ew-color-picker/style \
             @ew-color-picker/tooltip \
             @ew-color-picker/utils \
-            ew-message \
-            ew-responsive-store
+            ew-message
 
       - name: Regenerate vendor CSS
         run: pnpm vendor:css

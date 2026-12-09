@@ -1,5 +1,5 @@
 import { createMemo, createSignal, onMount, type JSX } from 'solid-js'
-import { useStorage } from 'ew-responsive-store/solid'
+import { useStorage } from '@ew-color-picker/utils/solid'
 import { canUseDOM, resolveElement } from '../utils/dom'
 import type { CssVar } from './tokens'
 import { DEFAULT_THEME_ID, getPresetTheme, PRESET_THEMES } from './themes'

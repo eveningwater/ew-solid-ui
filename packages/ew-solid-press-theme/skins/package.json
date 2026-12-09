@@ -1,6 +1,6 @@
 {
   "name": "ew-solid-press-theme-skins",
-  "version": "0.0.2-beta.1",
+  "version": "0.0.2-beta.2",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/eveningwater/ew-solid-ui.git",
@@ -30,8 +30,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@ew-color-picker/ew-color-picker": "^2.0.26",
-    "@ew-color-picker/style": "^2.0.26"
+    "@ew-color-picker/ew-color-picker": "^2.0.30",
+    "@ew-color-picker/style": "^2.0.30"
   },
   "peerDependencies": {
     "ew-solid-press": ">=0.0.6 <0.1.0",

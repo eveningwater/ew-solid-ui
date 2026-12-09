@@ -1187,6 +1187,89 @@
   margin-top: var(--extra-row-margin-top);
 }
 
+.ewcp-color-picker-compare-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--extra-row-gap);
+  margin-top: var(--extra-row-margin-top);
+}
+
+.ewcp-color-picker-compare-group {
+  display: flex;
+  align-items: center;
+  gap: var(--extra-row-gap);
+  min-width: 0;
+}
+
+.ewcp-color-picker-compare-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: var(--eyedropper-btn-height);
+  padding: 0 6px;
+  box-sizing: border-box;
+  font-size: var(--default-input-font-size);
+  line-height: 1;
+  color: var(--ewcp-color-text-secondary, #606266);
+  background: var(--ewcp-color-bg, #fff);
+  border: 1px solid var(--ewcp-color-border, #dcdfe6);
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+button.ewcp-color-picker-compare-item {
+  cursor: pointer;
+  outline: none;
+  transition: color 0.1s, border-color 0.1s;
+}
+
+button.ewcp-color-picker-compare-item:hover {
+  color: var(--ewcp-color-primary, #4096ef);
+  border-color: var(--ewcp-color-border-hover, #c0c4cc);
+}
+
+button.ewcp-color-picker-compare-item:focus-visible {
+  border-color: var(--ewcp-color-primary, #4096ef);
+}
+
+.ewcp-color-picker-compare-swatch {
+  display: block;
+  flex: 0 0 1em;
+  width: 1em;
+  height: 1em;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.ewcp-color-picker-contrast-badge {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  height: var(--eyedropper-btn-height);
+  padding: 0 8px;
+  box-sizing: border-box;
+  font-size: var(--default-input-font-size);
+  line-height: 1;
+  color: var(--ewcp-color-text, #303133);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+
+.ewcp-color-picker-contrast-badge.is-pass {
+  border-color: var(--ewcp-color-success, #52c41a);
+}
+
+.ewcp-color-picker-contrast-badge.is-fail {
+  border-color: var(--ewcp-color-danger, #f56c6c);
+}
+
+.ewcp-color-picker-panel-mini .ewcp-color-picker-compare-label {
+  display: none;
+}
+
 .ewcp-color-picker-eyedropper-group {
   display: flex;
   align-items: center;

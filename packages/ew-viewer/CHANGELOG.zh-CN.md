@@ -4,6 +4,12 @@
 
 `ew-viewer` 的重要变更都记录在这里。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.0.4-beta.2] - 2026-12-09
+
+### 依赖
+
+- `@ew-color-picker/utils` peer 依赖升级到 `^2.0.30`。
+
 ## [0.0.4-beta.1] - 2026-12-08
 
 ### 新增
