@@ -1,4 +1,4 @@
-import { isBrowser } from '@ew-color-picker/utils'
+import { canUseDOM } from '@ew-color-picker/utils'
 import { createSignal, onCleanup, type Accessor } from 'solid-js'
 
 export type ImageCompressMime = 'image/webp' | 'image/jpeg' | 'image/png'
@@ -60,8 +60,7 @@ const EXTENSIONS: Record<ImageCompressMime, string> = {
   'image/png': 'png',
 }
 
-const isSupported = (): boolean =>
-  isBrowser && typeof document !== 'undefined' && typeof document.createElement === 'function'
+const isSupported = (): boolean => canUseDOM()
 
 const toBlob = (canvas: HTMLCanvasElement, mime: string, quality: number): Promise<Blob | null> =>
   new Promise(resolve => canvas.toBlob(resolve, mime, quality))

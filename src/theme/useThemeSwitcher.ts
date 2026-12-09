@@ -1,5 +1,4 @@
 import { createSignal, onCleanup, onMount } from 'solid-js'
-import { isFunction, isString } from '@ew-color-picker/utils'
 import {
   createThemeSwitcher,
   type CustomTheme,
@@ -8,6 +7,7 @@ import {
   type ThemeSwitcherInstance,
   type ThemeSwitcherOptions,
 } from '@ew-color-picker/theme'
+import { resolveElement } from '../utils/dom'
 
 /** 切换器工厂，可换成按需子入口，如 createThemeTabs / Switcher factory, e.g. createThemeTabs */
 export type ThemeSwitcherFactory = (options: ThemeSwitcherOptions) => ThemeSwitcherInstance
@@ -69,11 +69,6 @@ export function useThemeSwitcher(options: UseThemeSwitcherOptions = {}): UseThem
   let addedScopes: string[] = []
   let disposed = false
 
-  const resolveElement = (el: string | HTMLElement) => {
-    if (!isString(el)) return el
-    return (document.querySelector(el) as HTMLElement | null) ?? undefined
-  }
-
   const mount = (target?: string | HTMLElement) => {
     if (disposed || instance()) return
     const source = target ?? container ?? options.el
@@ -101,7 +96,7 @@ export function useThemeSwitcher(options: UseThemeSwitcherOptions = {}): UseThem
     const next = (create ?? createThemeSwitcher)({
       ...rest,
       el: element,
-      target: isFunction(targetOption) ? targetOption() : targetOption,
+      target: resolveElement(targetOption),
       onChange: nextState => {
         setState(nextState)
         onChange?.(nextState)
