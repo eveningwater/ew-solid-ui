@@ -14,19 +14,14 @@ All notable changes to this project are documented in this file. Versions follow
 
 ### Fixed
 
-- `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.7`: fix the theme package typecheck error about the
-  unused `classifyCss` parameter when it pulls in the main package sources; the `0.0.8-beta.6`
-  docs-package release stopped at typecheck and never reached npm
-
-## [0.0.12-beta.21] - 2026-12-09
-
-### Fixed
-
 - `NumberInput`: the input now has an accessible name (explicit `aria-label`, then `placeholder`,
   then the built-in text) and the step / clear buttons get their `aria-label` right after mount,
   backed by new `numberInput` locale entries (`label` / `increase` / `decrease` / `clear`);
   `ControlPanel` number rows use the row label as the name, clearing the axe `label` / `button-name`
   violations on the `/control-panel` page
+- `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.7`: fix the theme package typecheck error about the
+  unused `classifyCss` parameter when it pulls in the main package sources; the `0.0.8-beta.6`
+  docs-package release stopped at typecheck and never reached npm
 
 ## [0.0.12-beta.20] - 2026-12-09
 
