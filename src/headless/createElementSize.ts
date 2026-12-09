@@ -1,5 +1,6 @@
 import { createEffect, createSignal, onCleanup, type Accessor } from 'solid-js'
-import { canUseDOM, isFunction, off, on } from '@ew-color-picker/utils'
+import { canUseDOM, off, on } from '@ew-color-picker/utils'
+import { resolveElement } from '../utils/dom'
 
 export interface ElementSizeOptions {
   /** 是否追踪设备像素比，默认 true / Track device pixel ratio, defaults to true */
@@ -32,7 +33,7 @@ export function createElementSize(
   const [dpr, setDpr] = createSignal(1)
   const [inner, setInner] = createSignal<HTMLElement | undefined>(undefined)
 
-  const resolveTarget = () => (isFunction(target) ? target() : target) ?? inner()
+  const resolveTarget = () => resolveElement(target) ?? inner()
 
   const measure = () => {
     const element = resolveTarget()

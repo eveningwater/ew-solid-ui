@@ -1,5 +1,6 @@
 import { createEffect, createSignal, onCleanup, type Accessor } from 'solid-js'
-import { canUseDOM, isFunction, off, on } from '@ew-color-picker/utils'
+import { canUseDOM, off, on } from '@ew-color-picker/utils'
+import { resolveElement } from '../utils/dom'
 
 export interface PointerOptions {
   /** 是否在 window 上监听 pointerup，避免移出元素后 isDown 卡住，默认 true / Listen for pointerup on window so isDown never sticks, defaults to true */
@@ -40,7 +41,7 @@ export function createPointer(
 
   createEffect(() => {
     if (!canUseDOM()) return
-    const element = isFunction(target) ? target() : target
+    const element = resolveElement(target)
     if (!element) return
 
     const move = (event: PointerEvent) => {
