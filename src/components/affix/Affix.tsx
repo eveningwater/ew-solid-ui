@@ -6,7 +6,7 @@ export interface AffixProps {
   /** 距离滚动容器顶部多少像素时吸顶，默认 0 / Distance from the scroll container top at which the element sticks, defaults to 0 */
   offsetTop?: number
   /** 滚动容器，默认 window / Scroll container, defaults to window */
-  target?: HTMLElement | (() => HTMLElement | undefined)
+  target?: string | HTMLElement | (() => HTMLElement | undefined)
   onChange?: (affixed: boolean) => void
   class?: string
   children: JSX.Element

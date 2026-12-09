@@ -2493,7 +2493,7 @@ let box: HTMLDivElement | undefined
     ],
     props: [
       { name: 'visibilityHeight', type: 'number', default: '400', desc: { zh: '出现阈值', en: 'Show threshold' } },
-      { name: 'target', type: 'HTMLElement | (() => HTMLElement | undefined)', desc: { zh: '滚动容器，默认 window', en: 'Scroll container, defaults to window' } },
+      { name: 'target', type: 'string | HTMLElement | (() => HTMLElement | undefined)', desc: { zh: '滚动容器（选择器或元素），默认 window', en: 'Scroll container (selector or element), defaults to window' } },
       { name: 'smooth', type: 'boolean', default: 'true', desc: { zh: '平滑滚动，尊重减少动效设置', en: 'Smooth scroll honoring reduced motion' } },
       { name: 'bottom / offset', type: 'number', default: '32 / 32', desc: { zh: '距底部 / 侧边距离', en: 'Distance to bottom / side' } },
       { name: 'onClick', type: '() => void', desc: { zh: '点击回调', en: 'Click handler' } },
@@ -2567,7 +2567,7 @@ const [step, setStep] = createSignal(0)
     ],
     props: [
       { name: 'open', type: 'boolean', desc: { zh: '是否显示', en: 'Visibility' } },
-      { name: 'steps', type: 'TourStep[]', desc: { zh: '{ target?, title, description?, placement?, cover? }', en: '{ target?, title, description?, placement?, cover? }' } },
+      { name: 'steps', type: 'TourStep[]', desc: { zh: '{ target?: string | HTMLElement | (() => HTMLElement), title, description?, placement?, cover? }', en: '{ target?: string | HTMLElement | (() => HTMLElement), title, description?, placement?, cover? }' } },
       { name: 'current / onChange', type: 'number / (current: number) => void', desc: { zh: '受控当前步', en: 'Controlled current step' } },
       { name: 'onClose / onFinish', type: '() => void', desc: { zh: '关闭与完成回调', en: 'Close and finish callbacks' } },
       { name: 'maskClosable', type: 'boolean', default: 'true', desc: { zh: '点击遮罩关闭', en: 'Close on mask click' } },

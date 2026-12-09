@@ -14,7 +14,7 @@ export interface ThemeProviderProps {
   /** localStorage key，默认 ew-ui-theme（避免多应用共用组件库时串号） */
   storageKey?: string
   /** 主题属性写到的元素，默认 document.documentElement */
-  target?: HTMLElement | (() => HTMLElement | undefined)
+  target?: string | HTMLElement | (() => HTMLElement | undefined)
   /** 是否持久化到 localStorage，默认 true */
   persist?: boolean
 }

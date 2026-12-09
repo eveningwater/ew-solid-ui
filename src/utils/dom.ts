@@ -1,20 +1,37 @@
-import { canUseDOM, isFunction, resolveElement as resolveVendorElement } from '@ew-color-picker/utils'
+import {
+  canUseDOM,
+  isFunction,
+  isString,
+  resolveElement as resolveVendorElement,
+} from '@ew-color-picker/utils'
 
 // 复用 @ew-color-picker/utils 的调用期判断，SSR / 测试环境移除 window 或 document 后仍能正确返回
 // Reuse the call-time check from @ew-color-picker/utils so removing window or document still works
 export { canUseDOM }
 
-/** 元素，或返回元素的访问器（Solid 中常用函数形式延迟取 DOM） */
-export type ElementTarget = HTMLElement | (() => HTMLElement | null | undefined) | null | undefined
+/** 元素、选择器，或返回元素的访问器（Solid 中常用函数形式延迟取 DOM） */
+export type ElementTarget =
+  | string
+  | HTMLElement
+  | (() => HTMLElement | null | undefined)
+  | null
+  | undefined
 
 /**
- * 解析元素访问器；未提供或未取到元素时返回 undefined。
- * 上游 resolveElement 只接受元素 / 选择器并返回 null，这里先解访问器再交给它统一归一。
- * Resolve accessors first, then let the upstream resolveElement normalize null / selector input.
+ * 解析元素、选择器或访问器；未提供、未取到元素或选择器非法时返回 undefined。
+ * 选择器交给上游 resolveElement，SSR 与非法选择器在这里兜底。
+ * Resolve elements, selectors and accessors; return undefined on a miss, SSR or an invalid selector.
  */
 export const resolveElement = (target: ElementTarget): HTMLElement | undefined => {
   const el = isFunction(target) ? target() : target
-  return resolveVendorElement(el) ?? undefined
+  if (!el) return undefined
+  if (!isString(el)) return el
+  if (!canUseDOM()) return undefined
+  try {
+    return resolveVendorElement(el) ?? undefined
+  } catch {
+    return undefined
+  }
 }
 
 /** 系统是否开启了「减少动态效果」 */

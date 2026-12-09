@@ -18,6 +18,14 @@ All notable changes to this project are documented in this file. Versions follow
   unused `classifyCss` parameter when it pulls in the main package sources; the `0.0.8-beta.6`
   docs-package release stopped at typecheck and never reached npm
 
+## [0.0.12-beta.18] - 2026-12-09
+
+### Added
+
+- `target` on `Affix`, `Anchor`, `BackTop`, `Tour` and `ThemeProvider`, plus the first argument of
+  `createFullscreen`, now accept a selector string; all of them resolve elements, selectors and
+  accessors through the shared `resolveElement` and still return `undefined` on a miss
+
 ## [0.0.12-beta.17] - 2026-12-09
 
 ### Changed

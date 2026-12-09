@@ -13,6 +13,12 @@
 
 - `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.7`：修复主题包 typecheck 引用主包源码时报 `classifyCss` 参数未使用的错误；`0.0.8-beta.6` 的文档包发布在 typecheck 阶段中止，未发到 npm
 
+## [0.0.12-beta.18] - 2026-12-09
+
+### 新增
+
+- `Affix`、`Anchor`、`BackTop`、`Tour`、`ThemeProvider` 的 `target` 与 `createFullscreen` 首参支持选择器字符串，统一经 `resolveElement` 解析元素 / 选择器 / 访问器，未命中时仍返回 `undefined`
+
 ## [0.0.12-beta.17] - 2026-12-09
 
 ### 变更

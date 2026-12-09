@@ -14,7 +14,7 @@ export interface BackTopProps {
   /** 平滑滚动，默认 true；同时尊重系统的减少动效设置 / Smooth scrolling, defaults to true; also respects the system reduced-motion setting */
   smooth?: boolean
   /** 滚动容器，默认 window / Scroll container, defaults to window */
-  target?: HTMLElement | (() => HTMLElement | undefined)
+  target?: string | HTMLElement | (() => HTMLElement | undefined)
   onClick?: () => void
   class?: string
   children?: JSX.Element

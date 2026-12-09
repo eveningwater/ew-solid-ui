@@ -42,7 +42,7 @@ type FullscreenElement = HTMLElement & {
  * documentElement, keeps state via fullscreenchange and removes every listener on cleanup.
  */
 export function createFullscreen(
-  target?: HTMLElement | (() => HTMLElement | undefined),
+  target?: string | HTMLElement | (() => HTMLElement | undefined),
   options: FullscreenOptions = {},
 ): FullscreenReturn {
   const [isFullscreen, setFullscreen] = createSignal(false)

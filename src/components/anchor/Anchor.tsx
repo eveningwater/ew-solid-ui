@@ -14,7 +14,7 @@ export interface AnchorItem {
 export interface AnchorProps {
   items: AnchorItem[]
   /** 滚动容器，默认 window / Scroll container, defaults to window */
-  target?: HTMLElement | (() => HTMLElement | undefined)
+  target?: string | HTMLElement | (() => HTMLElement | undefined)
   /** 高亮判定的顶部偏移 / Top offset used to decide the highlighted item */
   offsetTop?: number
   onChange?: (activeKey: string) => void

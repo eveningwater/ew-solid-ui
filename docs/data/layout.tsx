@@ -1802,7 +1802,7 @@ let scrollBox: HTMLDivElement | undefined
     ],
     props: [
       { name: 'offsetTop', type: 'number', default: '0', desc: { zh: '吸顶距离', en: 'Offset from the top' } },
-      { name: 'target', type: 'HTMLElement | (() => HTMLElement | undefined)', desc: { zh: '滚动容器，默认 window', en: 'Scroll container, defaults to window' } },
+      { name: 'target', type: 'string | HTMLElement | (() => HTMLElement | undefined)', desc: { zh: '滚动容器（选择器或元素），默认 window', en: 'Scroll container (selector or element), defaults to window' } },
       { name: 'onChange', type: '(affixed: boolean) => void', desc: { zh: '吸顶状态变化', en: 'Affixed state change' } },
       { name: 'children', type: 'JSX.Element', desc: { zh: '需要固钉的内容', en: 'Content to pin' } },
     ],
@@ -1901,7 +1901,7 @@ const [active, setActive] = createSignal('overview')
     ],
     props: [
       { name: 'items', type: 'AnchorItem[]', desc: { zh: '{ key, title, href, children? }', en: '{ key, title, href, children? }' } },
-      { name: 'target', type: 'HTMLElement | (() => HTMLElement | undefined)', desc: { zh: '滚动容器，默认 window', en: 'Scroll container, defaults to window' } },
+      { name: 'target', type: 'string | HTMLElement | (() => HTMLElement | undefined)', desc: { zh: '滚动容器（选择器或元素），默认 window', en: 'Scroll container (selector or element), defaults to window' } },
       { name: 'offsetTop', type: 'number', default: '0', desc: { zh: '高亮判定偏移', en: 'Offset for active detection' } },
       { name: 'onChange', type: '(activeKey: string) => void', desc: { zh: '高亮变化', en: 'Active key change' } },
       { name: 'linkAs', type: "'a' | 'button'", default: "'a'", desc: { zh: '链接形态；button 复用 Button 的 link 变体', en: "Link render mode; 'button' reuses the Button link variant" } },

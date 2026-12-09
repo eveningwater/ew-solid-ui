@@ -1,18 +1,17 @@
 import { Show, createEffect, createSignal, onCleanup, onMount, splitProps, type JSX } from 'solid-js'
 import { Portal } from 'solid-js/web'
-import { isString } from '@ew-color-picker/utils'
 import { Button } from '../button'
 import { Icon } from '../icon'
 import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
-import { canUseDOM, resolveElement } from '../../utils/dom'
+import { resolveElement } from '../../utils/dom'
 import { clamp } from '../../utils/number'
 
 export type TourPlacement = 'top' | 'bottom' | 'left' | 'right'
 
 export interface TourStep {
-  /** 目标元素：CSS 选择器或返回元素的函数；缺省时面板居中 / Target element: a CSS selector or a function returning the element; the panel is centered when omitted */
-  target?: string | (() => HTMLElement | null | undefined)
+  /** 目标元素：CSS 选择器、元素或返回元素的函数；缺省时面板居中 / Target element: a CSS selector, an element or a function returning the element; the panel is centered when omitted */
+  target?: string | HTMLElement | (() => HTMLElement | null | undefined)
   title: JSX.Element | string
   description?: JSX.Element | string
   placement?: TourPlacement
@@ -39,13 +38,7 @@ interface Rect {
   height: number
 }
 
-const resolveTarget = (target: TourStep['target']) => {
-  if (!target) return null
-  if (isString(target)) {
-    return canUseDOM() ? document.querySelector<HTMLElement>(target) : null
-  }
-  return resolveElement(target)
-}
+const resolveTarget = (target: TourStep['target']) => resolveElement(target)
 
 /** 引导：聚光灯高亮目标 + 跟随定位的面板，Esc 关闭 / Tour: a spotlight highlights the target and a panel follows it; Esc closes */
 export function Tour(props: TourProps) {
