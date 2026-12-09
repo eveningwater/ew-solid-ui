@@ -5,8 +5,6 @@
 
 ## [Unreleased]
 
-## [0.0.12-beta.21] - 2026-12-09
-
 ### 新增
 
 - `Statistic`：新增 `as="output"` 与 `for`，实时读数可用原生 `<output>` 的 status 语义并关联表单控件，静态统计仍默认 `div`；`Slider` 的数值输出补 `for`，与内部 range 建立关联

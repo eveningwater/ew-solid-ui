@@ -6,8 +6,6 @@ All notable changes to this project are documented in this file. Versions follow
 
 ## [Unreleased]
 
-## [0.0.12-beta.21] - 2026-12-09
-
 ### Added
 
 - `Statistic`: new `as="output"` and `for`, letting live readouts use the native `<output>` status
