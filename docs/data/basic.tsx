@@ -2784,8 +2784,8 @@ setDefaultCodeHighlighter(createPrismHighlighter(Prism))`,
     group: 'basic',
     name: { zh: 'ThemeSwitcher 主题切换', en: 'ThemeSwitcher' },
     desc: {
-      zh: '读取 ThemeProvider 的 6 套主题并提供圆点 / 标签页 / 下拉三种形态，不用再手写主题选择器。',
-      en: 'Reads the six themes from ThemeProvider and offers dots, tabs or select variants, so theme pickers are no longer hand-rolled.',
+      zh: '读取 ThemeProvider 的 6 套主题并提供圆点 / 标签页 / 下拉三种形态，末尾还带一个「自定义」入口，可现场调主色与亮暗基底，不用再手写主题选择器。',
+      en: 'Reads the six themes from ThemeProvider and offers dots, tabs or select variants, plus a trailing custom entry for editing the accent and light/dark base, so theme pickers are no longer hand-rolled.',
     },
     demo: () => <ThemeSwitcher />,
     code: `import { ThemeSwitcher } from 'ew-solid-ui'
@@ -2794,6 +2794,22 @@ setDefaultCodeHighlighter(createPrismHighlighter(Prism))`,
 <ThemeSwitcher variant="tabs" />
 <ThemeSwitcher variant="select" />`,
     demos: [
+      {
+        title: { zh: '自定义主题', en: 'Custom theme' },
+        since: '0.0.12',
+        desc: {
+          zh: '预设之后追加「自定义」入口：点击展开浮层面板，可调主色、底色、卡片与文字四个变量，改动即时生效并按 storageKey 持久化到 localStorage；重置会清空自定义值并回到经典主题。',
+          en: 'A custom entry follows the presets: click to open its panel, then edit the accent, base, card and text variables. Changes apply instantly and persist to localStorage under the storageKey; reset clears them and returns to the classic theme.',
+        },
+        demo: () => (
+          <div class="doc-col">
+            <ThemeSwitcher />
+            <ThemeSwitcher custom={false} />
+          </div>
+        ),
+        code: `<ThemeSwitcher />
+<ThemeSwitcher custom={false} />`,
+      },
       {
         title: { zh: '标签页与下拉形态', en: 'Tabs and select variants' },
         since: '0.0.12',
@@ -2876,6 +2892,12 @@ function VendorTheme() {
         name: 'labels',
         type: 'Record<string, string>',
         desc: { zh: '覆盖主题显示名，默认取主题的 name', en: 'Override theme labels; defaults to the theme name' },
+      },
+      {
+        name: 'custom',
+        type: 'boolean',
+        default: 'true',
+        desc: { zh: '是否在预设之后显示自定义主题入口', en: 'Show the custom theme entry after the presets' },
       },
       {
         name: 'aria-label',

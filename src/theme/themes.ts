@@ -12,6 +12,17 @@ export interface Theme {
 
 export const DEFAULT_THEME_ID = 'classic'
 
+/** 自定义主题的 id / Id of the custom theme */
+export const CUSTOM_THEME_ID = 'custom'
+
+/** 自定义主题暴露给使用方的 4 个变量 / The four variables the custom theme exposes */
+export const CUSTOM_THEME_VARS: readonly CssVar[] = [
+  '--ew-accent', // 主色 / Accent color
+  '--ew-paper', // 页面底色 / Page background
+  '--ew-card', // 卡片底色 / Card surface
+  '--ew-ink', // 文字颜色 / Text color
+]
+
 /** 与 styles/tokens.css 的 :root 默认值保持一致 */
 export const PRESET_THEMES: Theme[] = [
   {
@@ -205,4 +216,37 @@ export function getPresetTheme(id: string): Theme {
 
 export function isPresetTheme(id: string): boolean {
   return PRESET_MAP.has(id)
+}
+
+/**
+ * 计算 #rrggbb 的相对亮度（0 全黑，1 全白），只支持 6 位十六进制。
+ * 其它格式（例如琉璃的渐变底色）返回 undefined，由调用方决定回退。
+ * Relative luminance of a #rrggbb color (0 black, 1 white); only 6-digit hex is supported.
+ * Other formats (e.g. the glass gradient background) return undefined and let the caller fall back.
+ */
+function hexLuminance(color: string | undefined): number | undefined {
+  const match = /^#([0-9a-f]{6})$/i.exec(color?.trim() ?? '')
+  if (!match) return undefined
+  const value = Number.parseInt(match[1], 16)
+  const channels = [(value >> 16) & 0xff, (value >> 8) & 0xff, value & 0xff].map(
+    channel => channel / 255,
+  )
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
+}
+
+/**
+ * 以 classic 预设为底合并自定义变量，得到可切换的 Theme。
+ * 深浅由 --ew-paper 的亮度推导，底色偏暗时自动按深色主题处理。
+ * Merges the custom variables onto the classic preset to build a switchable theme.
+ * Dark mode is derived from the luminance of --ew-paper, so a dark surface turns dark automatically.
+ */
+export function buildCustomTheme(vars: Partial<Record<CssVar, string>> = {}): Theme {
+  const merged = { ...getPresetTheme(DEFAULT_THEME_ID).vars, ...vars }
+  const luminance = hexLuminance(merged['--ew-paper'])
+  return {
+    id: CUSTOM_THEME_ID,
+    name: '自定义',
+    dark: luminance !== undefined && luminance < 0.45,
+    vars: merged,
+  }
 }

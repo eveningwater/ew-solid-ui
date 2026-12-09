@@ -13,6 +13,13 @@
 
 - `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.7`：修复主题包 typecheck 引用主包源码时报 `classifyCss` 参数未使用的错误；`0.0.8-beta.6` 的文档包发布在 typecheck 阶段中止，未发到 npm
 
+## [0.0.12-beta.19] - 2026-12-09
+
+### 新增
+
+- `ThemeSwitcher`：6 套预设之后追加「自定义」入口，点击展开浮层面板，可调 `--ew-accent`、`--ew-paper`、`--ew-card`、`--ew-ink` 四个变量，主题立即切到自定义并按 `${storageKey}-custom` 持久化；面板底部的重置按钮会清空自定义值并回到经典主题；新增 `custom` 属性（默认 `true`）可关闭该入口
+- `ThemeProvider` / `useTheme`：新增 `customVars`、`setCustomTheme`、`resetCustomTheme`；自定义主题以 classic 预设为底，只把 4 个变量写成内联样式，深浅标记由 `--ew-paper` 的亮度推导，存储中的非法数据会被忽略
+
 ## [0.0.12-beta.18] - 2026-12-09
 
 ### 新增

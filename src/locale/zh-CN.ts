@@ -225,6 +225,12 @@ export const zhCN: LocaleMessages = {
   },
   theme: {
     label: '主题',
+    custom: '自定义',
+    accent: '主色',
+    paper: '底色',
+    card: '卡片',
+    ink: '文字',
+    reset: '重置',
   },
   admin: {
     signIn: '登录',

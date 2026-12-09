@@ -206,6 +206,12 @@ setTheme('ink')`}
           : 'Override a single variable at runtime with setCssVar("--ew-accent", "#2d8f73"). Components only reference var(--ew-*), so no style rebuild is needed.'}
       </p>
 
+      <p class="doc-note">
+        {props.lang === 'zh'
+          ? '自定义主题由 useTheme 的 customVars / setCustomTheme / resetCustomTheme 驱动：setCustomTheme 合并变量后切到 custom 主题，ThemeProvider 以 classic 为底，只额外写 --ew-accent、--ew-paper、--ew-card、--ew-ink 四个内联变量，并按 --ew-paper 的亮度同步深浅标记。'
+          : 'Custom themes are driven by customVars / setCustomTheme / resetCustomTheme from useTheme: setCustomTheme merges the variables and switches to the custom theme, ThemeProvider keeps classic as the base and only writes four inline variables (--ew-accent, --ew-paper, --ew-card, --ew-ink), deriving the dark flag from the luminance of --ew-paper.'}
+      </p>
+
       <h2>{props.lang === 'zh' ? '设计令牌与组件变量' : 'Design tokens and component variables'}</h2>
       <p class="doc-note">
         {props.lang === 'zh'

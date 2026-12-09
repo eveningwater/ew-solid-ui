@@ -1,9 +1,17 @@
-import { For, Show, splitProps } from 'solid-js'
+import { For, Show, createSignal, splitProps } from 'solid-js'
 import { Button } from '../button'
+import { ColorPicker } from '../color-picker'
+import { Popover } from '../popover'
 import { Tabs } from '../tabs'
 import { Select } from '../select'
-import { useTheme } from '../../theme'
-import type { Theme } from '../../theme'
+import {
+  CUSTOM_THEME_ID,
+  CUSTOM_THEME_VARS,
+  DEFAULT_THEME_ID,
+  getPresetTheme,
+  useTheme,
+} from '../../theme'
+import type { CssVar, Theme } from '../../theme'
 import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
 
@@ -17,6 +25,8 @@ export interface ThemeSwitcherProps {
   labels?: Record<string, string>
   /** 可访问名称，默认取 locale 中的 "主题" / Accessible name, defaults to the locale "Theme" copy */
   'aria-label'?: string
+  /** 是否显示自定义主题入口，默认 true / Show the custom theme entry, defaults to true */
+  custom?: boolean
   class?: string
   onChange?: (id: string) => void
 }
@@ -30,20 +40,77 @@ export interface ThemeSwitcherProps {
  * Must be rendered inside <ThemeProvider>; a missing theme context throws an explicit error.
  */
 export function ThemeSwitcher(props: ThemeSwitcherProps) {
-  const [local] = splitProps(props, ['variant', 'labels', 'aria-label', 'class', 'onChange'])
-  const { themeId, themes, setTheme } = useTheme()
+  const [local] = splitProps(props, ['variant', 'labels', 'aria-label', 'custom', 'class', 'onChange'])
+  const { themeId, theme, themes, customVars, setTheme, setCustomTheme, resetCustomTheme } =
+    useTheme()
   const t = useLocale()
+  const [customOpen, setCustomOpen] = createSignal(false)
 
   const variant = () => local.variant ?? 'dots'
+  const showCustom = () => local.custom !== false
   const label = (theme: Theme) => local.labels?.[theme.id] ?? theme.name
   const accent = (theme: Theme) => theme.vars['--ew-accent'] ?? 'var(--ew-accent)'
   const items = () => themes.map(theme => ({ key: theme.id, label: label(theme) }))
   const options = () => themes.map(theme => ({ label: label(theme), value: theme.id }))
 
+  /** 自定义面板的 4 个标签，随 locale 切换 / The four labels of the custom panel, following the locale */
+  const customLabel = (name: CssVar) => {
+    if (name === '--ew-accent') return t.theme.accent
+    if (name === '--ew-paper') return t.theme.paper
+    if (name === '--ew-card') return t.theme.card
+    return t.theme.ink
+  }
+
   const choose = (id: string) => {
     if (!themes.some(theme => theme.id === id)) return
     setTheme(id)
     local.onChange?.(id)
+  }
+
+  /**
+   * 取色器只接受纯色：琉璃等主题的底色是渐变，遇到非 hex 回退到 classic 同名变量，
+   * 避免把渐变字符串塞进 ColorPicker。
+   * The picker only takes solid colors: themes such as glass use a gradient background, so
+   * non-hex values fall back to the classic variable instead of leaking into ColorPicker.
+   */
+  const pickerValue = (name: CssVar) => {
+    const value = theme().vars[name]
+    if (value && /^#[0-9a-f]{6}$/i.test(value)) return value
+    return getPresetTheme(DEFAULT_THEME_ID).vars[name] ?? ''
+  }
+
+  /** 面板里每个色值的当前值：优先取已保存的自定义值 / Current color of a row: stored custom value first */
+  const customValue = (name: CssVar) => customVars()?.[name] ?? pickerValue(name)
+
+  // 打开面板时若还没有自定义值，用当前主题的 4 个变量作为初始值，主题立即切到 custom
+  // When the panel opens without stored custom values, seed them from the current theme so it switches to custom
+  const toggleCustom = (open: boolean) => {
+    if (open) {
+      if (!customVars()) {
+        const initial: Partial<Record<CssVar, string>> = {}
+        for (const name of CUSTOM_THEME_VARS) {
+          const value = pickerValue(name)
+          if (value) initial[name] = value
+        }
+        setCustomTheme(initial)
+        local.onChange?.(CUSTOM_THEME_ID)
+      } else if (themeId() !== CUSTOM_THEME_ID) {
+        // 已有自定义值但当前停在预设：切回自定义，保证面板内的改动立刻可见
+        // Stored values exist but a preset is active: switch back so edits are visible immediately
+        setTheme(CUSTOM_THEME_ID)
+        local.onChange?.(CUSTOM_THEME_ID)
+      }
+    }
+    setCustomOpen(open)
+  }
+
+  const changeCustom = (name: CssVar, value: string) => {
+    setCustomTheme({ ...(customVars() ?? {}), [name]: value })
+  }
+
+  const resetCustom = () => {
+    resetCustomTheme()
+    setCustomOpen(false)
   }
 
   return (
@@ -54,22 +121,22 @@ export function ThemeSwitcher(props: ThemeSwitcherProps) {
     >
       <Show when={variant() === 'dots'}>
         <For each={themes}>
-          {theme => (
+          {item => (
             <span
               class="ew-theme-switcher__dot-wrap"
-              style={{ '--ew-theme-switcher-dot': accent(theme) }}
+              style={{ '--ew-theme-switcher-dot': accent(item) }}
             >
               <Button
                 variant="ghost"
                 size="sm"
                 class={cn(
                   'ew-theme-switcher__dot',
-                  theme.id === themeId() && 'ew-theme-switcher__dot--active',
+                  item.id === themeId() && 'ew-theme-switcher__dot--active',
                 )}
-                title={label(theme)}
-                aria-label={label(theme)}
-                aria-pressed={theme.id === themeId()}
-                onClick={() => choose(theme.id)}
+                title={label(item)}
+                aria-label={label(item)}
+                aria-pressed={item.id === themeId()}
+                onClick={() => choose(item.id)}
               />
             </span>
           )}
@@ -85,6 +152,50 @@ export function ThemeSwitcher(props: ThemeSwitcherProps) {
           options={options()}
           onSelect={choose}
         />
+      </Show>
+      <Show when={showCustom()}>
+        <Popover
+          trigger="click"
+          placement="bottom"
+          open={customOpen()}
+          onOpenChange={toggleCustom}
+          content={
+            <div class="ew-theme-switcher__custom-panel">
+              <For each={CUSTOM_THEME_VARS}>
+                {name => (
+                  <div class="ew-theme-switcher__custom-row">
+                    <span class="ew-theme-switcher__custom-label">{customLabel(name)}</span>
+                    <ColorPicker
+                      class="ew-theme-switcher__custom-color"
+                      value={customValue(name)}
+                      onChange={value => changeCustom(name, value)}
+                    />
+                  </div>
+                )}
+              </For>
+              <Button
+                variant="ghost"
+                size="sm"
+                class="ew-theme-switcher__custom-reset"
+                onClick={resetCustom}
+              >
+                {t.theme.reset}
+              </Button>
+            </div>
+          }
+        >
+          <Button
+            variant="ghost"
+            size="sm"
+            class={cn(
+              'ew-theme-switcher__custom',
+              themeId() === CUSTOM_THEME_ID && 'ew-theme-switcher__custom--active',
+            )}
+            title={t.theme.custom}
+            aria-label={t.theme.custom}
+            aria-pressed={themeId() === CUSTOM_THEME_ID}
+          />
+        </Popover>
       </Show>
     </div>
   )

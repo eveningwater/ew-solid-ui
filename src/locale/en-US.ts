@@ -225,6 +225,12 @@ export const enUS: LocaleMessages = {
   },
   theme: {
     label: 'Theme',
+    custom: 'Custom',
+    accent: 'Accent',
+    paper: 'Base',
+    card: 'Card',
+    ink: 'Text',
+    reset: 'Reset',
   },
   admin: {
     signIn: 'Sign in',

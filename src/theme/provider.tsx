@@ -2,7 +2,15 @@ import { createMemo, createSignal, onMount, type JSX } from 'solid-js'
 import { useStorage } from '@ew-color-picker/utils/solid'
 import { canUseDOM, resolveElement } from '../utils/dom'
 import type { CssVar } from './tokens'
-import { DEFAULT_THEME_ID, getPresetTheme, PRESET_THEMES } from './themes'
+import {
+  buildCustomTheme,
+  CUSTOM_THEME_ID,
+  CUSTOM_THEME_VARS,
+  DEFAULT_THEME_ID,
+  getPresetTheme,
+  PRESET_THEMES,
+  type Theme,
+} from './themes'
 import { ThemeContext, type ThemeContextValue } from './useTheme'
 
 const DEFAULT_STORAGE_KEY = 'ew-ui-theme'
@@ -54,6 +62,44 @@ export function removeCssVar(name: CssVar, target?: HTMLElement): void {
   el?.style.removeProperty(name)
 }
 
+/** 只保留自定义变量白名单内的字符串值，其余数据忽略 / Keep only string values inside the custom-variable whitelist */
+function sanitizeCustomVars(
+  vars: Partial<Record<CssVar, string>> | null | undefined,
+): Partial<Record<CssVar, string>> | null {
+  if (!vars || typeof vars !== 'object') return null
+  const next: Partial<Record<CssVar, string>> = {}
+  for (const name of CUSTOM_THEME_VARS) {
+    const value = (vars as Record<string, unknown>)[name]
+    if (typeof value === 'string' && value) next[name] = value
+  }
+  return Object.keys(next).length > 0 ? next : null
+}
+
+/**
+ * 把主题应用到目标元素：预设只切 data-theme / data-ew-dark，
+ * 自定义主题先以 classic 为底拿到基础令牌，再逐个写入自定义变量。
+ * Applies a theme to the target element: presets only switch data-theme / data-ew-dark,
+ * while the custom theme starts from classic for the base tokens and then writes its variables.
+ */
+function applyTheme(theme: Theme, target?: ThemeProviderProps['target']): void {
+  const el = resolveTarget(target)
+  if (!el) return
+  if (theme.id === CUSTOM_THEME_ID) {
+    el.setAttribute('data-theme', DEFAULT_THEME_ID)
+    for (const name of CUSTOM_THEME_VARS) {
+      const value = theme.vars[name]
+      if (value) setCssVar(name, value, el)
+      else removeCssVar(name, el)
+    }
+  } else {
+    el.setAttribute('data-theme', theme.id)
+    // 切回预设时清掉之前写入的自定义内联变量 / Drop the inline custom variables once a preset takes over
+    for (const name of CUSTOM_THEME_VARS) removeCssVar(name, el)
+  }
+  if (theme.dark) el.setAttribute('data-ew-dark', '')
+  else el.removeAttribute('data-ew-dark')
+}
+
 /**
  * 主题容器：只负责给目标元素加 data-theme 属性，
  * 变量值的覆写由 styles/themes.css 完成，组件选择器零改动。
@@ -65,6 +111,10 @@ export function ThemeProvider(props: ThemeProviderProps) {
   const [, setStoredTheme, storage] = useStorage<string>(storageKey(), DEFAULT_THEME_ID, {
     parse: 'auto',
   })
+  // 自定义变量单独一个 key，读取时过滤白名单外的数据 / Custom variables live under their own key and are sanitized on read
+  const [storedCustomVars, setStoredCustomVars, customStorage] = useStorage<
+    Partial<Record<CssVar, string>> | null
+  >(`${storageKey()}-custom`, null, { parse: 'json' })
 
   const initialTheme = (): string => {
     if (props.defaultTheme) return props.defaultTheme
@@ -73,28 +123,50 @@ export function ThemeProvider(props: ThemeProviderProps) {
   }
 
   const [themeId, setThemeId] = createSignal(initialTheme())
-  const theme = createMemo(() => getPresetTheme(themeId()))
+  const customVars = () => sanitizeCustomVars(storedCustomVars())
+  /** 按 id 求主题定义：custom 由当前自定义变量推导，其余走预设 / Resolve a theme by id: custom is derived from the stored variables, others are presets */
+  const resolveTheme = (id: string): Theme =>
+    id === CUSTOM_THEME_ID ? buildCustomTheme(customVars() ?? {}) : getPresetTheme(id)
+  const theme = createMemo(() => resolveTheme(themeId()))
 
   const setTheme = (id: string) => {
-    const next = getPresetTheme(id).id
+    const next = id === CUSTOM_THEME_ID ? CUSTOM_THEME_ID : getPresetTheme(id).id
     setThemeId(next)
-    applyThemeAttribute(next, props.target)
+    applyTheme(resolveTheme(next), props.target)
     if (persist()) setStoredTheme(next)
+  }
+
+  const setCustomTheme = (vars: Partial<Record<CssVar, string>>) => {
+    const merged = { ...(customVars() ?? {}), ...(sanitizeCustomVars(vars) ?? {}) }
+    setStoredCustomVars(merged)
+    setThemeId(CUSTOM_THEME_ID)
+    applyTheme(buildCustomTheme(merged), props.target)
+    if (persist()) setStoredTheme(CUSTOM_THEME_ID)
+  }
+
+  const resetCustomTheme = () => {
+    customStorage.remove()
+    setThemeId(DEFAULT_THEME_ID)
+    applyTheme(getPresetTheme(DEFAULT_THEME_ID), props.target)
+    if (persist()) setStoredTheme(DEFAULT_THEME_ID)
   }
 
   const resetTheme = () => {
     setThemeId(DEFAULT_THEME_ID)
-    applyThemeAttribute(DEFAULT_THEME_ID, props.target)
+    applyTheme(getPresetTheme(DEFAULT_THEME_ID), props.target)
     if (persist()) storage.remove()
   }
 
-  onMount(() => applyThemeAttribute(themeId(), props.target))
+  onMount(() => applyTheme(resolveTheme(themeId()), props.target))
 
   const value: ThemeContextValue = {
     themeId,
     theme,
     themes: PRESET_THEMES,
+    customVars,
     setTheme,
+    setCustomTheme,
+    resetCustomTheme,
     resetTheme,
   }
 

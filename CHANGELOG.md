@@ -18,6 +18,18 @@ All notable changes to this project are documented in this file. Versions follow
   unused `classifyCss` parameter when it pulls in the main package sources; the `0.0.8-beta.6`
   docs-package release stopped at typecheck and never reached npm
 
+## [0.0.12-beta.19] - 2026-12-09
+
+### Added
+
+- `ThemeSwitcher`: adds a custom theme entry after the six presets; it opens a popover panel with
+  color pickers for `--ew-accent`, `--ew-paper`, `--ew-card` and `--ew-ink`, switches to the custom
+  theme immediately, persists the values under `${storageKey}-custom`, and offers a reset button that
+  returns to the classic theme; the new `custom` prop (default `true`) turns the entry off
+- `ThemeProvider` / `useTheme`: adds `customVars`, `setCustomTheme` and `resetCustomTheme`; the custom
+  theme is built on the classic preset, only the four variables are written as inline styles, the dark
+  flag is derived from the luminance of `--ew-paper`, and invalid stored custom data is ignored
+
 ## [0.0.12-beta.18] - 2026-12-09
 
 ### Added

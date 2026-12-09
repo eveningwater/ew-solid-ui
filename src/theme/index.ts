@@ -8,7 +8,10 @@ export {
 export {
   PRESET_THEMES,
   DEFAULT_THEME_ID,
+  CUSTOM_THEME_ID,
+  CUSTOM_THEME_VARS,
   THEME_IDS,
+  buildCustomTheme,
   getPresetTheme,
   isPresetTheme,
   type Theme,

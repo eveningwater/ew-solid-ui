@@ -232,6 +232,18 @@ export interface LocaleMessages {
   /** 主题切换器文案 */
   theme: {
     label: string
+    /** 自定义主题入口 / Custom theme entry */
+    custom: string
+    /** 自定义面板中的「主色」/ "Accent" in the custom panel */
+    accent: string
+    /** 自定义面板中的「底色」/ "Base" in the custom panel */
+    paper: string
+    /** 自定义面板中的「卡片」/ "Card" in the custom panel */
+    card: string
+    /** 自定义面板中的「文字」/ "Text" in the custom panel */
+    ink: string
+    /** 自定义面板的重置按钮 / Reset button of the custom panel */
+    reset: string
   }
   /** 后台管理方案（ew-solid-ui-admin）文案 */
   admin: {
