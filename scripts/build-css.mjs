@@ -7,111 +7,35 @@ const root = fileURLToPath(new URL('..', import.meta.url))
 const srcDir = path.join(root, 'src')
 const distDir = path.join(root, 'dist')
 
-/** 有层叠顺序要求的组件，基础组件在前、依赖组件在后 / Explicit order for cascade-sensitive components */
-const orderedComponentNames = [
-  'button',
-  'typography',
-  'field',
-  'checkbox',
-  'chip',
-  'badge',
-  'icon',
-  'code-block',
-  'markdown',
-  'card',
-  'alert',
-  'tag',
-  'avatar',
-  'empty',
-  'spin',
-  'skeleton',
-  'form',
-  'radio',
-  'switch',
-  'slider',
-  'slider-pro',
-  'rate',
-  'tabs',
-  'menu',
-  'dropdown',
-  'drawer',
-  'popover',
-  'descriptions',
-  'list',
-  'statistic',
-  'progress',
-  'timeline',
-  'collapse',
-  'upload',
-  'tree',
-  'cascader',
-  'tree-select',
-  'transfer',
-  'auto-complete',
-  'space',
-  'divider',
-  'flex',
-  'grid',
-  'layout',
-  'scrollbar',
-  'select',
-  'tooltip',
-  'modal',
-  'confirm',
-  'toast',
-  'table',
-  'pc-mob-data',
-  'pagination',
-  'date-picker',
-  'color-picker',
-  'number-input',
-  'image',
-  'kbd',
-  'auto-image',
-  'bubble',
-  'bubble-list',
-  'sender',
-  'conversations',
-  'welcome',
-  'prompts',
-  'suggestion',
-  'video-player',
-  'audio-player',
-  'read-aloud',
-  'segmented',
-  'theme-switcher',
-  'result',
-  'float-button',
-  'carousel',
-  'notification',
-  'splitter',
-  'back-top',
-  'affix',
-  'calendar',
-  'input-otp',
-  'anchor',
-  'breadcrumb',
-  'mentions',
-  'watermark',
-  'masonry',
-  'qrcode',
-  'tour',
-  'slider-captcha',
-  'share-poster',
-  'canvas',
-  'loading-overlay',
-  'control-panel',
-  'rich-text-editor',
-  'code-editor',
-]
+/** 组件源码里引用到的兄弟组件，用来决定样式层叠顺序 / Sibling imports that drive the cascade order */
+async function readComponentDeps(name, discovered) {
+  const dir = path.join(srcDir, 'components', name)
+  const deps = new Set()
+  for (const file of await readdir(dir)) {
+    if (!/\.(ts|tsx)$/.test(file) || /\.test\.(ts|tsx)$/.test(file)) continue
+    const code = await readFile(path.join(dir, file), 'utf8')
+    // 只认指向其它组件目录的相对引用 / Only sibling component imports count
+    for (const match of code.matchAll(/from\s+['"]\.\.\/([a-zA-Z0-9_-]+)/g)) {
+      const dep = match[1]
+      if (dep !== name && discovered.includes(dep)) deps.add(dep)
+    }
+  }
 
-const tokenFiles = ['tokens.css', 'themes.css']
+  // 样式里改写了别的组件的类名（如 back-top 调 float-button）时，被改写的那个必须在前
+  // When a stylesheet restyles another component's class, that component has to come first
+  const css = await readFile(path.join(dir, `${name}.css`), 'utf8')
+  for (const match of css.matchAll(/\.ew-([a-z0-9-]+)/g)) {
+    const dep = match[1]
+    if (dep !== name && discovered.includes(dep)) deps.add(dep)
+  }
+  return [...deps]
+}
 
 /**
- * 扫描 src/components 得到实际存在的组件样式，新增组件自动纳入，不会再漏登记。
- * 已登记的先按上表顺序输出，未登记的按字母序追加到末尾。
- * Scans src/components so a new component is picked up automatically; the curated order wins
- * where it matters and unlisted components are appended alphabetically.
+ * 扫描 src/components 得到实际存在的组件样式，并按源码里的引用关系拓扑排序：
+ * 被依赖的组件（Button、Icon 这类基础件）先输出，同层按字母序，新增组件自动纳入。
+ * Discovers component styles and orders them by the imports found in the sources: base
+ * components first, alphabetical within a level, so a new component is picked up automatically.
  */
 async function collectComponentNames() {
   const componentsDir = path.join(srcDir, 'components')
@@ -121,18 +45,34 @@ async function collectComponentNames() {
     .filter(name => existsSync(path.join(componentsDir, name, `${name}.css`)))
     .sort()
 
-  const missing = orderedComponentNames.filter(name => !discovered.includes(name))
-  if (missing.length) {
-    throw new Error(`以下组件在上表中登记但缺少样式文件：${missing.join(', ')}`)
+  const deps = new Map()
+  for (const name of discovered) deps.set(name, await readComponentDeps(name, discovered))
+
+  const emitted = new Set()
+  const remaining = new Set(discovered)
+  const order = []
+  while (remaining.size) {
+    const ready = [...remaining]
+      .filter(name => deps.get(name).every(dep => emitted.has(dep)))
+      .sort()
+    if (!ready.length) {
+      // 循环引用时按字母序补齐，保证不丢组件 / Cycles fall back to alphabetical order
+      const rest = [...remaining].sort()
+      console.log(`[build-css] 组件引用存在环，按字母序补齐：${rest.join(', ')}`)
+      order.push(...rest)
+      break
+    }
+    for (const name of ready) {
+      emitted.add(name)
+      remaining.delete(name)
+      order.push(name)
+    }
   }
 
-  const appended = discovered.filter(name => !orderedComponentNames.includes(name))
-  if (appended.length) {
-    console.log(`[build-css] 自动纳入未登记组件：${appended.join(', ')}`)
-  }
-
-  return [...orderedComponentNames, ...appended]
+  return order
 }
+
+const tokenFiles = ['tokens.css', 'themes.css']
 
 /** ew-color-picker 的 vendor 样式：一个文件可服务多个组件（color-picker 需要按钮基础样式） */
 const vendorFiles = [
