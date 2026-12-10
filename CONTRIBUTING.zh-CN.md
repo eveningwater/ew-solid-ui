@@ -135,6 +135,7 @@ packages/ew-solid-bits/
 
 - 从 `main` 切出分支：`feat/xxx`、`fix/xxx`、`docs/xxx`
 - 提交信息使用 `feat:`、`fix:`、`docs:`、`style:`、`test:`、`chore:` 等前缀，说明改了什么
+- PR 标题同样按上面的前缀校验，只有自动化 PR 才加 `skip-title-check` 标签跳过
 - 一个 PR 只做一件事，避免顺带重构、格式化无关文件
 - 不要提交构建产物、缓存、`.env` 或本地调试文件
 - 涉及 UI 的改动请附前后对比截图或录屏
@@ -149,6 +150,8 @@ pnpm check:peers    # 改了包依赖或版本时
 ```
 
 PR 描述建议包含：变更动机、实现要点、影响范围、验证方式（命令与截图）、关联 issue。
+
+本仓库分支发起的 PR 会收到一条 AI 审查评论（GitHub Models），仅供参考、不阻断合并；加 `skip-ai-review` 标签可跳过。
 
 ## 报告问题
 

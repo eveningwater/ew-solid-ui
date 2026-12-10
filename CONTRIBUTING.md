@@ -135,6 +135,7 @@ This repository follows Semantic Versioning and Keep a Changelog. **Feature work
 
 - Branch from `main`: `feat/xxx`, `fix/xxx`, `docs/xxx`
 - Use `feat:`, `fix:`, `docs:`, `style:`, `test:` or `chore:` prefixes that describe the change
+- PR titles are linted against the same prefixes; only automated PRs should use the `skip-title-check` label
 - One PR, one concern — avoid unrelated refactors or formatting
 - Do not commit build output, caches, `.env` files or local debugging artifacts
 - UI changes should include before/after screenshots or a recording
@@ -149,6 +150,8 @@ pnpm check:peers    # when package deps or versions change
 ```
 
 A good PR description covers: motivation, implementation notes, affected areas, verification (commands and screenshots) and related issues.
+
+PRs opened from branches in this repository also receive an advisory AI review comment (GitHub Models). It never blocks merging; add the `skip-ai-review` label to opt out.
 
 ## Reporting issues
 

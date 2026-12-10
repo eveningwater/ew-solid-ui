@@ -30,6 +30,16 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
 
+      - name: Ensure tag is on main
+        # 只允许发布 main 上的提交：从功能分支或本地分支推上来的 tag 即使校验通过也不发版。
+        # Only commits reachable from main may be published, even if the tag itself is valid.
+        run: |
+          git fetch origin main --no-tags
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::$GITHUB_REF_NAME 不在 main 上，请合并到 main 后由 Release Bot 打 tag"
+            exit 1
+          fi
+
       - uses: pnpm/action-setup@v6
         with:
           version: 10

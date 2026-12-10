@@ -1,0 +1,49 @@
+name: AI Review
+
+# 用 GitHub Models 对 PR 改动做自动审查，结果作为一条可更新的 PR 评论。
+# 使用内置 GITHUB_TOKEN，无需额外 API Key：仓库需允许 Actions 访问 models: read。
+# Advisory only: the run never fails the PR, and skip-ai-review opts out.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  # 需要写 PR 评论；评论 API 也接受 issues: write
+  # Writing the review comment; the issue-comment API accepts issues: write as well.
+  pull-requests: write
+  # 解锁 GitHub Models 的内置令牌
+  # Unlocks GitHub Models for the built-in GITHUB_TOKEN.
+  models: read
+
+concurrency:
+  group: ai-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: AI review
+    # Fork PR 的 GITHUB_TOKEN 只读，无法回贴评论；草稿与带 skip-ai-review 标签的 PR 也跳过。
+    # Fork PRs get a read-only token, so comments cannot be posted; drafts and skip-ai-review PRs are skipped too.
+    if: >-
+      github.event.pull_request.draft == false &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !contains(github.event.pull_request.labels.*.name, 'skip-ai-review')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Review pull request
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          # 可通过仓库变量 AI_REVIEW_MODEL 换成其他 GitHub Models 模型
+          # Override with the repository variable AI_REVIEW_MODEL to use another model.
+          AI_REVIEW_MODEL: ${{ vars.AI_REVIEW_MODEL || 'openai/gpt-4o-mini' }}
+        run: node scripts/ai-review.mjs
