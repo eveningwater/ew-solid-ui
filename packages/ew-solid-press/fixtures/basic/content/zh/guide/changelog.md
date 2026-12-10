@@ -18,9 +18,32 @@ pnpm add -D ew-solid-press@0.0.4 ew-solid-press-theme-ew-solid-ui@0.0.6  # 两�
 
 - 每次发布对应一个 git tag：框架是 `ew-solid-press-vX.Y.Z`，ew-solid-ui 主题是
   `ew-solid-press-theme-vX.Y.Z`
-- 仓库里的 `CHANGELOG.md` / `CHANGELOG.zh-CN.md` 是唯一来源，与改动在同一个提交里更新
+- 本页是框架与主题包的唯一来源，与改动在同一个提交里更新；仓库根目录的 `CHANGELOG.md` 只记录 `ew-solid-ui` 本身
 - `npm view ew-solid-press versions --json` 可以列出全部已发布版本
 - 破坏性变更写在「变更 / Changed」分类下，跨 `0.0.x` 小版本升级前先看这一段
+
+## 0.0.6-beta.8 — 2026-12-09
+
+- `@ew-color-picker/utils` peer 对齐到 `^2.0.30`，与 ew-solid-ui 当前使用的工具函数保持一致
+- 与 `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.7`、`ew-solid-press-theme-minimal@0.0.1-beta.2`、
+  `ew-solid-press-theme-skins@0.0.2-beta.2` 同批发布
+
+## 0.0.6-beta.7 — 2026-12-09
+
+- `@ew-color-picker/utils` 对齐到 `^2.0.29`，让文档构建与 `ew-viewer` 使用同一份工具函数，而不是
+  `node_modules` 里残留的旧副本
+- `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.7` 同时修复主题包引入主包源码时因未使用的
+  `classifyCss` 参数导致的 typecheck 报错；`0.0.8-beta.6` 卡在 typecheck，没有发到 npm
+
+## 0.0.6-beta.6 — 2026-12-08
+
+- 代码块改为卡片样式并带复制按钮；示例源码在构建期高亮，组件页源码默认保持纯文本，可通过站点
+  注册的高亮器接入
+- 新增 `themeConfig.codeBlock`（`true | false | 选项对象`），可配置开关、文案、重置延时与容器类名；
+  运行时导出 `CodeCopyButton`、`CodeSource` / `HighlightedCode` 与 `resolveCodeBlockOptions`，
+  不把高亮依赖打进包
+- `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.4` 与 `ew-solid-press-theme-minimal@0.0.1-beta.2`
+  补上卡片与复制按钮样式
 
 ## 0.0.6-beta.5 — 2026-12-06
 

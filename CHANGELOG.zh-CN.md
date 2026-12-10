@@ -34,8 +34,8 @@
 - `CodeBlock` 内置轻量同步高亮器（`id: 'ew'`），覆盖 ts / tsx / js / jsx / css / html / json / bash / md 与自动识别，主入口不再依赖 highlight.js；`highlighter` prop 与 `CodeHighlighter` 契约不变，`highlightJsHighlighter` / `registerCodeLanguages` 迁到 `ew-solid-ui/components/code-block/hljs`
 - `Canvas`、`LoadingOverlay`、`ControlPanel` 与取色器面板的默认文案改为来自 `useLocale`，仍可被 props 覆盖；`Masonry`、`Mentions`、`BubbleList` 复用 headless 的尺寸 / 帧调度能力，`canUseDOM` 复用 `@ew-color-picker/utils` 的调用时判断
 - `TextareaField` 通过 `--ew-field-textarea-control-min-height`、`--ew-field-textarea-padding` 与 `--ew-field-textarea-min-height` 暴露外壳最小高度、内边距与输入最小高度，外壳规则改用 `:where()`，单个消费者类即可覆盖
-- beta 期间单独发布的生态包保持各自的预发布号：`ew-solid-bits@0.0.6-beta.3`、`ew-solid-press@0.0.6-beta.8`、`ew-solid-press-theme-ew-solid-ui@0.0.8-beta.7`、`ew-solid-press-theme-minimal@0.0.1-beta.2`、`ew-solid-press-theme-skins@0.0.2-beta.2` 与 `create-ew-solid-ui@0.0.8-beta.1`
-- 随本次一起发布：`ew-viewer@0.0.4`（极简预览模式）与 `ew-auto-image@0.0.3`（模板工具改用 `@ew-color-picker/utils`），主包因此依赖它们的稳定版本；`ew-solid-bits`、`ew-solid-press`、文档主题包与 `create-ew-solid-ui` 继续停留在各自的预发布版本线上，待单独验证后再提升为稳定版
+- beta 期间单独发布的生态包保持各自的预发布号：`ew-solid-bits@0.0.6-beta.3` 与 `create-ew-solid-ui@0.0.8-beta.1`；`ew-solid-press` 及其主题包的更新日志维护在文档站的独立更新日志里，不再写入本文件
+- 随本次一起发布：`ew-viewer@0.0.4`（极简预览模式）与 `ew-auto-image@0.0.3`（模板工具改用 `@ew-color-picker/utils`），主包因此依赖它们的稳定版本；`ew-solid-bits` 与 `create-ew-solid-ui` 继续停留在各自的预发布版本线上，待单独验证后再提升为稳定版
 
 ### 修复
 
@@ -54,123 +54,6 @@
 ### 文档
 
 - 新增「AI 最佳实践」页、包含 18 条 antd 与 22 条 Element Plus 映射的《从 Ant Design / Element Plus 迁移》章节、`ThemeSwitcher` / `Kbd` / `Scrollbar` / `Canvas` / `LoadingOverlay` / `ControlPanel` / `RichTextEditor` / `CodeEditor` 文档页、琉璃主题与按需 CSS 指南，以及 Shadow DOM 挂载章节；主题文档覆盖 6 个主题与四种模式，`llms.txt` 升到 0.0.12 并补全包列表，README 与 Bits 页说明 `ew-solid-bits` 属可选包（`ew-solid-ui/bits` 只是再导出，仍需自行安装）
-
-## [ew-solid-press@0.0.6-beta.3] - 2026-12-06
-
-### 变更
-
-- `ew-solid-press` 最低 Node.js 版本进一步放宽到 20.0：覆盖 Node 20.x 全系（使用 Vite 6 时）；
-  Vite 7/8 仍要求 `^20.19.0 || >=22.12.0`，CLI 会按 Node 20.19 / 22.12 两个阈值给出明确提示
-- 脚手架生成的 `engines` 同步调整为 `^20.0.0 || >=22.0.0`
-
-## [ew-solid-press@0.0.6-beta.2] - 2026-12-06
-
-### 变更
-
-- `ew-solid-press` 最低 Node.js 版本从 20.19 降到 20.10：使用 Vite 6 时可直接在 Node 20.10 下
-  构建与预览；CLI 会检测项目实际安装的 Vite 主版本，Vite 7/8 仍要求 `^20.19.0 || >=22.12.0`
-  并给出明确提示
-- 脚手架生成的 `engines` 同步调整为 `^20.10.0 || >=22.12.0`
-
-## [ew-solid-press@0.0.6-beta.1] - 2026-12-06
-
-> 同批发布主题包：`ew-solid-press-theme-ew-solid-ui@0.0.8-beta.1`、
-> `ew-solid-press-theme-minimal@0.0.1-beta.1`、`ew-solid-press-theme-skins@0.0.2-beta.1`
-
-### 新增
-
-- 新增 `ew-solid-press-theme-minimal@0.0.1-beta.1`：不依赖组件库的极简主题，使用原生元素与一份样式表，
-  自带明暗令牌，同时作为自建主题包的参考实现
-- 内容扫描把章节 `index.md` 映射到所在目录（`guide/index.md` → `/guide`），不再全部挤到站点根；
-  语言根目录的 index 仍然作为首页，搜索索引同步修正
-- 新增 `createContentPlugin`：把 Markdown / HTML 中的站内链接改写成带 `base` 的绝对路径，
-  自动去掉 `.md`、把 `/index` 归一成目录地址，并可按配置把旧文档站的自定义组件
-  （如 `<PlaygroundEntry />`）替换成静态链接
-
-- 新增 `ew-solid-press-theme-skins` 主题包：在内置主题外壳上叠加六套配色皮肤（aurora / ocean /
-  forest / sunset / sakura / graphite），也可用取色器自定义背景色与字体色，选择存在 `localStorage`
-- `ew-solid-press-theme-skins` 的取色器与样式按需加载，不进首屏包
-- `ew-solid-press` 默认主题新增移动端导航抽屉 `MobileMenu`：≤820px 点击汉堡展开顶部导航分组与
-  当前章节侧栏，点击遮罩、按 Esc 或切换路由后自动关闭，并可从 `ew-solid-press/theme-default`
-  单独导出，自定义主题只需覆盖样式；顶部导航同时补回二级分组下拉与公共 `NavItem` 类型
-
-### 修复
-
-- `ew-solid-press` 不再因 `siteUrl` 不是绝对地址而构建失败：缺少协议时按 `https://` 补全，只有路径或
-  非法值则跳过 canonical 与 `sitemap.xml`；部署环境把挂载路径误填进 `EW_SOLID_PRESS_SITE_URL` 时
-  不会再抛 `Invalid URL`
-- 极简主题补上 shiki 语法高亮配色：shiki 只输出 `--shiki-*` 变量，主题未映射时代码块只有底色
-- 演示站的 Button 示例自行引入 `ew-solid-ui/styles.css`，换用极简或内置主题时按钮不再退化成
-  浏览器原生样式
-- 运行时不再拦截指向站内静态目录或文件的链接，改为交给浏览器整页跳转，修复主题预览等静态页面
-  被当成站内路由后渲染 404 的问题
-- 404 页面改用 page 布局，不再为侧栏与大纲保留列宽，内容水平居中
-- 404 等没有匹配路由的页面，语言切换回退到目标语言首页，而不是停留在原页面
-- 演示站的正文链接按站点 `base` 补前缀，部署在 `/ew-solid-press/` 子路径下时「快速开始」等
-  Markdown 链接不再跳出站点
-- `ew-solid-press preview` 的深链直达不再回退到首页，按目录下的 `index.html` 返回预渲染页面
-- 搜索结果的分节锚点改为即时定位（页面挂载后重试），SPA 切换正文时不会再被平滑滚动打断
-- 重复标题生成唯一锚点（`fixes` / `fixes-1`），搜索条目 id 同步去重，避免 MiniSearch 因重复 id
-  初始化失败导致搜索不可用；点击分节结果会带上 `#锚点` 并滚动到对应小节
-- 返回顶部按钮不再遮挡页脚的友情链接：两套主题都给页脚链接区预留右侧空间
-- `ew-solid-press dev` 预构建主题的运行时依赖，修复主题以源码形式装在 `node_modules` 时
-  `highlight.js` 等 CJS 包在浏览器报 `does not provide an export named 'default'`、页面空白
-- `ew-solid-press dev` 现在能在浏览器正常打开：站点根目录没有 `index.html`，开发服务器改为在
-  导航请求时返回 HTML 外壳，并显式指向客户端入口做依赖预构建，不再返回 404
-- `ew-solid-press` 发布声明文件并在 `exports` 标注 `types`，脚手架生成的 `ew-solid-press.config.ts`
-  在 `strict` 下不再报 TS7016（隐式 `any`）
-- `ew-solid-press` 的 CLI 遇到原生绑定缺失（通常是 pnpm dlx 缓存损坏）时给出清理缓存的命令，
-  不再直接抛出 rolldown 堆栈
-- `ew-solid-press` 默认主题与 `ew-solid-ui` 主题把 `socialLinks` 从页脚移到顶部导航右侧（与
-  VitePress 一致），不再被「回到顶部」按钮遮挡；页脚只保留文案与友情链接
-- `ew-solid-press` 0.0.2 声明 Node.js `^20.19.0 || >=22.12.0`，CLI 在加载 Vite 前先校验运行时版本，
-  `pnpm dlx ew-solid-press init` 在低版本 Node 上会给出明确的升级提示，而不是 `node:util`
-  `styleText` 的堆栈错误
-- 默认主题顶栏在窄屏下不再把站点标题挤成两行：标题单行省略，语言入口在 480px 以下显示「中 / EN」，
-  抽屉打开时锁住页面滚动，固定侧栏与抽屉不会叠在一起
-- 默认主题移除了旧的 `is-menu-open` 固定侧栏样式；复制过旧 `Layout` 的自定义主题需要同步移除
-  `is-menu-open` 并改用 `MobileMenu`
-- `ew-solid-press-theme-skins` 同步默认主题的移动端导航：改用 `MobileMenu` 抽屉、移除 `is-menu-open`
-  固定侧栏，并补上菜单按钮的 `aria-expanded` / `aria-controls` 与窄屏语言文案
-- `ew-solid-press-theme-ew-solid-ui` 同步默认主题的移动端导航：改用 `MobileMenu` 抽屉，补齐遮罩、
-  Esc、路由切换关闭、滚动锁、`aria-expanded` / `aria-controls` 与窄屏「中 / EN」，移除
-  `is-menu-open` 固定侧栏
-
-### 变更
-
-- 随本次发布：`ew-solid-press@0.0.6`（默认主题移动端导航抽屉与窄屏顶栏修复）、
-  `ew-solid-press-theme-ew-solid-ui@0.0.8` 与 `ew-solid-press-theme-skins@0.0.2`（同步抽屉），
-  两个主题的 peer 依赖改为 `ew-solid-press >=0.0.6 <0.1.0`
-- 主题包统一迁入 `packages/ew-solid-press-theme/`，`ew-solid-press-theme-ew-solid-ui` 移到该目录下，
-  后续新增主题与之平级，便于用户替换或自建主题包
-- 独立发版 tag 支持 `ew-solid-press-theme-<名称>-v*`，旧的 `ew-solid-press-theme-v*` 继续指向
-  ew-solid-ui 主题
-- 搜索索引按二级到四级标题分节建立，结果带 `#锚点` 并显示「页面 > 小节」面包屑，点击后自动滚动到
-  对应小节，与 VitePress 本地搜索的粒度一致
-- 搜索改为按正文命中并展示命中片段，分词走 `Intl.Segmenter`，中文按词切分后可以搜到具体内容，
-  不再只匹配标题；两套主题共用 `ew-solid-press/runtime/search` 的
-  `createSearchEngine` / `createSnippet`
-- 脚手架生成 `tsconfig.json`（bundler 解析 + `skipLibCheck`），`@types/markdown-it` 改为随包依赖，
-  编辑器打开 `ew-solid-press.config.ts` 不再出现声明缺失或第三方声明报错
-- `ew-solid-press init --theme ew-solid-ui` 生成的项目改为安装
-  `ew-solid-press-theme-ew-solid-ui@^0.0.2`
-- `ew-solid-press-theme-ew-solid-ui` 升到 `0.0.7`，把导航静态链接整页跳转、404 居中与语言切换
-  回退的修复随包发布（此前只在仓库内，npm 上的 0.0.6 不含这些改动）
-- `create-ew-solid-ui` 升到 `0.0.7`，生成项目改为安装 `ew-solid-ui@^0.0.11`
-
-### 文档
-
-- ew-solid-press 演示站新增案例页（`/guide/showcase`）：收录用框架构建的文档站，并提供基于
-  `use-case-press.yml` issue 模板的提交入口；首页补充框架定位说明与官方 ew-solid-ui 主题的描述
-- 主题指南补充多配色主题的安装、皮肤列表与自定义配色说明，实时预览增加 skins 卡片
-- 主题指南新增「实时预览」：内置 default、`ew-solid-press-theme-minimal` 与 ew-solid-ui 三套主题
-  各构建一份挂在 `/themes/<名称>/` 下，整宽卡片里用 iframe 对比 Button 组件页，卡片可在新窗口打开
-- 主题指南补充官方主题对照表与极简主题的接入方式
-- ew-solid-press 演示站新增更新日志页（`/guide/changelog`）：说明 `0.0.x` 阶段的版本策略、
-  `beta` 标签用法与 0.0.1 到 0.0.4 的发布要点
-- 框架指南与 ew-solid-press 页面标注脚手架和构建所需的 Node.js 版本，生成的站点也会写入
-  `engines.node` 字段
-- 配置参考补充 `themeConfig.socialLinks` 在顶部导航渲染社交图标的说明
 
 ## [0.0.11] - 2026-12-05
 
@@ -211,9 +94,7 @@
 - `@ew-color-picker/*` 升级到 `2.0.25`（Button / Checkbox / Field / ColorPicker / Select / Tooltip
   等底层组件），`useCopy` 的剪贴板实现改为复用 `@ew-color-picker/utils` 的 `copyText`，
   删除库内重复实现，降级行为与上游保持一致
-- 随本次发布：`ew-solid-press-theme-ew-solid-ui@0.0.7`（导航静态链接、404 居中与语言回退修复）、
-  `ew-solid-press-theme-minimal@0.0.1` 与 `ew-solid-press-theme-skins@0.0.1`（首发），以及
-  `create-ew-solid-ui@0.0.7`（脚手架安装 `ew-solid-ui@^0.0.11`）
+- 随本次发布：`create-ew-solid-ui@0.0.7`（脚手架安装 `ew-solid-ui@^0.0.11`）
 
 ## [0.0.10] - 2026-12-03
 

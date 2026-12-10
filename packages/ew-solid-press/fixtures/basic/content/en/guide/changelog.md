@@ -19,11 +19,34 @@ pnpm add -D ew-solid-press@0.0.4 ew-solid-press-theme-ew-solid-ui@0.0.6  # pin b
 
 - Every release is a git tag: `ew-solid-press-vX.Y.Z` for the framework,
   `ew-solid-press-theme-vX.Y.Z` for the ew-solid-ui theme
-- `CHANGELOG.md` / `CHANGELOG.zh-CN.md` in the repository are the source of truth, updated in the
-  same commit as the change
+- This page is the source of truth for the framework and its themes, updated in the same commit as
+  the change; the repository `CHANGELOG.md` only covers `ew-solid-ui` itself
 - `npm view ew-solid-press versions --json` lists every published build
 - Breaking changes are called out under "Changed" in the changelog, so read that section before
   upgrading across a minor `0.0.x` bump
+
+## 0.0.6-beta.8 — 2026-12-09
+
+- Realign the `@ew-color-picker/utils` peer to `^2.0.30`, matching the helpers ew-solid-ui uses
+- Shipped together with `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.7`,
+  `ew-solid-press-theme-minimal@0.0.1-beta.2` and `ew-solid-press-theme-skins@0.0.2-beta.2`
+
+## 0.0.6-beta.7 — 2026-12-09
+
+- Align `@ew-color-picker/utils` to `^2.0.29` so the docs build resolves the same helpers as
+  `ew-viewer` instead of a stale nested copy
+- `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.7` also fixes the theme typecheck error about the
+  unused `classifyCss` parameter; the `0.0.8-beta.6` build stopped at typecheck and never reached npm
+
+## 0.0.6-beta.6 — 2026-12-08
+
+- Code blocks render as cards with a copy button; demo source is highlighted at build time while
+  component page source stays plain text by default and opts into a site-registered highlighter
+- Adds `themeConfig.codeBlock` (`true | false | options`) for the toggle, labels, reset delay and
+  container class, plus `CodeCopyButton`, `CodeSource` / `HighlightedCode` and
+  `resolveCodeBlockOptions` exported from the runtime, so no highlighter dependency is bundled
+- `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.4` and `ew-solid-press-theme-minimal@0.0.1-beta.2`
+  add the card and copy button styles
 
 ## 0.0.6-beta.5 — 2026-12-06
 

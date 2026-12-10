@@ -17,7 +17,7 @@
  *   2. CHANGELOG.md 与 CHANGELOG.zh-CN.md 的版本段顺序、日期一致
  *   3. 目标版本段在两个文件里都存在，日期一致，分类条目数量一一对应
  *   4. 正式版要求 [Unreleased] 已清空，避免漏归档的改动
- *   5. 文档包 tag 必须等于 前缀 + 该包版本，并在两个 CHANGELOG 中提到 `包名@版本`
+ *   5. 文档包 tag 必须等于 前缀 + 该包版本，并在文档站更新日志里记录该版本号
  */
 
 import { execFileSync } from 'node:child_process'
@@ -170,6 +170,15 @@ export const verifyRootTag = tag => {
   return { kind: 'root', tag, version, beta, date: en.date }
 }
 
+/**
+ * 文档框架与主题的更新日志维护在文档站内容里，不写进根目录的两个 CHANGELOG。
+ * Docs framework and theme release notes live in the docs site content, not the root changelogs.
+ */
+const pressChangelogFiles = [
+  'packages/ew-solid-press/fixtures/basic/content/en/guide/changelog.md',
+  'packages/ew-solid-press/fixtures/basic/content/zh/guide/changelog.md'
+]
+
 const pressTargets = [
   // 生态包单独发 beta：tag 前缀直接对应目录 / Single-package beta releases for companion packages
   { prefix: 'ew-solid-bits-v', dir: 'packages/ew-solid-bits' },
@@ -195,10 +204,9 @@ export const verifyPressTag = tag => {
     fail(`tag ${tag} 与 ${pkg.name} 版本不一致，应为 ${expected}`)
   }
 
-  const changelogs = ['CHANGELOG.md', 'CHANGELOG.zh-CN.md']
-  for (const file of changelogs) {
-    if (!readText(file).includes(`${pkg.name}@${pkg.version}`)) {
-      fail(`${file} 未记录 ${pkg.name}@${pkg.version}，请先补更新日志`)
+  for (const file of pressChangelogFiles) {
+    if (!readText(file).includes(pkg.version)) {
+      fail(`${file} 未记录 ${pkg.name}@${pkg.version} 的版本号，请先补文档站更新日志`)
     }
   }
 

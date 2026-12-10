@@ -73,10 +73,12 @@ versions are independent of each other and of the root package:
    keep accumulating new changes in the same version section
 2. Update both `CHANGELOG.md` and `CHANGELOG.zh-CN.md` with matching version sections and entries:
    - beta changes go under `## [x.y.z-beta.N] - YYYY-MM-DD`
-   - press framework and theme betas go under `## [package-name@x.y.z-beta.N]`, listing the
-     companion theme versions at the top of the section
    - stable changes go under `## [x.y.z] - YYYY-MM-DD`
    - never edit a published version section
+
+   `ew-solid-press` and its theme packages keep their release notes in the docs site changelog
+   (`packages/ew-solid-press/fixtures/basic/content/{en,zh}/guide/changelog.md`); the root
+   `CHANGELOG*.md` files only cover `ew-solid-ui` and its companions.
 3. New docs demos add a `since` badge with the first version that shipped the feature (for beta
    features, use the stable version they target)
 

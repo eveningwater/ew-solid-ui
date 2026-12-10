@@ -49,8 +49,8 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Verify release tag
-        # tag 前缀决定发哪个包：脚本校验 tag 与对应包版本，并确认两个 CHANGELOG 都记录了该版本
-        # The tag prefix selects the package; the script also checks both changelogs.
+        # tag 前缀决定发哪个包：脚本校验 tag 与对应包版本，并确认文档站更新日志记录了该版本
+        # The tag prefix selects the package; the script checks the version and the docs-site changelog.
         run: |
           # 同一提交可能同时打了框架与主题两个 tag，git describe 只会随机返回一个，
           # 因此优先用触发本次运行的 tag（GITHUB_REF_NAME）。

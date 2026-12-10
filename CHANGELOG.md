@@ -99,14 +99,13 @@ All notable changes to this project are documented in this file. Versions follow
   `--ew-field-textarea-control-min-height`, `--ew-field-textarea-padding` and
   `--ew-field-textarea-min-height`, and its shell rule uses `:where()` so a single consumer class can
   override it
-- Companions shipped during the beta line keep their prerelease numbers: `ew-solid-bits@0.0.6-beta.3`,
-  `ew-solid-press@0.0.6-beta.8`, `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.7`,
-  `ew-solid-press-theme-minimal@0.0.1-beta.2`, `ew-solid-press-theme-skins@0.0.2-beta.2` and
-  `create-ew-solid-ui@0.0.8-beta.1`
+- Companions shipped during the beta line keep their prerelease numbers: `ew-solid-bits@0.0.6-beta.3`
+  and `create-ew-solid-ui@0.0.8-beta.1`; the `ew-solid-press` framework and its themes keep their
+  release notes in the docs changelog instead of this file
 - Shipped with this release: `ew-viewer@0.0.4` (minimal preview mode) and
   `ew-auto-image@0.0.3` (template helpers from `@ew-color-picker/utils`), so the main package depends
-  on stable versions of both; `ew-solid-bits`, `ew-solid-press`, the press themes and
-  `create-ew-solid-ui` stay on their prerelease lines until they are verified and promoted separately
+  on stable versions of both; `ew-solid-bits` and `create-ew-solid-ui` stay on their prerelease lines
+  until they are verified and promoted separately
 
 ### Fixed
 
@@ -150,149 +149,6 @@ All notable changes to this project are documented in this file. Versions follow
   the four modes, `llms.txt` moves to 0.0.12 with the full package list, and the README / Bits page
   spell out that `ew-solid-bits` is opt-in (`ew-solid-ui/bits` only re-exports it, so it still needs
   its own install)
-
-## [ew-solid-press@0.0.6-beta.3] - 2026-12-06
-
-### Changed
-
-- `ew-solid-press` lowers its minimum Node.js version further to 20.0, covering all Node 20.x
-  releases with Vite 6; Vite 7/8 still requires `^20.19.0 || >=22.12.0`, and the CLI applies the
-  Node 20.19 / 22.12 thresholds with a clear message
-- The scaffolded `engines` field is adjusted to `^20.0.0 || >=22.0.0` as well
-
-## [ew-solid-press@0.0.6-beta.2] - 2026-12-06
-
-### Changed
-
-- `ew-solid-press` lowers its minimum Node.js version from 20.19 to 20.10: with Vite 6 it builds and
-  previews directly on Node 20.10; the CLI now detects the project's Vite major version and still
-  requires `^20.19.0 || >=22.12.0` for Vite 7/8, with a clear message
-- The scaffolded `engines` field is adjusted to `^20.10.0 || >=22.12.0` as well
-
-## [ew-solid-press@0.0.6-beta.1] - 2026-12-06
-
-> Released together with the theme packages: `ew-solid-press-theme-ew-solid-ui@0.0.8-beta.1`,
-> `ew-solid-press-theme-minimal@0.0.1-beta.1` and `ew-solid-press-theme-skins@0.0.2-beta.1`.
-
-### Added
-
-- New `ew-solid-press-theme-minimal@0.0.1-beta.1`: a theme with no UI-library dependency, built from native
-  elements and a single stylesheet with light and dark tokens, and the reference implementation for
-  writing your own theme package
-- Content scanning maps chapter `index.md` files to their directory (`guide/index.md` → `/guide`)
-  instead of collapsing every chapter index onto the site root; the locale root index stays the home
-  page and the search index follows the same rule
-- `createContentPlugin` rewrites in-site links in Markdown and HTML to base-prefixed absolute paths,
-  strips `.md` and normalizes `/index`, and can replace legacy components from older docs sites
-  (such as `<PlaygroundEntry />`) with static links
-
-- New `ew-solid-press-theme-skins` package: the theme-default shell plus six color skins (aurora,
-  ocean, forest, sunset, sakura, graphite) and a picker-driven custom palette persisted in
-  `localStorage`
-- The skins theme loads its color picker and styles on demand, keeping them out of the initial bundle
-- The `ew-solid-press` default theme ships a mobile navigation drawer (`MobileMenu`): below 820px the
-  hamburger opens the top nav groups plus the current chapter sidebar, closing on mask click, Escape
-  or a route change, and the drawer is exported from `ew-solid-press/theme-default` so custom themes
-  only need to override styles; the top nav also gains grouped dropdowns and a public `NavItem` type
-
-### Fixed
-
-- `ew-solid-press` no longer fails to build when `siteUrl` is not an absolute address: a missing
-  protocol is completed with `https://`, while path-only or malformed values skip canonical and
-  `sitemap.xml` instead of throwing `Invalid URL` (common when a deploy environment fills
-  `EW_SOLID_PRESS_SITE_URL` with a mount path)
-- The minimal theme now maps shiki's `--shiki-*` variables to colors, so code blocks are syntax
-  highlighted instead of showing only a background
-- The demo site's Button example imports `ew-solid-ui/styles.css` itself, so buttons no longer fall
-  back to browser defaults when the minimal or default theme renders the page
-- The runtime no longer intercepts links to static folders or files inside the site and lets the
-  browser navigate instead, so pages such as the theme previews are no longer rendered as an in-app
-  404
-- The 404 page uses the page layout, no longer reserving a sidebar and outline column, and its
-  content is horizontally centered
-- On pages without a matched route (404), the locale switch falls back to the target language home
-  instead of staying on the same page
-- Markdown body links on the demo site carry the site base, so links such as "Getting started" no
-  longer point outside `/ew-solid-press/` when the site is served from a sub-path
-- `ew-solid-press preview` serves deep links from their `path/index.html` instead of falling back to
-  the home page
-- Section anchors from search scroll instantly (retrying after mount) so SPA content swaps no longer
-  cancel a smooth scroll
-- Repeated headings get unique anchors (`fixes` / `fixes-1`) and search entries dedupe ids, so
-  MiniSearch no longer fails to initialize; clicking a section result keeps the `#anchor` and
-  scrolls to that heading
-- The back-to-top button no longer covers footer friend links: both themes reserve space on the
-  right of the footer link row
-- `ew-solid-press dev` pre-bundles the theme's runtime dependencies, fixing a blank page with
-  `does not provide an export named 'default'` from CJS packages such as `highlight.js` when the
-  theme is installed from source inside `node_modules`
-- `ew-solid-press dev` renders in the browser again: sites have no `index.html` on disk, so the dev
-  server now serves a generated HTML shell for navigation requests and points the dependency
-  optimizer at the client entry instead of returning 404
-- `ew-solid-press` ships declaration files behind `types` export conditions, so the scaffolded
-  `ew-solid-press.config.ts` no longer reports TS7016 (implicit `any`) under `strict`
-- The `ew-solid-press` CLI prints pnpm dlx cache cleanup commands when a native binding is missing,
-  instead of surfacing a raw rolldown stack trace
-- Both ew-solid-press themes (`default` and `ew-solid-ui`) render `socialLinks` in the top nav
-  actions instead of the footer, matching VitePress and keeping the icons clear of the back-to-top
-  button; the footer now only holds the message, copyright and friend links
-- `ew-solid-press` 0.0.2 declares Node.js `^20.19.0 || >=22.12.0` and its CLI checks the runtime
-  before Vite is loaded, so older Node versions get a clear upgrade message instead of a `node:util`
-  `styleText` stack trace during `pnpm dlx ew-solid-press init`
-- The default theme header no longer wraps the site title on narrow screens: the title ellipsizes on
-  one line, the locale entry shows "中 / EN" below 480px, page scroll is locked while the drawer is
-  open, and the fixed sidebar and drawer no longer stack
-- The default theme drops the old `is-menu-open` fixed sidebar styles; custom themes that copied the
-  old `Layout` must remove `is-menu-open` and switch to `MobileMenu`
-- `ew-solid-press-theme-skins` follows the default theme's mobile navigation: it uses the `MobileMenu`
-  drawer, drops the `is-menu-open` fixed sidebar and adds `aria-expanded` / `aria-controls` plus the
-  narrow-screen locale label to its menu button
-- `ew-solid-press-theme-ew-solid-ui` follows the default theme's mobile navigation: it uses the
-  `MobileMenu` drawer with mask, Escape, route-change closing, scroll lock, `aria-expanded` /
-  `aria-controls` and the narrow-screen "中 / EN" label, dropping the `is-menu-open` fixed sidebar
-
-### Changed
-
-- Shipping with this release: `ew-solid-press@0.0.6` (default theme mobile navigation drawer and
-  narrow-screen header fixes), `ew-solid-press-theme-ew-solid-ui@0.0.8` and
-  `ew-solid-press-theme-skins@0.0.2` (drawer sync); both themes now require
-  `ew-solid-press >=0.0.6 <0.1.0`
-- Theme packages live under `packages/ew-solid-press-theme/`: `ew-solid-press-theme-ew-solid-ui`
-  moved into that folder and future themes sit beside it, so sites can swap or author their own
-  theme package
-- Standalone releases accept `ew-solid-press-theme-<name>-v*` tags, while the older
-  `ew-solid-press-theme-v*` prefix keeps pointing at the ew-solid-ui theme
-- Search indexes h2–h4 sections: results carry an `#anchor`, show a "page > section" breadcrumb and
-  scroll to the matching heading, matching VitePress local search granularity
-- Search now matches body text and shows a hit snippet; tokenization uses `Intl.Segmenter` so CJK
-  queries match by word instead of titles only. Both themes share `createSearchEngine` /
-  `createSnippet` from `ew-solid-press/runtime/search`
-- Scaffolded sites include a `tsconfig.json` (bundler resolution + `skipLibCheck`) and
-  `@types/markdown-it` ships as a dependency, so editors no longer report missing declarations in
-  `ew-solid-press.config.ts`
-- Projects scaffolded with `ew-solid-press init --theme ew-solid-ui` now install
-  `ew-solid-press-theme-ew-solid-ui@^0.0.2`
-- `ew-solid-press-theme-ew-solid-ui` bumps to `0.0.7` so the navigation static-link,
-  404 centering and locale-fallback fixes actually ship (0.0.6 on npm predates them)
-- `create-ew-solid-ui` bumps to `0.0.7` and scaffolds `ew-solid-ui@^0.0.11`
-
-### Docs
-
-- The theming guide documents the skins theme (install, skins, custom palette) and its live preview
-  card
-- The theming guide gains a "Live preview" section: the built-in `default` theme,
-  `ew-solid-press-theme-minimal` and the ew-solid-ui theme each build the same Button component page
-  under `/themes/<name>/`, shown in full-width iframes and openable in a new tab
-- The theming guide gains an official-theme comparison table and installation notes for the minimal
-  theme
-- The ew-solid-press demo site gains a showcase page listing docs sites built with the framework,
-  with a submit entry backed by a new `use-case-press.yml` issue template; the home page states what
-  the framework is and that an official ew-solid-ui theme ships with it
-- The ew-solid-press demo site gains a changelog page (`/guide/changelog`) covering the `0.0.x`
-  versioning policy, the `beta` dist-tag and the highlights of 0.0.1 through 0.0.4
-- The framework guide and the ew-solid-press page state the required Node.js range for scaffolding
-  and building, and generated projects carry an `engines.node` field
-- The configuration reference notes that `themeConfig.socialLinks` renders social icons in the top nav
 
 ## [0.0.11] - 2026-12-05
 
@@ -345,10 +201,7 @@ All notable changes to this project are documented in this file. Versions follow
   and other vendor-backed components); `useCopy` now reuses `copyText` from
   `@ew-color-picker/utils` instead of a local clipboard implementation, so fallback behavior matches
   upstream
-- Shipped in the same release: `ew-solid-press-theme-ew-solid-ui@0.0.7` (navigation static-link,
-  404 centering and locale fallback fixes), the first releases of `ew-solid-press-theme-minimal@0.0.1`
-  and `ew-solid-press-theme-skins@0.0.1`, and `create-ew-solid-ui@0.0.7` (scaffolds
-  `ew-solid-ui@^0.0.11`)
+- Shipped in the same release: `create-ew-solid-ui@0.0.7` (scaffolds `ew-solid-ui@^0.0.11`)
 
 ## [0.0.10] - 2026-12-03
 
