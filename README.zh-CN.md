@@ -163,7 +163,7 @@ const [open, setOpen] = createSignal(false)
 
 ## 服务端渲染（SSR）
 
-组件库以 CSR 为主，但组件在服务端渲染时不会访问 `window` / `document`，`renderToString` 不会抛错：
+组件库以 CSR 为主，但组件在服务端渲染时不会访问 `window` / `document`，`renderToString` 不会抛错；`pnpm test:ssr` 会跑这份基线（`src/ssr/smoke.spec.tsx`）：
 
 - **完整渲染**：纯展示组件，如 `Icon`、`Avatar`、`Tag`、`Card`、`Table`、`DataTable`、`List`、`Descriptions`、`Timeline`、`Tabs`、`Progress`、`Bubble`、`BubbleList`、`Welcome`
 - **静态标记 + 挂载接管**：基于 `@ew-color-picker/*` 的交互控件，如 `Button`、`Checkbox`、`Switch`、`Select`、`InputField`、`NumberInput`、`Dropdown`、`DatePicker`、`ColorPicker`、`Conversations` 条目、`Sender` 按钮。服务端会在宿主节点里输出 vendor 的静态标记 —— 真实的 `ewcp-*` 类名、按钮文字与输入框初始值，而不是空占位；客户端挂载后由命令式实例接管，展开、输入、选择这类交互要等 hydration 之后才可用。

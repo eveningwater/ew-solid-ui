@@ -193,8 +193,9 @@ admin console with routes, auth and CRUD pages.
 
 ## Server-side rendering (SSR)
 
-The library is CSR-first, but components do not touch `window` / `document` while rendering on the
-server, so `renderToString` never throws:
+The library is CSR-first, but components never touch `window` / `document` while rendering on the
+server, so `renderToString` does not throw; `pnpm test:ssr` keeps that baseline green
+(`src/ssr/smoke.spec.tsx`):
 
 - **Fully rendered**: presentational components such as `Icon`, `Avatar`, `Tag`, `Card`, `Table`, `DataTable`, `List`, `Descriptions`, `Timeline`, `Tabs`, `Progress`, `Bubble`, `BubbleList` and `Welcome`.
 - **Static markup, then hydration**: controls built on `@ew-color-picker/*`, such as `Button`, `Checkbox`, `Switch`, `Select`, `InputField`, `NumberInput`, `Dropdown`, `DatePicker`, `ColorPicker`, `Conversations` items and `Sender` buttons. The server emits the vendor static markup — real `ewcp-*` classes, the button text and the initial input values — inside the host span, and the imperative instance takes over on mount, so interactions (opening, typing, selecting) only start after hydration.
