@@ -7,7 +7,7 @@
 
 ### 新增
 
-- `Typewriter`（ew-solid-bits）：新增 `render`，整个替换 `.ew-typewriter__text` 元素（例如换成代码高亮组件），回调收到 `value` / `typing` / `progress` 三个 accessor，根节点与光标保持原样；本条以 `ew-solid-bits@0.0.6-beta.2` 单独发布 beta
+- `Typewriter`（ew-solid-bits）：新增 `render`，整个替换 `.ew-typewriter__text` 元素（例如换成代码高亮组件），回调收到 `value` / `typing` / `progress` 与 `cursor` 光标节点，光标位置由 render 自行摆放、不再自动补兄弟节点；本条以 `ew-solid-bits@0.0.6-beta.3` 单独发布 beta
 
 ## [0.0.12-beta.22] - 2026-12-10
 

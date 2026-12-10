@@ -10,7 +10,8 @@ All notable changes to this project are documented in this file. Versions follow
 
 - `Typewriter` (ew-solid-bits): new `render` prop replacing the whole `.ew-typewriter__text`
   element (e.g. with a syntax highlighter); it receives the `value` / `typing` / `progress`
-  accessors while the root element and cursor stay untouched; shipped as `ew-solid-bits@0.0.6-beta.2`
+  accessors plus a `cursor` node, so the renderer positions the cursor itself instead of
+  getting an extra sibling; shipped as `ew-solid-bits@0.0.6-beta.3`
 
 ## [0.0.12-beta.22] - 2026-12-10
 

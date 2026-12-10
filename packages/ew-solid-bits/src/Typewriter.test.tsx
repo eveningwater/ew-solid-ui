@@ -369,9 +369,14 @@ describe('Typewriter 受控模式', () => {
         ref={value => {
           instance = value
         }}
-        render={({ value, typing }) => {
+        render={({ value, typing, cursor }) => {
           seen.push(typing())
-          return <mark class="demo">{value()}</mark>
+          return (
+            <>
+              <mark class="demo">{value()}</mark>
+              {cursor}
+            </>
+          )
         }}
       />
     ))
@@ -385,11 +390,28 @@ describe('Typewriter 受控模式', () => {
     expect(demo().textContent).toBe('ab')
     expect(seen).toContain(true)
 
-    // 整个 .ew-typewriter__text 元素都被替换，根节点与光标保留
-    // The whole .ew-typewriter__text element is replaced; the root and cursor remain.
+    // 整个 .ew-typewriter__text 元素都被替换，光标由 render 摆放且只有一份
+    // The whole .ew-typewriter__text element is replaced; render places the single cursor.
     expect(container.firstElementChild?.classList.contains('ew-typewriter')).toBe(true)
     expect(container.querySelector('.ew-typewriter__text')).toBeNull()
     expect(container.querySelector('.ew-typewriter > .demo')).toBe(demo())
+    expect(container.querySelectorAll('.ew-typewriter__cursor')).toHaveLength(1)
+    expect(container.querySelector('.ew-typewriter > .ew-typewriter__cursor')).toBeTruthy()
+  })
+
+  it('render 不摆放光标时不再自动输出', () => {
+    const { container } = render(() => (
+      <Typewriter render={({ value }) => <mark class="demo">{value()}</mark>} />
+    ))
+
+    expect(container.querySelector('.demo')).toBeTruthy()
+    expect(container.querySelector('.ew-typewriter__cursor')).toBeNull()
+  })
+
+  it('默认模式仍自动接上文本与光标', () => {
+    const { container } = render(() => <Typewriter />)
+
+    expect(container.querySelector('.ew-typewriter__text')).toBeTruthy()
     expect(container.querySelector('.ew-typewriter__cursor')).toBeTruthy()
   })
 

@@ -1,11 +1,13 @@
-import { createEffect, createSignal, onCleanup, onMount, splitProps, untrack, type JSX } from 'solid-js'
+import { Show, createEffect, createSignal, onCleanup, onMount, splitProps, untrack, type JSX } from 'solid-js'
 import { cn } from './utils/cn'
 
-/** render 收到的状态；三个都是 accessor，读取时才订阅 / All accessors, subscribing on read */
+/** render 收到的状态；三个 accessor 读取时才订阅，cursor 交给调用方摆放 / Accessors plus a cursor node to place */
 export interface TypewriterRenderState {
   value: () => string
   typing: () => boolean
   progress: () => number
+  /** 光标节点；`cursor={false}` 时渲染为空 / The cursor node, empty when `cursor={false}` */
+  cursor: JSX.Element
 }
 
 export interface TypewriterInstance {
@@ -58,9 +60,9 @@ export interface TypewriterProps {
   /** 打完目标文本回调 / Fires when the target text is fully shown */
   onComplete?: () => void
   /**
-   * 自定义展示：整个 `.ew-typewriter__text` 元素被替换掉，只保留根节点与光标
-   * Replaces the whole `.ew-typewriter__text` element (e.g. with a syntax highlighter); only the
-   * root element and the cursor remain
+   * 自定义展示：整个 `.ew-typewriter__text` 元素被替换掉，光标也通过 state.cursor 交给调用方摆放
+   * Replaces the whole `.ew-typewriter__text` element (e.g. with a syntax highlighter); the cursor
+   * is handed over as `state.cursor` so the renderer decides where it goes
    */
   render?: (state: TypewriterRenderState) => JSX.Element
   /** 拿到命令式实例：type / pause / resume / skip / setValue / reset / value */
@@ -310,12 +312,23 @@ export function Typewriter(props: TypewriterProps) {
 
   const shownText = () => (carousel() ? phrase() : text())
 
+  /** 光标节点：默认模式自动接在末尾，render 模式交给调用方摆放 / Auto-placed by default, positioned by render */
+  const cursorNode = () => (
+    <Show when={local.cursor !== false}>
+      <span class="ew-typewriter__cursor" aria-hidden="true" />
+    </Show>
+  )
+
   return (
     <span class={cn('ew-typewriter', local.class)}>
-      {local.render
-        ? local.render({ value: shownText, typing, progress })
-        : <span class="ew-typewriter__text">{shownText()}</span>}
-      {local.cursor !== false && <span class="ew-typewriter__cursor" aria-hidden="true" />}
+      {local.render ? (
+        local.render({ value: shownText, typing, progress, cursor: cursorNode() })
+      ) : (
+        <>
+          <span class="ew-typewriter__text">{shownText()}</span>
+          {cursorNode()}
+        </>
+      )}
     </span>
   )
 }
