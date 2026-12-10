@@ -58,6 +58,7 @@ const STYLE_CODE = `# 全量：一个入口，体积最大
 import 'ew-solid-ui/styles.css'
 
 # 按需：core 提供 reset + 令牌 + 主题，组件样式逐个引入
+# 每个组件文件顶部已 @import 依赖的组件，不必手动补 button / icon
 import 'ew-solid-ui/styles/core.css'
 import 'ew-solid-ui/components/button.css'
 import 'ew-solid-ui/components/select.css'`

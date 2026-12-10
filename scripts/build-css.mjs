@@ -69,7 +69,7 @@ async function collectComponentNames() {
     }
   }
 
-  return order
+  return { order, deps }
 }
 
 const tokenFiles = ['tokens.css', 'themes.css']
@@ -103,7 +103,7 @@ const stripImports = (css) => css.replace(/^@import\s+[^;]+;\s*$/gm, '')
 
 async function build() {
   await mkdir(distDir, { recursive: true })
-  const componentNames = await collectComponentNames()
+  const { order: componentNames, deps: componentDeps } = await collectComponentNames()
 
   /* 1. dist/styles.css —— 合并后的完整样式 */
   const chunks = [
@@ -174,7 +174,14 @@ async function build() {
   for (const name of componentNames) {
     const css = await read(`components/${name}/${name}.css`)
     const vendorCss = vendorCssMap.get(name)
-    const content = vendorCss ? `${vendorCss}\n\n${tokensCss}\n\n${stripImports(css)}` : stripImports(css)
+    // 顶部 @import 依赖组件，按需只引一个文件也能拿到 button / icon 这类基础样式
+    // Dependency @imports on top so a single file also brings in base components
+    const depImports = componentDeps
+      .get(name)
+      .map(dep => `@import './${dep}.css';`)
+      .join('\n')
+    const body = vendorCss ? `${vendorCss}\n\n${tokensCss}\n\n${stripImports(css)}` : stripImports(css)
+    const content = depImports ? `${depImports}\n\n${body}` : body
     await writeFile(path.join(distDir, 'components', `${name}.css`), content)
   }
 

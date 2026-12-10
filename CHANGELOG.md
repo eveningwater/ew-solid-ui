@@ -6,6 +6,12 @@ All notable changes to this project are documented in this file. Versions follow
 
 ## [Unreleased]
 
+### Changed
+
+- On-demand CSS: each `ew-solid-ui/components/*.css` now starts with `@import`s for the
+  components it depends on (e.g. `tabs.css` pulls in `button.css` / `icon.css`), so the
+  on-demand setup only needs the components actually used
+
 ## [0.0.12-beta.23] - 2026-12-10
 
 ### Added
