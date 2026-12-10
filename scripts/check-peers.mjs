@@ -38,7 +38,8 @@ for (const entry of packageDirs) {
 }
 
 // 只做本仓库 peer 用到的最小 semver 判断，避免为脚本引入依赖
-const parse = version => version.split('.').map(Number)
+/** 预发布号只比较数字部分，避免 0.0.6-beta.1 解析成 NaN / Compare only the numeric core of a prerelease */
+const parse = version => version.split('-')[0].split('.').map(Number)
 const compare = (a, b) => {
   for (let i = 0; i < 3; i += 1) {
     const diff = (a[i] ?? 0) - (b[i] ?? 0)

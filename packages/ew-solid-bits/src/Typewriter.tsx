@@ -8,12 +8,19 @@ export interface TypewriterInstance {
   pause: () => void
   /** 继续，返回本次续打完成的 Promise */
   resume: () => Promise<boolean>
-  /** 立即显示全文并 resolve(true) */
-  skip: () => void
+  /** 立即显示全文；传 text 时直接跳到这段全文，省掉先 type 再 skip 两步 */
+  skip: (text?: string) => void
+  /**
+   * 外部写入文本（例如用户在样式编辑器里手改），同步 target 与 cursor，
+   * 不触发 onChar / onComplete
+   */
+  setValue: (text: string) => void
   /** 清空文本并 resolve(false) */
   reset: () => void
   readonly typing: boolean
   readonly progress: number
+  /** 当前已显示的文本，供无法使用渲染形态的消费方读取 / The text currently shown */
+  readonly value: string
 }
 
 export interface TypewriterProps {
@@ -43,7 +50,7 @@ export interface TypewriterProps {
   onChar?: (char: string, index: number) => void
   /** 打完目标文本回调 / Fires when the target text is fully shown */
   onComplete?: () => void
-  /** 拿到命令式实例：type / pause / resume / skip / reset */
+  /** 拿到命令式实例：type / pause / resume / skip / setValue / reset / value */
   ref?: (instance: TypewriterInstance) => void
   class?: string
 }
@@ -185,7 +192,9 @@ export function Typewriter(props: TypewriterProps) {
         timer = setTimeout(tick, local.interval ?? 30)
       })
     },
-    skip: () => {
+    skip: (value?: string) => {
+      // 传了 text 就直接以它为全文，不用先 type 再 skip / With text, that string becomes the full text
+      if (value !== undefined) target = value
       if (!target) return
       clearTimer()
       cursor = target.length
@@ -193,6 +202,16 @@ export function Typewriter(props: TypewriterProps) {
       setProgress(1)
       settle(true)
       local.onComplete?.()
+    },
+    setValue: value => {
+      // 外部写入：同步 target 与 cursor，不触发字符与完成回调 / External write: sync target and cursor silently
+      clearTimer()
+      cancelPending()
+      target = value
+      cursor = value.length
+      setText(value)
+      setProgress(value.length ? 1 : 0)
+      setTyping(false)
     },
     reset: () => {
       clearTimer()
@@ -207,6 +226,9 @@ export function Typewriter(props: TypewriterProps) {
     },
     get progress() {
       return progress()
+    },
+    get value() {
+      return carousel() ? phrase() : text()
     },
   }
 

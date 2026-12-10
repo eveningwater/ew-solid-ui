@@ -1,9 +1,9 @@
-name: Release docs packages
+name: Release standalone packages
 
-# 单独发布文档框架或主题，不涉及主包版本。
+# 单独发布文档框架、主题或生态包（如 ew-solid-bits），不涉及主包版本。
 # 触发方式：推送 ew-solid-press-v*、ew-solid-press-theme-ew-solid-ui-v*（兼容旧前缀
-# ew-solid-press-theme-v*）、ew-solid-press-theme-minimal-v* 或 ew-solid-press-theme-skins-v* tag，
-# 或在 Actions 里手动运行（需从对应 tag 提交触发）。
+# ew-solid-press-theme-v*）、ew-solid-press-theme-minimal-v*、ew-solid-press-theme-skins-v*
+# 或 ew-solid-bits-v* tag，或在 Actions 里手动运行（需从对应 tag 提交触发）。
 # 需要仓库 Secret：NPM_TOKEN（npm Automation token）
 on:
   push:
@@ -13,6 +13,7 @@ on:
       - 'ew-solid-press-theme-ew-solid-ui-v*'
       - 'ew-solid-press-theme-minimal-v*'
       - 'ew-solid-press-theme-skins-v*'
+      - 'ew-solid-bits-v*'
   workflow_dispatch:
 
 permissions:
@@ -72,12 +73,14 @@ jobs:
       - name: Typecheck release target
         run: pnpm --filter "$PKG_NAME" typecheck
 
-      - name: Test press
+      - name: Test release target
         run: |
           if [ "$PKG_NAME" = "ew-solid-press" ]; then
             pnpm vitest run packages/ew-solid-press/src
+          elif [ "$PKG_NAME" = "ew-solid-bits" ]; then
+            pnpm vitest run packages/ew-solid-bits/src
           else
-            echo "skip press tests (releasing $PKG_NAME)"
+            echo "skip tests (releasing $PKG_NAME)"
           fi
 
       - name: Publish to npm

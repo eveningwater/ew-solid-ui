@@ -262,7 +262,7 @@ describe('Typewriter 受控模式', () => {
     await expect(pending).resolves.toBe(false)
   })
 
-  it('减弱动效时一次显示全文并触发完成回调', () => {
+  it('减弱动效时一次显示全文并触发完成回调，value 直接可读', () => {
     vi.useFakeTimers()
     vi.stubGlobal('matchMedia', () => ({
       matches: true,
@@ -270,10 +270,113 @@ describe('Typewriter 受控模式', () => {
       addEventListener() {},
       removeEventListener() {},
     }))
+    let instance: TypewriterInstance | undefined
     const onComplete = vi.fn()
-    const { container } = render(() => <Typewriter text="ab" onComplete={onComplete} />)
+    const { container } = render(() => (
+      <Typewriter
+        text="ab"
+        onComplete={onComplete}
+        ref={value => {
+          instance = value
+        }}
+      />
+    ))
 
     expect(textOf(container)).toBe('ab')
     expect(onComplete).toHaveBeenCalledTimes(1)
+    // onChar 在减弱动效下不会触发，消费方用 value 读全文 / onChar never fires here, read value instead
+    expect(instance!.value).toBe('ab')
+  })
+
+  it('value 随打字进度更新', () => {
+    vi.useFakeTimers()
+    let instance: TypewriterInstance | undefined
+    render(() => (
+      <Typewriter
+        interval={10}
+        ref={value => {
+          instance = value
+        }}
+      />
+    ))
+
+    void instance!.type('ab')
+    expect(instance!.value).toBe('')
+    vi.advanceTimersByTime(10)
+    expect(instance!.value).toBe('a')
+    vi.advanceTimersByTime(10)
+    expect(instance!.value).toBe('ab')
+  })
+
+  it('skip(text) 直接跳到指定全文', () => {
+    vi.useFakeTimers()
+    let instance: TypewriterInstance | undefined
+    const { container } = render(() => (
+      <Typewriter
+        interval={10}
+        ref={value => {
+          instance = value
+        }}
+      />
+    ))
+
+    instance!.skip('xy')
+    expect(textOf(container)).toBe('xy')
+    expect(instance!.value).toBe('xy')
+    expect(instance!.progress).toBe(1)
+    expect(instance!.typing).toBe(false)
+  })
+
+  it('setValue 写入文本并同步 target / cursor，不触发回调', () => {
+    vi.useFakeTimers()
+    let instance: TypewriterInstance | undefined
+    const onChar = vi.fn()
+    const onComplete = vi.fn()
+    const { container } = render(() => (
+      <Typewriter
+        interval={10}
+        onChar={onChar}
+        onComplete={onComplete}
+        ref={value => {
+          instance = value
+        }}
+      />
+    ))
+
+    instance!.setValue('ab')
+    expect(textOf(container)).toBe('ab')
+    expect(instance!.value).toBe('ab')
+    expect(instance!.progress).toBe(1)
+    expect(onChar).not.toHaveBeenCalled()
+    expect(onComplete).not.toHaveBeenCalled()
+
+    // 之后 type 以写入的文本为基线续打 / A later type continues from the written text
+    void instance!.type('abcd')
+    vi.advanceTimersByTime(10)
+    expect(textOf(container)).toBe('abc')
+    vi.advanceTimersByTime(10)
+    expect(textOf(container)).toBe('abcd')
+    expect(onChar.mock.calls.map(call => call[0])).toEqual(['c', 'd'])
+  })
+
+  it('setValue 打断进行中的 type，Promise resolve(false)', async () => {
+    vi.useFakeTimers()
+    let instance: TypewriterInstance | undefined
+    render(() => (
+      <Typewriter
+        interval={10}
+        ref={value => {
+          instance = value
+        }}
+      />
+    ))
+
+    const pending = instance!.type('abcd')
+    vi.advanceTimersByTime(10)
+    instance!.setValue('zz')
+
+    await expect(pending).resolves.toBe(false)
+    expect(instance!.typing).toBe(false)
+    expect(instance!.value).toBe('zz')
   })
 })

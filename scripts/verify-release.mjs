@@ -171,6 +171,8 @@ export const verifyRootTag = tag => {
 }
 
 const pressTargets = [
+  // 生态包单独发 beta：tag 前缀直接对应目录 / Single-package beta releases for companion packages
+  { prefix: 'ew-solid-bits-v', dir: 'packages/ew-solid-bits' },
   { prefix: 'ew-solid-press-theme-skins-v', dir: 'packages/ew-solid-press-theme/skins' },
   { prefix: 'ew-solid-press-theme-minimal-v', dir: 'packages/ew-solid-press-theme/minimal' },
   { prefix: 'ew-solid-press-theme-ew-solid-ui-v', dir: 'packages/ew-solid-press-theme/ew-solid-ui' },

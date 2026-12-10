@@ -13,7 +13,11 @@ All notable changes to this project are documented in this file. Versions follow
 - `Typewriter` (ew-solid-bits): a controlled mode plus an imperative instance — `text` changes
   continue from the current progress and `ref` exposes `type` / `pause` / `resume` / `skip` /
   `reset`, with `type` resolving `true` on completion and `false` when interrupted, plus
-  `interval` / `autoStart` / `onChar` / `onComplete`; reduced motion writes the full text at once
+  `interval` / `autoStart` / `onChar` / `onComplete`; reduced motion writes the full text at once;
+  `skip` now accepts the full text directly, plus a new `setValue` for external writes (syncs
+  `target` / `cursor` without firing `onChar` / `onComplete`) and a readonly `value` for
+  consumers that cannot use the render form, which also covers the case where reduced motion
+  suppresses `onChar`; shipped as `ew-solid-bits@0.0.6-beta.1`
 - `Scrollbar`: a custom scrollbar that hides the native bars, derives the thumb from the content
   ratio and supports dragging, track clicks, `always`, a `native` mode and instance methods
   (`setScrollTop` / `setScrollLeft` / `update`)

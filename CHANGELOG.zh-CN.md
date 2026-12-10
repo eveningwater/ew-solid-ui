@@ -9,7 +9,7 @@
 
 ### 新增
 
-- `Typewriter`（ew-solid-bits）：新增受控模式与命令式实例，`text` 变化时从当前进度续打，`ref` 暴露 `type` / `pause` / `resume` / `skip` / `reset`，`type` 完成返回 `true`、被打断返回 `false`，并补 `interval` / `autoStart` / `onChar` / `onComplete`；减弱动效时一次写入全文
+- `Typewriter`（ew-solid-bits）：新增受控模式与命令式实例，`text` 变化时从当前进度续打，`ref` 暴露 `type` / `pause` / `resume` / `skip` / `reset`，`type` 完成返回 `true`、被打断返回 `false`，并补 `interval` / `autoStart` / `onChar` / `onComplete`；减弱动效时一次写入全文；`skip` 支持直接传全文，新增 `setValue` 用于外部回写（同步 `target` / `cursor`，不触发 `onChar` / `onComplete`）与只读 `value`（供无法使用渲染形态的消费方读取，也覆盖减弱动效下 `onChar` 不触发的情况）；本条以 `ew-solid-bits@0.0.6-beta.1` 单独发布 beta
 - `Scrollbar`：新增自定义滚动条组件，隐藏原生滚动条并按内容比例绘制滑块，支持拖动、点击轨道跳转、`always` 常显、`native` 原生模式与实例方法（`setScrollTop` / `setScrollLeft` / `update`）
 - `ThemeSwitcher`：自定义面板的取色器改为按需加载，`custom={false}` 或未展开面板时不再把取色器打进首屏包
 - `Spin`：`dots` 变体支持 `size`（含数字，按 1/4 换算成单点直径）与 `paused`（保留三点但暂停动画），三个点开放 `--ew-spin-dot-color-1/2/3` 与 `--ew-spin-dot-size`
