@@ -6,6 +6,8 @@ All notable changes to this project are documented in this file. Versions follow
 
 ## [Unreleased]
 
+## [0.0.12-beta.23] - 2026-12-10
+
 ### Added
 
 - `Typewriter` (ew-solid-bits): new `render` prop replacing the whole `.ew-typewriter__text`

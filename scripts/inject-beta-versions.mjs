@@ -49,7 +49,6 @@ if (!betaVersion || !/^\d+\.\d+\.\d+-[0-9A-Za-z.-]+$/.test(betaVersion)) {
 
 const serial = betaVersion.slice(betaVersion.indexOf('-') + 1) // beta.22
 
-const core = version => version.split('-')[0]
 const readPkg = dir => JSON.parse(readFileSync(resolve(rootDir, dir, 'package.json'), 'utf8'))
 const writePkg = (dir, pkg) =>
   writeFileSync(resolve(rootDir, dir, 'package.json'), `${JSON.stringify(pkg, null, 2)}\n`)
@@ -72,14 +71,18 @@ const betaOf = (version, publishedBase) => {
   return `${major}.${minor}.${patch + 1}-${serial}`
 }
 
-/** 把 peer 区间里的第一个版本号换成目标预发布号 / Replace the first version token with the target prerelease */
+/**
+ * 把 peer 区间里的第一个版本号换成本次实际发布的版本；
+ * 用 target 自己的预发布号，已经是 0.0.6-beta.3 这类自有序号的包才不会被改错。
+ * Replace the first version token with the published target, using that package's own
+ * prerelease so a companion already on `0.0.6-beta.3` is not rewritten to `-beta.23`.
+ */
 const withPrerelease = (range, target) => {
-  const token = `${core(target)}-${serial}`
   let replaced = false
   return range.replace(/\d+\.\d+\.\d+(-[\w.-]+)?/, match => {
     if (replaced || match.includes('-')) return match
     replaced = true
-    return token
+    return target
   })
 }
 
