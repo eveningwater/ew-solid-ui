@@ -83,11 +83,12 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
-          # beta 只临时注入主包版本，发布后随 runner 丢弃；扩展包版本保持不变
-          # Beta only injects the root version for this run; companion packages stay stable.
+          # beta：主包与生态包的版本号统一临时改成 X.Y.Z-beta.N，指向本仓库包的 peer 区间同步改写，
+          # 避免把未验证的改动以稳定号发出去；改写只存在于 runner，不提交
+          # Beta: rewrite the root and companion versions to X.Y.Z-beta.N (plus the matching peer
+          # ranges) so unverified changes never ship under a stable number; runner-local only.
           if [ -n "$BETA_VERSION" ]; then
-            node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.version=process.env.BETA_VERSION;fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n')"
-            echo "injected beta version: $BETA_VERSION"
+            node scripts/inject-beta-versions.mjs --beta="$BETA_VERSION"
           fi
           publish() {
             local dir="$1"
