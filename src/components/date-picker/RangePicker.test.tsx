@@ -327,4 +327,13 @@ describe('日期时间范围选择器', () => {
     ))
     expect((getByRole('button', { name: /开始日期/ }) as HTMLButtonElement).id).toBe('publish-range')
   })
+
+  it('TimeRangePicker 的 id 透传到触发器', () => {
+    const { getByRole } = render(() => (
+      <TimeRangePicker id="publish-time-range" value={['', '']} onSelect={() => {}} />
+    ))
+    expect((getByRole('button', { name: /开始时间/ }) as HTMLButtonElement).id).toBe(
+      'publish-time-range',
+    )
+  })
 })

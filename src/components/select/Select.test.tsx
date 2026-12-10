@@ -1,5 +1,5 @@
 import { createSignal } from 'solid-js'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render } from '@solidjs/testing-library'
 import { Select } from './Select'
 
@@ -10,6 +10,10 @@ const OPTIONS = [
 ]
 
 describe('Select', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
   it('无选中值时展示占位文案', () => {
     const { getByRole, getByText } = render(() => (
       <Select value="" options={OPTIONS} placeholder="请选择可见范围" onSelect={() => {}} />
@@ -101,5 +105,41 @@ describe('Select', () => {
       <Select id="visibility" value="public" options={OPTIONS} onSelect={() => {}} />
     ))
     expect((getByRole('combobox') as HTMLButtonElement).id).toBe('visibility')
+  })
+
+  it('展开时把下方可用高度写到 --ew-dropup-max-height，关闭时清除', () => {
+    const frames: FrameRequestCallback[] = []
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+      frames.push(callback)
+      return frames.length
+    })
+
+    const { getByRole, container } = render(() => (
+      <Select value="public" options={OPTIONS} onSelect={() => {}} />
+    ))
+    // happy-dom 没有布局，触发器矩形直接打桩 / happy-dom has no layout, so stub the trigger rect
+    const trigger = getByRole('combobox') as HTMLButtonElement
+    trigger.getBoundingClientRect = () =>
+      ({
+        top: 60,
+        bottom: 100,
+        left: 0,
+        right: 240,
+        width: 240,
+        height: 40,
+        x: 0,
+        y: 60,
+        toJSON: () => ({}),
+      }) as DOMRect
+
+    fireEvent.click(trigger)
+    frames.forEach(callback => callback(0))
+
+    const root = container.querySelector('.ewcp-select') as HTMLElement
+    const viewport = document.documentElement.clientHeight || window.innerHeight
+    expect(root.style.getPropertyValue('--ew-dropup-max-height')).toBe(`${viewport - 104}px`)
+
+    fireEvent.click(trigger)
+    expect(root.style.getPropertyValue('--ew-dropup-max-height')).toBe('')
   })
 })
