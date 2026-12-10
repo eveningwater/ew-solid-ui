@@ -5,6 +5,8 @@
 
 ## [Unreleased]
 
+## [0.0.12-beta.24] - 2026-12-10
+
 ### 变更
 
 - 按需 CSS：`ew-solid-ui/components/*.css` 顶部会自动 `@import` 它依赖的组件样式（如 `tabs.css` 带上 `button.css` / `icon.css`），按需方案只需要引用实际用到的组件，不必再手工补基础组件

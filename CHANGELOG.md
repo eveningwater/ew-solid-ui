@@ -6,6 +6,8 @@ All notable changes to this project are documented in this file. Versions follow
 
 ## [Unreleased]
 
+## [0.0.12-beta.24] - 2026-12-10
+
 ### Changed
 
 - On-demand CSS: each `ew-solid-ui/components/*.css` now starts with `@import`s for the
