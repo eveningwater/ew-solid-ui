@@ -1,5 +1,5 @@
 import { createEffect, createSignal, onCleanup, type Accessor } from 'solid-js'
-import { canUseDOM, off, on } from '@ew-color-picker/utils'
+import { canUseDOM, isNumber, off, on } from '@ew-color-picker/utils'
 
 export interface AnimationLoopFrame {
   /** 距上一帧的毫秒数 / Milliseconds since the previous frame */
@@ -54,7 +54,7 @@ export function createAnimationLoop(
   const tick = (timestamp: number) => {
     frame = 0
     if (!running()) return
-    const current = typeof timestamp === 'number' ? timestamp : now()
+    const current = isNumber(timestamp) ? timestamp : now()
     const delta = Math.max(0, current - last)
     last = current
     elapsed += delta

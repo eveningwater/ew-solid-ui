@@ -1,4 +1,4 @@
-import { isBrowser } from '@ew-color-picker/utils'
+import { isBrowser, isFunction, isString } from '@ew-color-picker/utils'
 import { createSignal, onCleanup, type Accessor } from 'solid-js'
 
 export type ReadAloudState = 'idle' | 'loading' | 'playing' | 'paused'
@@ -133,7 +133,7 @@ export function useReadAloud(options: UseReadAloudOptions = {}): UseReadAloudRet
 
   const resolveText = () => {
     const text = options.text
-    return typeof text === 'function' ? text() : (text ?? '')
+    return isFunction(text) ? text() : (text ?? '')
   }
 
   const releaseAudio = () => {
@@ -173,7 +173,7 @@ export function useReadAloud(options: UseReadAloudOptions = {}): UseReadAloudRet
   const resolveVoice = (): SpeechSynthesisVoice | null => {
     const voice = options.voice
     if (!voice) return null
-    if (typeof voice !== 'string') return voice
+    if (!isString(voice)) return voice
     const voices = window.speechSynthesis.getVoices()
     return voices.find(item => item.name === voice || item.voiceURI === voice) ?? null
   }
@@ -249,13 +249,13 @@ export function useReadAloud(options: UseReadAloudOptions = {}): UseReadAloudRet
         rate: options.rate ?? 1,
         pitch: options.pitch ?? 1,
         volume: options.volume ?? 1,
-        voice: typeof options.voice === 'string' ? options.voice : options.voice?.name,
+        voice: isString(options.voice) ? options.voice : options.voice?.name,
         lang: options.lang,
       })
       if (at !== run || ac.signal.aborted) return
 
       let src: string
-      if (typeof source === 'string') {
+      if (isString(source)) {
         src = source
       } else {
         const blob = source instanceof Blob ? source : new Blob([source], { type: 'audio/mpeg' })

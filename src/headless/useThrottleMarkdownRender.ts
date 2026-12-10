@@ -1,4 +1,5 @@
 import { createEffect, createMemo, createSignal, onCleanup, type Accessor } from 'solid-js'
+import { isFunction } from '@ew-color-picker/utils'
 
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now())
 
@@ -22,7 +23,7 @@ export function useThrottleMarkdownRender(
   enabled: Accessor<boolean> | boolean = true,
   options: UseThrottleMarkdownOptions = {},
 ): Accessor<string> {
-  const active = () => (typeof enabled === 'function' ? enabled() : enabled)
+  const active = () => (isFunction(enabled) ? enabled() : enabled)
   const maxWait = () => options.maxWait ?? 2000
   const factor = () => options.factor ?? 2
   const startedAt = { current: now() }

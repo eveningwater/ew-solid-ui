@@ -1,6 +1,6 @@
 import { Show, createSignal, onCleanup, onMount, splitProps, type JSX } from 'solid-js'
 import { Dynamic } from 'solid-js/web'
-import { canUseDOM, off, on } from '@ew-color-picker/utils'
+import { canUseDOM, isNumber, off, on } from '@ew-color-picker/utils'
 import { cn } from '../../utils/cn'
 
 export interface ScrollbarScrollState {
@@ -55,7 +55,7 @@ export interface ScrollbarProps {
 
 /** 数字按 px 输出 / Turns numbers into px */
 const toCssSize = (value?: number | string) =>
-  typeof value === 'number' ? `${value}px` : value
+  isNumber(value) ? `${value}px` : value
 
 /**
  * 自定义滚动条：隐藏原生滚动条，按内容比例绘制滑块，支持拖动、点击轨道跳转与原生模式。

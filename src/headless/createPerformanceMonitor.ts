@@ -1,5 +1,5 @@
 import { createSignal, onCleanup, type Accessor } from 'solid-js'
-import { canUseDOM } from '@ew-color-picker/utils'
+import { canUseDOM, isNumber } from '@ew-color-picker/utils'
 
 export type QualityLevel = 0 | 1 | 2
 
@@ -95,7 +95,7 @@ export function createPerformanceMonitor(
     const current = level()
     let next: QualityLevel = current
     const drop = options.dropBelow
-    if (typeof drop === 'number') {
+    if (isNumber(drop)) {
       // 数字阈值：每窗口最多降一级 / A numeric threshold degrades at most one level per window
       if (ratio < drop) next = Math.min(2, current + 1) as QualityLevel
     } else {
@@ -114,7 +114,7 @@ export function createPerformanceMonitor(
     last = now()
     const tick = (timestamp: number) => {
       frame = requestAnimationFrame(tick)
-      const current = typeof timestamp === 'number' ? timestamp : now()
+      const current = isNumber(timestamp) ? timestamp : now()
       const delta = current - last
       last = current
       sample(delta)

@@ -1,4 +1,5 @@
 import { batch, createSignal, onCleanup, type Accessor } from 'solid-js'
+import { isString } from '@ew-color-picker/utils'
 
 export type ChatRole = 'user' | 'assistant' | 'system'
 export type ChatMessageStatus = 'loading' | 'streaming' | 'done' | 'error'
@@ -73,7 +74,7 @@ export function createChat(options: ChatOptions): ChatInstance {
 
     try {
       const result = await options.request({ messages: history, signal: current.signal })
-      if (typeof result === 'string') {
+      if (isString(result)) {
         update(placeholder.id, { content: result, status: 'done' })
         return
       }

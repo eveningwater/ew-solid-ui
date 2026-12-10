@@ -6,6 +6,7 @@ import {
   type ThemeMode,
   type ThemeState,
 } from '@ew-color-picker/theme/core'
+import { isString } from '@ew-color-picker/utils'
 import { canUseDOM, resolveElement } from '../utils/dom'
 import type { CssVar } from './tokens'
 import { customBaseTheme, deriveCustomTheme } from './custom'
@@ -83,7 +84,7 @@ function toVendorThemes() {
     id: theme.id,
     name: theme.name,
     swatch: [theme.vars['--ew-accent'], theme.vars['--ew-card'], theme.vars['--ew-paper']].filter(
-      (color): color is string => typeof color === 'string',
+      isString,
     ),
     tokens: theme.vars as Record<string, string>,
     scheme: theme.dark ? ('dark' as const) : ('light' as const),
@@ -119,14 +120,14 @@ function consumeLegacy(storageKey: string): { id: string; custom?: CustomTheme }
     localStorage.removeItem(`${storageKey}-custom`)
     if (!customRaw) return { id }
     const vars = JSON.parse(customRaw) as Record<string, unknown>
-    const accent = typeof vars['--ew-accent'] === 'string' ? vars['--ew-accent'] : undefined
+    const accent = isString(vars['--ew-accent']) ? vars['--ew-accent'] : undefined
     if (!accent) return { id }
     return {
       id,
       custom: {
         baseColor: accent,
-        background: typeof vars['--ew-paper'] === 'string' ? vars['--ew-paper'] : undefined,
-        textColor: typeof vars['--ew-ink'] === 'string' ? vars['--ew-ink'] : undefined,
+        background: isString(vars['--ew-paper']) ? vars['--ew-paper'] : undefined,
+        textColor: isString(vars['--ew-ink']) ? vars['--ew-ink'] : undefined,
       },
     }
   } catch {
