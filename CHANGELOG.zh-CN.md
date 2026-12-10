@@ -9,6 +9,10 @@
 
 - `Typewriter`（ew-solid-bits）：新增 `render`，整个替换 `.ew-typewriter__text` 元素（例如换成代码高亮组件），回调收到 `value` / `typing` / `progress` 与 `cursor` 光标节点，光标位置由 render 自行摆放、不再自动补兄弟节点；本条以 `ew-solid-bits@0.0.6-beta.3` 单独发布 beta
 
+### 修复
+
+- `Scrollbar` 的样式未进入 `styles.css` 与 `components/scrollbar.css`：构建脚本的组件样式清单漏登记，补齐后按需 CSS 与全量 CSS 都能拿到滚动条样式
+
 ## [0.0.12-beta.22] - 2026-12-10
 
 ### 新增

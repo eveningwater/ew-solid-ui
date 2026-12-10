@@ -13,6 +13,12 @@ All notable changes to this project are documented in this file. Versions follow
   accessors plus a `cursor` node, so the renderer positions the cursor itself instead of
   getting an extra sibling; shipped as `ew-solid-bits@0.0.6-beta.3`
 
+### Fixed
+
+- `Scrollbar` styles were missing from `styles.css` and `components/scrollbar.css`: the component
+  was not registered in the build script's style list, so both the full and the on-demand CSS
+  now ship the scrollbar rules
+
 ## [0.0.12-beta.22] - 2026-12-10
 
 ### Added

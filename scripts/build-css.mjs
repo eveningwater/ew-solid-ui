@@ -52,6 +52,7 @@ const componentNames = [
   'flex',
   'grid',
   'layout',
+  'scrollbar',
   'select',
   'tooltip',
   'modal',
