@@ -1,4 +1,5 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -6,8 +7,8 @@ const root = fileURLToPath(new URL('..', import.meta.url))
 const srcDir = path.join(root, 'src')
 const distDir = path.join(root, 'dist')
 
-/** 组件样式按此顺序合并，保证基础组件在前、依赖组件在后 */
-const componentNames = [
+/** 有层叠顺序要求的组件，基础组件在前、依赖组件在后 / Explicit order for cascade-sensitive components */
+const orderedComponentNames = [
   'button',
   'typography',
   'field',
@@ -106,6 +107,33 @@ const componentNames = [
 
 const tokenFiles = ['tokens.css', 'themes.css']
 
+/**
+ * 扫描 src/components 得到实际存在的组件样式，新增组件自动纳入，不会再漏登记。
+ * 已登记的先按上表顺序输出，未登记的按字母序追加到末尾。
+ * Scans src/components so a new component is picked up automatically; the curated order wins
+ * where it matters and unlisted components are appended alphabetically.
+ */
+async function collectComponentNames() {
+  const componentsDir = path.join(srcDir, 'components')
+  const discovered = (await readdir(componentsDir, { withFileTypes: true }))
+    .filter(entry => entry.isDirectory())
+    .map(entry => entry.name)
+    .filter(name => existsSync(path.join(componentsDir, name, `${name}.css`)))
+    .sort()
+
+  const missing = orderedComponentNames.filter(name => !discovered.includes(name))
+  if (missing.length) {
+    throw new Error(`以下组件在上表中登记但缺少样式文件：${missing.join(', ')}`)
+  }
+
+  const appended = discovered.filter(name => !orderedComponentNames.includes(name))
+  if (appended.length) {
+    console.log(`[build-css] 自动纳入未登记组件：${appended.join(', ')}`)
+  }
+
+  return [...orderedComponentNames, ...appended]
+}
+
 /** ew-color-picker 的 vendor 样式：一个文件可服务多个组件（color-picker 需要按钮基础样式） */
 const vendorFiles = [
   { file: 'vendor/ew-color-picker.css', components: ['color-picker'] },
@@ -135,6 +163,7 @@ const stripImports = (css) => css.replace(/^@import\s+[^;]+;\s*$/gm, '')
 
 async function build() {
   await mkdir(distDir, { recursive: true })
+  const componentNames = await collectComponentNames()
 
   /* 1. dist/styles.css —— 合并后的完整样式 */
   const chunks = [
