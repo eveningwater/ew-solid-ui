@@ -25,6 +25,18 @@ pnpm add -D ew-solid-press@0.0.4 ew-solid-press-theme-ew-solid-ui@0.0.6  # pin b
 - Breaking changes are called out under "Changed" in the changelog, so read that section before
   upgrading across a minor `0.0.x` bump
 
+## 0.0.6 — 2026-12-10
+
+First stable release of the `0.0.6` line, collecting the beta work above: code blocks render as cards
+with a copy button and build-time highlighting, `themeConfig.codeBlock` and
+`themeConfig.imagePreview`, the mobile navigation drawer, KaTeX math, container titles /
+`::: details` as real DOM, in-site link rewriting, h2–h4 section search with CJK tokenization, and an
+explicit Node.js range (20.10+ for Vite 6, 20.19+ / 22.12+ for Vite 7/8).
+
+Shipped with this release: `ew-solid-press-theme-ew-solid-ui@0.0.8`,
+`ew-solid-press-theme-minimal@0.0.1` and `ew-solid-press-theme-skins@0.0.2`; all three themes now
+require `ew-solid-press >=0.0.6 <0.1.0`.
+
 ## 0.0.6-beta.8 — 2026-12-09
 
 - Realign the `@ew-color-picker/utils` peer to `^2.0.30`, matching the helpers ew-solid-ui uses

@@ -6,6 +6,11 @@ All notable changes to this project are documented in this file. Versions follow
 
 ## [Unreleased]
 
+### Changed
+
+- `ew-solid-bits@0.0.6`: the stable release of the controlled `Typewriter` (`value` / `setValue` /
+  `skip(text)` / `render` / `cursor`), published on its own so hosts can leave the beta range
+
 ## [0.0.12] - 2026-12-10
 
 ### Added

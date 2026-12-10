@@ -180,14 +180,15 @@ const pressChangelogFiles = [
 ]
 
 const pressTargets = [
-  // 生态包单独发 beta：tag 前缀直接对应目录 / Single-package beta releases for companion packages
-  { prefix: 'ew-solid-bits-v', dir: 'packages/ew-solid-bits' },
-  { prefix: 'ew-solid-press-theme-skins-v', dir: 'packages/ew-solid-press-theme/skins' },
-  { prefix: 'ew-solid-press-theme-minimal-v', dir: 'packages/ew-solid-press-theme/minimal' },
-  { prefix: 'ew-solid-press-theme-ew-solid-ui-v', dir: 'packages/ew-solid-press-theme/ew-solid-ui' },
-  { prefix: 'ew-solid-press-v', dir: 'packages/ew-solid-press' },
+  // 生态包单独发版：tag 前缀直接对应目录，changelog 决定校验哪份更新日志
+  // Single-package releases: the prefix maps to the directory, changelog picks the source of truth
+  { prefix: 'ew-solid-bits-v', dir: 'packages/ew-solid-bits', changelog: 'root' },
+  { prefix: 'ew-solid-press-theme-skins-v', dir: 'packages/ew-solid-press-theme/skins', changelog: 'docs' },
+  { prefix: 'ew-solid-press-theme-minimal-v', dir: 'packages/ew-solid-press-theme/minimal', changelog: 'docs' },
+  { prefix: 'ew-solid-press-theme-ew-solid-ui-v', dir: 'packages/ew-solid-press-theme/ew-solid-ui', changelog: 'docs' },
+  { prefix: 'ew-solid-press-v', dir: 'packages/ew-solid-press', changelog: 'docs' },
   // 兼容早期主题 tag 前缀，仍指向 ew-solid-ui 主题
-  { prefix: 'ew-solid-press-theme-v', dir: 'packages/ew-solid-press-theme/ew-solid-ui' }
+  { prefix: 'ew-solid-press-theme-v', dir: 'packages/ew-solid-press-theme/ew-solid-ui', changelog: 'docs' }
 ]
 
 /**
@@ -204,9 +205,19 @@ export const verifyPressTag = tag => {
     fail(`tag ${tag} 与 ${pkg.name} 版本不一致，应为 ${expected}`)
   }
 
-  for (const file of pressChangelogFiles) {
-    if (!readText(file).includes(pkg.version)) {
-      fail(`${file} 未记录 ${pkg.name}@${pkg.version} 的版本号，请先补文档站更新日志`)
+  if (target.changelog === 'root') {
+    // 生态包（ew-solid-bits）的日志仍写在根目录 CHANGELOG
+    // Companion packages such as ew-solid-bits still log into the root changelogs
+    for (const file of ['CHANGELOG.md', 'CHANGELOG.zh-CN.md']) {
+      if (!readText(file).includes(`${pkg.name}@${pkg.version}`)) {
+        fail(`${file} 未记录 ${pkg.name}@${pkg.version}，请先补更新日志`)
+      }
+    }
+  } else {
+    for (const file of pressChangelogFiles) {
+      if (!readText(file).includes(pkg.version)) {
+        fail(`${file} 未记录 ${pkg.name}@${pkg.version} 的版本号，请先补文档站更新日志`)
+      }
     }
   }
 

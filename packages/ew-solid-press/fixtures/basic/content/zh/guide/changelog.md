@@ -22,6 +22,16 @@ pnpm add -D ew-solid-press@0.0.4 ew-solid-press-theme-ew-solid-ui@0.0.6  # 两�
 - `npm view ew-solid-press versions --json` 可以列出全部已发布版本
 - 破坏性变更写在「变更 / Changed」分类下，跨 `0.0.x` 小版本升级前先看这一段
 
+## 0.0.6 — 2026-12-10
+
+`0.0.6` 线的首个稳定版，汇总上方 beta 阶段的工作：代码块卡片 + 复制按钮与构建期高亮、
+`themeConfig.codeBlock` 与 `themeConfig.imagePreview`、移动端抽屉导航、KaTeX 公式、容器标题与
+`::: details` 输出真实 DOM、站内链接重写、支持 CJK 分词的 h2–h4 段落级搜索，以及明确的 Node.js
+版本要求（Vite 6 用 20.10+，Vite 7/8 用 20.19+ / 22.12+）。
+
+同批发布主题：`ew-solid-press-theme-ew-solid-ui@0.0.8`、`ew-solid-press-theme-minimal@0.0.1`、
+`ew-solid-press-theme-skins@0.0.2`；三个主题的 peer 统一为 `ew-solid-press >=0.0.6 <0.1.0`。
+
 ## 0.0.6-beta.8 — 2026-12-09
 
 - `@ew-color-picker/utils` peer 对齐到 `^2.0.30`，与 ew-solid-ui 当前使用的工具函数保持一致

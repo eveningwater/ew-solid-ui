@@ -5,6 +5,11 @@
 
 ## [Unreleased]
 
+### 变更
+
+- `ew-solid-bits@0.0.6`：Typewriter 受控模式（`value` / `setValue` / `skip(text)` / `render` /
+  `cursor`）转正，单独发版，宿主可直接退出 beta 区间
+
 ## [0.0.12] - 2026-12-10
 
 ### 新增
