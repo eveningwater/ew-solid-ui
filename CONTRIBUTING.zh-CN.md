@@ -151,7 +151,7 @@ pnpm check:peers    # 改了包依赖或版本时
 
 PR 描述建议包含：变更动机、实现要点、影响范围、验证方式（命令与截图）、关联 issue。
 
-本仓库分支发起的 PR 会收到一条 AI 审查评论（GitHub Models），仅供参考、不阻断合并；加 `skip-ai-review` 标签可跳过。
+PR 还会收到 CodeRabbit 的自动审查，配置见 [.coderabbit.yaml](./.coderabbit.yaml)，结论仅供参考；在 PR 描述里加 `@coderabbitai ignore` 可跳过单个 PR。
 
 ## 报告问题
 

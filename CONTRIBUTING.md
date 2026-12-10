@@ -151,7 +151,7 @@ pnpm check:peers    # when package deps or versions change
 
 A good PR description covers: motivation, implementation notes, affected areas, verification (commands and screenshots) and related issues.
 
-PRs opened from branches in this repository also receive an advisory AI review comment (GitHub Models). It never blocks merging; add the `skip-ai-review` label to opt out.
+PRs also receive an automatic review from CodeRabbit, configured in [.coderabbit.yaml](./.coderabbit.yaml). Treat it as advisory; add `@coderabbitai ignore` to the PR description to skip a specific PR.
 
 ## Reporting issues
 

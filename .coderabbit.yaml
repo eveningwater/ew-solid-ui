@@ -1,0 +1,133 @@
+# CodeRabbit 配置：https://docs.coderabbit.ai/reference/configuration
+# 审查由 Pull Request 触发；main 只接受 PR 合并，tag 发布走 .github/workflows/release.yml
+language: "zh-CN"
+tone_instructions: >-
+  面向库维护者，直接指出问题与修复方向，优先关注运行时错误、SSR 安全、组件复用、设计令牌、
+  无障碍、类型定义、版本与日志同步；不要复述 diff，也不要提出与本次改动无关的重构建议。
+early_access: false
+enable_free_tier: true
+
+reviews:
+  # assertive：宁可多报，避免问题漏到发布后才暴露
+  profile: "assertive"
+  # 出现 major 及以上问题时请求修改，问题解决后自动通过
+  auto_approvals:
+    enabled: true
+    min_blocking_severity: "major"
+  high_level_summary: true
+  high_level_summary_placeholder: "@coderabbitai summary"
+  poem: false
+  review_status: true
+  commit_status: true
+  # 审查异常时让 CodeRabbit 检查失败，作为必需检查时能挡住合并
+  fail_commit_status: true
+  collapse_walkthrough: false
+  changed_files_summary: true
+  sequence_diagrams: false
+  estimate_code_review_effort: true
+  abort_on_close: true
+
+  auto_review:
+    enabled: true
+    auto_incremental_review: true
+    drafts: false
+    base_branches:
+      - "main"
+
+  path_filters:
+    - "!**/dist/**"
+    - "!**/node_modules/**"
+    - "!coverage/**"
+    - "!playwright-report/**"
+    - "!test-results/**"
+    - "!pnpm-lock.yaml"
+    - "!.trae/**"
+
+  path_instructions:
+    - path: "src/components/**"
+      instructions: |
+        - 组合组件必须复用 Button、InputField、Checkbox、Icon、Modal 等基础组件，不要重写原生 button / input 及其样式。
+        - 样式只用 var(--ew-*) 设计令牌，CSS 放在组件同级目录；禁止硬编码品牌色、CSS-in-JS 或新增全局样式。
+        - 新组件必须有完整 props 类型与 JSDoc，从组件 index.ts 和根入口导出，并在同级补 *.test.tsx。
+        - 交互默认支持键盘操作、焦点管理、Esc / 外部点击关闭与 ARIA。
+        - 内置文案走 zh-CN / en-US 词典，不写死字符串。
+    - path: "src/**"
+      instructions: |
+        - 工具函数先查 src/utils、@ew-color-picker/utils 与播放器包是否已有导出，不要手写 typeof / instanceof 之类的判断。
+        - SSR 安全：访问 window / document / localStorage 前要判空或走安全封装。
+        - 不要新增不必要的运行时依赖。
+    - path: "packages/**"
+      instructions: |
+        - 宿主依赖 solid-js、ew-solid-ui 放 peerDependencies，可选能力放 peerDependenciesMeta.optional；不要发布 workspace:* 运行时依赖。
+        - 扩展包入口指向 dist，CSS 由 build 脚本复制进 dist，sideEffects 保留 **/*.css。
+        - 行为变更补测试；新增包要有 tsup.config.ts 与两个 tsconfig，并接入根 build 链。
+    - path: "scripts/**"
+      instructions: |
+        - 发版约束：tag 必须与对应 package.json 版本一致，且 tag 提交必须在 main 上；预发布版本只进 beta dist-tag。
+        - 发布脚本必须幂等：已发布的包跳过；beta 运行只发有待发版本的包。
+        - 不要在脚本或工作流中硬编码 token / 密钥。
+    - path: ".github/workflows/**"
+      instructions: |
+        - 不要移除 typecheck、test、test:ssr、check:peers 等发布门禁。
+        - 凭证只能通过 secrets 注入；新增步骤保持失败即停。
+    - path: "docs/**"
+      instructions: |
+        - 中英文文档与示例必须同步修改；新增示例补 since 版本。
+        - 组件文档数据在 docs/data，按 DocEntry 注册。
+    - path: "packages/ew-solid-press/fixtures/basic/content/**"
+      instructions: |
+        - 更新日志写在 guide/changelog.md 顶部；zh 与 en 内容保持同步。
+    - path: "README*.md"
+      instructions: |
+        - README 只展示最新稳定版，预发布版本号不得写入 README。
+    - path: "CHANGELOG*.md"
+      instructions: |
+        - 中英文 CHANGELOG 必须同一版本段、同一日期、条目数量一一对应。
+        - 不要修改已发布版本段。
+
+  pre_merge_checks:
+    title:
+      mode: "warning"
+      requirements: "使用 Conventional Commits：type(scope): 摘要，例如 feat(button): 支持 loading；标题不超过 72 个字符。"
+    description:
+      mode: "warning"
+    custom_checks:
+      - name: "版本号与 CHANGELOG 同步"
+        mode: "warning"
+        instructions: |
+          功能、API 或文档示例改动必须同时提升相关包 package.json 的补丁版本，并在
+          CHANGELOG.md 与 CHANGELOG.zh-CN.md 写同一版本条目；纯 CI、测试或内部重构可不改版本。
+
+  tools:
+    gitleaks:
+      enabled: true
+    actionlint:
+      enabled: true
+    yamllint:
+      enabled: true
+    markdownlint:
+      enabled: false
+    eslint:
+      enabled: false
+    stylelint:
+      enabled: false
+
+chat:
+  auto_reply: true
+
+knowledge_base:
+  web_search:
+    enabled: true
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - "CONTRIBUTING.md"
+      - "CONTRIBUTING.zh-CN.md"
+      - "VERSIONING.md"
+      - "VERSIONING.zh-CN.md"
+  learnings:
+    scope: "auto"
+  issues:
+    scope: "auto"
+  pull_requests:
+    scope: "auto"
