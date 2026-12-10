@@ -389,8 +389,8 @@ import 'ew-solid-bits/styles.css'
       {
         title: { zh: '受控与命令式', en: 'Controlled & imperative' },
         desc: {
-          zh: 'text 变化时接着当前进度续打；ref 暴露 type / pause / resume / skip / setValue / reset 与只读的 typing / progress / value。type 完成后 resolve(true)，被打断或暂停时 resolve(false)。skip(text) 可直接跳到指定全文；setValue 用于外部回写（例如用户在样式编辑器里手改），同步 target 与 cursor 且不触发 onChar / onComplete；value 给无法使用渲染形态的消费方读取当前文本，减弱动效下 onChar 不触发时也能拿到全文。',
-          en: 'Text changes continue from the current progress; ref exposes type / pause / resume / skip / setValue / reset plus the readonly typing / progress / value. type resolves true on completion or false when interrupted or paused. skip(text) jumps straight to a given string; setValue writes external edits back (e.g. a user editing in a style editor), syncing target and cursor without firing onChar / onComplete; value lets consumers that cannot use the render form read the current text, including the full text when reduced motion suppresses onChar.',
+          zh: 'text 变化时接着当前进度续打；ref 暴露 type / pause / resume / skip / setValue / reset 与只读的 typing / progress / value。type 完成后 resolve(true)，被打断或暂停时 resolve(false)。skip(text) 可直接跳到指定全文；setValue 用于外部回写（例如用户在样式编辑器里手改），同步 target 与 cursor 且不触发 onChar / onComplete；value 给无法使用渲染形态的消费方读取当前文本，减弱动效下 onChar 不触发时也能拿到全文。传 render 会整个替换 .ew-typewriter__text 元素（例如换成代码高亮组件），回调收到 value / typing / progress 三个 accessor，只保留根节点与光标。',
+          en: 'Text changes continue from the current progress; ref exposes type / pause / resume / skip / setValue / reset plus the readonly typing / progress / value. type resolves true on completion or false when interrupted or paused. skip(text) jumps straight to a given string; setValue writes external edits back (e.g. a user editing in a style editor), syncing target and cursor without firing onChar / onComplete; value lets consumers that cannot use the render form read the current text, including the full text when reduced motion suppresses onChar. render replaces the whole .ew-typewriter__text element (e.g. with a syntax highlighter) and receives the value / typing / progress accessors, keeping only the root element and the cursor.',
         },
         since: '0.0.5',
         demo: () => <TypewriterControlledDemo />,
@@ -408,7 +408,16 @@ instance?.skip('Ready.')
 instance?.setValue(edited)
 
 // 读当前文本，不依赖渲染形态 / read the current text without rendering
-const shown = instance?.value ?? ''`,
+const shown = instance?.value ?? ''
+
+// 换成代码高亮组件：整个 .ew-typewriter__text 被替换，光标保留
+// Swap in a syntax highlighter: the whole .ew-typewriter__text element is replaced
+<Typewriter
+  autoStart={false}
+  cursor={false}
+  render={({ value }) => <CodeBlock code={value()} language="css" />}
+  ref={tw => (styleTw = tw)}
+/>`,
       },
       {
         title: { zh: '追加与替换', en: 'Append & replace' },

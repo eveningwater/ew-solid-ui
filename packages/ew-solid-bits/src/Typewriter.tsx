@@ -1,5 +1,12 @@
-import { createEffect, createSignal, onCleanup, onMount, splitProps, untrack } from 'solid-js'
+import { createEffect, createSignal, onCleanup, onMount, splitProps, untrack, type JSX } from 'solid-js'
 import { cn } from './utils/cn'
+
+/** render 收到的状态；三个都是 accessor，读取时才订阅 / All accessors, subscribing on read */
+export interface TypewriterRenderState {
+  value: () => string
+  typing: () => boolean
+  progress: () => number
+}
 
 export interface TypewriterInstance {
   /** 从头或接着当前文本打出一段文字；完成 resolve(true)，被打断 resolve(false) */
@@ -50,6 +57,12 @@ export interface TypewriterProps {
   onChar?: (char: string, index: number) => void
   /** 打完目标文本回调 / Fires when the target text is fully shown */
   onComplete?: () => void
+  /**
+   * 自定义展示：整个 `.ew-typewriter__text` 元素被替换掉，只保留根节点与光标
+   * Replaces the whole `.ew-typewriter__text` element (e.g. with a syntax highlighter); only the
+   * root element and the cursor remain
+   */
+  render?: (state: TypewriterRenderState) => JSX.Element
   /** 拿到命令式实例：type / pause / resume / skip / setValue / reset / value */
   ref?: (instance: TypewriterInstance) => void
   class?: string
@@ -78,6 +91,7 @@ export function Typewriter(props: TypewriterProps) {
     'autoStart',
     'onChar',
     'onComplete',
+    'render',
     'ref',
     'class',
   ])
@@ -298,7 +312,9 @@ export function Typewriter(props: TypewriterProps) {
 
   return (
     <span class={cn('ew-typewriter', local.class)}>
-      <span class="ew-typewriter__text">{shownText()}</span>
+      {local.render
+        ? local.render({ value: shownText, typing, progress })
+        : <span class="ew-typewriter__text">{shownText()}</span>}
       {local.cursor !== false && <span class="ew-typewriter__cursor" aria-hidden="true" />}
     </span>
   )

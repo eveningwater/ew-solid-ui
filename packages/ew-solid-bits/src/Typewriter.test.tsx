@@ -359,6 +359,40 @@ describe('Typewriter 受控模式', () => {
     expect(onChar.mock.calls.map(call => call[0])).toEqual(['c', 'd'])
   })
 
+  it('render 接管展示内容，accessor 保持响应', () => {
+    vi.useFakeTimers()
+    let instance: TypewriterInstance | undefined
+    const seen: boolean[] = []
+    const { container } = render(() => (
+      <Typewriter
+        interval={10}
+        ref={value => {
+          instance = value
+        }}
+        render={({ value, typing }) => {
+          seen.push(typing())
+          return <mark class="demo">{value()}</mark>
+        }}
+      />
+    ))
+
+    void instance!.type('ab')
+    const demo = () => container.querySelector('.demo')!
+    expect(demo().textContent).toBe('')
+    vi.advanceTimersByTime(10)
+    expect(demo().textContent).toBe('a')
+    vi.advanceTimersByTime(10)
+    expect(demo().textContent).toBe('ab')
+    expect(seen).toContain(true)
+
+    // 整个 .ew-typewriter__text 元素都被替换，根节点与光标保留
+    // The whole .ew-typewriter__text element is replaced; the root and cursor remain.
+    expect(container.firstElementChild?.classList.contains('ew-typewriter')).toBe(true)
+    expect(container.querySelector('.ew-typewriter__text')).toBeNull()
+    expect(container.querySelector('.ew-typewriter > .demo')).toBe(demo())
+    expect(container.querySelector('.ew-typewriter__cursor')).toBeTruthy()
+  })
+
   it('setValue 打断进行中的 type，Promise resolve(false)', async () => {
     vi.useFakeTimers()
     let instance: TypewriterInstance | undefined
