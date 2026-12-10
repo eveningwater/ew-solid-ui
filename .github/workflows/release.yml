@@ -93,6 +93,12 @@ jobs:
           publish() {
             local dir="$1"
             local name version tag_flag
+            # beta 运行里没有待发版本的生态包会被 inject-beta-versions 直接略过
+            # Companions without a pending version are skipped by inject-beta-versions during beta runs.
+            if [ -n "$BETA_SKIP_DIRS" ] && [[ " $BETA_SKIP_DIRS " == *" $dir "* ]]; then
+              echo "skip $dir (no pending version for this beta)"
+              return
+            fi
             name=$(node -p "require('./$dir/package.json').name")
             version=$(node -p "require('./$dir/package.json').version")
             tag_flag=""

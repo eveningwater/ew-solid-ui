@@ -20,7 +20,7 @@
  *   node scripts/inject-beta-versions.mjs --beta=0.0.12-beta.22 [--dry-run]
  */
 import { execFileSync } from 'node:child_process'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { appendFileSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -63,13 +63,8 @@ const isPublished = (name, version) => {
   }
 }
 
-/** 生态包的目标版本 / Target version of a companion package */
-const betaOf = (version, publishedBase) => {
-  if (version.includes('-')) return version // 已经是预发布号 / already a prerelease
-  if (!publishedBase) return `${version}-${serial}`
-  const [major, minor, patch] = version.split('.').map(Number)
-  return `${major}.${minor}.${patch + 1}-${serial}`
-}
+/** 生态包的目标版本：预发布号保持原样，稳定号补上 -beta.N / Companions keep their prerelease or gain -beta.N */
+const betaOf = version => (version.includes('-') ? version : `${version}-${serial}`)
 
 /**
  * 把 peer 区间里的第一个版本号换成本次实际发布的版本；
@@ -90,15 +85,23 @@ const dirs = ['.', ...companions]
 /** 包名 → 目标版本，用于改写 peer 区间 / name → target version, used to rewrite peer ranges */
 const targets = new Map()
 const plan = []
+/** 版本已发布、本轮无需再发的生态包 / Companions whose version is already published and skipped */
+const skipped = []
 
 for (const dir of dirs) {
   const pkg = readPkg(dir)
-  const next = dir === '.' ? betaVersion : betaOf(pkg.version, isPublished(pkg.name, pkg.version))
+  // 没改动的生态包不参与 beta，避免每次发主包都把生态包重发一遍
+  // Companions without a pending version stay out of the beta run entirely.
+  if (dir !== '.' && isPublished(pkg.name, pkg.version)) {
+    skipped.push(dir)
+    continue
+  }
+  const next = dir === '.' ? betaVersion : betaOf(pkg.version)
   targets.set(pkg.name, next)
   plan.push({ dir, name: pkg.name, from: pkg.version, to: next })
 }
 
-for (const dir of dirs) {
+for (const { dir } of plan) {
   const pkg = readPkg(dir)
   pkg.version = targets.get(pkg.name)
   for (const [name, range] of Object.entries(pkg.peerDependencies ?? {})) {
@@ -112,7 +115,17 @@ for (const dir of dirs) {
   if (!dryRun) writePkg(dir, pkg)
 }
 
+// 跳过名单交给流水线，publish 时直接略过这些目录
+// Hand the skip list to the workflow so those directories are not published at all.
+if (process.env.GITHUB_ENV) {
+  appendFileSync(process.env.GITHUB_ENV, `BETA_SKIP_DIRS=${skipped.join(' ')}\n`)
+}
+
 for (const { name, from, to } of plan) {
   console.log(`[beta] ${name}: ${from} → ${to}`)
+}
+for (const dir of skipped) {
+  const pkg = readPkg(dir)
+  console.log(`[beta] skip ${pkg.name}@${pkg.version}（版本已发布）/ already published`)
 }
 console.log(dryRun ? '[beta] dry-run，未写入 / not written' : '[beta] 版本与 peer 已临时改写 / versions and peers rewritten')
