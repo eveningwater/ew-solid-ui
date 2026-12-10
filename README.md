@@ -35,6 +35,7 @@ pnpm add ew-solid-ui solid-js
 - [Install](#install)
 - [Quick start](#quick-start)
 - [Server-side rendering (SSR)](#server-side-rendering-ssr)
+- [Solid 2.x roadmap](#solid-2x-roadmap)
 - [Themes](#themes)
 - [Internationalization](#internationalization)
 - [Components](#components)
@@ -203,6 +204,17 @@ server, so `renderToString` does not throw; `pnpm test:ssr` keeps that baseline 
 The first HTML response therefore already carries the copy and the input values, which covers SEO and
 no-JS reading; what waits for the client is interactivity. In SolidStart, hydrate as usual and keep
 browser-derived state inside `onMount` / `createEffect`.
+
+## Solid 2.x roadmap
+
+ew-solid-ui targets Solid 1.x today. Support for Solid 2.x is planned for **0.1.x**, and a dedicated
+`solid-2` branch is reserved for it — but development has **not started**: Solid 2.x itself and the
+tooling around it (`vite-plugin-solid`, SolidStart and the ecosystem packages this library builds on)
+are still moving, so porting now would mean chasing a moving target.
+
+- The `0.0.x` line keeps receiving features and fixes for Solid 1.x;
+- once the upstream toolchain settles, the port lands on the `solid-2` branch and ships as `0.1.x`;
+- follow the [Solid repository](https://github.com/solidjs/solid) for the 2.0 status.
 
 ## Themes
 

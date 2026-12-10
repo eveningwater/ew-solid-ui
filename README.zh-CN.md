@@ -34,6 +34,7 @@
 - [安装](#安装)
 - [快速接入](#快速接入)
 - [服务端渲染（SSR）](#服务端渲染ssr)
+- [Solid 2.x 适配计划](#solid-2x-适配计划)
 - [主题](#主题)
 - [国际化](#国际化)
 - [组件](#组件)
@@ -169,6 +170,14 @@ const [open, setOpen] = createSignal(false)
 - **静态标记 + 挂载接管**：基于 `@ew-color-picker/*` 的交互控件，如 `Button`、`Checkbox`、`Switch`、`Select`、`InputField`、`NumberInput`、`Dropdown`、`DatePicker`、`ColorPicker`、`Conversations` 条目、`Sender` 按钮。服务端会在宿主节点里输出 vendor 的静态标记 —— 真实的 `ewcp-*` 类名、按钮文字与输入框初始值，而不是空占位；客户端挂载后由命令式实例接管，展开、输入、选择这类交互要等 hydration 之后才可用。
 
 因此首屏 HTML 里已经有文案和输入值，SEO 与禁用 JS 的阅读场景没问题，缺的只是交互。SolidStart 里正常 hydration 即可，浏览器相关的派生状态放进 `onMount` / `createEffect`。
+
+## Solid 2.x 适配计划
+
+当前 ew-solid-ui 面向 Solid 1.x。对 Solid 2.x 的支持计划放在 **0.1.x**，并已预留 `solid-2` 分支，但**暂不进入开发**：Solid 2.x 本身和它的配套工具（`vite-plugin-solid`、SolidStart，以及本库依赖的各个生态包）都还在变动中，现在迁移等于一直追一个移动的目标。
+
+- `0.0.x` 线继续为 Solid 1.x 迭代功能与修复；
+- 等上游工具链稳定后，在 `solid-2` 分支上完成迁移，并以 `0.1.x` 发布；
+- 上游进展以 [Solid 仓库](https://github.com/solidjs/solid) 的 2.0 说明为准。
 
 ## 主题
 
