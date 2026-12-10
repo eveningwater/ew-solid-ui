@@ -1,5 +1,6 @@
 import { render } from '@solidjs/testing-library'
-import { Typewriter } from './Typewriter'
+import { createSignal } from 'solid-js'
+import { Typewriter, type TypewriterInstance } from './Typewriter'
 
 const textOf = (container: HTMLElement) =>
   (container.querySelector('.ew-typewriter__text') as HTMLElement).textContent
@@ -85,5 +86,194 @@ describe('Typewriter', () => {
     expect(clear).toHaveBeenCalled()
     expect(before).toBe('a')
     clear.mockRestore()
+  })
+})
+
+describe('Typewriter 受控模式', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
+
+  it('text 逐字打出并触发 onChar 与 onComplete', () => {
+    vi.useFakeTimers()
+    const onChar = vi.fn()
+    const onComplete = vi.fn()
+    const { container } = render(() => (
+      <Typewriter text="ab" interval={10} onChar={onChar} onComplete={onComplete} />
+    ))
+
+    expect(textOf(container)).toBe('')
+    vi.advanceTimersByTime(10)
+    expect(textOf(container)).toBe('a')
+    vi.advanceTimersByTime(10)
+    expect(textOf(container)).toBe('ab')
+    expect(onChar.mock.calls.map(call => call[0])).toEqual(['a', 'b'])
+    expect(onComplete).toHaveBeenCalledTimes(1)
+  })
+
+  it('type 完成后 resolve(true)，pause 时 resolve(false)，resume 继续并完成', async () => {
+    vi.useFakeTimers()
+    let instance: TypewriterInstance | undefined
+    const { container } = render(() => (
+      <Typewriter
+        interval={10}
+        ref={value => {
+          instance = value
+        }}
+      />
+    ))
+
+    const pending = instance!.type('abc')
+    vi.advanceTimersByTime(10)
+    expect(textOf(container)).toBe('a')
+
+    instance!.pause()
+    await expect(pending).resolves.toBe(false)
+    vi.advanceTimersByTime(100)
+    expect(textOf(container)).toBe('a')
+
+    const resumed = instance!.resume()
+    vi.advanceTimersByTime(20)
+    expect(textOf(container)).toBe('abc')
+    await expect(resumed).resolves.toBe(true)
+  })
+
+  it('skip 立即显示全文，reset 清空', async () => {
+    vi.useFakeTimers()
+    let instance: TypewriterInstance | undefined
+    const { container } = render(() => (
+      <Typewriter
+        interval={10}
+        ref={value => {
+          instance = value
+        }}
+      />
+    ))
+
+    const pending = instance!.type('abcd')
+    vi.advanceTimersByTime(10)
+    instance!.skip()
+    expect(textOf(container)).toBe('abcd')
+    await expect(pending).resolves.toBe(true)
+
+    instance!.reset()
+    expect(textOf(container)).toBe('')
+  })
+
+  it('text 追加时从当前进度续打，不从头重打', () => {
+    vi.useFakeTimers()
+    const [value, setValue] = createSignal('ab')
+    const { container } = render(() => <Typewriter text={value()} interval={10} />)
+
+    vi.advanceTimersByTime(20)
+    expect(textOf(container)).toBe('ab')
+
+    setValue('abcd')
+    vi.advanceTimersByTime(10)
+    expect(textOf(container)).toBe('abc')
+    vi.advanceTimersByTime(10)
+    expect(textOf(container)).toBe('abcd')
+  })
+
+  it('autoStart={false} 时不自动开打，手动 type 后才逐字输出', () => {
+    vi.useFakeTimers()
+    let instance: TypewriterInstance | undefined
+    const { container } = render(() => (
+      <Typewriter
+        text="ab"
+        autoStart={false}
+        interval={10}
+        ref={value => {
+          instance = value
+        }}
+      />
+    ))
+
+    vi.advanceTimersByTime(100)
+    expect(textOf(container)).toBe('')
+    expect(instance!.typing).toBe(false)
+
+    void instance!.type()
+    vi.advanceTimersByTime(10)
+    expect(textOf(container)).toBe('a')
+    vi.advanceTimersByTime(10)
+    expect(textOf(container)).toBe('ab')
+  })
+
+  it('新目标不以当前文本开头时从头重打', () => {
+    vi.useFakeTimers()
+    const [value, setValue] = createSignal('ab')
+    const { container } = render(() => <Typewriter text={value()} interval={10} />)
+
+    vi.advanceTimersByTime(20)
+    expect(textOf(container)).toBe('ab')
+
+    setValue('xy')
+    expect(textOf(container)).toBe('')
+
+    vi.advanceTimersByTime(10)
+    expect(textOf(container)).toBe('x')
+    vi.advanceTimersByTime(10)
+    expect(textOf(container)).toBe('xy')
+  })
+
+  it('typing 与 progress 随进度更新，完成后 progress 为 1', async () => {
+    vi.useFakeTimers()
+    let instance: TypewriterInstance | undefined
+    render(() => (
+      <Typewriter
+        interval={10}
+        ref={value => {
+          instance = value
+        }}
+      />
+    ))
+
+    const pending = instance!.type('abcd')
+    expect(instance!.typing).toBe(true)
+    expect(instance!.progress).toBe(0)
+
+    vi.advanceTimersByTime(10)
+    expect(instance!.progress).toBeCloseTo(0.25)
+
+    vi.advanceTimersByTime(30)
+    expect(instance!.progress).toBe(1)
+    expect(instance!.typing).toBe(false)
+    await expect(pending).resolves.toBe(true)
+  })
+
+  it('卸载时进行中的 type resolve(false)', async () => {
+    vi.useFakeTimers()
+    let instance: TypewriterInstance | undefined
+    const { unmount } = render(() => (
+      <Typewriter
+        interval={10}
+        ref={value => {
+          instance = value
+        }}
+      />
+    ))
+
+    const pending = instance!.type('abcd')
+    vi.advanceTimersByTime(10)
+    unmount()
+
+    await expect(pending).resolves.toBe(false)
+  })
+
+  it('减弱动效时一次显示全文并触发完成回调', () => {
+    vi.useFakeTimers()
+    vi.stubGlobal('matchMedia', () => ({
+      matches: true,
+      media: '',
+      addEventListener() {},
+      removeEventListener() {},
+    }))
+    const onComplete = vi.fn()
+    const { container } = render(() => <Typewriter text="ab" onComplete={onComplete} />)
+
+    expect(textOf(container)).toBe('ab')
+    expect(onComplete).toHaveBeenCalledTimes(1)
   })
 })

@@ -226,9 +226,12 @@ export const enUS: LocaleMessages = {
   theme: {
     label: 'Theme',
     custom: 'Custom',
+    mode: 'Color mode',
+    light: 'Light',
+    dark: 'Dark',
+    system: 'System',
     accent: 'Accent',
     paper: 'Base',
-    card: 'Card',
     ink: 'Text',
     reset: 'Reset',
   },

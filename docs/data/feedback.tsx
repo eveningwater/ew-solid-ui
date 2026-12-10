@@ -595,9 +595,29 @@ function SpinDotsDemo() {
   const t = useDocT()
 
   return (
-    <div class="doc-row">
-      <Spin variant="dots" ariaLabel={t('Typing…', '正在输入')} />
-      <Text>{t('Typing indicator used by chat bubbles.', '对话气泡使用的打字指示器。')}</Text>
+    <div class="doc-col">
+      <div class="doc-row">
+        <Spin variant="dots" size="sm" ariaLabel={t('Typing…', '正在输入')} />
+        <Spin variant="dots" ariaLabel={t('Typing…', '正在输入')} />
+        <Spin variant="dots" size="lg" ariaLabel={t('Typing…', '正在输入')} />
+        <Spin variant="dots" paused ariaLabel={t('Paused typing', '已暂停输入')} />
+      </div>
+      <span
+        class="doc-row"
+        style={{
+          '--ew-spin-dot-color-1': '#b3382c',
+          '--ew-spin-dot-color-2': '#a9761d',
+          '--ew-spin-dot-color-3': '#2f7d5c',
+        }}
+      >
+        <Spin variant="dots" ariaLabel={t('Traffic lights', '窗口灯配色')} />
+        <Text>
+          {t(
+            'Per-dot colors come from --ew-spin-dot-color-1/2/3.',
+            '三个点可分别通过 --ew-spin-dot-color-1/2/3 改色。',
+          )}
+        </Text>
+      </span>
     </div>
   )
 }
@@ -1883,19 +1903,28 @@ const [size, setSize] = createSignal<'sm' | 'md' | 'lg'>('sm')
       {
         title: { zh: '三点动画', en: 'Dots variant' },
         desc: {
-          zh: 'variant="dots" 渲染三点跳动，颜色跟随上下文，适合「正在输入」这类对话场景。',
-          en: 'variant="dots" renders bouncing dots that inherit the surrounding color — handy for typing indicators.',
+          zh: 'variant="dots" 渲染三点跳动，size 支持 sm / md / lg 与数字，paused 保留三点但暂停动画；三个点可用 --ew-spin-dot-color-1/2/3 分别改色。',
+          en: 'variant="dots" renders bouncing dots; size accepts sm / md / lg or a number, paused freezes the animation while keeping the dots, and --ew-spin-dot-color-1/2/3 colors each dot.',
         },
         demo: () => <SpinDotsDemo />,
         code: `import { Spin } from 'ew-solid-ui'
 
-<Spin variant="dots" ariaLabel="Typing…" />`,
+<Spin variant="dots" size="sm" ariaLabel="Typing…" />
+<Spin variant="dots" size={24} paused ariaLabel="Paused" />
+
+/* 三个点分别取色 / color each dot */
+.lights {
+  --ew-spin-dot-color-1: #b3382c;
+  --ew-spin-dot-color-2: #a9761d;
+  --ew-spin-dot-color-3: #2f7d5c;
+}`,
       },
     ],
     props: [
       { name: 'spinning', type: 'boolean', default: 'true', desc: { zh: '是否加载中', en: 'Loading state' } },
-      { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", desc: { zh: '尺寸', en: 'Size' } },
+      { name: 'size', type: "'sm' | 'md' | 'lg' | number", default: "'md'", desc: { zh: '尺寸；dots 按 1/4 换算成单点直径', en: 'Size; dots map it to a dot diameter at 1/4' } },
       { name: 'variant', type: "'spinner' | 'dots'", default: "'spinner'", desc: { zh: '指示器形态', en: 'Indicator variant' } },
+      { name: 'paused', type: 'boolean', default: 'false', desc: { zh: '保留指示器但暂停动画', en: 'Keep the indicator visible but freeze the animation' } },
       { name: 'tip', type: 'string', desc: { zh: '提示文案', en: 'Tip text' } },
       { name: 'ariaLabel', type: 'string', desc: { zh: '无可视文案时的可访问名称', en: 'Accessible name when no visible text' } },
       { name: 'children', type: 'JSX.Element', desc: { zh: '包裹内容（显示遮罩）', en: 'Wrapped content (mask)' } },

@@ -1,5 +1,10 @@
 /* ===== Switch ===== */
 
+/* 挂载点透明，开关本身参与父级布局 / The mount point is transparent so the switch joins the parent layout */
+.ew-switch-host {
+  display: contents;
+}
+
 .ew-switch {
   /* ---------- 可定制变量 / Customizable variables ---------- */
   --ew-switch-color: var(--ew-ink);
@@ -19,10 +24,15 @@
   font-family: inherit;
   font-size: var(--ew-switch-font-size);
   color: var(--ew-switch-color);
+  cursor: pointer;
 }
 
-/* 隐藏 checkbox：只参与表单提交，不进入可访问树 / Hidden checkbox: form submission only, kept out of the a11y tree */
-.ew-switch__input {
+.ew-switch.ewcp-switch--disabled {
+  cursor: not-allowed;
+}
+
+/* 原生 checkbox 保留语义与键盘操作，视觉上隐藏 / The native checkbox keeps semantics and keyboard access but is visually hidden */
+.ewcp-switch__input {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -33,7 +43,25 @@
   white-space: nowrap;
   border: 0;
   opacity: 0;
-  pointer-events: none;
+}
+
+/* vendor 的 DOM 顺序是 input / track / label，这里用 order 还原「文字在前、开关在后」的外观 / The vendor DOM order is input / track / label; order restores the "text first, switch last" look */
+.ewcp-switch__label {
+  order: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ew-space-2);
+  color: var(--ew-switch-color);
+}
+
+.ewcp-switch__label:empty {
+  display: none;
+}
+
+.ew-switch__content {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ew-space-2);
 }
 
 .ew-switch__text {
@@ -41,58 +69,45 @@
   font-size: var(--ew-switch-text-font-size);
 }
 
-/* 传 label 时根节点是 label，点文字同样切换 / With label the root is a label, so clicking the text toggles too */
-.ew-switch__label {
-  color: var(--ew-switch-color);
-}
-
-label.ew-switch {
-  cursor: pointer;
-}
-
-label.ew-switch.ew-switch--disabled {
-  cursor: not-allowed;
-}
-
-.ew-switch__track {
+.ewcp-switch__track {
+  order: 2;
   position: relative;
   display: inline-flex;
   align-items: center;
   width: 40px;
   height: var(--ew-switch-track-height);
   padding: var(--ew-switch-track-padding);
-  border: 0;
   border-radius: var(--ew-switch-track-radius);
   background: var(--ew-switch-track-bg);
-  cursor: pointer;
   transition: background 0.2s ease;
 }
 
-.ew-switch__track:focus-visible {
+/* 焦点在原生 input 上，焦点环画到轨道上 / Focus lives on the native input, so the ring is drawn on the track */
+.ewcp-switch__input:focus-visible + .ewcp-switch__track {
   outline: 2px solid var(--ew-accent);
   outline-offset: 2px;
 }
 
-.ew-switch--checked .ew-switch__track {
+.ewcp-switch--checked .ewcp-switch__track {
   background: var(--ew-accent);
 }
 
-.ew-switch--sm .ew-switch__track {
+.ewcp-switch--small .ewcp-switch__track {
   width: 32px;
   height: 18px;
 }
 
-.ew-switch--lg .ew-switch__track {
+.ewcp-switch--large .ewcp-switch__track {
   width: 52px;
   height: 28px;
 }
 
-.ew-switch--disabled .ew-switch__track {
+.ewcp-switch--disabled .ewcp-switch__track {
   opacity: 0.55;
   cursor: not-allowed;
 }
 
-.ew-switch__thumb {
+.ewcp-switch__thumb {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -104,24 +119,24 @@ label.ew-switch.ew-switch--disabled {
   transition: transform 0.2s ease;
 }
 
-.ew-switch--checked .ew-switch__thumb {
+.ewcp-switch--checked .ewcp-switch__thumb {
   transform: translateX(18px);
 }
 
-.ew-switch--sm .ew-switch__thumb {
+.ewcp-switch--small .ewcp-switch__thumb {
   width: 14px;
   height: 14px;
 }
 
-.ew-switch--sm.ew-switch--checked .ew-switch__thumb {
+.ewcp-switch--small.ewcp-switch--checked .ewcp-switch__thumb {
   transform: translateX(14px);
 }
 
-.ew-switch--lg .ew-switch__thumb {
+.ewcp-switch--large .ewcp-switch__thumb {
   width: 24px;
   height: 24px;
 }
 
-.ew-switch--lg.ew-switch--checked .ew-switch__thumb {
+.ewcp-switch--large.ewcp-switch--checked .ewcp-switch__thumb {
   transform: translateX(24px);
 }

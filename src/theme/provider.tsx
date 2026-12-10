@@ -1,19 +1,34 @@
-import { createMemo, createSignal, onMount, type JSX } from 'solid-js'
-import { useStorage } from '@ew-color-picker/utils/solid'
+import { createEffect, createMemo, createSignal, onCleanup, type JSX } from 'solid-js'
+import {
+  createThemeManager,
+  type CustomTheme,
+  type ThemeManagerInstance,
+  type ThemeMode,
+  type ThemeState,
+} from '@ew-color-picker/theme/core'
 import { canUseDOM, resolveElement } from '../utils/dom'
 import type { CssVar } from './tokens'
+import { customBaseTheme, deriveCustomTheme } from './custom'
 import {
-  buildCustomTheme,
   CUSTOM_THEME_ID,
-  CUSTOM_THEME_VARS,
   DEFAULT_THEME_ID,
   getPresetTheme,
+  isPresetTheme,
   PRESET_THEMES,
   type Theme,
 } from './themes'
 import { ThemeContext, type ThemeContextValue } from './useTheme'
 
 const DEFAULT_STORAGE_KEY = 'ew-ui-theme'
+const DEFAULT_MODE: ThemeMode = 'light'
+
+/** 自定义主题的中文名，与预设的 name 字段对齐 / Display name of the custom theme, mirroring the preset name field */
+const CUSTOM_THEME_NAME = '自定义'
+
+/** 判断 id 是不是明暗模式 / Whether the id is a light-dark mode */
+export function isThemeMode(id: string): id is ThemeMode {
+  return id === 'light' || id === 'dark' || id === 'system' || id === CUSTOM_THEME_ID
+}
 
 export interface ThemeProviderProps {
   children: JSX.Element
@@ -62,113 +77,232 @@ export function removeCssVar(name: CssVar, target?: HTMLElement): void {
   el?.style.removeProperty(name)
 }
 
-/** 只保留自定义变量白名单内的字符串值，其余数据忽略 / Keep only string values inside the custom-variable whitelist */
-function sanitizeCustomVars(
-  vars: Partial<Record<CssVar, string>> | null | undefined,
-): Partial<Record<CssVar, string>> | null {
-  if (!vars || typeof vars !== 'object') return null
-  const next: Partial<Record<CssVar, string>> = {}
-  for (const name of CUSTOM_THEME_VARS) {
-    const value = (vars as Record<string, unknown>)[name]
-    if (typeof value === 'string' && value) next[name] = value
-  }
-  return Object.keys(next).length > 0 ? next : null
+/** vendor 主题包结构，交给管理器校验 id / Vendor preset shape, used by the manager to validate ids */
+function toVendorThemes() {
+  return PRESET_THEMES.map(theme => ({
+    id: theme.id,
+    name: theme.name,
+    swatch: [theme.vars['--ew-accent'], theme.vars['--ew-card'], theme.vars['--ew-paper']].filter(
+      (color): color is string => typeof color === 'string',
+    ),
+    tokens: theme.vars as Record<string, string>,
+    scheme: theme.dark ? ('dark' as const) : ('light' as const),
+  }))
 }
 
 /**
- * 把主题应用到目标元素：预设只切 data-theme / data-ew-dark，
- * 自定义主题先以 classic 为底拿到基础令牌，再逐个写入自定义变量。
- * Applies a theme to the target element: presets only switch data-theme / data-ew-dark,
- * while the custom theme starts from classic for the base tokens and then writes its variables.
+ * vendor 管理器没有关闭持久化的开关，persist={false} 时把内部 persist 置空，
+ * 读写仍走内存，刷新后回到默认值。
+ * The vendor manager has no switch for persistence, so with persist={false} its internal
+ * persist becomes a no-op: state stays in memory and resets on reload.
  */
-function applyTheme(theme: Theme, target?: ThemeProviderProps['target']): void {
-  const el = resolveTarget(target)
-  if (!el) return
-  if (theme.id === CUSTOM_THEME_ID) {
-    el.setAttribute('data-theme', DEFAULT_THEME_ID)
-    for (const name of CUSTOM_THEME_VARS) {
-      const value = theme.vars[name]
-      if (value) setCssVar(name, value, el)
-      else removeCssVar(name, el)
-    }
-  } else {
-    el.setAttribute('data-theme', theme.id)
-    // 切回预设时清掉之前写入的自定义内联变量 / Drop the inline custom variables once a preset takes over
-    for (const name of CUSTOM_THEME_VARS) removeCssVar(name, el)
-  }
-  if (theme.dark) el.setAttribute('data-ew-dark', '')
-  else el.removeAttribute('data-ew-dark')
+function disablePersistence(manager: ThemeManagerInstance): void {
+  ;(manager as unknown as { persist: () => void }).persist = () => {}
 }
 
 /**
- * 主题容器：只负责给目标元素加 data-theme 属性，
- * 变量值的覆写由 styles/themes.css 完成，组件选择器零改动。
+ * 旧版存储：主键是纯主题 id 字符串，自定义的 4 个变量另存在 `-custom` 键里。
+ * 读到后立刻清掉旧键，避免 vendor 按 JSON 解析时报错，也避免重复迁移。
+ * Legacy storage kept a bare theme id under the main key and the four custom variables
+ * under a `-custom` key. Both are removed right away so the vendor never tries to parse
+ * the string as JSON and the migration does not run twice.
+ */
+function consumeLegacy(storageKey: string): { id: string; custom?: CustomTheme } | null {
+  if (!canUseDOM()) return null
+  try {
+    const raw = localStorage.getItem(storageKey)
+    if (!raw || raw.trim().startsWith('{')) return null
+    const id = raw.trim()
+    localStorage.removeItem(storageKey)
+    if (id !== CUSTOM_THEME_ID) return { id }
+    const customRaw = localStorage.getItem(`${storageKey}-custom`)
+    localStorage.removeItem(`${storageKey}-custom`)
+    if (!customRaw) return { id }
+    const vars = JSON.parse(customRaw) as Record<string, unknown>
+    const accent = typeof vars['--ew-accent'] === 'string' ? vars['--ew-accent'] : undefined
+    if (!accent) return { id }
+    return {
+      id,
+      custom: {
+        baseColor: accent,
+        background: typeof vars['--ew-paper'] === 'string' ? vars['--ew-paper'] : undefined,
+        textColor: typeof vars['--ew-ink'] === 'string' ? vars['--ew-ink'] : undefined,
+      },
+    }
+  } catch {
+    return null
+  }
+}
+
+/**
+ * 主题容器：模式、持久化、跟随系统与自定义主题推导都交给 `@ew-color-picker/theme`，
+ * 本库只负责把解析结果映射成 `--ew-*` 变量与 data-theme / data-ew-dark。
+ * The provider delegates modes, persistence, system preference and custom derivation to
+ * `@ew-color-picker/theme`; the library only maps the result onto --ew-* variables and
+ * the data-theme / data-ew-dark attributes.
  */
 export function ThemeProvider(props: ThemeProviderProps) {
   const storageKey = () => props.storageKey ?? DEFAULT_STORAGE_KEY
   const persist = () => props.persist !== false
-  // Solid 适配器返回 [信号, setter, actions]；读初值走 actions.manager，避免依赖其失真的元组类型
-  const [, setStoredTheme, storage] = useStorage<string>(storageKey(), DEFAULT_THEME_ID, {
-    parse: 'auto',
-  })
-  // 自定义变量单独一个 key，读取时过滤白名单外的数据 / Custom variables live under their own key and are sanitized on read
-  const [storedCustomVars, setStoredCustomVars, customStorage] = useStorage<
-    Partial<Record<CssVar, string>> | null
-  >(`${storageKey()}-custom`, null, { parse: 'json' })
 
-  const initialTheme = (): string => {
-    if (props.defaultTheme) return props.defaultTheme
-    if (persist()) return storage.manager.getValue() || DEFAULT_THEME_ID
-    return DEFAULT_THEME_ID
+  // 先迁移旧版存储，再建管理器，避免它按 JSON 解析字符串键值
+  // Migrate the legacy storage before creating the manager so it never parses a string as JSON
+  const legacy = persist() && !props.defaultTheme ? consumeLegacy(storageKey()) : null
+  const legacyMode =
+    legacy && isThemeMode(legacy.id) && legacy.id !== CUSTOM_THEME_ID ? legacy.id : DEFAULT_MODE
+
+  // vendor 会往 target 写 data-theme 与 --ewcp-* 变量，而本库的 data-theme 存的是预设 id，
+  // 因此把它的 DOM 写入隔离到一个游离节点，变量映射仍由下面的 effect 完成。
+  // The vendor manager writes data-theme and --ewcp-* onto its target; the library's data-theme
+  // carries the preset id, so its DOM writes go to a detached node and the mapping stays here.
+  const sandbox = canUseDOM() ? document.createElement('div') : undefined
+  const manager = createThemeManager({
+    mode: legacyMode,
+    themes: toVendorThemes(),
+    storageKey: storageKey(),
+    target: sandbox,
+  })
+  if (!persist()) disablePersistence(manager)
+
+  const [state, setState] = createSignal<ThemeState>(manager.getState())
+  const unsubscribe = manager.subscribe(setState)
+  onCleanup(() => {
+    unsubscribe()
+    manager.destroy()
+  })
+
+  // 初始化：显式默认主题优先，其次是迁移出来的旧值，最后才是默认主题
+  // Bootstrap: an explicit defaultTheme wins, then the migrated legacy value, then the default
+  if (props.defaultTheme) {
+    if (isPresetTheme(props.defaultTheme)) manager.setPalette(props.defaultTheme)
+    else if (isThemeMode(props.defaultTheme) && props.defaultTheme !== CUSTOM_THEME_ID) {
+      manager.setMode(props.defaultTheme)
+    }
+  } else if (legacy?.id === CUSTOM_THEME_ID) {
+    manager.setCustom(
+      legacy.custom ?? { baseColor: getPresetTheme(DEFAULT_THEME_ID).vars['--ew-accent']! },
+    )
+  } else if (legacy && isPresetTheme(legacy.id)) {
+    manager.setPalette(legacy.id)
+  }
+  setState(manager.getState())
+
+  // 最近一次自定义输入：切换预设会清掉 vendor 里的 custom，回到自定义时用它恢复
+  // Latest custom input: switching to a preset clears the vendor custom, so keep it for restoring
+  let lastCustom: CustomTheme | undefined = state().custom
+
+  const custom = () => state().custom
+  const derived = createMemo(() => (custom() ? deriveCustomTheme(custom()!) : null))
+
+  const theme = createMemo<Theme>(() => {
+    const current = state()
+    const result = derived()
+    if (current.mode === CUSTOM_THEME_ID && result) {
+      return {
+        id: CUSTOM_THEME_ID,
+        name: CUSTOM_THEME_NAME,
+        dark: result.scheme === 'dark',
+        vars: result.vars,
+      }
+    }
+    if (current.paletteId) return getPresetTheme(current.paletteId)
+    return customBaseTheme(current.resolved)
+  })
+
+  const themeId = () =>
+    state().paletteId ?? (state().mode === CUSTOM_THEME_ID ? CUSTOM_THEME_ID : state().mode)
+  const vars = () => theme().vars
+  const isDark = () => theme().dark
+
+  const applyCustom = (input: CustomTheme) => {
+    lastCustom = input
+    manager.setCustom(input)
   }
 
-  const [themeId, setThemeId] = createSignal(initialTheme())
-  const customVars = () => sanitizeCustomVars(storedCustomVars())
-  /** 按 id 求主题定义：custom 由当前自定义变量推导，其余走预设 / Resolve a theme by id: custom is derived from the stored variables, others are presets */
-  const resolveTheme = (id: string): Theme =>
-    id === CUSTOM_THEME_ID ? buildCustomTheme(customVars() ?? {}) : getPresetTheme(id)
-  const theme = createMemo(() => resolveTheme(themeId()))
+  /** 用当前主题的强调色 / 底色 / 文字色播一份初始自定义主题 / Seed a custom theme from the current one */
+  const seedCustom = (): CustomTheme => {
+    const current = theme().vars
+    return {
+      baseColor: colorOf(current, '--ew-accent'),
+      background: current['--ew-paper'],
+      textColor: current['--ew-ink'],
+    }
+  }
 
   const setTheme = (id: string) => {
-    const next = id === CUSTOM_THEME_ID ? CUSTOM_THEME_ID : getPresetTheme(id).id
-    setThemeId(next)
-    applyTheme(resolveTheme(next), props.target)
-    if (persist()) setStoredTheme(next)
+    if (id === CUSTOM_THEME_ID) {
+      applyCustom(lastCustom ?? seedCustom())
+      return
+    }
+    if (id === 'light' || id === 'dark' || id === 'system') {
+      manager.setPalette(null)
+      manager.setMode(id)
+      return
+    }
+    if (!isPresetTheme(id)) return
+    manager.setPalette(id)
+    manager.setMode(getPresetTheme(id).dark ? 'dark' : 'light')
   }
 
-  const setCustomTheme = (vars: Partial<Record<CssVar, string>>) => {
-    const merged = { ...(customVars() ?? {}), ...(sanitizeCustomVars(vars) ?? {}) }
-    setStoredCustomVars(merged)
-    setThemeId(CUSTOM_THEME_ID)
-    applyTheme(buildCustomTheme(merged), props.target)
-    if (persist()) setStoredTheme(CUSTOM_THEME_ID)
-  }
-
-  const resetCustomTheme = () => {
-    customStorage.remove()
-    setThemeId(DEFAULT_THEME_ID)
-    applyTheme(getPresetTheme(DEFAULT_THEME_ID), props.target)
-    if (persist()) setStoredTheme(DEFAULT_THEME_ID)
+  const setMode = (mode: ThemeMode) => {
+    if (mode === CUSTOM_THEME_ID) {
+      applyCustom(lastCustom ?? seedCustom())
+      return
+    }
+    manager.setPalette(null)
+    manager.setMode(mode)
   }
 
   const resetTheme = () => {
-    setThemeId(DEFAULT_THEME_ID)
-    applyTheme(getPresetTheme(DEFAULT_THEME_ID), props.target)
-    if (persist()) storage.remove()
+    manager.setPalette(DEFAULT_THEME_ID)
+    manager.setMode('light')
+    lastCustom = undefined
   }
 
-  onMount(() => applyTheme(resolveTheme(themeId()), props.target))
+  // 内联写入过的变量：切回预设或换基底时只清这些，避免抹掉宿主的 setCssVar 覆写
+  // Variables written inline: only these are cleaned up, so host setCssVar overrides survive
+  let applied: CssVar[] = []
+  createEffect(() => {
+    const current = theme()
+    const el = resolveTarget(props.target)
+    if (!el) return
+    if (current.id === CUSTOM_THEME_ID && derived()) {
+      // 自定义主题以明暗基底预设兜底 shadow / glass 等未推导令牌
+      // The custom theme falls back to the scheme baseline for shadow and glass tokens
+      el.setAttribute('data-theme', customBaseTheme(derived()!.scheme).id)
+      const overrides = derived()!.overrides
+      for (const name of applied) if (!(name in overrides)) el.style.removeProperty(name)
+      for (const [name, value] of Object.entries(overrides)) {
+        if (value) el.style.setProperty(name, value)
+      }
+      applied = Object.keys(overrides) as CssVar[]
+    } else {
+      el.setAttribute('data-theme', current.id)
+      for (const name of applied) el.style.removeProperty(name)
+      applied = []
+    }
+    if (current.dark) el.setAttribute('data-ew-dark', '')
+    else el.removeAttribute('data-ew-dark')
+  })
 
   const value: ThemeContextValue = {
     themeId,
     theme,
+    vars,
+    isDark,
+    mode: () => state().mode,
     themes: PRESET_THEMES,
-    customVars,
+    custom,
     setTheme,
-    setCustomTheme,
-    resetCustomTheme,
+    setMode,
+    setCustom: applyCustom,
     resetTheme,
   }
 
   return <ThemeContext.Provider value={value}>{props.children}</ThemeContext.Provider>
+}
+
+/** 取变量里的颜色值，缺失时回落到 classic / Read a color variable, falling back to classic */
+function colorOf(vars: Theme['vars'], name: CssVar): string {
+  return vars[name] ?? getPresetTheme(DEFAULT_THEME_ID).vars[name] ?? ''
 }

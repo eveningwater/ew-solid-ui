@@ -8,8 +8,6 @@ const STORAGE_KEY = 'ew-ui-theme'
 
 let storageKey = STORAGE_KEY
 let storageSeq = 0
-/** 每个用例换一个 key：useStorage 的管理器按 key 共享，复用会带上上个用例的内存值 / A fresh key per case: the storage manager is shared by key and would keep memory values */
-const currentCustomKey = () => `${storageKey}-custom`
 
 const renderWithProvider = (ui: () => JSX.Element) =>
   render(() => (
@@ -85,53 +83,68 @@ describe('ThemeSwitcher', () => {
     expect(queryByRole('button', { name: '自定义' })).toBeNull()
   })
 
-  it('点击自定义入口展开面板并立即切到 classic 基底', async () => {
+  it('展开面板提供四种模式，未进入自定义时不渲染取色器', async () => {
+    const { getByRole } = renderWithProvider(() => <ThemeSwitcher />)
+
+    await fireEvent.click(getByRole('button', { name: '自定义' }))
+
+    await waitFor(() => {
+      expect(document.querySelectorAll('.ew-theme-switcher__mode')).toHaveLength(4)
+    })
+    const labels = [...document.querySelectorAll('.ew-theme-switcher__mode')].map(
+      node => node.textContent,
+    )
+    expect(labels).toEqual(['浅色', '深色', '跟随系统', '自定义'])
+    expect(document.querySelectorAll('.ew-color-field')).toHaveLength(0)
+  })
+
+  it('选自定义模式后按当前主题播色值并持久化语义输入', async () => {
     const onChange = vi.fn()
     const { getByRole } = renderWithProvider(() => <ThemeSwitcher onChange={onChange} />)
 
     await fireEvent.click(getByRole('button', { name: '自定义' }))
+    await waitFor(() => {
+      expect(document.querySelectorAll('.ew-theme-switcher__mode')).toHaveLength(4)
+    })
+    // 面板第 4 个模式按钮就是「自定义」/ The fourth mode button in the panel is "Custom"
+    fireEvent.click(document.querySelectorAll('.ew-theme-switcher__mode')[3] as HTMLElement)
 
     await waitFor(() => {
-      expect(document.querySelectorAll('.ew-color-field')).toHaveLength(4)
+      expect(document.querySelectorAll('.ew-color-field')).toHaveLength(3)
     })
-    const labels = [...document.querySelectorAll('.ew-theme-switcher__custom-label')].map(
-      node => node.textContent,
-    )
-    expect(labels).toEqual(['主色', '底色', '卡片', '文字'])
     expect(onChange).toHaveBeenCalledWith('custom')
-    expect(document.documentElement.getAttribute('data-theme')).toBe('classic')
-    expect(document.documentElement.style.getPropertyValue('--ew-accent')).toBe('#9a5b33')
-  })
-
-  it('展开面板时把当前主题的 4 个变量作为初始自定义值持久化', async () => {
-    const { getByRole } = renderWithProvider(() => <ThemeSwitcher />)
-
-    await fireEvent.click(getByRole('button', { name: '自定义' }))
-    await waitFor(() => {
-      expect(document.querySelectorAll('.ew-color-field')).toHaveLength(4)
-    })
-
-    // 每行的取色器色块跟随当前主题的 accent / Each row swatch follows the theme accent
     const swatch = document.querySelector('.ewcp-color-picker-box') as HTMLElement
     expect(swatch.style.backgroundColor).toMatch(/#9a5b33|rgb\(154, 91, 51\)/)
-    expect(getByRole('button', { name: '自定义' }).getAttribute('aria-pressed')).toBe('true')
-    const stored = JSON.parse(localStorage.getItem(currentCustomKey()) ?? 'null')
+    const stored = JSON.parse(localStorage.getItem(storageKey) ?? 'null')
     expect(stored).toMatchObject({
-      '--ew-accent': '#9a5b33',
-      '--ew-paper': '#f6f2ea',
-      '--ew-card': '#fffdf8',
-      '--ew-ink': '#26221e',
+      mode: 'custom',
+      custom: { baseColor: '#9a5b33', background: '#f6f2ea', textColor: '#26221e' },
     })
   })
 
-  it('重置后面板关闭、内联变量清空并删除自定义存储', async () => {
+  it('切到深色模式后面板跟随、加内联变量', async () => {
     const { getByRole } = renderWithProvider(() => <ThemeSwitcher />)
 
     await fireEvent.click(getByRole('button', { name: '自定义' }))
     await waitFor(() => {
-      expect(document.querySelectorAll('.ew-color-field')).toHaveLength(4)
+      expect(document.querySelectorAll('.ew-theme-switcher__mode')).toHaveLength(4)
     })
-    expect(localStorage.getItem(currentCustomKey())).not.toBeNull()
+    fireEvent.click(document.querySelectorAll('.ew-theme-switcher__mode')[1] as HTMLElement)
+
+    await waitFor(() => {
+      expect(document.documentElement.getAttribute('data-theme')).toBe('ink')
+    })
+    expect(document.documentElement.hasAttribute('data-ew-dark')).toBe(true)
+  })
+
+  it('重置后面板关闭、内联变量清空并回到默认主题', async () => {
+    const { getByRole } = renderWithProvider(() => <ThemeSwitcher />)
+
+    await fireEvent.click(getByRole('button', { name: '自定义' }))
+    await waitFor(() => {
+      expect(document.querySelectorAll('.ew-theme-switcher__mode')).toHaveLength(4)
+    })
+    fireEvent.click(document.querySelectorAll('.ew-theme-switcher__mode')[0] as HTMLElement)
 
     // 面板内容渲染在 body 上的浮层里，直接用 DOM 查询而不是 render 容器的查询
     // The panel lives in the popper on body, so query the DOM instead of the render container
@@ -142,7 +155,6 @@ describe('ThemeSwitcher', () => {
     })
     expect(document.documentElement.getAttribute('data-theme')).toBe('classic')
     expect(document.documentElement.style.getPropertyValue('--ew-accent')).toBe('')
-    expect(localStorage.getItem(currentCustomKey())).toBeNull()
     expect(getByRole('button', { name: '自定义' }).getAttribute('aria-pressed')).toBe('false')
   })
 })

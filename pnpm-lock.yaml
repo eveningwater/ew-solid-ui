@@ -32,6 +32,12 @@ importers:
       '@ew-color-picker/style':
         specifier: ^2.0.30
         version: 2.0.30
+      '@ew-color-picker/switch':
+        specifier: ^2.0.30
+        version: 2.0.30(@ew-color-picker/core@2.0.30(solid-js@1.9.20))(solid-js@1.9.20)
+      '@ew-color-picker/tabs':
+        specifier: ^2.0.30
+        version: 2.0.30(@ew-color-picker/core@2.0.30(solid-js@1.9.20))(solid-js@1.9.20)
       '@ew-color-picker/theme':
         specifier: ^2.0.30
         version: 2.0.30(@ew-color-picker/core@2.0.30(solid-js@1.9.20))(@ew-color-picker/ew-color-picker@2.0.30(solid-js@1.9.20))(@ew-color-picker/style@2.0.30)(solid-js@1.9.20)

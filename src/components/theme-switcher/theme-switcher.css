@@ -104,12 +104,38 @@
   margin-top: var(--ew-space-2);
 }
 
-/* 自定义面板：4 行「标签 + 色值」，宽度按浮层控制在 220px / Custom panel: four label + color rows in a 220px popover */
+/* 自定义面板：模式行 + 「标签 + 色值」行，宽度按浮层控制在 240px / Custom panel: a mode row plus label + color rows in a 240px popover */
 .ew-theme-switcher__custom-panel {
   display: flex;
   flex-direction: column;
   gap: var(--ew-space-2);
-  width: 220px;
+  width: 240px;
+}
+
+/* 模式行：四个模式平铺，选中项用强调色描边 / Mode row: four buttons, the active one outlined in the accent */
+.ew-theme-switcher__modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.ewcp-button.ew-theme-switcher__mode {
+  height: auto;
+  padding: 4px 8px;
+  border: 1px solid var(--ew-line);
+  border-radius: var(--ew-radius-sm);
+  color: var(--ew-ink-soft);
+  font-size: var(--ew-font-size-sm);
+}
+
+.ewcp-button.ew-theme-switcher__mode:hover:not(:disabled) {
+  border-color: var(--ew-line-strong);
+  color: var(--ew-ink);
+}
+
+.ewcp-button.ew-theme-switcher__mode--active {
+  border-color: var(--ew-accent);
+  color: var(--ew-accent-strong);
 }
 
 .ew-theme-switcher__custom-row {

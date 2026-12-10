@@ -1,3 +1,4 @@
+import { createSignal } from 'solid-js'
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render } from '@solidjs/testing-library'
 import { Tabs, type TabItem } from './Tabs'
@@ -83,5 +84,89 @@ describe('Tabs', () => {
 
     expect(getAllByRole('tab')[1].getAttribute('aria-selected')).toBe('true')
     expect(getByRole('tabpanel').textContent).toBe('可用面板')
+  })
+
+  it('方向键跳过禁用项并移动焦点', () => {
+    const onChange = vi.fn()
+    const { getAllByRole } = render(() => (
+      <Tabs
+        items={[
+          { key: 'a', label: 'A', children: 'A 面板' },
+          { key: 'off', label: 'Off', disabled: true },
+          { key: 'b', label: 'B', children: 'B 面板' },
+        ]}
+        onChange={onChange}
+      />
+    ))
+    const tabs = getAllByRole('tab')
+
+    tabs[0].focus()
+    fireEvent.keyDown(tabs[0], { key: 'ArrowRight' })
+
+    expect(onChange).toHaveBeenLastCalledWith('b')
+    expect(tabs[2].getAttribute('aria-selected')).toBe('true')
+    expect(tabs[2]).toBe(document.activeElement)
+  })
+
+  it('Home / End 跳到首尾可用标签', () => {
+    const { getAllByRole } = render(() => (
+      <Tabs
+        items={[
+          { key: 'a', label: 'A', children: 'A 面板' },
+          { key: 'b', label: 'B', children: 'B 面板' },
+          { key: 'c', label: 'C', children: 'C 面板' },
+        ]}
+      />
+    ))
+    const tabs = getAllByRole('tab')
+
+    fireEvent.keyDown(tabs[1], { key: 'End' })
+    expect(tabs[2].getAttribute('aria-selected')).toBe('true')
+
+    fireEvent.keyDown(tabs[2], { key: 'Home' })
+    expect(tabs[0].getAttribute('aria-selected')).toBe('true')
+  })
+
+  it('移除当前激活项后回退到首个可用项', () => {
+    const [list, setList] = createSignal<TabItem[]>(items)
+    const { getAllByRole, getByRole } = render(() => <Tabs items={list()} />)
+
+    expect(getByRole('tabpanel').textContent).toBe('概览面板内容')
+    setList([items[1]])
+
+    expect(getAllByRole('tab')).toHaveLength(1)
+    expect(getAllByRole('tab')[0].getAttribute('aria-selected')).toBe('true')
+    expect(getByRole('tabpanel').textContent).toBe('API 面板内容')
+  })
+
+  it('closable 时渲染关闭按钮并触发 onClose', () => {
+    const onClose = vi.fn()
+    const { container, getAllByRole } = render(() => (
+      <Tabs
+        items={[...items, { key: 'locked', label: 'Locked', closable: false }]}
+        closable
+        onClose={onClose}
+      />
+    ))
+
+    const closeButtons = container.querySelectorAll<HTMLElement>('.ew-tabs__close')
+    // tab 自身 closable=false 时不渲染关闭按钮 / No close button when a tab sets closable=false
+    expect(closeButtons).toHaveLength(2)
+
+    fireEvent.click(closeButtons[1])
+    expect(onClose).toHaveBeenCalledWith('api')
+    // 关闭按钮不应顺带切换标签 / The close button must not switch the tab
+    expect(getAllByRole('tab')[0].getAttribute('aria-selected')).toBe('true')
+  })
+
+  it('点击已激活标签不会重复触发 onChange', () => {
+    const onChange = vi.fn()
+    const { getAllByRole } = render(() => <Tabs items={items} onChange={onChange} />)
+
+    fireEvent.click(getAllByRole('tab')[0])
+    expect(onChange).not.toHaveBeenCalled()
+
+    fireEvent.click(getAllByRole('tab')[1])
+    expect(onChange).toHaveBeenCalledWith('api')
   })
 })

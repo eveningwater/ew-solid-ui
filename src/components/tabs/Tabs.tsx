@@ -1,4 +1,6 @@
-import { For, Show, createMemo, createSignal, splitProps, type JSX } from 'solid-js'
+import { For, Show, createEffect, createSignal, onCleanup, splitProps, type JSX } from 'solid-js'
+import { createTabsCore, type TabItem as RawTabItem } from '@ew-color-picker/tabs/core'
+import { isString } from '@ew-color-picker/utils'
 import { Button } from '../button'
 import { Icon } from '../icon'
 import { useLocale } from '../../locale'
@@ -26,14 +28,14 @@ export interface TabsProps {
   class?: string
 }
 
-/** 把 key 归一化成合法 id 片段，避免空格与特殊字符破坏 aria 关联 / Normalize a key into a valid id fragment so spaces and special characters cannot break aria wiring */
-const sanitizeId = (key: string) => key.replace(/[^a-zA-Z0-9_-]/g, '-')
-
 /**
- * 标签页：role=tablist / tab / tabpanel，方向键切换。
- * Tabs: role=tablist / tab / tabpanel with arrow-key navigation.
- * 标签与关闭位复用 Button，roving tabindex 交给 tabindex 属性。
- * The tab and close slot reuse Button, while the roving tabindex is handled by the tabindex attribute.
+ * 标签页：激活项、方向键移动与 role / id / aria-* / roving tabindex 全部由
+ * @ew-color-picker/tabs/core 提供（无 DOM 的内核），本组件只负责用 Solid 渲染标签与面板。
+ * Tabs: the active key, arrow-key movement and role / id / aria-* / roving tabindex all come
+ * from @ew-color-picker/tabs/core (a DOM-free core); this component only renders tabs and
+ * panels with Solid.
+ * 标签与关闭位复用 Button，富文本标签与面板内容仍然是 JSX。
+ * The tab and close slot reuse Button, while rich labels and panel content stay JSX.
  */
 export function Tabs(props: TabsProps) {
   const t = useLocale()
@@ -49,56 +51,103 @@ export function Tabs(props: TabsProps) {
     'class',
   ])
 
-  const firstEnabledKey = () => local.items.find(item => !item.disabled)?.key ?? ''
+  const vertical = () => local.position === 'left' || local.position === 'right'
+
+  /**
+   * 内核只需要 key / disabled / closable，label 只做存储不参与渲染，
+   * 富文本标签交给 Solid 输出。
+   * The core only needs key / disabled / closable; label is stored but never rendered,
+   * since rich labels are rendered by Solid.
+   */
+  const rawItems = (): RawTabItem[] =>
+    local.items.map(item => ({
+      key: item.key,
+      label: isString(item.label) ? item.label : '',
+      disabled: item.disabled,
+      closable: item.closable,
+    }))
+
+  // id 前缀固定，保证 SSR 与客户端输出一致；与旧版一致仍然是 ew-tabs-tab-<key>
+  // A fixed id prefix keeps SSR and client output identical; ids stay ew-tabs-tab-<key>
+  const core = createTabsCore({
+    items: rawItems(),
+    defaultValue: local.defaultActiveKey,
+    value: local.activeKey,
+    orientation: vertical() ? 'vertical' : 'horizontal',
+    id: 'ew-tabs',
+    onChange: key => local.onChange?.(key),
+  })
+
+  const [state, setState] = createSignal(core.getState())
+  onCleanup(core.subscribe(setState))
+  onCleanup(() => core.destroy())
+
+  const active = () => state().activeKey ?? ''
+  const current = () => local.items.find(item => item.key === active())
+  const enabledKeys = () => local.items.filter(item => !item.disabled).map(item => item.key)
 
   /** 传入的 key 不存在或已禁用时回退到首个可用项 / Fall back to the first enabled tab when the key is missing or disabled */
   const resolveKey = (key?: string) => {
-    if (!key) return firstEnabledKey()
+    if (!key) return enabledKeys()[0] ?? ''
     const item = local.items.find(entry => entry.key === key)
-    return item && !item.disabled ? key : firstEnabledKey()
+    return item && !item.disabled ? key : (enabledKeys()[0] ?? '')
   }
 
-  const [inner, setInner] = createSignal(resolveKey(local.defaultActiveKey))
+  /** 只在 key / 禁用 / 可关闭变化时同步，标签文案变化不影响内核 / Sync only on key, disabled or closable changes; label text never touches the core */
+  const itemsSignature = () =>
+    local.items
+      .map(item => `${item.key}:${item.disabled ? 1 : 0}:${item.closable === false ? 0 : 1}`)
+      .join('|')
 
-  const active = () => (local.activeKey === undefined ? inner() : resolveKey(local.activeKey))
-  const current = createMemo(() => local.items.find(item => item.key === active()))
-  const vertical = () => local.position === 'left' || local.position === 'right'
-  const tabId = (key: string) => `ew-tabs-tab-${sanitizeId(key)}`
-  const panelId = (key: string) => `ew-tabs-panel-${sanitizeId(key)}`
+  let itemsSig = itemsSignature()
 
-  const select = (key: string) => {
-    const item = local.items.find(entry => entry.key === key)
-    if (!item || item.disabled) return
-    setInner(key)
-    local.onChange?.(key)
-  }
+  createEffect(() => {
+    const next = itemsSignature()
+    if (next === itemsSig) return
+    itemsSig = next
+    core.setItems(rawItems())
+  })
 
-  const onKeyDown = (event: KeyboardEvent, index: number) => {
-    const trigger = event.currentTarget as HTMLElement
-    const keys = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End']
-    if (!keys.includes(event.key)) return
+  // 受控值反过来驱动内核，保证 aria-selected / tabindex 与实际渲染一致
+  // The controlled value drives the core in return, keeping aria-selected / tabindex aligned with the render
+  createEffect(() => {
+    const key = local.activeKey
+    if (key === undefined) return
+    const next = resolveKey(key)
+    if (next && core.getState().activeKey !== next) core.setActive(next)
+  })
+
+  const tabRefs = new Map<string, HTMLElement>()
+
+  const focusTab = (key: string) => tabRefs.get(key)?.focus()
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    const handled = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End']
+    if (!handled.includes(event.key)) return
     event.preventDefault()
-    const enabled = local.items
-      .map((item, i) => ({ item, i }))
-      .filter(entry => !entry.item.disabled)
-    if (enabled.length === 0) return
-
-    const position = enabled.findIndex(entry => entry.i === index)
-    let next = position
-    if (event.key === 'Home') next = 0
-    else if (event.key === 'End') next = enabled.length - 1
-    else if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (position + 1) % enabled.length
-    else next = (position - 1 + enabled.length) % enabled.length
-
-    const target = enabled[next]
-    select(target.item.key)
-    const tab = (trigger.closest('[role="tablist"]') as HTMLElement | null)?.querySelectorAll<
-      HTMLElement
-    >('[role="tab"]')[target.i]
-    tab?.focus()
+    if (event.key === 'Home' || event.key === 'End') {
+      const keys = enabledKeys()
+      if (keys.length === 0) return
+      core.setActive(event.key === 'Home' ? keys[0] : keys[keys.length - 1])
+    } else {
+      // 内核自己跳过禁用项并处理首尾循环 / The core skips disabled tabs and wraps around
+      core.move(event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : -1)
+    }
+    // 焦点跟着内核的激活项走，禁用项会被自动跳过 / Focus follows the core's active tab, skipping disabled ones
+    const next = active()
+    if (next) focusTab(next)
   }
 
   const canClose = (item: TabItem) => !!local.closable && item.closable !== false && !item.disabled
+
+  /**
+   * 内核按当前激活项生成 id / tabindex / aria 关联。
+   * 这里逐个属性取用，不能整体展开：展开只在创建时求值一次，切换后不会更新。
+   * The core derives ids, tabindex and aria wiring from the active tab. Each attribute is
+   * read individually because a spread would only be evaluated once at creation time.
+   */
+  const tabA11y = (key: string) => core.getA11y().tab(key)
+  const panelA11y = (key: string) => core.getA11y().panel(key)
 
   return (
     <div
@@ -109,46 +158,62 @@ export function Tabs(props: TabsProps) {
         local.class,
       )}
     >
-      <div class="ew-tabs__nav" role="tablist" aria-orientation={vertical() ? 'vertical' : 'horizontal'}>
+      <div
+        class="ew-tabs__nav"
+        id={String(core.getA11y().list.id)}
+        role="tablist"
+        aria-orientation={vertical() ? 'vertical' : 'horizontal'}
+      >
         <For each={local.items}>
-          {(item, index) => (
-            <div
-              class="ew-tabs__item"
-              classList={{
-                'ew-tabs__item--active': item.key === active(),
-                'ew-tabs__item--closable': canClose(item),
-              }}
-            >
-              <Button
-                variant="text"
-                role="tab"
-                class={cn('ew-tabs__tab', item.key === active() && 'ew-tabs__tab--active')}
-                aria-selected={item.key === active()}
-                aria-controls={item.children !== undefined ? panelId(item.key) : undefined}
-                id={tabId(item.key)}
-                tabindex={item.key === active() ? 0 : -1}
-                disabled={item.disabled}
-                onClick={() => select(item.key)}
-                onKeyDown={event => onKeyDown(event, index())}
+          {item => {
+            onCleanup(() => tabRefs.delete(item.key))
+            return (
+              <div
+                class="ew-tabs__item"
+                classList={{
+                  'ew-tabs__item--active': item.key === active(),
+                  'ew-tabs__item--closable': canClose(item),
+                }}
               >
-                {item.label}
-              </Button>
-              <Show when={canClose(item)}>
                 <Button
-                  variant="ghost"
-                  size="sm"
-                  class="ew-tabs__close"
-                  aria-label={t.tabs.close}
-                  onClick={event => {
-                    event.stopPropagation()
-                    local.onClose?.(item.key)
+                  variant="text"
+                  class={cn('ew-tabs__tab', item.key === active() && 'ew-tabs__tab--active')}
+                  id={String(tabA11y(item.key).id)}
+                  role="tab"
+                  tabindex={Number(tabA11y(item.key).tabindex)}
+                  aria-selected={item.key === active()}
+                  // 没有面板时不能指向不存在的 tabpanel / Drop aria-controls when there is no panel to point at
+                  aria-controls={
+                    item.children === undefined
+                      ? undefined
+                      : String(tabA11y(item.key)['aria-controls'])
+                  }
+                  disabled={item.disabled}
+                  ref={el => {
+                    tabRefs.set(item.key, el)
                   }}
+                  onClick={() => core.setActive(item.key)}
+                  onKeyDown={onKeyDown}
                 >
-                  <Icon name="close" size="xs" />
+                  {item.label}
                 </Button>
-              </Show>
-            </div>
-          )}
+                <Show when={canClose(item)}>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    class="ew-tabs__close"
+                    aria-label={t.tabs.close}
+                    onClick={event => {
+                      event.stopPropagation()
+                      local.onClose?.(item.key)
+                    }}
+                  >
+                    <Icon name="close" size="xs" />
+                  </Button>
+                </Show>
+              </div>
+            )
+          }}
         </For>
       </div>
       <Show when={current()}>
@@ -158,9 +223,9 @@ export function Tabs(props: TabsProps) {
             <div
               class="ew-tabs__panel"
               role="tabpanel"
-              id={panelId(item().key)}
-              aria-labelledby={tabId(item().key)}
               tabindex={0}
+              id={String(panelA11y(item().key).id)}
+              aria-labelledby={String(panelA11y(item().key)['aria-labelledby'])}
             >
               {item().children}
             </div>

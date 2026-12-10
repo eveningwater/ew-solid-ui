@@ -2887,8 +2887,8 @@ setDefaultCodeHighlighter(createPrismHighlighter(Prism))`,
         title: { zh: 'vendor 主题适配（useThemeSwitcher）', en: 'Vendor theme adapter (useThemeSwitcher)' },
         since: '0.0.12',
         desc: {
-          zh: '复用 @ew-color-picker/theme 的模式管理：light / dark / system、系统偏好与持久化，再挂载 vendor 的 tabs / select / panel 形态。它驱动的是 --ewcp-* 令牌，本库 --ew-* 主题仍由 ThemeProvider 负责。',
-          en: 'Reuses @ew-color-picker/theme for light / dark / system mode, system preference and persistence, then mounts the vendor tabs / select / panel UI. It drives --ewcp-* tokens; the library --ew-* themes stay in ThemeProvider.',
+          zh: '复用 @ew-color-picker/theme 的模式管理：light / dark / system、系统偏好与持久化，再挂载 vendor 的 tabs / select / panel 形态。它驱动的是 --ewcp-* 令牌，本库 --ew-* 主题仍由 ThemeProvider 负责。想要 vendor 原样 API 时也可以直接从 `ew-solid-ui/theme/vendor` 取 `createThemePanel` / `createThemeTabs` / `createThemeSelect`。',
+          en: 'Reuses @ew-color-picker/theme for light / dark / system mode, system preference and persistence, then mounts the vendor tabs / select / panel UI. It drives --ewcp-* tokens; the library --ew-* themes stay in ThemeProvider. For the vendor API verbatim, import createThemePanel / createThemeTabs / createThemeSelect from `ew-solid-ui/theme/vendor`.',
         },
         demo: () => <VendorThemeDemo />,
         code: `import { useThemeSwitcher } from 'ew-solid-ui'
@@ -2910,7 +2910,15 @@ function VendorTheme() {
       }}
     />
   )
-}`,
+}
+
+// 也可以用 vendor 原样 API：三种形态各带 UI 依赖，所以放在独立子路径
+// Or use the vendor API verbatim: each variant ships its own UI deps, hence the sub-path
+import { createThemePanel } from 'ew-solid-ui/theme/vendor'
+
+const panel = createThemePanel({ el: '#theme', locale: 'zh' })
+panel.setMode('dark')
+panel.destroy()`,
       },
     ],
     props: [

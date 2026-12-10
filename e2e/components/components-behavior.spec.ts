@@ -130,6 +130,51 @@ test.describe('组件行为 E2E', () => {
     await expect(dots.nth((current + 1) % 3)).toHaveAttribute('aria-selected', 'true')
   })
 
+  test('Switch：点击与空格切换选中态，加载/禁用态不可交互', async ({ page }) => {
+    await openDoc(page, 'switch')
+    const preview = firstPreview(page)
+    const switches = preview.getByRole('switch')
+    await expect(switches).toHaveCount(4)
+
+    const first = switches.nth(0)
+    const firstRoot = preview.locator('.ewcp-switch').first()
+    await expect(first).toHaveAttribute('aria-checked', 'true')
+    await expect(preview).toContainText('On')
+
+    await firstRoot.click()
+    await expect(first).toHaveAttribute('aria-checked', 'false')
+    await expect(firstRoot).not.toHaveClass(/ewcp-switch--checked/)
+    await expect(preview).toContainText('Off')
+
+    // 原生 checkbox 支持空格切换，不需要额外的键盘逻辑
+    await first.focus()
+    await page.keyboard.press('Space')
+    await expect(first).toHaveAttribute('aria-checked', 'true')
+    await expect(firstRoot).toHaveClass(/ewcp-switch--checked/)
+
+    // loading / disabled 的开关都不可交互
+    await expect(switches.nth(2)).toBeDisabled()
+    await expect(switches.nth(3)).toBeDisabled()
+  })
+
+  test('Tabs：点击与方向键切换面板，禁用项被跳过', async ({ page }) => {
+    await openDoc(page, 'tabs')
+    const tabs = firstPreview(page).locator('.ew-tabs').first()
+    const tabItems = tabs.getByRole('tab')
+    await expect(tabItems).toHaveCount(3)
+    await expect(tabItems.nth(0)).toHaveAttribute('aria-selected', 'true')
+
+    await tabItems.nth(1).click()
+    await expect(tabItems.nth(1)).toHaveAttribute('aria-selected', 'true')
+    await expect(tabs.getByRole('tabpanel')).toContainText('API panel content')
+
+    // 从 API 再往右应跳过禁用项并回到 Overview
+    await tabItems.nth(1).focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(tabItems.nth(0)).toHaveAttribute('aria-selected', 'true')
+    await expect(tabs.getByRole('tabpanel')).toContainText('Overview panel content')
+  })
+
   test('Form：提交触发校验，填好后提交通过', async ({ page }) => {
     await openDoc(page, 'form')
     const preview = firstPreview(page)

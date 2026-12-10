@@ -10,6 +10,8 @@ export interface LayoutProps {
   hasSider?: boolean
   /** 语义角色等原生属性透传到根节点 / Native attributes such as role forwarded to the root */
   role?: LayoutRole
+  /** 根节点引用，用于测量或浮层定位 / Root element ref, for measuring or anchoring overlays */
+  ref?: (el: HTMLDivElement) => void
   class?: string
   style?: JSX.CSSProperties
   children?: JSX.Element
@@ -22,6 +24,8 @@ export interface LayoutHeaderProps {
   bare?: boolean
   /** 语义角色等原生属性透传到根节点 / Native attributes such as role forwarded to the root */
   role?: LayoutRole
+  /** 根节点引用，用于测量或浮层定位 / Root element ref, for measuring or anchoring overlays */
+  ref?: (el: HTMLElement) => void
   class?: string
   style?: JSX.CSSProperties
   children?: JSX.Element
@@ -41,6 +45,8 @@ export interface LayoutSiderProps {
   bare?: boolean
   /** 语义角色等原生属性透传到根节点 / Native attributes such as role forwarded to the root */
   role?: LayoutRole
+  /** 根节点引用，用于测量或浮层定位 / Root element ref, for measuring or anchoring overlays */
+  ref?: (el: HTMLElement) => void
   class?: string
   style?: JSX.CSSProperties
   children?: JSX.Element
@@ -51,6 +57,8 @@ export interface LayoutContentProps {
   role?: LayoutRole
   /** 裸内容区：去掉默认内边距 / Bare content: drops the default padding */
   bare?: boolean
+  /** 根节点引用，用于测量或浮层定位 / Root element ref, for measuring or anchoring overlays */
+  ref?: (el: HTMLElement) => void
   class?: string
   style?: JSX.CSSProperties
   children?: JSX.Element
@@ -61,6 +69,8 @@ export interface LayoutFooterProps {
   role?: LayoutRole
   /** 裸页脚：去掉默认内边距 / Bare footer: drops the default padding */
   bare?: boolean
+  /** 根节点引用，用于测量或浮层定位 / Root element ref, for measuring or anchoring overlays */
+  ref?: (el: HTMLElement) => void
   class?: string
   style?: JSX.CSSProperties
   children?: JSX.Element

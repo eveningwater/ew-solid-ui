@@ -461,8 +461,11 @@ export function ThemeGuide(props: { lang: Lang }) {
   <App />
 </ThemeProvider>
 
-const { themeId, themes, setTheme, resetTheme } = useTheme()
-setTheme('ink')`}
+const { themeId, mode, themes, setTheme, setMode, setCustom, resetTheme, vars, isDark } = useTheme()
+setTheme('ink')       // 预设配色 / a preset palette
+setMode('system')     // 跟随系统 / follow the system
+setCustom({ baseColor: '#2d8f73', background: '#f2faf5' })
+document.body.style.background = vars()['--ew-paper'] ?? ''`}
       />
 
       <p class="doc-note">
@@ -473,8 +476,8 @@ setTheme('ink')`}
 
       <p class="doc-note">
         {props.lang === 'zh'
-          ? '自定义主题由 useTheme 的 customVars / setCustomTheme / resetCustomTheme 驱动：setCustomTheme 合并变量后切到 custom 主题，ThemeProvider 以 classic 为底，只额外写 --ew-accent、--ew-paper、--ew-card、--ew-ink 四个内联变量，并按 --ew-paper 的亮度同步深浅标记。'
-          : 'Custom themes are driven by customVars / setCustomTheme / resetCustomTheme from useTheme: setCustomTheme merges the variables and switches to the custom theme, ThemeProvider keeps classic as the base and only writes four inline variables (--ew-accent, --ew-paper, --ew-card, --ew-ink), deriving the dark flag from the luminance of --ew-paper.'}
+          ? '主题模式有 light / dark / system / custom 四种，由 useTheme 的 mode / setMode 控制；system 跟随 prefers-color-scheme，持久化的值会跨标签同步。自定义主题走 setCustom 的语义输入：baseColor（必填）、textColor、background、scheme、gradient 等，颜色推导复用 @ew-color-picker/theme 的 deriveTokens，ThemeProvider 再把 --ewcp-* 映射成 --ew-accent / --ew-paper / --ew-card / --ew-ink / --ew-line 等全套 --ew-*，未推导的 shadow、glass 与语义色沿用明暗基底预设。宿主可直接读 vars()["--ew-paper"] 铺页面背景，用 isDark() 跟随深浅。'
+          : 'Themes have four modes — light / dark / system / custom — driven by mode / setMode from useTheme; system follows prefers-color-scheme and persisted values sync across tabs. Custom themes take semantic input through setCustom: baseColor (required), textColor, background, scheme, gradient and more; color derivation reuses deriveTokens from @ew-color-picker/theme, and ThemeProvider maps --ewcp-* onto the full --ew-* set (--ew-accent, --ew-paper, --ew-card, --ew-ink, --ew-line…), while underived shadow, glass and semantic colors come from the light-dark baseline preset. Hosts can paint with vars()["--ew-paper"] and follow isDark().'}
       </p>
 
       <h2>{props.lang === 'zh' ? '设计令牌与组件变量' : 'Design tokens and component variables'}</h2>

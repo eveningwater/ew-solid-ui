@@ -49,13 +49,13 @@ describe('Switch', () => {
     expect(queryByText('关')).toBeNull()
   })
 
-  it('label 渲染为 label 元素，点文字也能切换并作为可访问名称', () => {
+  it('label 渲染进 switch 的 label 槽位，点文字也能切换并作为可访问名称', () => {
     const onChange = vi.fn()
     const { container, getByText, getByRole } = render(() => (
       <Switch label="夜间模式" onChange={onChange} />
     ))
 
-    expect((container.firstElementChild as HTMLElement).tagName).toBe('LABEL')
+    expect(container.querySelector('label.ewcp-switch')).toBeTruthy()
     expect(getByRole('switch').getAttribute('aria-label')).toBe('夜间模式')
 
     fireEvent.click(getByText('夜间模式'))
@@ -79,8 +79,58 @@ describe('Switch', () => {
     expect(input?.checked).toBe(false)
   })
 
-  it('size="lg" 输出对应类名', () => {
-    const { container } = render(() => <Switch size="lg" />)
-    expect(container.firstElementChild?.classList.contains('ew-switch--lg')).toBe(true)
+  it('size 映射成 vendor 的 small / default / large 类名', () => {
+    const sm = render(() => <Switch size="sm" />)
+    expect(sm.container.querySelector('.ewcp-switch--small')).toBeTruthy()
+
+    const md = render(() => <Switch />)
+    expect(md.container.querySelector('.ewcp-switch--default')).toBeTruthy()
+
+    const lg = render(() => <Switch size="lg" />)
+    expect(lg.container.querySelector('.ewcp-switch--large')).toBeTruthy()
+  })
+
+  it('size 变化重建实例后仍保留状态与 label 内容', () => {
+    const [size, setSize] = createSignal<'sm' | 'md' | 'lg'>('sm')
+    const { container } = render(() => <Switch size={size()} checked label="夜间" />)
+
+    expect(container.querySelector('.ewcp-switch--small')).toBeTruthy()
+    setSize('lg')
+
+    expect(container.querySelector('.ewcp-switch--large')).toBeTruthy()
+    expect(container.querySelector('input')?.getAttribute('aria-checked')).toBe('true')
+    expect(container.textContent).toContain('夜间')
+  })
+
+  it('受控但父级不更新时视觉回退，不自行切换', () => {
+    const onChange = vi.fn()
+    const { getByRole } = render(() => <Switch checked={false} onChange={onChange} />)
+    const el = getByRole('switch') as HTMLInputElement
+
+    fireEvent.click(el)
+
+    expect(onChange).toHaveBeenCalledWith(true)
+    // 原生 checkbox 已被浏览器改掉，受控值把它拉回来 / The native checkbox flipped, the controlled value pulls it back
+    expect(el.checked).toBe(false)
+    expect(el.getAttribute('aria-checked')).toBe('false')
+  })
+
+  it('aria-label 优先于字符串 label 作为可访问名称', () => {
+    const { getByRole } = render(() => <Switch label="夜间模式" aria-label="夜间模式开关" />)
+    expect(getByRole('switch').getAttribute('aria-label')).toBe('夜间模式开关')
+  })
+
+  it('id / class 透传：根节点保留 ew-switch 与自定义类名', () => {
+    const { container, getByRole } = render(() => <Switch id="night" class="custom" />)
+    const root = container.querySelector('label.ewcp-switch') as HTMLElement
+
+    expect(root.classList.contains('ew-switch')).toBe(true)
+    expect(root.classList.contains('custom')).toBe(true)
+    expect(getByRole('switch').id).toBe('night')
+  })
+
+  it('required 落到原生 checkbox 上', () => {
+    const { container } = render(() => <Switch required name="notify" />)
+    expect(container.querySelector<HTMLInputElement>('input[name="notify"]')?.required).toBe(true)
   })
 })

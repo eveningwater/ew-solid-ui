@@ -1361,6 +1361,7 @@ function SwitchSizeDemo() {
     <div class="doc-col">
       <div class="doc-row">
         <Switch
+          aria-label={t('Small switch', '小号开关')}
           size="sm"
           checked={checked()}
           onChange={setChecked}
@@ -1368,12 +1369,14 @@ function SwitchSizeDemo() {
           checkedText={t('On', '开')}
         />
         <Switch
+          aria-label={t('Default switch', '默认开关')}
           checked={checked()}
           onChange={setChecked}
           uncheckedText={t('Off', '关闭')}
           checkedText={t('On', '开启')}
         />
         <Switch
+          aria-label={t('Large switch', '大号开关')}
           size="lg"
           checked={checked()}
           onChange={setChecked}
@@ -1406,13 +1409,14 @@ function SwitchLoadingDemo() {
     <div class="doc-col">
       <div class="doc-row">
         <Switch
+          aria-label={t('Sync switch', '同步开关')}
           checked={checked()}
           loading={loading()}
           onChange={toggle}
           uncheckedText={t('Not synced', '未同步')}
           checkedText={t('Synced', '已同步')}
         />
-        <Switch loading checked />
+        <Switch aria-label={t('Loading switch', '加载中开关')} loading checked />
       </div>
       <Text type="secondary">
         {loading()
@@ -1471,8 +1475,8 @@ function SwitchFormDemo() {
       </div>
       <Text type="secondary">
         {t(
-          'name / value put a hidden checkbox into the form, so submitData reads the same state as the switch.',
-          'name / value 会输出一个隐藏 checkbox 到表单里，提交时拿到的值与开关状态一致。',
+          'name / value let the native checkbox inside the switch join the form, so submitData reads the same state as the switch.',
+          'name / value 让开关自身的原生 checkbox 参与表单提交，提交时拿到的值与开关状态一致。',
         )}
       </Text>
     </form>
@@ -1485,14 +1489,20 @@ function SwitchDemo() {
   return (
     <div class="doc-row">
       <Switch
+        aria-label={t('Notifications', '通知')}
         checked={checked()}
         onChange={setChecked}
         checkedText={t('On', '已开启')}
         uncheckedText={t('Off', '已关闭')}
       />
-      <Switch size="sm" checked={checked()} onChange={setChecked} />
-      <Switch loading checked />
-      <Switch disabled />
+      <Switch
+        aria-label={t('Compact notifications', '紧凑通知')}
+        size="sm"
+        checked={checked()}
+        onChange={setChecked}
+      />
+      <Switch aria-label={t('Syncing notifications', '同步通知')} loading checked />
+      <Switch aria-label={t('Disabled switch', '禁用开关')} disabled />
     </div>
   )
 }
@@ -3239,9 +3249,9 @@ const [tone, setTone] = createSignal<string | number>('warm')
     demo: () => <SwitchDemo />,
     code: `import { Switch } from 'ew-solid-ui'
 
-<Switch checked={checked()} onChange={setChecked} checkedText="On" uncheckedText="Off" />
-<Switch size="sm" checked={checked()} onChange={setChecked} />
-<Switch loading checked />`,
+<Switch aria-label="Notifications" checked={checked()} onChange={setChecked} checkedText="On" uncheckedText="Off" />
+<Switch aria-label="Compact notifications" size="sm" checked={checked()} onChange={setChecked} />
+<Switch aria-label="Disabled switch" loading checked />`,
     demos: [
       {
         title: { zh: '尺寸与开关文案', en: 'Sizes and labels' },
@@ -3255,8 +3265,9 @@ import { Switch } from 'ew-solid-ui'
 
 const [checked, setChecked] = createSignal(false)
 
-<Switch size="sm" checked={checked()} onChange={setChecked} uncheckedText="Off" checkedText="On" />
-<Switch checked={checked()} onChange={setChecked} uncheckedText="Off" checkedText="On" />`,
+<Switch aria-label="Small switch" size="sm" checked={checked()} onChange={setChecked} uncheckedText="Off" checkedText="On" />
+<Switch aria-label="Default switch" checked={checked()} onChange={setChecked} uncheckedText="Off" checkedText="On" />
+<Switch aria-label="Large switch" size="lg" checked={checked()} onChange={setChecked} />`,
       },
       {
         title: { zh: '加载态', en: 'Loading state' },
@@ -3279,8 +3290,8 @@ const toggle = (next: boolean) => {
   }, 800)
 }
 
-<Switch checked={checked()} loading={loading()} onChange={toggle} checkedText="Synced" />
-<Switch loading checked />`,
+<Switch aria-label="Sync switch" checked={checked()} loading={loading()} onChange={toggle} checkedText="Synced" />
+<Switch aria-label="Loading switch" loading checked />`,
       },
       {
         title: { zh: '整行可点与可访问名称', en: 'Clickable label and accessible name' },
@@ -3302,8 +3313,8 @@ const [checked, setChecked] = createSignal(true)
         title: { zh: '表单提交', en: 'Form submission' },
         since: '0.0.12',
         desc: {
-          zh: '传 name / value 后组件会输出一个隐藏 checkbox，配合原生 form 或 Form 组件都能直接提交；disabled 时不参与提交。',
-          en: 'With name / value the component renders a hidden checkbox, so native forms and the Form component both submit it; a disabled switch is left out.',
+          zh: '传 name / value 后开关自身的原生 checkbox 会参与提交，配合原生 form 或 Form 组件都能直接拿到值；disabled 时不参与提交。',
+          en: 'With name / value the native checkbox inside the switch submits itself, so native forms and the Form component both read it; a disabled switch is left out.',
         },
         demo: () => <SwitchFormDemo />,
         code: `import { createSignal } from 'solid-js'
@@ -3326,9 +3337,9 @@ const [checked, setChecked] = createSignal(true)
       { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", desc: { zh: '尺寸', en: 'Size' } },
       { name: 'loading / disabled', type: 'boolean', desc: { zh: '加载 / 禁用', en: 'Loading / disabled' } },
       { name: 'checkedText / uncheckedText', type: 'string', desc: { zh: '开关文案', en: 'Labels' } },
-      { name: 'name / value / required', type: 'string / string / boolean', desc: { zh: '表单字段名、提交值与必填标记，按需输出隐藏 checkbox', en: 'Form field name, submitted value and required flag; a hidden checkbox carries them' } },
+      { name: 'name / value / required', type: 'string / string / boolean', desc: { zh: '表单字段名、提交值与必填标记，由开关自身的原生 checkbox 承载', en: 'Form field name, submitted value and required flag, carried by the switch native checkbox' } },
       { name: 'label', type: 'JSX.Element', desc: { zh: '整行包进 <label>，点文字也能切换；字符串同时作为可访问名称', en: 'Wraps the row in a <label> so clicking the text toggles it; a string also becomes the accessible name' } },
-      { name: 'aria-label / id', type: 'string', desc: { zh: 'label 为复杂节点时的可访问名称，以及开关按钮的 id', en: 'Accessible name for rich labels, plus the switch button id' } },
+      { name: 'aria-label / id', type: 'string', desc: { zh: 'label 为复杂节点时的可访问名称，以及原生 checkbox 的 id', en: 'Accessible name for rich labels, plus the native checkbox id' } },
     ],
   },
   {

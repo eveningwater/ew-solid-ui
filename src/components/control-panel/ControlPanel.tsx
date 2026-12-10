@@ -343,10 +343,20 @@ export function ControlPanel(props: ControlPanelProps) {
     }
 
     if (row.type === 'toggle') {
-      // 用原生 label 包裹，隐式关联到开关按钮，读屏能读出字段名
-      // A native label wraps the row and implicitly labels the switch button, so screen readers announce the field name
+      // 开关自身就是 <label>（vendor 输出），外层再包 label 会形成非法的嵌套 label，
+      // 这里改成整行可点，并跳过源自开关内部的点击避免重复切换。
+      // The switch is already a <label> (vendor markup), so wrapping the row in another
+      // label would nest labels illegally; the row itself handles clicks instead and skips
+      // clicks coming from the switch to avoid toggling twice.
       return (
-        <label class={rowClass(row)} style={rowColumns(row)}>
+        <div
+          class={rowClass(row)}
+          style={rowColumns(row)}
+          onClick={event => {
+            if ((event.target as HTMLElement).closest('.ew-switch')) return
+            update(row.key, !(valueOf(row.key) === true))
+          }}
+        >
           <span class="ew-control-panel__label">
             {row.label}
             <Show when={row.description}>
@@ -356,11 +366,12 @@ export function ControlPanel(props: ControlPanelProps) {
           <span class="ew-control-panel__control">
             <ToggleSwitch
               size="sm"
+              aria-label={row.label}
               checked={valueOf(row.key) === true}
               onChange={checked => update(row.key, checked)}
             />
           </span>
-        </label>
+        </div>
       )
     }
 

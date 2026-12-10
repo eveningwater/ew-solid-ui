@@ -8,6 +8,8 @@ export type ComponentId =
   | 'popover'
   | 'dropdown'
   | 'select'
+  | 'switch'
+  | 'tabs'
   | 'date-picker'
   | 'auto-complete'
   | 'cascader'
@@ -24,6 +26,8 @@ export type ComponentId =
   | 'control-panel'
   | 'rich-text-editor'
   | 'code-editor'
+  | 'scrollbar'
+  | 'bits'
 
 /** 打开英文文档页，并等待组件章节渲染完成 */
 export async function openDoc(page: Page, id: ComponentId): Promise<Locator> {

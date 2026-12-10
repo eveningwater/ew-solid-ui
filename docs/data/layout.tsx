@@ -15,6 +15,7 @@ import {
   LayoutSider,
   Masonry,
   Row,
+  Scrollbar,
   Space,
   Splitter,
   StatusBadge,
@@ -1298,6 +1299,49 @@ function BreadcrumbDemo() {
   )
 }
 
+function ScrollbarDemo() {
+  const t = useDocT()
+  const lines = () => Array.from({ length: 9 }, (_, index) => index + 1)
+
+  return (
+    <div class="doc-row" style={{ 'align-items': 'flex-start', gap: '16px' }}>
+      <div style={{ width: '240px' }}>
+        <Scrollbar height={180} wrapStyle={{ padding: '0 10px' }}>
+          <For each={lines()}>
+            {index => <p class="doc-note">{t(`Line ${index}`, `第 ${index} 行`)}</p>}
+          </For>
+        </Scrollbar>
+      </div>
+      <div style={{ width: '240px' }}>
+        <Scrollbar height={180} always wrapStyle={{ padding: '0 10px' }}>
+          <For each={lines()}>
+            {index => <p class="doc-note">{t(`Line ${index}`, `第 ${index} 行`)}</p>}
+          </For>
+        </Scrollbar>
+      </div>
+    </div>
+  )
+}
+
+function ScrollbarNativeDemo() {
+  const t = useDocT()
+
+  return (
+    <div style={{ width: '240px' }}>
+      <Scrollbar height={160} native wrapStyle={{ padding: '0 10px' }}>
+        <p class="doc-note">
+          {t(
+            'Native scrollbar keeps wheel, touch and keyboard behavior for free.',
+            '原生模式直接复用浏览器滚轮、触摸与键盘行为。',
+          )}
+        </p>
+        <div style={{ height: '260px' }} />
+        <p class="doc-note">{t('End of the content.', '内容结束。')}</p>
+      </Scrollbar>
+    </div>
+  )
+}
+
 export const layoutEntries: DocEntry[] = [
   {
     id: 'space',
@@ -1738,6 +1782,53 @@ const [sizes, setSizes] = createSignal<[number, number]>([30, 70])
       { name: 'panels', type: '[SplitterPanel, SplitterPanel]', desc: { zh: '{ content, size?, min?, max? }', en: '{ content, size?, min?, max? }' } },
       { name: 'orientation', type: "'horizontal' | 'vertical'", default: "'horizontal'", desc: { zh: '左右 / 上下分栏', en: 'Horizontal or vertical' } },
       { name: 'onResize', type: '(sizes: [number, number]) => void', desc: { zh: '拖动 / 键盘调整后的占比', en: 'Sizes after drag or keyboard' } },
+    ],
+  },
+  {
+    id: 'scrollbar',
+    group: 'layout',
+    badge: { zh: '0.0.12 新增', en: 'New in 0.0.12' },
+    name: { zh: 'Scrollbar 滚动条', en: 'Scrollbar' },
+    desc: {
+      zh: '自定义滚动条：隐藏原生滚动条，按内容比例绘制滑块，支持拖动、点击轨道跳转、常显与原生模式。',
+      en: 'Custom scrollbar: hides the native bars, derives the thumb size from the content ratio, and supports dragging, track clicks, always-on and native modes.',
+    },
+    demo: () => <ScrollbarDemo />,
+    code: `import { Scrollbar } from 'ew-solid-ui'
+
+<Scrollbar height={180}>
+  <LongContent />
+</Scrollbar>
+
+<Scrollbar height={180} always>
+  <LongContent />
+</Scrollbar>`,
+    demos: [
+      {
+        title: { zh: '原生模式', en: 'Native mode' },
+        desc: {
+          zh: 'native 保留浏览器滚动条，滚轮、触摸与键盘都由浏览器处理，只统一高度与容器结构。',
+          en: 'native keeps the browser bar and leaves wheel, touch and keyboard to the browser while keeping the height and container structure.',
+        },
+        since: '0.0.12',
+        demo: () => <ScrollbarNativeDemo />,
+        code: `import { Scrollbar } from 'ew-solid-ui'
+
+<Scrollbar height={160} native>
+  <LongContent />
+</Scrollbar>`,
+      },
+    ],
+    props: [
+      { name: 'height / maxHeight', type: 'number | string', desc: { zh: '固定 / 最大高度，数字按 px', en: 'Fixed / maximum height; numbers are px' } },
+      { name: 'native', type: 'boolean', default: 'false', desc: { zh: '使用浏览器原生滚动条', en: 'Use the native scrollbar' } },
+      { name: 'always', type: 'boolean', default: 'false', desc: { zh: '始终显示滑块', en: 'Always show the thumbs' } },
+      { name: 'minSize', type: 'number', default: '20', desc: { zh: '滑块最小长度（px）', en: 'Minimum thumb length in px' } },
+      { name: 'tag', type: 'string', default: "'div'", desc: { zh: '根节点标签', en: 'Root tag' } },
+      { name: 'wrapClass / wrapStyle', type: 'string / CSSProperties', desc: { zh: '滚动容器类名与样式', en: 'Class and style of the scroll container' } },
+      { name: 'viewClass / viewStyle', type: 'string / CSSProperties', desc: { zh: '内容容器类名与样式', en: 'Class and style of the content container' } },
+      { name: 'onScroll', type: '(state: { scrollTop, scrollLeft }) => void', desc: { zh: '滚动时回调原生偏移', en: 'Fires on scroll with the native offsets' } },
+      { name: 'ref', type: '(instance: ScrollbarInstance) => void', desc: { zh: '拿到 setScrollTop / setScrollLeft / update 与两个容器', en: 'Exposes setScrollTop / setScrollLeft / update plus both containers' } },
     ],
   },
   {

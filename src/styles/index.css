@@ -112,6 +112,7 @@
 @import '../components/mentions/mentions.css';
 @import '../components/watermark/watermark.css';
 @import '../components/masonry/masonry.css';
+@import '../components/scrollbar/scrollbar.css';
 @import '../components/qrcode/qrcode.css';
 @import '../components/tour/tour.css';
 @import '../components/slider-captcha/slider-captcha.css';

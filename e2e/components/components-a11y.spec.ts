@@ -10,6 +10,8 @@ const PAGES: ComponentId[] = [
   'popover',
   'dropdown',
   'select',
+  'switch',
+  'tabs',
   'modal',
   'drawer',
   'table',

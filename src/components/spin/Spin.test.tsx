@@ -24,6 +24,21 @@ describe('Spin', () => {
     expect(container.querySelector('.ew-spin__indicator')).toBeNull()
   })
 
+  it('dots 变体支持 size 与 paused', () => {
+    const { getByRole } = render(() => (
+      <Spin variant="dots" size="sm" paused ariaLabel="已暂停" />
+    ))
+    const status = getByRole('status', { name: '已暂停' })
+    expect(status.classList.contains('ew-spin--sm')).toBe(true)
+    expect(status.classList.contains('ew-spin--paused')).toBe(true)
+  })
+
+  it('dots 的数字尺寸按 4:1 换算成单点直径变量', () => {
+    const { getByRole } = render(() => <Spin variant="dots" size={24} ariaLabel="加载中" />)
+    const status = getByRole('status', { name: '加载中' }) as HTMLElement
+    expect(status.style.getPropertyValue('--ew-spin-dot-size')).toBe('6px')
+  })
+
   it('独立指示器模式下 class 合并到根节点', () => {
     const { getByRole } = render(() => (
       <Spin variant="dots" class="waiting-dots" ariaLabel="正在输入" />

@@ -236,6 +236,7 @@ const ja: LocaleMessages = {
 | `BackTop` | 滚动超过阈值后出现的回到顶部按钮，复用 FloatButton |
 | `Notification` | 右上角通知卡片堆叠：类型、操作区、key 覆盖、悬停暂停 |
 | `Splitter` | 两栏拖动分栏，separator 支持方向键微调 |
+| `Scrollbar` | 自定义滚动条：隐藏原生滚动条，按内容比例绘制滑块，支持拖动、轨道跳转、常显与原生模式 |
 | `Affix` | 固钉：超过 offsetTop 转 fixed 并保留占位 |
 | `Calendar` | 月历视图，可切月份网格，支持全屏与单元格自定义内容 |
 | `InputOTP` | 分格验证码输入：自动前进、退格回退、粘贴分发、密文 |
@@ -553,7 +554,7 @@ import 'ew-solid-charts/styles.css'
 
 ## 动效小品（可选包）
 
-小而精的动效组件放在独立包里，零第三方依赖：
+小而精的动效组件放在独立包里，零第三方依赖，**不随 `ew-solid-ui` 一起安装**——需要时再装：
 
 ```bash
 pnpm add ew-solid-bits
@@ -570,7 +571,7 @@ import 'ew-solid-bits/styles.css'
 
 包含 `ShinyText`、`GradientText`、`Marquee`、`SpotlightCard`、`CountUp`、`Typewriter`，
 `Lottie` 动画播放、`BorderBeam` 边框流光，以及四种动态背景：`AuroraBackground`、`DotGridBackground`、`GridBeamsBackground`、`ParticleField`。Lottie 依赖可选的 `lottie-web`。
-全部由令牌驱动并尊重 `prefers-reduced-motion`；安装后 `ew-solid-ui/bits` 会转发同一套 API。
+全部由令牌驱动并尊重 `prefers-reduced-motion`。`ew-solid-ui/bits` 会转发同一套 API，但同样需要先安装 `ew-solid-bits` 并引入它的样式。
 
 ## 后台管理方案（可选包）
 

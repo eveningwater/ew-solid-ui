@@ -6,12 +6,72 @@ All notable changes to this project are documented in this file. Versions follow
 
 ## [Unreleased]
 
+## [0.0.12-beta.22] - 2026-12-10
+
+### Added
+
+- `Typewriter` (ew-solid-bits): a controlled mode plus an imperative instance — `text` changes
+  continue from the current progress and `ref` exposes `type` / `pause` / `resume` / `skip` /
+  `reset`, with `type` resolving `true` on completion and `false` when interrupted, plus
+  `interval` / `autoStart` / `onChar` / `onComplete`; reduced motion writes the full text at once
+- `Scrollbar`: a custom scrollbar that hides the native bars, derives the thumb from the content
+  ratio and supports dragging, track clicks, `always`, a `native` mode and instance methods
+  (`setScrollTop` / `setScrollLeft` / `update`)
+- `ThemeSwitcher`: the custom panel loads its color pickers on demand, so `custom={false}` or a
+  closed panel keeps the picker out of the first paint bundle
+- `Spin`: the `dots` variant accepts `size` (numbers map to a dot diameter at 1/4) and `paused`
+  (keeps the dots but freezes the animation), and exposes `--ew-spin-dot-color-1/2/3` plus
+  `--ew-spin-dot-size`
+- `ThemeProvider` / `useTheme`: new `vars` and `isDark` accessors so hosts can paint with the
+  current theme variables and follow the dark flag
+- `ThemeProvider` / `useTheme`: four theme modes — `light` / `dark` / `system` / `custom` — with
+  `mode` / `setMode`; the mode, persistence, cross-tab sync and system preference handling are
+  delegated to `@ew-color-picker/theme`
+- `useTheme`: `custom` and `setCustom` take the semantic input of `@ew-color-picker/theme`
+  (`baseColor` required, plus `textColor` / `background` / `scheme` / `gradient` /
+  `backgroundGradient`); the full `--ew-*` set is derived from the vendor `deriveTokens`
+- `Layout` / `LayoutHeader` / `LayoutSider` / `LayoutContent` / `LayoutFooter`: accept `ref` for
+  measuring or anchoring overlays
+- New `ew-solid-ui/theme/vendor` sub-path: re-exports the `@ew-color-picker/theme` API
+  (`createThemeSwitcher`, `createThemePanel` / `createThemeTabs` / `createThemeSelect`,
+  `createThemeManager`, `resolveTheme`, `deriveTokens` and every type), so using the vendor
+  switcher forms needs no separate install; the dedicated sub-path keeps the panel / tabs /
+  select UI deps out of the main entry
+
 ### Changed
 
+- `ThemeSwitcher`: the custom panel now offers the four modes plus three semantic pickers
+  (accent / text / base) instead of the four raw `--ew-*` variables
+- `useTheme`: `customVars` / `setCustomTheme` / `resetCustomTheme` are replaced by `custom` /
+  `setCustom` / `resetTheme` — breaking for the `0.0.12-beta.19` custom-theme API
+- `Switch`: the control now sits on `@ew-color-picker/switch`, so the native checkbox,
+  `role=switch`, sizes and disabled state come from the vendor, while the loading spinner,
+  `checkedText` / `uncheckedText` and rich `label` are rendered by this library into the vendor
+  thumb and label slots; the public API is unchanged, `size` maps to the `--small` / `--default` /
+  `--large` classes and every `--ew-switch-*` variable is kept; when a controlled parent does not
+  accept the change, the native state is pulled back to the controlled value
+- `Tabs`: the active key, arrow-key and Home / End movement, `role` / `id` / `aria-*` and the
+  roving tabindex now come from `@ew-color-picker/tabs/core` (a DOM-free core) while rendering
+  stays Solid + `Button`; `TabItem.children` / `position` / `type` / `closable` are unchanged and
+  `aria-controls` is only emitted for tabs that actually own a panel
+- `ControlPanel`: toggle rows no longer nest a `<label>` around the switch (which is a label
+  itself); the whole row toggles and clicks originating inside the switch are ignored, so the
+  value cannot flip twice
+- Docs: the Spin dots demo covers sizes, `paused` and the per-dot color tokens; the theme guide
+  documents the four modes, the semantic custom input and `vars` / `isDark`
 - Docs: the Overview gains a "Migrating from Ant Design / Element Plus" section with two tables —
   18 antd mappings and 22 Element Plus mappings (v-model, el-* child components, scoped slots,
   createForm validation, ElMessageBox and friends) — plus notes on the controlled convention, CSS
   variables and the reactivity model
+- Docs: `ew-solid-bits` is called out as an opt-in package — `ew-solid-ui/bits` only re-exports the
+  same API, so it still needs `pnpm add ew-solid-bits` plus `import 'ew-solid-bits/styles.css'`;
+  the README and the Bits page now spell out the install step
+
+### Fixed
+
+- `ThemeProvider`: a gradient custom background keeps the gradient as `--ew-paper` and derives
+  the light-dark scheme from its first stop, while shadow, glass and semantic tokens fall back to
+  the matching baseline preset instead of being silently judged light
 
 ## [0.0.12-beta.21] - 2026-12-09
 

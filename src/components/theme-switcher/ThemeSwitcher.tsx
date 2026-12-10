@@ -1,22 +1,39 @@
-import { For, Show, createSignal, splitProps } from 'solid-js'
+import { For, Show, createSignal, lazy, splitProps } from 'solid-js'
+import type { ThemeMode } from '@ew-color-picker/theme/core'
 import { Button } from '../button'
-import { ColorPicker } from '../color-picker'
 import { Popover } from '../popover'
 import { Tabs } from '../tabs'
 import { Select } from '../select'
 import {
   CUSTOM_THEME_ID,
-  CUSTOM_THEME_VARS,
   DEFAULT_THEME_ID,
   getPresetTheme,
   useTheme,
+  type CustomTheme,
+  type Theme,
 } from '../../theme'
-import type { CssVar, Theme } from '../../theme'
 import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
 
 /** 形态：圆点、标签页、下拉 / Variants: dots, tabs, select */
 export type ThemeSwitcherVariant = 'dots' | 'tabs' | 'select'
+
+/** 自定义主题面板里的取色字段 / Color fields of the custom panel */
+type CustomField = 'baseColor' | 'textColor' | 'background'
+
+const CUSTOM_FIELDS: CustomField[] = ['baseColor', 'textColor', 'background']
+const MODES: ThemeMode[] = ['light', 'dark', 'system', 'custom']
+const HEX = /^#[0-9a-f]{6}$/i
+
+/**
+ * 取色器依赖体积较大，且只有自定义面板会用到：改为按需加载，
+ * custom={false} 或未展开面板时不会把取色器打进首屏包。
+ * The picker is large and only the custom panel needs it, so load it on demand; with
+ * custom={false} or a closed panel it stays out of the first paint bundle.
+ */
+const LazyColorPicker = lazy(() =>
+  import('../color-picker').then(module => ({ default: module.ColorPicker })),
+)
 
 export interface ThemeSwitcherProps {
   /** 形态，默认 dots / Variant, defaults to dots */
@@ -31,9 +48,15 @@ export interface ThemeSwitcherProps {
   onChange?: (id: string) => void
 }
 
+/** 纯色才交给取色器，渐变底色回落到 classic / Only solid colors go into the picker; gradient bases fall back to classic */
+const solidColor = (value: string | undefined, fallbackVar: string): string => {
+  if (value && HEX.test(value)) return value
+  return getPresetTheme(DEFAULT_THEME_ID).vars[fallbackVar as '--ew-accent'] ?? ''
+}
+
 /**
- * 主题切换器：读取 ThemeProvider 的主题列表并切换，不重复维护主题数据。
- * Theme switcher: reads the theme list from ThemeProvider and switches it, owning no theme data.
+ * 主题切换器：读取 ThemeProvider 的主题列表与模式并切换，不重复维护主题数据。
+ * Theme switcher: reads the theme list and mode from ThemeProvider and switches them, owning no theme data.
  * 它面向本库的 --ew-* 主题；vendor 的 --ewcp-* 明暗模式请用 useThemeSwitcher。
  * It drives the library --ew-* themes; use useThemeSwitcher for the vendor --ewcp-* light-dark modes.
  * 必须在 <ThemeProvider> 内使用，未提供主题上下文时会抛出明确错误。
@@ -41,7 +64,7 @@ export interface ThemeSwitcherProps {
  */
 export function ThemeSwitcher(props: ThemeSwitcherProps) {
   const [local] = splitProps(props, ['variant', 'labels', 'aria-label', 'custom', 'class', 'onChange'])
-  const { themeId, theme, themes, customVars, setTheme, setCustomTheme, resetCustomTheme } =
+  const { themeId, theme, themes, mode, custom, setTheme, setMode, setCustom, resetTheme } =
     useTheme()
   const t = useLocale()
   const [customOpen, setCustomOpen] = createSignal(false)
@@ -53,12 +76,17 @@ export function ThemeSwitcher(props: ThemeSwitcherProps) {
   const items = () => themes.map(theme => ({ key: theme.id, label: label(theme) }))
   const options = () => themes.map(theme => ({ label: label(theme), value: theme.id }))
 
-  /** 自定义面板的 4 个标签，随 locale 切换 / The four labels of the custom panel, following the locale */
-  const customLabel = (name: CssVar) => {
-    if (name === '--ew-accent') return t.theme.accent
-    if (name === '--ew-paper') return t.theme.paper
-    if (name === '--ew-card') return t.theme.card
-    return t.theme.ink
+  const modeLabel = (value: ThemeMode) => {
+    if (value === 'light') return t.theme.light
+    if (value === 'dark') return t.theme.dark
+    if (value === 'system') return t.theme.system
+    return t.theme.custom
+  }
+
+  const fieldLabel = (field: CustomField) => {
+    if (field === 'baseColor') return t.theme.accent
+    if (field === 'textColor') return t.theme.ink
+    return t.theme.paper
   }
 
   const choose = (id: string) => {
@@ -67,49 +95,38 @@ export function ThemeSwitcher(props: ThemeSwitcherProps) {
     local.onChange?.(id)
   }
 
-  /**
-   * 取色器只接受纯色：琉璃等主题的底色是渐变，遇到非 hex 回退到 classic 同名变量，
-   * 避免把渐变字符串塞进 ColorPicker。
-   * The picker only takes solid colors: themes such as glass use a gradient background, so
-   * non-hex values fall back to the classic variable instead of leaking into ColorPicker.
-   */
-  const pickerValue = (name: CssVar) => {
-    const value = theme().vars[name]
-    if (value && /^#[0-9a-f]{6}$/i.test(value)) return value
-    return getPresetTheme(DEFAULT_THEME_ID).vars[name] ?? ''
+  const chooseMode = (value: ThemeMode) => {
+    setMode(value)
+    local.onChange?.(value)
   }
 
-  /** 面板里每个色值的当前值：优先取已保存的自定义值 / Current color of a row: stored custom value first */
-  const customValue = (name: CssVar) => customVars()?.[name] ?? pickerValue(name)
+  /** 用当前主题的颜色播一份自定义输入，保证一打开就能接着调 / Seed the custom input from the current theme so edits start from what is on screen */
+  const seed = (): CustomTheme => ({
+    baseColor: solidColor(theme().vars['--ew-accent'], '--ew-accent'),
+    background: solidColor(theme().vars['--ew-paper'], '--ew-paper'),
+    textColor: solidColor(theme().vars['--ew-ink'], '--ew-ink'),
+  })
 
-  // 打开面板时若还没有自定义值，用当前主题的 4 个变量作为初始值，主题立即切到 custom
-  // When the panel opens without stored custom values, seed them from the current theme so it switches to custom
-  const toggleCustom = (open: boolean) => {
-    if (open) {
-      if (!customVars()) {
-        const initial: Partial<Record<CssVar, string>> = {}
-        for (const name of CUSTOM_THEME_VARS) {
-          const value = pickerValue(name)
-          if (value) initial[name] = value
-        }
-        setCustomTheme(initial)
-        local.onChange?.(CUSTOM_THEME_ID)
-      } else if (themeId() !== CUSTOM_THEME_ID) {
-        // 已有自定义值但当前停在预设：切回自定义，保证面板内的改动立刻可见
-        // Stored values exist but a preset is active: switch back so edits are visible immediately
-        setTheme(CUSTOM_THEME_ID)
-        local.onChange?.(CUSTOM_THEME_ID)
-      }
-    }
-    setCustomOpen(open)
+  /** 面板里每个色值的当前值：优先取自定义输入 / Current color of a row: the custom input first */
+  const fieldValue = (field: CustomField) => {
+    const input = custom()
+    const current =
+      field === 'baseColor'
+        ? input?.baseColor
+        : field === 'textColor'
+          ? input?.textColor
+          : input?.background
+    const fallbackVar =
+      field === 'baseColor' ? '--ew-accent' : field === 'textColor' ? '--ew-ink' : '--ew-paper'
+    return solidColor(current, fallbackVar)
   }
 
-  const changeCustom = (name: CssVar, value: string) => {
-    setCustomTheme({ ...(customVars() ?? {}), [name]: value })
+  const changeCustom = (field: CustomField, value: string) => {
+    setCustom({ ...(custom() ?? seed()), [field]: value })
   }
 
   const resetCustom = () => {
-    resetCustomTheme()
+    resetTheme()
     setCustomOpen(false)
   }
 
@@ -158,21 +175,41 @@ export function ThemeSwitcher(props: ThemeSwitcherProps) {
           trigger="click"
           placement="bottom"
           open={customOpen()}
-          onOpenChange={toggleCustom}
+          onOpenChange={setCustomOpen}
           content={
             <div class="ew-theme-switcher__custom-panel">
-              <For each={CUSTOM_THEME_VARS}>
-                {name => (
-                  <div class="ew-theme-switcher__custom-row">
-                    <span class="ew-theme-switcher__custom-label">{customLabel(name)}</span>
-                    <ColorPicker
-                      class="ew-theme-switcher__custom-color"
-                      value={customValue(name)}
-                      onChange={value => changeCustom(name, value)}
-                    />
-                  </div>
-                )}
-              </For>
+              <div class="ew-theme-switcher__modes" role="group" aria-label={t.theme.mode}>
+                <For each={MODES}>
+                  {value => (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      class={cn(
+                        'ew-theme-switcher__mode',
+                        mode() === value && 'ew-theme-switcher__mode--active',
+                      )}
+                      aria-pressed={mode() === value}
+                      onClick={() => chooseMode(value)}
+                    >
+                      {modeLabel(value)}
+                    </Button>
+                  )}
+                </For>
+              </div>
+              <Show when={mode() === CUSTOM_THEME_ID}>
+                <For each={CUSTOM_FIELDS}>
+                  {field => (
+                    <div class="ew-theme-switcher__custom-row">
+                      <span class="ew-theme-switcher__custom-label">{fieldLabel(field)}</span>
+                      <LazyColorPicker
+                        class="ew-theme-switcher__custom-color"
+                        value={fieldValue(field)}
+                        onChange={value => changeCustom(field, value)}
+                      />
+                    </div>
+                  )}
+                </For>
+              </Show>
               <Button
                 variant="ghost"
                 size="sm"

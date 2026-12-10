@@ -27,6 +27,7 @@ export * from './components/affix'
 export * from './components/anchor'
 export * from './components/breadcrumb'
 export * from './components/masonry'
+export * from './components/scrollbar'
 
 /* 表单 */
 export * from './components/form'

@@ -104,6 +104,9 @@ const shared: Options = {
     charts: 'src/charts/index.ts',
     bits: 'src/bits/index.ts',
     pro: 'src/pro/index.ts',
+    // vendor 主题切换器 API 走独立入口，根入口不带 panel / tabs / select 的 UI 依赖
+    // The vendor theme switcher API has its own entry so the main entry stays free of the panel / tabs / select UI deps
+    'theme/vendor': 'src/theme/vendor.ts',
     // 可选高亮器走独立入口，主入口不引入 highlight.js
     // The optional highlighter has its own entry so the main entry stays free of highlight.js
     'components/code-block/hljs': 'src/components/code-block/hljs.ts',

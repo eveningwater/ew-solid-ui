@@ -226,9 +226,12 @@ export const zhCN: LocaleMessages = {
   theme: {
     label: '主题',
     custom: '自定义',
+    mode: '颜色模式',
+    light: '浅色',
+    dark: '深色',
+    system: '跟随系统',
     accent: '主色',
     paper: '底色',
-    card: '卡片',
     ink: '文字',
     reset: '重置',
   },

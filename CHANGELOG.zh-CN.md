@@ -5,9 +5,34 @@
 
 ## [Unreleased]
 
+## [0.0.12-beta.22] - 2026-12-10
+
+### 新增
+
+- `Typewriter`（ew-solid-bits）：新增受控模式与命令式实例，`text` 变化时从当前进度续打，`ref` 暴露 `type` / `pause` / `resume` / `skip` / `reset`，`type` 完成返回 `true`、被打断返回 `false`，并补 `interval` / `autoStart` / `onChar` / `onComplete`；减弱动效时一次写入全文
+- `Scrollbar`：新增自定义滚动条组件，隐藏原生滚动条并按内容比例绘制滑块，支持拖动、点击轨道跳转、`always` 常显、`native` 原生模式与实例方法（`setScrollTop` / `setScrollLeft` / `update`）
+- `ThemeSwitcher`：自定义面板的取色器改为按需加载，`custom={false}` 或未展开面板时不再把取色器打进首屏包
+- `Spin`：`dots` 变体支持 `size`（含数字，按 1/4 换算成单点直径）与 `paused`（保留三点但暂停动画），三个点开放 `--ew-spin-dot-color-1/2/3` 与 `--ew-spin-dot-size`
+- `ThemeProvider` / `useTheme`：新增 `vars` 与 `isDark` 访问器，宿主可直接用当前主题的变量铺页面底色并跟随深浅
+- `ThemeProvider` / `useTheme`：新增 `light` / `dark` / `system` / `custom` 四种模式与 `mode` / `setMode`；模式状态、持久化、跨标签同步与系统偏好跟随都交给 `@ew-color-picker/theme`
+- `useTheme`：`custom` / `setCustom` 接收 `@ew-color-picker/theme` 的语义输入（`baseColor` 必填，另有 `textColor` / `background` / `scheme` / `gradient` / `backgroundGradient`），全套 `--ew-*` 由 vendor 的 `deriveTokens` 推导
+- `Layout` / `LayoutHeader` / `LayoutSider` / `LayoutContent` / `LayoutFooter`：补 `ref`，可直接拿到根节点做测量与浮层定位
+- 新增子路径 `ew-solid-ui/theme/vendor`：原样转出 `@ew-color-picker/theme` 的 API（`createThemeSwitcher`、`createThemePanel` / `createThemeTabs` / `createThemeSelect`、`createThemeManager`、`resolveTheme`、`deriveTokens` 与全部类型），想直接用 vendor 的三种主题切换形态时不必再单独装依赖；独立子路径是为了不把 panel / tabs / select 的 UI 依赖塞进根入口
+
 ### 变更
 
+- `ThemeSwitcher`：自定义面板改为四种模式 + 三个语义取色项（主色 / 文字 / 底色），不再直接暴露 4 个 `--ew-*` 变量
+- `useTheme`：`customVars` / `setCustomTheme` / `resetCustomTheme` 换成 `custom` / `setCustom` / `resetTheme`，对 `0.0.12-beta.19` 的自定义主题 API 属于破坏性变更
+- `Switch`：底层换成 `@ew-color-picker/switch`，原生 checkbox + `role=switch`、尺寸与禁用态都交给 vendor，`loading` 的转圈、`checkedText` / `uncheckedText` 与富文本 `label` 由本库渲染进 vendor 的 thumb 与 label 槽位；公开 API 不变，`size` 映射成 `--small` / `--default` / `--large` 类名，`--ew-switch-*` 变量全部保留；受控模式下父级没接受变更时会把原生状态拉回受控值
+- `Tabs`：激活项、方向键与 Home / End 移动、`role` / `id` / `aria-*` 与 roving tabindex 交给 `@ew-color-picker/tabs/core`（无 DOM 内核），渲染仍是 Solid + `Button`，`TabItem.children` / `position` / `type` / `closable` 不变；`aria-controls` 只在该标签有面板时输出
+- `ControlPanel`：toggle 行不再嵌套 `<label>`（开关自身已是 label），改成整行可点并跳过源自开关内部的点击，避免重复切换
+- 文档：Spin 三点动画示例补尺寸、`paused` 与三点配色 token；主题指南补充四种模式、语义自定义输入与 `vars` / `isDark`
 - 文档：Overview 新增「从 Ant Design / Element Plus 迁移」，拆成 antd 18 组、Element Plus 22 组两张对照表（含 v-model、el-* 子组件、scoped slot、createForm 校验、ElMessageBox 等专有写法），并补充受控约定、CSS 变量与响应式模型三条迁移说明
+- 文档：明确 `ew-solid-bits` 是按需安装的扩展包 —— `ew-solid-ui/bits` 只是转发同一套 API，仍需先 `pnpm add ew-solid-bits` 并单独引入 `ew-solid-bits/styles.css`，README 与 Bits 文档页均已补安装步骤
+
+### 修复
+
+- `ThemeProvider`：自定义主题使用渐变底色时保留渐变本身作为 `--ew-paper`，并按首个色标推导明暗；shadow、glass 与语义色回落到对应的基底预设，不再静默判成浅色
 
 ## [0.0.12-beta.21] - 2026-12-09
 

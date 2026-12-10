@@ -1,23 +1,30 @@
 import { createContext, useContext, type Accessor } from 'solid-js'
-import type { CssVar } from './tokens'
+import type { ThemeMode } from '@ew-color-picker/theme/core'
+import type { CustomTheme } from './custom'
 import type { Theme } from './themes'
 
 export interface ThemeContextValue {
-  /** 当前主题 id */
+  /** 当前主题 id：预设 id，或 light / dark / system / custom / Current theme id: a preset id or one of light / dark / system / custom */
   themeId: Accessor<string>
   /** 当前主题定义 */
   theme: Accessor<Theme>
+  /** 当前主题的全部变量，宿主可直接取 --ew-paper 铺页面底色 / All variables of the current theme, so hosts can paint with --ew-paper */
+  vars: Accessor<Theme['vars']>
+  /** 当前主题是否深色，与 data-ew-dark 同步 / Whether the current theme is dark, kept in sync with data-ew-dark */
+  isDark: Accessor<boolean>
+  /** 当前模式：light / dark / system / custom / Current mode */
+  mode: Accessor<ThemeMode>
   /** 全部预设主题 */
   themes: readonly Theme[]
-  /** 自定义主题的变量，没有自定义时返回 null / Variables of the custom theme, null when unset */
-  customVars: Accessor<Partial<Record<CssVar, string>> | null>
-  /** 切换主题并持久化 */
+  /** 自定义主题的语义输入，没有时返回 undefined / Semantic input of the custom theme, undefined when unset */
+  custom: Accessor<CustomTheme | undefined>
+  /** 切换主题：预设 id 或 light / dark / system / custom / Switch theme: a preset id or a light-dark mode */
   setTheme: (id: string) => void
-  /** 合并自定义变量、持久化并切到自定义主题 / Merge custom variables, persist them and switch to the custom theme */
-  setCustomTheme: (vars: Partial<Record<CssVar, string>>) => void
-  /** 清空自定义变量并回到默认主题 / Clear the custom variables and return to the default theme */
-  resetCustomTheme: () => void
-  /** 恢复默认主题并清除持久化 */
+  /** 只切换模式，并清掉预设配色 / Switch the mode only, clearing the preset palette */
+  setMode: (mode: ThemeMode) => void
+  /** 写入自定义主题的语义输入并切到 custom / Store the custom semantic input and switch to custom */
+  setCustom: (custom: CustomTheme) => void
+  /** 恢复默认主题并清除自定义输入 / Restore the default theme and drop the custom input */
   resetTheme: () => void
 }
 

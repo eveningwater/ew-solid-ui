@@ -259,6 +259,7 @@ You can also import from `ew-solid-ui/locale` directly: `LocaleProvider`, `useLo
 | `BackTop` | Back-to-top button appearing past a scroll threshold, built on FloatButton |
 | `Notification` | Top-right notification card stack: types, actions, key dedupe, hover pause |
 | `Splitter` | Two-pane draggable splitter with keyboard-adjustable separator |
+| `Scrollbar` | Custom scrollbar: hides the native bars, derives the thumb from the content ratio and supports dragging, track clicks, always-on and native modes |
 | `Affix` | Pins content past offsetTop while keeping placeholder height |
 | `Calendar` | Month grid with a switchable month view, fullscreen layout and custom cells |
 | `InputOTP` | Segmented code input: auto advance, backspace, paste distribution, mask |
@@ -561,7 +562,8 @@ Six types (`line` / `area` / `bar` / `pie` / `donut` / `scatter`), automatic the
 
 ## Bits (optional package)
 
-Small, dependency-free interaction effects live in their own package:
+Small, dependency-free interaction effects live in their own package and are **not** installed
+together with `ew-solid-ui` — add them only when you actually need them:
 
 ```bash
 pnpm add ew-solid-bits
@@ -579,8 +581,8 @@ import 'ew-solid-bits/styles.css'
 Includes `ShinyText`, `GradientText`, `Marquee`, `SpotlightCard`, `CountUp` and `Typewriter`,
 plus `Lottie` playback, `BorderBeam` and four animated backgrounds: `AuroraBackground`, `DotGridBackground`,
 `GridBeamsBackground` and `ParticleField`. Lottie uses an optional `lottie-web` peer.
-Everything is token-driven and respects `prefers-reduced-motion`; `ew-solid-ui/bits` re-exports the
-same API when `ew-solid-bits` is installed.
+Everything is token-driven and respects `prefers-reduced-motion`. `ew-solid-ui/bits` re-exports the
+same API, but it still needs `ew-solid-bits` to be installed (and its stylesheet imported).
 
 ## Admin solution (optional package)
 

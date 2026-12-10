@@ -2513,6 +2513,32 @@ export const componentVariables: VariableGroup[] = [
     ]
   },
   {
+    "component": "scrollbar",
+    "selector": ".ew-scrollbar",
+    "vars": [
+      {
+        "name": "--ew-scrollbar-size",
+        "value": "6px"
+      },
+      {
+        "name": "--ew-scrollbar-thumb",
+        "value": "var(--ew-line-strong)"
+      },
+      {
+        "name": "--ew-scrollbar-thumb-hover",
+        "value": "var(--ew-muted)"
+      },
+      {
+        "name": "--ew-scrollbar-thumb-radius",
+        "value": "999px"
+      },
+      {
+        "name": "--ew-scrollbar-bar-offset",
+        "value": "2px"
+      }
+    ]
+  },
+  {
     "component": "segmented",
     "selector": ".ew-segmented",
     "vars": [

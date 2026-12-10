@@ -43,27 +43,50 @@
 
 /* 三点打字指示器：用于对话等「正在输入」场景，颜色跟随上下文 / Three-dot typing indicator for "typing" states in chat; color follows the context */
 .ew-spin--dots {
+  /* 单点直径与三点配色；默认跟随上下文，可用 --ew-spin-dot-color-1/2/3 做窗口灯 */
+  /* Dot diameter and per-dot colors; they follow the context by default, override the color variables for traffic lights */
+  --ew-spin-dot-size: 6px;
+  --ew-spin-dot-color-1: currentColor;
+  --ew-spin-dot-color-2: currentColor;
+  --ew-spin-dot-color-3: currentColor;
+
   flex-direction: row;
   align-items: center;
-  gap: 4px;
+  gap: calc(var(--ew-spin-dot-size) * 0.66);
   color: inherit;
 }
 
+.ew-spin--sm.ew-spin--dots {
+  --ew-spin-dot-size: 4px;
+}
+
+.ew-spin--lg.ew-spin--dots {
+  --ew-spin-dot-size: 9px;
+}
+
 .ew-spin__dot {
-  width: 6px;
-  height: 6px;
+  width: var(--ew-spin-dot-size);
+  height: var(--ew-spin-dot-size);
   border-radius: var(--ew-radius-full);
-  background: currentColor;
+  background: var(--ew-spin-dot-color-1);
   opacity: 0.35;
   animation: ew-spin-bounce 1s infinite ease-in-out;
 }
 
 .ew-spin__dot:nth-child(2) {
+  background: var(--ew-spin-dot-color-2);
   animation-delay: 0.15s;
 }
 
 .ew-spin__dot:nth-child(3) {
+  background: var(--ew-spin-dot-color-3);
   animation-delay: 0.3s;
+}
+
+/* 保留指示器但停在当前帧，用于「等待输入」这类静止加载态 / Freeze the indicator on its current frame */
+.ew-spin--paused .ew-spin__indicator,
+.ew-spin--paused .ew-spin__dot {
+  animation-play-state: paused;
 }
 
 @keyframes ew-spin-bounce {

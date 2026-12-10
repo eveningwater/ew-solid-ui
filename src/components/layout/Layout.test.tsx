@@ -16,6 +16,24 @@ describe('Layout', () => {
     expect(container.querySelector('header')).toBeTruthy()
   })
 
+  it('Layout 系列组件的 ref 指向各自根节点', () => {
+    const refs: Record<string, HTMLElement | undefined> = {}
+    const { container } = render(() => (
+      <Layout ref={el => (refs.layout = el)}>
+        <LayoutHeader ref={el => (refs.header = el)}>页头</LayoutHeader>
+        <LayoutSider ref={el => (refs.sider = el)}>侧栏</LayoutSider>
+        <LayoutContent ref={el => (refs.content = el)}>内容区</LayoutContent>
+        <LayoutFooter ref={el => (refs.footer = el)}>页脚</LayoutFooter>
+      </Layout>
+    ))
+
+    expect(refs.layout).toBe(container.firstElementChild)
+    expect(refs.header?.tagName).toBe('HEADER')
+    expect(refs.sider?.tagName).toBe('ASIDE')
+    expect(refs.content?.tagName).toBe('MAIN')
+    expect(refs.footer?.tagName).toBe('FOOTER')
+  })
+
   it('hasSider 时布局容器标记为含侧栏', () => {
     const { container } = render(() => (
       <Layout hasSider>

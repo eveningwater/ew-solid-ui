@@ -234,12 +234,18 @@ export interface LocaleMessages {
     label: string
     /** 自定义主题入口 / Custom theme entry */
     custom: string
+    /** 模式分组标题 / Mode group label */
+    mode: string
+    /** 浅色模式 / Light mode */
+    light: string
+    /** 深色模式 / Dark mode */
+    dark: string
+    /** 跟随系统 / Follow the system */
+    system: string
     /** 自定义面板中的「主色」/ "Accent" in the custom panel */
     accent: string
     /** 自定义面板中的「底色」/ "Base" in the custom panel */
     paper: string
-    /** 自定义面板中的「卡片」/ "Card" in the custom panel */
-    card: string
     /** 自定义面板中的「文字」/ "Text" in the custom panel */
     ink: string
     /** 自定义面板的重置按钮 / Reset button of the custom panel */

@@ -1,0 +1,103 @@
+/* ===== Scrollbar ===== */
+
+.ew-scrollbar {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  --ew-scrollbar-size: 6px;
+  --ew-scrollbar-thumb: var(--ew-line-strong);
+  --ew-scrollbar-thumb-hover: var(--ew-muted);
+  --ew-scrollbar-thumb-radius: 999px;
+  --ew-scrollbar-bar-offset: 2px;
+
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* 滚动容器：接管滚动，隐藏原生滚动条 / Scroll container: owns scrolling and hides the native bars */
+.ew-scrollbar__wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.ew-scrollbar__wrap::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+/* 内容容器：高度随内容增长，供测量内容尺寸 / Content container: grows with its content so its size can be measured */
+.ew-scrollbar__view {
+  display: block;
+  min-width: 100%;
+}
+
+.ew-scrollbar__bar {
+  position: absolute;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  touch-action: none;
+}
+
+.ew-scrollbar:hover .ew-scrollbar__bar,
+.ew-scrollbar--always .ew-scrollbar__bar,
+.ew-scrollbar__bar--visible {
+  opacity: 1;
+}
+
+.ew-scrollbar__bar--vertical {
+  top: var(--ew-scrollbar-bar-offset);
+  right: var(--ew-scrollbar-bar-offset);
+  bottom: var(--ew-scrollbar-bar-offset);
+  width: var(--ew-scrollbar-size);
+}
+
+.ew-scrollbar__bar--horizontal {
+  right: var(--ew-scrollbar-bar-offset);
+  bottom: var(--ew-scrollbar-bar-offset);
+  left: var(--ew-scrollbar-bar-offset);
+  height: var(--ew-scrollbar-size);
+}
+
+.ew-scrollbar__thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  border-radius: var(--ew-scrollbar-thumb-radius);
+  background: var(--ew-scrollbar-thumb);
+  transition: background 0.15s ease;
+}
+
+.ew-scrollbar__bar--horizontal .ew-scrollbar__thumb {
+  height: 100%;
+}
+
+.ew-scrollbar__thumb:hover {
+  background: var(--ew-scrollbar-thumb-hover);
+}
+
+/* 原生模式：恢复浏览器滚动条 / Native mode: hand scrolling back to the browser */
+.ew-scrollbar--native .ew-scrollbar__wrap {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ew-scrollbar-thumb) transparent;
+}
+
+.ew-scrollbar--native .ew-scrollbar__wrap::-webkit-scrollbar {
+  width: var(--ew-scrollbar-size);
+  height: var(--ew-scrollbar-size);
+}
+
+.ew-scrollbar--native .ew-scrollbar__wrap::-webkit-scrollbar-thumb {
+  border-radius: var(--ew-scrollbar-thumb-radius);
+  background: var(--ew-scrollbar-thumb);
+}
+
+.ew-scrollbar--native .ew-scrollbar__wrap::-webkit-scrollbar-track {
+  background: transparent;
+}

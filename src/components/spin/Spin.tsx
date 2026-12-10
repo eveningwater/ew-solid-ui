@@ -10,6 +10,8 @@ export interface SpinProps {
   size?: 'sm' | 'md' | 'lg' | number
   /** 指示器形态：spinner 环形（默认）| dots 三点打字动画 / Indicator form: spinner ring (default) or dots typing animation */
   variant?: SpinVariant
+  /** 保留指示器但暂停动画，用于「等待输入」这类静止但仍加载的状态 / Keeps the indicator visible but freezes the animation */
+  paused?: boolean
   tip?: string
   /** 没有可见文字时提供可访问名称 / Accessible name when no visible text is present */
   ariaLabel?: string
@@ -23,6 +25,7 @@ export function Spin(props: SpinProps) {
     'spinning',
     'size',
     'variant',
+    'paused',
     'tip',
     'ariaLabel',
     'class',
@@ -41,12 +44,25 @@ export function Spin(props: SpinProps) {
         }
       : undefined
   const dots = () => local.variant === 'dots'
+  // 三点没有固定直径，按整体尺寸换算成单点直径；24px 默认对应 6px
+  // Dots have no fixed diameter, so derive the dot size from the numeric size; 24px maps to the 6px default
+  const dotStyle = () =>
+    dots() && isNumber(local.size)
+      ? { '--ew-spin-dot-size': `${Math.max(4, Math.round(local.size / 4))}px` }
+      : undefined
 
   // 独立指示器没有包裹层，class 需要直接合并到根节点，业务才能调整尺寸与颜色
   // A standalone indicator has no wrapper, so the class must merge into the root node
   const indicator = (extraClass?: string) => (
     <div
-      class={cn('ew-spin', dots() && 'ew-spin--dots', sizeClass(), extraClass)}
+      class={cn(
+        'ew-spin',
+        dots() && 'ew-spin--dots',
+        sizeClass(),
+        local.paused && 'ew-spin--paused',
+        extraClass,
+      )}
+      style={dotStyle()}
       role="status"
       aria-live="polite"
       aria-label={local.ariaLabel}

@@ -17,6 +17,7 @@ import {
   ShinyText,
   SpotlightCard,
   Typewriter,
+  type TypewriterInstance,
 } from 'ew-solid-bits'
 import { useDocT } from '../demo-i18n'
 import type { DocEntry } from '../types'
@@ -195,6 +196,74 @@ function TypewriterDemo() {
   )
 }
 
+function TypewriterControlledDemo() {
+  const t = useDocT()
+  const [status, setStatus] = createSignal<'idle' | 'typing' | 'done'>('idle')
+  let instance: TypewriterInstance | undefined
+  const sentence = t('Build interfaces with signals.', '用 signal 构建界面。')
+
+  return (
+    <div class="doc-col">
+      <Typewriter
+        text={sentence}
+        interval={45}
+        onChar={() => setStatus('typing')}
+        onComplete={() => setStatus('done')}
+        ref={value => {
+          instance = value
+        }}
+        class="doc-bits-title"
+      />
+      <div class="doc-row">
+        <Button size="sm" onClick={() => instance?.pause()}>
+          {t('Pause', '暂停')}
+        </Button>
+        <Button size="sm" onClick={() => void instance?.resume()}>
+          {t('Resume', '继续')}
+        </Button>
+        <Button size="sm" onClick={() => instance?.skip()}>
+          {t('Skip', '跳过')}
+        </Button>
+        <Button
+          size="sm"
+          onClick={() => {
+            instance?.reset()
+            void instance?.type(sentence)
+          }}
+        >
+          {t('Replay', '重播')}
+        </Button>
+      </div>
+      <span class="doc-note">
+        {status() === 'done'
+          ? t('Completed', '已完成')
+          : status() === 'typing'
+            ? t('Typing…', '输入中…')
+            : t('Idle', '待命')}
+      </span>
+    </div>
+  )
+}
+
+function TypewriterAppendDemo() {
+  const t = useDocT()
+  const [value, setValue] = createSignal('solid')
+
+  return (
+    <div class="doc-col">
+      <Typewriter text={value()} interval={40} class="doc-bits-title" />
+      <div class="doc-row">
+        <Button size="sm" onClick={() => setValue(`${value()} + signals`)}>
+          {t('Append', '追加')}
+        </Button>
+        <Button size="sm" onClick={() => setValue(t('A brand new sentence.', '一段全新的文本。'))}>
+          {t('Replace', '替换')}
+        </Button>
+      </div>
+    </div>
+  )
+}
+
 function BorderBeamDemo() {
   return (
     <div class="doc-border-beam">
@@ -250,11 +319,14 @@ export const bitsEntries: DocEntry[] = [
     group: 'bits',
     name: { zh: 'Bits 动效小品', en: 'Bits' },
     desc: {
-      zh: '令牌驱动的动效与背景组件：扫光文字、渐变文字、跑马灯、聚光灯卡片、数字滚动、打字机、Lottie 动画，以及极光、点阵、网格光束、粒子星网四种动态背景。',
-      en: 'Token-driven effects and backgrounds: shiny text, gradient text, marquee, spotlight card, count up, typewriter, Lottie playback, plus aurora, dot grid, grid beams and particle field.',
+      zh: '令牌驱动的动效与背景组件：扫光文字、渐变文字、跑马灯、聚光灯卡片、数字滚动、打字机、Lottie 动画，以及极光、点阵、网格光束、粒子星网四种动态背景。注意这是按需扩展包：先 `pnpm add ew-solid-bits`，组件从 `ew-solid-bits`（或用 `ew-solid-ui/bits` 转发同一套 API）引入，样式单独引 `ew-solid-bits/styles.css`。',
+      en: 'Token-driven effects and backgrounds: shiny text, gradient text, marquee, spotlight card, count up, typewriter, Lottie playback, plus aurora, dot grid, grid beams and particle field. This is an opt-in package: run `pnpm add ew-solid-bits` first, import from `ew-solid-bits` (or `ew-solid-ui/bits`, which re-exports the same API) and pull in `ew-solid-bits/styles.css` separately.',
     },
     demo: () => <ShinyTextDemo />,
-    code: `import { ShinyText } from 'ew-solid-ui'
+    code: `// 按需扩展包，先安装 / Opt-in package, install it first
+// pnpm add ew-solid-bits
+import { ShinyText } from 'ew-solid-bits'
+import 'ew-solid-bits/styles.css'
 
 <ShinyText speed={3}>ew-solid-ui</ShinyText>`,
     demos: [
@@ -313,6 +385,36 @@ export const bitsEntries: DocEntry[] = [
         },
         demo: () => <TypewriterDemo />,
         code: `<Typewriter words={['solid-js', 'design tokens', 'charts']} />`,
+      },
+      {
+        title: { zh: '受控与命令式', en: 'Controlled & imperative' },
+        desc: {
+          zh: 'text 变化时接着当前进度续打；ref 暴露 type / pause / resume / skip / reset，type 完成后 resolve(true)，被打断或暂停时 resolve(false)。',
+          en: 'Text changes continue from the current progress; ref exposes type / pause / resume / skip / reset, and type resolves true on completion or false when interrupted or paused.',
+        },
+        since: '0.0.5',
+        demo: () => <TypewriterControlledDemo />,
+        code: `let instance: TypewriterInstance | undefined
+
+<Typewriter text={sentence()} interval={45} ref={value => (instance = value)} />
+
+<Button onClick={() => instance?.pause()}>Pause</Button>
+<Button onClick={() => instance?.skip()}>Skip</Button>`,
+      },
+      {
+        title: { zh: '追加与替换', en: 'Append & replace' },
+        desc: {
+          zh: '新目标以当前文本开头时从已显示位置继续，否则从头重打，适合流式追加的场景。',
+          en: 'A new target that starts with the shown text continues from there; otherwise typing restarts, which suits streaming appends.',
+        },
+        since: '0.0.5',
+        demo: () => <TypewriterAppendDemo />,
+        code: `const [value, setValue] = createSignal('solid')
+
+<Typewriter text={value()} interval={40} />
+
+<Button onClick={() => setValue(\`\${value()} + signals\`)}>Append</Button>
+<Button onClick={() => setValue('A brand new sentence.')}>Replace</Button>`,
       },
       {
         title: { zh: 'Lottie 动画', en: 'Lottie' },
