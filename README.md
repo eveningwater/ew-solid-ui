@@ -193,12 +193,15 @@ admin console with routes, auth and CRUD pages.
 
 ## Server-side rendering (SSR)
 
-The library targets CSR / SPA today. Before wiring it into an SSR setup, know the boundary:
+The library is CSR-first, but components do not touch `window` / `document` while rendering on the
+server, so `renderToString` never throws:
 
-- **Renders on the server**: presentational components such as `Icon`, `Avatar`, `Tag`, `Card`, `Table`, `Descriptions`, `Timeline`, `Tabs`, `Progress`, `Bubble`, `BubbleList` and `Welcome`. They never touch `window` / `document` while rendering.
-- **Host node only**: interactive controls built on `@ew-color-picker/*`, such as `Button`, `Checkbox`, `Select`, `InputField`, `Dropdown`, `DatePicker`, `ColorPicker`, `Conversations` items and `Sender` buttons. These are rendered by imperative instances whose DOM is created in `onMount`, so the server emits a placeholder like `<span class="ew-btn-host"></span>` and their text and inputs only appear after hydration.
+- **Fully rendered**: presentational components such as `Icon`, `Avatar`, `Tag`, `Card`, `Table`, `DataTable`, `List`, `Descriptions`, `Timeline`, `Tabs`, `Progress`, `Bubble`, `BubbleList` and `Welcome`.
+- **Static markup, then hydration**: controls built on `@ew-color-picker/*`, such as `Button`, `Checkbox`, `Switch`, `Select`, `InputField`, `NumberInput`, `Dropdown`, `DatePicker`, `ColorPicker`, `Conversations` items and `Sender` buttons. The server emits the vendor static markup — real `ewcp-*` classes, the button text and the initial input values — inside the host span, and the imperative instance takes over on mount, so interactions (opening, typing, selecting) only start after hydration.
 
-In other words, `renderToString` will not throw, but the first HTML response is missing the content of those controls — that hurts SEO and no-JS scenarios. For SolidStart and other SSR frameworks, wait for the server-side fallbacks planned for a later release.
+The first HTML response therefore already carries the copy and the input values, which covers SEO and
+no-JS reading; what waits for the client is interactivity. In SolidStart, hydrate as usual and keep
+browser-derived state inside `onMount` / `createEffect`.
 
 ## Themes
 

@@ -163,12 +163,12 @@ const [open, setOpen] = createSignal(false)
 
 ## 服务端渲染（SSR）
 
-当前以 CSR / SPA 为主，接入 SSR 前请先了解边界：
+组件库以 CSR 为主，但组件在服务端渲染时不会访问 `window` / `document`，`renderToString` 不会抛错：
 
-- **可以直接 SSR**：纯展示组件，如 `Icon`、`Avatar`、`Tag`、`Card`、`Table`、`Descriptions`、`Timeline`、`Tabs`、`Progress`、`Bubble`、`BubbleList`、`Welcome`。渲染过程不访问 `window` / `document`。
-- **服务端只有宿主节点**：基于 `@ew-color-picker/*` 的交互控件，如 `Button`、`Checkbox`、`Select`、`InputField`、`Dropdown`、`DatePicker`、`ColorPicker`、`Conversations` 条目、`Sender` 按钮。这些组件由命令式实例渲染，DOM 在 `onMount` 里创建，服务端输出的是 `<span class="ew-btn-host"></span>` 这样的占位，文字和输入框要等客户端挂载后才出现。
+- **完整渲染**：纯展示组件，如 `Icon`、`Avatar`、`Tag`、`Card`、`Table`、`DataTable`、`List`、`Descriptions`、`Timeline`、`Tabs`、`Progress`、`Bubble`、`BubbleList`、`Welcome`
+- **静态标记 + 挂载接管**：基于 `@ew-color-picker/*` 的交互控件，如 `Button`、`Checkbox`、`Switch`、`Select`、`InputField`、`NumberInput`、`Dropdown`、`DatePicker`、`ColorPicker`、`Conversations` 条目、`Sender` 按钮。服务端会在宿主节点里输出 vendor 的静态标记 —— 真实的 `ewcp-*` 类名、按钮文字与输入框初始值，而不是空占位；客户端挂载后由命令式实例接管，展开、输入、选择这类交互要等 hydration 之后才可用。
 
-也就是说，`renderToString` 不会报错，但首屏 HTML 缺少上述控件的内容，对 SEO 和禁用 JS 的场景不友好。SolidStart 等服务端渲染框架建议等后续版本补齐服务端降级渲染后再用。
+因此首屏 HTML 里已经有文案和输入值，SEO 与禁用 JS 的阅读场景没问题，缺的只是交互。SolidStart 里正常 hydration 即可，浏览器相关的派生状态放进 `onMount` / `createEffect`。
 
 ## 主题
 
