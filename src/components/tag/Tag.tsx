@@ -1,6 +1,6 @@
 import { Show, createSignal, splitProps, type JSX } from 'solid-js'
 import { Dynamic } from 'solid-js/web'
-import { isBoolean, isFunction, isObject } from '@ew-color-picker/utils'
+import { isBoolean, isFunction, isShallowObject } from '@ew-color-picker/utils'
 import { Icon } from '../icon'
 import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
@@ -82,13 +82,13 @@ function TagBase(props: TagProps) {
   const slotStyle = (slot: TagSemanticSlot) => pickSlot(local.styles, slot)
 
   const closableOptions = (): TagClosableOptions =>
-    isObject(local.closable) ? local.closable : {}
+    isShallowObject(local.closable) ? local.closable : {}
 
   const showClose = () => {
     if (local.closeIcon === false || local.closeIcon === null) return false
     if (local.closeIcon !== undefined) return true
     if (local.closable === true) return true
-    return isObject(local.closable)
+    return isShallowObject(local.closable)
   }
 
   const closeIcon = () => {

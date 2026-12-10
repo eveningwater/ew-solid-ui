@@ -1,6 +1,6 @@
 import { Show, splitProps, type JSX } from 'solid-js'
 import { Dynamic } from 'solid-js/web'
-import { isNumber, isObject, isString } from '@ew-color-picker/utils'
+import { isNumber, isShallowObject, isString } from '@ew-color-picker/utils'
 import { Button } from '../button'
 import { Icon } from '../icon'
 import { toast } from '../toast'
@@ -69,13 +69,13 @@ const typeClass = (type?: TypographyType) =>
 
 const ellipsisClass = (ellipsis?: boolean | EllipsisConfig) => {
   if (!ellipsis) return undefined
-  return isObject(ellipsis) && (ellipsis.rows ?? 1) > 1
+  return isShallowObject(ellipsis) && (ellipsis.rows ?? 1) > 1
     ? 'ew-typography--ellipsis-multi'
     : 'ew-typography--ellipsis'
 }
 
 const ellipsisStyle = (ellipsis?: boolean | EllipsisConfig): JSX.CSSProperties | undefined => {
-  if (!isObject(ellipsis) || !ellipsis.rows || ellipsis.rows <= 1) return undefined
+  if (!isShallowObject(ellipsis) || !ellipsis.rows || ellipsis.rows <= 1) return undefined
   return { '--ew-typography-rows': String(ellipsis.rows) } as JSX.CSSProperties
 }
 
