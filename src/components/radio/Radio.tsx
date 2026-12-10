@@ -1,4 +1,5 @@
 import { For, Show, createContext, createUniqueId, splitProps, useContext, type JSX } from 'solid-js'
+import { isShallowObject } from '@ew-color-picker/utils'
 import { useFormItemContext } from '../form/FormItemContext'
 import { cn } from '../../utils/cn'
 
@@ -108,7 +109,7 @@ export function RadioGroup(props: RadioGroupProps) {
   ])
   const name = local.name ?? `ew-radio-${createUniqueId()}`
   const normalized = (option: RadioOption | RadioValue): RadioOption =>
-    typeof option === 'object' ? option : { label: String(option), value: option }
+    isShallowObject(option) ? option : { label: String(option), value: option }
 
   return (
     <RadioGroupContext.Provider

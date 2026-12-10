@@ -7,6 +7,7 @@ import {
   splitProps,
   type JSX,
 } from 'solid-js'
+import { isNumber } from '@ew-color-picker/utils'
 import { createElementSize } from '../../headless/createElementSize'
 import { cn } from '../../utils/cn'
 import { Spin } from '../spin'
@@ -49,7 +50,7 @@ export interface CodeEditorProps {
 const DEFAULT_ERROR = '编辑器加载失败，请重试 / Editor failed to load, please retry'
 
 /** 数字按 px 处理，字符串原样透传 / Numbers become px, strings pass through */
-const toCssSize = (value: number | string) => (typeof value === 'number' ? `${value}px` : value)
+const toCssSize = (value: number | string) => (isNumber(value) ? `${value}px` : value)
 
 /**
  * 代码编辑器：用适配器协议接管第三方编辑器，组件负责受控同步、

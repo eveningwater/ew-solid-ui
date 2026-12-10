@@ -5,7 +5,7 @@ import {
   type CustomTheme,
   type ThemeScheme,
 } from '@ew-color-picker/theme/core'
-import { normalizeGradient } from '@ew-color-picker/utils'
+import { isString, normalizeGradient } from '@ew-color-picker/utils'
 import type { CssVar } from './tokens'
 import { DEFAULT_THEME_ID, getPresetTheme, type Theme } from './themes'
 
@@ -35,7 +35,7 @@ export function customBaseTheme(scheme: ThemeScheme): Theme {
 
 /** 背景色里是否写了渐变 / Whether the background is written as a gradient */
 function isGradientValue(value: string | string[] | undefined): boolean {
-  return typeof value === 'string' && /gradient\(/i.test(value)
+  return isString(value) && /gradient\(/i.test(value)
 }
 
 /**

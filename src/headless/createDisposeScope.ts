@@ -1,4 +1,5 @@
 import { createSignal, type Accessor } from 'solid-js'
+import { isFunction } from '@ew-color-picker/utils'
 
 /** 可释放对象或释放函数 / A disposable object or a dispose function */
 export type DisposableLike = { dispose: () => void } | (() => void)
@@ -29,7 +30,7 @@ export function createDisposeScope(options: DisposeScopeOptions = {}): DisposeSc
 
   const run = (item: DisposableLike) => {
     try {
-      if (typeof item === 'function') item()
+      if (isFunction(item)) item()
       else item.dispose()
     } catch (error) {
       options.onError?.(error, item)

@@ -1,7 +1,7 @@
 import { onCleanup, onMount, createEffect, createSignal } from 'solid-js'
 import { Portal } from 'solid-js/web'
 import ewMessage, { type Message, type ewMessageOption } from 'ew-message'
-import { isBrowser } from '@ew-color-picker/utils'
+import { isBrowser, isNumber } from '@ew-color-picker/utils'
 import { cn } from '../../utils/cn'
 import { canUseDOM } from '../../utils/dom'
 
@@ -110,7 +110,7 @@ export function pushToast(
 
   if (!isBrowser) return id
 
-  const extra = typeof options === 'number' ? { duration: options } : options
+  const extra = isNumber(options) ? { duration: options } : options
   const merged: ToastRawOptions = { ...globalOptions, ...extra }
 
   const message = ewMessage({

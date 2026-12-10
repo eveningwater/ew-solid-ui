@@ -4,7 +4,7 @@ import {
   InputNumber as RawInputNumber,
   type InputNumberOptions,
 } from '@ew-color-picker/input-number'
-import { isNumber } from '@ew-color-picker/utils'
+import { isFunction, isNumber } from '@ew-color-picker/utils'
 import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
 import { UI_PREFIX } from '../../utils/prefix'
@@ -150,7 +150,7 @@ export function NumberInput(props: NumberInputProps) {
   /** 底层选项里可序列化的部分，用于判断是否需要重建 / Serializable part of the vendor options, used to decide whether a rebuild is needed */
   const optionsSignature = () =>
     JSON.stringify(local.options ?? {}, (_key, value) =>
-      typeof value === 'function' ? '[fn]' : value,
+      isFunction(value) ? '[fn]' : value,
     )
 
   /** 构造参数里无法运行时更新的项，变化时重建实例 / Options that cannot be updated at runtime; the instance is rebuilt when they change */

@@ -1,5 +1,5 @@
 import { createEffect, createSignal, onCleanup, type Accessor } from 'solid-js'
-import { isBrowser } from '@ew-color-picker/utils'
+import { isBrowser, isFunction } from '@ew-color-picker/utils'
 
 /** 预览来源：草稿可直接传 File / Blob，已落库的附件传业务标识（如 IndexedDB 主键） / Preview source: a draft File / Blob, or a business key such as an IndexedDB record id */
 export type FileViewSource = File | Blob | string | null | undefined
@@ -138,7 +138,7 @@ export function useFileView(
   source: FileViewSource | Accessor<FileViewSource>,
   options: UseFileViewOptions = {},
 ): UseFileViewReturn {
-  const readSource: Accessor<FileViewSource> = typeof source === 'function' ? source : () => source
+  const readSource: Accessor<FileViewSource> = isFunction(source) ? source : () => source
   const [url, setUrl] = createSignal<string | null>(null)
   const [blob, setBlob] = createSignal<Blob | null>(null)
   const [loading, setLoading] = createSignal(false)
@@ -146,7 +146,7 @@ export function useFileView(
   const [revision, setRevision] = createSignal(0)
 
   const readName = () => {
-    if (typeof options.name === 'function') return options.name()
+    if (isFunction(options.name)) return options.name()
     if (options.name !== undefined) return options.name
     const current = readSource()
     return isBlob(current) && 'name' in current ? (current as File).name : ''

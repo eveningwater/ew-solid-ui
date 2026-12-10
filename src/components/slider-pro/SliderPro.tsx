@@ -1,5 +1,5 @@
 import { For, Index, Show, createEffect, createMemo, createSignal, onCleanup, splitProps, type JSX } from 'solid-js'
-import { clamp, isFunction, isNumber, isString, off, on } from '@ew-color-picker/utils'
+import { clamp, isFunction, isNumber, isShallowObject, isString, off, on } from '@ew-color-picker/utils'
 import { Tooltip, type TooltipPlacement } from '../tooltip'
 import { cn } from '../../utils/cn'
 
@@ -91,7 +91,7 @@ const getPrecision = (value: number): number => {
 }
 
 const isMarkObject = (raw: SliderProMarkValue): raw is { label?: JSX.Element; style?: JSX.CSSProperties } =>
-  typeof raw === 'object' && raw !== null && !Array.isArray(raw)
+  isShallowObject(raw) && !Array.isArray(raw)
 
 /** 滑块：自定义双滑块 / 多节点 / 刻度 / 键盘与指针交互，API 对齐 antd Slider / Slider: custom dual-handle, multi-handle, marks, keyboard and pointer interaction with an antd-compatible API */
 export function SliderPro(props: SliderProProps) {
@@ -125,7 +125,7 @@ export function SliderPro(props: SliderProProps) {
   const isVertical = () =>
     (local.orientation ?? (local.vertical ? 'vertical' : 'horizontal')) === 'vertical'
   const draggableTrack = () =>
-    typeof local.range === 'object' && local.range !== null && Boolean(local.range.draggableTrack)
+    isShallowObject(local.range) && Boolean(local.range.draggableTrack)
 
   const pickSlot = <T,>(source: SlotRecord<T> | ((info: { props: SliderProProps }) => SlotRecord<T>) | undefined, slot: SliderProSlot) =>
     isFunction(source) ? source({ props })[slot] : source?.[slot]
