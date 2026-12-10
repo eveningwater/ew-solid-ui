@@ -8,9 +8,11 @@
 
 **English | [中文](./README.zh-CN.md)**
 
-A complete Solid.js component library driven by plain CSS design tokens — 90 core components, ProComponents (`ProTable` / `ProForm` / `ProLayout` / `JsonSchemaForm`), bits micro-interactions, ECharts charts, 5 a11y-friendly themes, built-in zh/en copy, a headless hook layer and 133 bundled icons. No CSS-in-JS runtime, no business dependencies.
+A complete Solid.js component library driven by plain CSS design tokens — 90 core components, ProComponents (`ProTable` / `ProForm` / `ProLayout` / `JsonSchemaForm`), bits micro-interactions, ECharts charts, 6 themes (including the translucent Glass layer), built-in zh/en copy, a headless hook layer and 133 bundled icons. No CSS-in-JS runtime, no business dependencies.
 
 **[Documentation](https://eveningwater.github.io/ew-solid-ui/)** · **[Domestic mirror](https://ew-solid-ui.eveningwater.com/#/)** · **[Playground](https://eveningwater.github.io/ew-solid-ui/#/en/playground)** · **[Examples](https://eveningwater.github.io/ew-solid-ui/examples/)** · **[Full admin demo](https://eveningwater.github.io/ew-solid-ui/full/)** · **[Website](https://www.eveningwater.com)**
+
+![ew-solid-ui in action: switching themes and scrolling through the component showcase](https://raw.githubusercontent.com/eveningwater/ew-solid-ui/main/docs/public/demo.gif)
 
 ```bash
 pnpm add ew-solid-ui solid-js
@@ -57,7 +59,7 @@ pnpm add ew-solid-ui solid-js
 
 - **Token-driven theming** — every component CSS rule references `var(--ew-*)`; a theme is just a set of variable values
 - **Complete component set** — 90 core components, plus companion packages: `ew-solid-pro` (ProCard / ProDescriptions / ProTable / ProForm / ProList / ProLayout / JsonSchemaForm), `ew-solid-bits` (effects and animated backgrounds), `ew-solid-charts` (ECharts wrappers) and `ew-solid-ui-admin` (one-stop admin solution)
-- **5 preset themes** — Classic / Ink (dark) / Mint / Sakura / Sky, switched by a single `data-theme` attribute
+- **6 themes** — Classic / Ink (dark) / Mint / Sakura / Sky plus the Glass layer (backdrop blur, inner rim and specular sheen), switched by a single `data-theme` attribute
 - **Built-in i18n** — `zh-CN` and `en-US` dictionaries for tables, pagination, dialogs, date panels, color picker buttons and more
 - **133 bundled icons** — 130 dependency-free line icons plus GitHub / Gitee / GitCode brand marks, with `size` / `color` / `spin` / `ariaLabel`
 - **Three layers** — pure utilities → headless hooks (`useSelect`, `useModal`, `useDatePicker`, `useStorage`, `createChat`) → styled components
@@ -98,6 +100,22 @@ pnpm add ew-solid-ui@beta
 
 ## Quick start
 
+**1. Install** — the library plus its `solid-js` peer:
+
+```bash
+pnpm add ew-solid-ui solid-js
+```
+
+**2. Import the stylesheet once** — the full bundle, or only the parts you use:
+
+```ts
+import 'ew-solid-ui/styles.css'            // tokens + themes + every component
+import 'ew-solid-ui/styles/core.css'       // tokens + themes only (on-demand setups)
+import 'ew-solid-ui/components/button.css' // one component; its dependencies come along
+```
+
+**3. Mount the providers** — theme, locale, toasts and confirm dialogs live at the app root:
+
 ```tsx
 import { render } from 'solid-js/web'
 import {
@@ -124,12 +142,26 @@ render(
 )
 ```
 
-Import the full stylesheet once, or only what you use:
+**4. Use the components** — everything is typed and controlled through plain props:
 
-```ts
-import 'ew-solid-ui/styles.css'            // tokens + themes + all components
-import 'ew-solid-ui/components/button.css' // Button only
+```tsx
+import { createSignal } from 'solid-js'
+import { Button, InputField, Modal } from 'ew-solid-ui'
+
+const [open, setOpen] = createSignal(false)
+
+<InputField label="Name" placeholder="Type a name" />
+<Button variant="primary" onClick={() => setOpen(true)}>
+  Save
+</Button>
+<Modal open={open()} title="Saved" onClose={() => setOpen(false)}>
+  Everything is stored locally.
+</Modal>
 ```
+
+**5. Need more?** ProComponents, charts, bits and the admin shell install separately — see
+[Packages](#packages) — and `pnpm create ew-solid-ui my-app --template full` scaffolds a complete
+admin console with routes, auth and CRUD pages.
 
 ## Server-side rendering (SSR)
 
@@ -158,6 +190,7 @@ import { ThemeSwitcher } from 'ew-solid-ui'
 | `mint` | Mint | Light |
 | `sakura` | Sakura | Light |
 | `sky` | Sky | Light |
+| `glass` | Glass | Light (translucent, `styles/glass.css`) |
 
 - Persistence key defaults to `ew-ui-theme`; isolate multiple apps with `<ThemeProvider storageKey="xxx">`
 - Dark themes also set `data-ew-dark`, so host styles can target `[data-ew-dark] .my-xxx`

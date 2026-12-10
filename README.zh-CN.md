@@ -8,7 +8,7 @@
 - 配套扩展包：`ew-solid-pro`（ProTable / ProForm / ProLayout / JsonSchemaForm 等）、`ew-solid-bits`（动效与动态背景）、`ew-solid-charts`（ECharts 图表）、`ew-solid-ui-admin`（一站式后台方案）
 - 零业务依赖，可独立发布到 npm
 - 统一设计令牌、统一 `ew-` 类命名空间
-- 明暗主题 + 5 套预设主题，切换只改一个 `data-theme` 属性
+- 明暗主题 + 6 套主题（纸韵 / 墨夜 / 薄荷 / 樱粉 / 晴空 + 琉璃），切换只改一个 `data-theme` 属性
 - 三层架构：纯函数 utils → 无头 hooks → 有样式组件
 - 支持按需引入与 tree-shaking
 - 内置 133 个图标（`Icon`）：130 个 24×24 描边图标 + GitHub / Gitee / GitCode 品牌图标，零运行时依赖
@@ -24,12 +24,14 @@
 - 完整后台演示：https://ew-solid-ui.eveningwater.com/full/（账号：`admin / admin123`、`viewer / viewer123`）
 - 个人网站：https://www.eveningwater.com
 
+![ew-solid-ui 演示：切换主题并浏览组件示例](https://raw.githubusercontent.com/eveningwater/ew-solid-ui/main/docs/public/demo.gif)
+
 ## 目录
 
 - [扩展包](#扩展包)
 - [环境要求](#环境要求)
 - [安装](#安装)
-- [快速上手](#快速上手)
+- [快速接入](#快速接入)
 - [服务端渲染（SSR）](#服务端渲染ssr)
 - [主题](#主题)
 - [国际化](#国际化)
@@ -81,31 +83,62 @@ pnpm add ew-solid-ui@beta
 
 `solid-js` 是 peerDependency（`^1.9`），需由使用方提供。
 
-## 快速上手
+## 快速接入
+
+**1. 安装** —— 组件库本体 + `solid-js` peer：
+
+```bash
+pnpm add ew-solid-ui solid-js
+```
+
+**2. 引入一次样式** —— 全量，或只引需要的部分：
+
+```ts
+import 'ew-solid-ui/styles.css'            // 令牌 + 主题 + 全部组件
+import 'ew-solid-ui/styles/core.css'       // 只有令牌与主题（按需方案）
+import 'ew-solid-ui/components/button.css' // 单个组件，依赖的样式会自动带上
+```
+
+**3. 挂载全局容器** —— 主题、国际化、Toast 与确认框放在应用根部：
 
 ```tsx
 import { render } from 'solid-js/web'
-import { Button, ThemeProvider, Toasts, ConfirmHost } from 'ew-solid-ui'
+import { Button, ThemeProvider, LocaleProvider, Toasts, ConfirmHost, zhCN } from 'ew-solid-ui'
 import 'ew-solid-ui/styles.css'
 
 render(
   () => (
     <ThemeProvider defaultTheme="classic">
-      <Button variant="primary">开始使用</Button>
-      <Toasts />
-      <ConfirmHost />
+      <LocaleProvider locale={zhCN}>
+        <Button variant="primary">开始使用</Button>
+        <Toasts />
+        <ConfirmHost />
+      </LocaleProvider>
     </ThemeProvider>
   ),
   document.getElementById('root')!,
 )
 ```
 
-样式只需引入一次 `ew-solid-ui/styles.css`；也可按需只引某个组件：
+**4. 直接用组件** —— 全部有类型，受控与事件都走原生 props：
 
-```ts
-import 'ew-solid-ui/styles.css'          // 令牌 + 主题 + 全部组件
-import 'ew-solid-ui/components/button.css' // 只用 Button 时
+```tsx
+import { createSignal } from 'solid-js'
+import { Button, InputField, Modal } from 'ew-solid-ui'
+
+const [open, setOpen] = createSignal(false)
+
+<InputField label="名称" placeholder="请输入名称" />
+<Button variant="primary" onClick={() => setOpen(true)}>
+  保存
+</Button>
+<Modal open={open()} title="已保存" onClose={() => setOpen(false)}>
+  数据已写入本地。
+</Modal>
 ```
+
+**5. 还需要更多？** ProComponents、图表、动效与后台方案都是独立包，见[扩展包](#扩展包)；
+`pnpm create ew-solid-ui my-app --template full` 可以直接生成带路由、登录与 CRUD 页面的完整后台。
 
 ## 服务端渲染（SSR）
 
@@ -134,6 +167,7 @@ import { ThemeSwitcher } from 'ew-solid-ui'
 | `mint` | 薄荷 | 浅色 |
 | `sakura` | 樱粉 | 浅色 |
 | `sky` | 晴空 | 浅色 |
+| `glass` | 琉璃 | 浅色（玻璃质感，`styles/glass.css`） |
 
 - 主题持久化 key 默认 `ew-ui-theme`，可通过 `<ThemeProvider storageKey="xxx">` 隔离多应用
 - 深色主题会同时写入 `data-ew-dark` 属性，便于宿主工程写 `[data-ew-dark] .my-xxx`
