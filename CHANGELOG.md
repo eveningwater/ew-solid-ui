@@ -6,6 +6,125 @@ All notable changes to this project are documented in this file. Versions follow
 
 ## [Unreleased]
 
+## [0.0.12] - 2026-12-10
+
+### Added
+
+- Eight new components: `Canvas` (WebGL / 2D surface with DPR cap, `fps` / `maxPixels` /
+  `quality` limits, `onStats`, context-loss recovery, `paused`, `overlay` and `onResize`),
+  `LoadingOverlay` (`overlay | inline | bar` variants, determinate / indeterminate progress and an
+  `error` state with retry), `ControlPanel` (schema rows, `inline | stacked` layout, popover / drawer
+  mode, hotkeys and `storageKey` persistence), `RichTextEditor` and `CodeEditor` (adapter based,
+  WangEditor / Monaco factories and the bundled ew-code-editor iframe bridge), `Kbd`, `Scrollbar`
+  (draggable custom thumb, track clicks, `always` and `native` modes) and `ThemeSwitcher`
+  (`dots | tabs | select`)
+- New `glass` theme: a translucent look where cards, popups, inputs, buttons, tabs, layout chrome and
+  table headers gain backdrop blur, an inner rim, an outer border and a specular sheen; it ships in
+  `styles.css` and standalone as `ew-solid-ui/styles/glass.css`, with an opaque fallback when
+  `backdrop-filter` is unavailable or reduced transparency is on
+- `ThemeProvider` / `useTheme`: four theme modes (`light` / `dark` / `system` / `custom`) through
+  `mode` / `setMode`, with persistence, cross-tab sync and system preference delegated to
+  `@ew-color-picker/theme`; `vars` and `isDark` expose the current variables and dark flag, while
+  `custom` / `setCustom` take the vendor semantic input (`baseColor` plus `textColor` /
+  `background` / `scheme` / `gradient`) and derive the full `--ew-*` set through `deriveTokens`
+- New `ew-solid-ui/theme/vendor` sub-path: re-exports `createThemeManager`, `createThemeSwitcher`,
+  `createThemePanel` / `createThemeTabs` / `createThemeSelect`, `resolveTheme`, `deriveTokens` and
+  the related types, so the vendor switcher forms need no separate install while their UI
+  dependencies stay out of the main entry; `useThemeSwitcher` is the Solid adapter
+- On-demand styles: `dist/styles/core.css` (reset + tokens + themes), self-contained
+  `dist/components/*.css` that now start with `@import`s for the components they depend on (e.g.
+  `tabs.css` pulls in `button.css` / `icon.css`), and separately importable
+  `dist/styles/vendor/*.css`, so an app can ship tokens plus only the components it uses
+- Ten headless capabilities: `createElementSize`, `createAnimationLoop`, `createFullscreen`,
+  `createDeviceOrientation`, `useHotkey`, `createWebGLSupport`, `createReducedMotion`,
+  `createPerformanceMonitor`, `createIdle` and `createPageVisible`
+- Canvas and three helpers: `captureCanvas`, `createAssetProgress` (with `setExpected`),
+  `createPointer`, `createDisposeScope`, `bindLoadingManager` and `createGLTFLoader` with optional
+  Draco / KTX2 / meshopt and unified disposal; `three` and `highlight.js` stay optional peers
+- `Button`: `shape="circle"`, `iconOnly`, `classList`, `contentClass`, a `ref` that points at the
+  native `button` / `a` for plain and at the inner button otherwise, plus declared pointer / wheel
+  handlers so custom drag controls need no `@ts-nocheck`
+- `Switch`: `label`, `aria-label`, `id` and `size="lg"`; `name` / `value` / `required` render a
+  hidden checkbox so native forms and `Form` submit the same state
+- `Dropdown`: `virtualRef` plus controlled `open` / `onOpenChange`, so any
+  `getBoundingClientRect` anchor (such as the pointer on right click) opens the menu without
+  binding the default trigger events; `children` becomes optional
+- `Statistic`: `as="output"`, `for` and `live`, letting live readouts use the native `<output>`
+  semantics while static statistics stay a `div`; `Slider` gains `ariaLabel`, a `for` readout and an
+  external `id`
+- `Icon`: `paths` for inline custom shapes, `registerIcon` / `unregisterIcon` for runtime names,
+  `fillRule` / `clipRule` on `IconShapeStyle`, five new tool glyphs and a `bullet` marker
+- Field and layout outlets: `variant="plain"` on `InputField` / `TextareaField`,
+  `Typography.Link` `bare`, `Empty` `align`, `List` `grid.column="auto-fit"`,
+  `Card` `bare` / `bodyStyle`, `Layout` `bare` plus `ref` on every region, `Tooltip` / `Popover`
+  `hostClass` / `hostStyle` / `kbd`, and `target` accepting a selector string on `Affix`,
+  `Anchor`, `BackTop`, `Tour` and `ThemeProvider`
+
+### Changed
+
+- `Switch` and `Tabs` now sit on `@ew-color-picker/switch` and `@ew-color-picker/tabs/core`: the
+  switch control, native checkbox, `role=switch`, disabled state and sizes come from the vendor
+  while loading, `checkedText` / `uncheckedText` and rich labels are rendered into the vendor slots;
+  the public props are unchanged (`size` still takes `sm | md`, now plus `lg`, and every
+  `--ew-switch-*` variable is kept) but the internal class names moved to `.ewcp-switch*`, so
+  consumer overrides on `.ew-switch__track` / `__thumb` / `--checked` / `--disabled` / `--sm` no
+  longer apply; tab state, roving tabindex and `aria-*` come from the DOM-free core, ids normalize
+  the key, a missing or disabled `activeKey` falls back to the first enabled tab, and clicking the
+  active tab no longer fires `onChange`
+- Theme customisation is now semantic: `ThemeSwitcher` offers the four modes plus accent / text /
+  base pickers instead of four raw `--ew-*` variables, and `ThemeProvider` derives shadow, glass and
+  semantic tokens from the vendor baseline presets when a gradient background is used
+- Upgraded `@ew-color-picker/*` to `2.0.30` and regenerated the vendored styles (compare rows and a
+  contrast badge in the picker); `useStorage` / `ThemeProvider` now import from
+  `@ew-color-picker/utils/solid`, so `ew-responsive-store` is no longer a direct dependency
+- `CodeBlock` ships a built-in lightweight synchronous highlighter (`id: 'ew'`) covering
+  ts / tsx / js / jsx / css / html / json / bash / md and auto-detection, so the main entry no longer
+  depends on highlight.js; the `highlighter` prop and `CodeHighlighter` contract are unchanged, and
+  `highlightJsHighlighter` / `registerCodeLanguages` moved to
+  `ew-solid-ui/components/code-block/hljs`
+- Default copy for `Canvas`, `LoadingOverlay`, `ControlPanel` and the picker panels now comes from
+  `useLocale` and can still be overridden by props; `Masonry`, `Mentions` and `BubbleList` reuse the
+  headless size / frame helpers, and `canUseDOM` reuses the call-time check from
+  `@ew-color-picker/utils`
+- Docs: adds an "AI best practices" page, a "Migrating from Ant Design / Element Plus" section with
+  18 antd and 22 Element Plus mappings, pages for `ThemeSwitcher`, `Kbd`, `Scrollbar`, `Canvas`,
+  `LoadingOverlay`, `ControlPanel`, `RichTextEditor` and `CodeEditor`, the glass theme and on-demand
+  CSS guides, a "Mounting inside Shadow DOM" section, and notes that `ew-solid-bits` is opt-in
+  (`ew-solid-ui/bits` only re-exports it, so it still needs its own install)
+- Shipped with this release: `ew-viewer@0.0.4` (minimal preview mode) and
+  `ew-auto-image@0.0.3` (template helpers from `@ew-color-picker/utils`), so the main package depends
+  on stable versions of both; `ew-solid-bits`, `ew-solid-press`, the press themes and
+  `create-ew-solid-ui` stay on their prerelease lines until they are verified and promoted separately
+
+### Fixed
+
+- `Popover`: the `padding: 0` reset lost to the equally weighted tooltip rule, so the card was
+  inset and the arrow sat above it; the reset now wins, and the arrow picks up `--ew-card` /
+  `--ew-line` (with a glass override) instead of the tooltip's transparent fill; `Button` `plain`
+  now forwards `style`
+- Picker, range and dropdown panels (`DatePicker` / `TimePicker`, `AutoComplete` / `Mentions` /
+  `Cascader` / `TreeSelect`) measure the space below on open and flip above the trigger instead of
+  running out of the viewport, and `Tour` uses the same geometry with cross-axis clamping instead of
+  `translate(-50%)` centering
+- `Tooltip`: dropped the `requestHide` override needed by older vendor releases, so click-triggered
+  popovers close again through outside click, Esc and `autoClose`
+- `Scrollbar` styles were missing from both `styles.css` and `components/scrollbar.css`; the build
+  script now discovers component styles from the sources and orders them by their imports instead of
+  a hand-maintained list, so newly added components can no longer be left out
+- `NumberInput` names its input through `aria-label` / `placeholder` / built-in copy, its step and
+  clear buttons get `aria-label` right after mount, and `ControlPanel` number rows use the row label
+  as the name, clearing the axe `label` / `button-name` violations
+- `FormItem` associates its label with the inner field via `for` / `id`, and the hidden file input of
+  `Upload` has an accessible name
+- `EWImage` plain mode honours `class`, the collapsed `ProLayout` sider hides the brand title and
+  centers the logo, `DataTable` aligns the header select-all checkbox with the rows, and
+  `PasswordField` no longer shows a stray divider before the eye button
+- `Canvas`: the render loop only runs with a live context while not paused, the `overlay` slot no
+  longer swallows pointer events, and `ref` exposes the root container
+- The `--ewcp-*` bridge now covers `.ewcp-select`, `.ewcp-select__dropdown` and
+  `.ew-control-panel`, and the scoped vendor theme switcher stylesheet ships inside `styles.css`
+  plus `styles/vendor/ew-color-picker-theme.css`
+
 ## [0.0.12-beta.24] - 2026-12-10
 
 ### Changed

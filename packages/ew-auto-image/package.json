@@ -1,6 +1,6 @@
 {
   "name": "ew-auto-image",
-  "version": "0.0.3-beta.2",
+  "version": "0.0.3",
   "description": "长图自动裁剪 + hover 局部放大的图片展示插件",
   "type": "module",
   "main": "./dist/index.cjs",

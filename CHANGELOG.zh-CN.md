@@ -5,6 +5,46 @@
 
 ## [Unreleased]
 
+## [0.0.12] - 2026-12-10
+
+### 新增
+
+- 新增 8 个组件：`Canvas`（WebGL / 2D 画布，带 DPR 上限、`fps` / `maxPixels` / `quality` 限制、`onStats`、上下文丢失恢复、`paused`、`overlay` 与 `onResize`）、`LoadingOverlay`（`overlay | inline | bar` 三种形态、确定/不确定进度，以及带重试的 `error` 状态）、`ControlPanel`（schema 行、`inline | stacked` 布局、popover / drawer 模式、快捷键与 `storageKey` 持久化）、`RichTextEditor` 与 `CodeEditor`（适配器形态，提供 WangEditor / Monaco 工厂和内置 ew-code-editor iframe 桥）、`Kbd`、`Scrollbar`（可拖动滑块、点击轨道、`always` 与 `native` 模式）、`ThemeSwitcher`（`dots | tabs | select`）
+- 新增 `glass` 琉璃主题：卡片、浮层、输入框、按钮、Tabs、布局外壳与表头获得背景模糊、内描边、外边框和高光；随 `styles.css` 内置，也可单独引入 `ew-solid-ui/styles/glass.css`，在不支持 `backdrop-filter` 或系统开启“降低透明度”时回退为不透明表面
+- `ThemeProvider` / `useTheme`：通过 `mode` / `setMode` 提供 `light` / `dark` / `system` / `custom` 四种模式，持久化、跨标签页同步与系统偏好交给 `@ew-color-picker/theme`；`vars`、`isDark` 暴露当前变量与暗色标记，`custom` / `setCustom` 接收 vendor 语义入参（`baseColor` 以及 `textColor` / `background` / `scheme` / `gradient`），由 `deriveTokens` 推导完整 `--ew-*`
+- 新增 `ew-solid-ui/theme/vendor` 子路径：再导出 `createThemeManager`、`createThemeSwitcher`、`createThemePanel` / `createThemeTabs` / `createThemeSelect`、`resolveTheme`、`deriveTokens` 与相关类型，用 vendor 形态的切换器不必另装依赖，同时把面板 / Tabs / Select 的 UI 依赖隔离出主入口；`useThemeSwitcher` 是对应的 Solid 适配器
+- 样式按需引入：新增 `dist/styles/core.css`（reset + 令牌 + 主题），`dist/components/*.css` 改为自包含并在顶部 `@import` 它依赖的组件（如 `tabs.css` 带上 `button.css` / `icon.css`），`dist/styles/vendor/*.css` 可单独引入，应用可以只带令牌和实际用到的组件
+- 新增 10 个 headless 能力：`createElementSize`、`createAnimationLoop`、`createFullscreen`、`createDeviceOrientation`、`useHotkey`、`createWebGLSupport`、`createReducedMotion`、`createPerformanceMonitor`、`createIdle`、`createPageVisible`
+- Canvas 与 three 相关能力：`captureCanvas`、`createAssetProgress`（含 `setExpected`）、`createPointer`、`createDisposeScope`、`bindLoadingManager`，以及可选 Draco / KTX2 / meshopt、统一释放的 `createGLTFLoader`；`three` 与 `highlight.js` 保持可选 peer
+- `Button`：新增 `shape="circle"`、`iconOnly`、`classList`、`contentClass`，`ref` 在 plain 下指向原生 `button` / `a`、其它形态指向内层按钮，并声明 pointer / wheel 事件，自定义拖拽控件不再需要整文件 `@ts-nocheck`
+- `Switch`：新增 `label`、`aria-label`、`id` 与 `size="lg"`，`name` / `value` / `required` 会渲染隐藏 checkbox，原生表单与 `Form` 能提交与开关一致的状态
+- `Dropdown`：新增 `virtualRef` 与受控 `open` / `onOpenChange`，任何提供 `getBoundingClientRect` 的锚点（例如右键指针位置）都能打开菜单且不绑定默认触发事件；`children` 变为可选
+- `Statistic`：新增 `as="output"`、`for`、`live`，实时读数可用原生 `<output>` 语义，静态统计仍为 `div`；`Slider` 新增 `ariaLabel`、读数的 `for` 与外部 `id`
+- `Icon`：新增 `paths` 内联自定义图形、`registerIcon` / `unregisterIcon` 运行时注册、`IconShapeStyle` 的 `fillRule` / `clipRule`、5 个工具类图标与 `bullet` 标记
+- 字段与布局出口：`InputField` / `TextareaField` 新增 `variant="plain"`，`Typography.Link` 新增 `bare`，`Empty` 新增 `align`，`List` 支持 `grid.column="auto-fit"`，`Card` 新增 `bare` / `bodyStyle`，`Layout` 新增 `bare` 且各区域支持 `ref`，`Tooltip` / `Popover` 新增 `hostClass` / `hostStyle` / `kbd`，`Affix` / `Anchor` / `BackTop` / `Tour` / `ThemeProvider` 的 `target` 接受选择器字符串
+
+### 变更
+
+- `Switch` 与 `Tabs` 改为基于 `@ew-color-picker/switch` 与 `@ew-color-picker/tabs/core`：开关控件、原生 checkbox、`role=switch`、禁用态与尺寸来自 vendor，加载动画、`checkedText` / `uncheckedText` 和富文本标签由本库渲染进 vendor 插槽；对外 props 不变（`size` 仍为 `sm | md`，新增 `lg`，`--ew-switch-*` 变量全部保留），但内部类名迁到 `.ewcp-switch*`，消费者对 `.ew-switch__track` / `__thumb` / `--checked` / `--disabled` / `--sm` 的覆盖不再生效；Tab 状态、roving tabindex 与 `aria-*` 由无 DOM 的内核提供，id 会对 key 做规范化，`activeKey` 缺失或禁用时回退到第一个可用项，重复点击已激活项不再触发 `onChange`
+- 主题定制改为语义化：`ThemeSwitcher` 的自定义面板提供四种模式加强调色 / 文字色 / 底色三个取色器，不再暴露四个原始 `--ew-*` 变量；使用渐变背景时 `ThemeProvider` 会从 vendor 基线预设推导阴影、玻璃层与语义令牌
+- 升级 `@ew-color-picker/*` 至 `2.0.30` 并重新生成 vendor 样式（取色器新增对比行与对比度徽标）；`useStorage` / `ThemeProvider` 改用 `@ew-color-picker/utils/solid`，`ew-responsive-store` 不再是直接依赖
+- `CodeBlock` 内置轻量同步高亮器（`id: 'ew'`），覆盖 ts / tsx / js / jsx / css / html / json / bash / md 与自动识别，主入口不再依赖 highlight.js；`highlighter` prop 与 `CodeHighlighter` 契约不变，`highlightJsHighlighter` / `registerCodeLanguages` 迁到 `ew-solid-ui/components/code-block/hljs`
+- `Canvas`、`LoadingOverlay`、`ControlPanel` 与取色器面板的默认文案改为来自 `useLocale`，仍可被 props 覆盖；`Masonry`、`Mentions`、`BubbleList` 复用 headless 的尺寸 / 帧调度能力，`canUseDOM` 复用 `@ew-color-picker/utils` 的调用时判断
+- 文档：新增「AI 最佳实践」页、包含 18 条 antd 与 22 条 Element Plus 映射的《从 Ant Design / Element Plus 迁移》章节、`ThemeSwitcher` / `Kbd` / `Scrollbar` / `Canvas` / `LoadingOverlay` / `ControlPanel` / `RichTextEditor` / `CodeEditor` 文档页、琉璃主题与按需 CSS 指南、Shadow DOM 挂载章节，并说明 `ew-solid-bits` 属可选包（`ew-solid-ui/bits` 只是再导出，仍需自行安装）
+- 随本次一起发布：`ew-viewer@0.0.4`（极简预览模式）与 `ew-auto-image@0.0.3`（模板工具改用 `@ew-color-picker/utils`），主包因此依赖它们的稳定版本；`ew-solid-bits`、`ew-solid-press`、文档主题包与 `create-ew-solid-ui` 继续停留在各自的预发布版本线上，待单独验证后再提升为稳定版
+
+### 修复
+
+- `Popover`：`padding: 0` 的重置被同权重的 tooltip 规则压过，卡片被内缩、箭头浮在上方；现在重置规则胜出，箭头改用 `--ew-card` / `--ew-line`（带琉璃层覆盖）而不是继承 tooltip 的透明填充；`Button` 的 `plain` 现在会转发 `style`
+- 选择器、区间与下拉面板（`DatePicker` / `TimePicker`、`AutoComplete` / `Mentions` / `Cascader` / `TreeSelect`）在打开时测量下方空间、不够就翻到触发器上方，不再被视口底部截断；`Tour` 使用同一套几何逻辑并做交叉轴收敛，不再依赖 `translate(-50%)` 居中
+- `Tooltip`：去掉为旧版 vendor 保留的 `requestHide` 覆盖，点击触发的浮层重新支持外部点击、Esc 与 `autoClose` 关闭
+- `Scrollbar` 的样式未进入 `styles.css` 与 `components/scrollbar.css`；构建脚本改为从源码自动发现组件样式并按引用关系排序，不再依赖手工清单，新增组件不会再被漏掉
+- `NumberInput` 通过 `aria-label` / `placeholder` / 内置文案为输入框提供可访问名称，步进与清空按钮在挂载后补上 `aria-label`，`ControlPanel` 数字行使用行标签作为名称，消除了 axe 的 `label` / `button-name` 报错
+- `FormItem` 通过 `for` / `id` 关联内部字段与标签，`Upload` 的隐藏文件输入框具备可访问名称
+- `EWImage` 的 plain 模式支持 `class`，`ProLayout` 侧栏折叠时隐藏品牌标题并居中 logo，`DataTable` 表头全选框与数据行对齐，`PasswordField` 不再在眼睛按钮前出现多余分隔线
+- `Canvas`：只有在上下文可用且未暂停时才运行渲染循环，`overlay` 插槽不再吞掉指针事件，`ref` 暴露根容器
+- `--ewcp-*` 桥接覆盖 `.ewcp-select`、`.ewcp-select__dropdown` 与 `.ew-control-panel`，作用域化的 vendor 主题切换器样式随 `styles.css` 与 `styles/vendor/ew-color-picker-theme.css` 一并发布
+
 ## [0.0.12-beta.24] - 2026-12-10
 
 ### 变更
