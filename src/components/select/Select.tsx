@@ -5,6 +5,7 @@ import {
   type SelectOption as RawSelectOption,
   type SelectOptions,
 } from '@ew-color-picker/select'
+import { isFunction } from '@ew-color-picker/utils'
 import { useLocale } from '../../locale'
 import { type SelectOption } from '../../headless/useSelect'
 import { cn } from '../../utils/cn'
@@ -132,7 +133,7 @@ export function Select(props: SelectProps) {
 
   const vendorSignature = () =>
     JSON.stringify(local.vendorOptions ?? {}, (_key, value) =>
-      typeof value === 'function' ? '[fn]' : value,
+      isFunction(value) ? '[fn]' : value,
     )
 
   const currentSignature = () =>

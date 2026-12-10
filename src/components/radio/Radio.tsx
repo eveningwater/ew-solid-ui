@@ -1,4 +1,5 @@
 import { For, Show, createContext, createUniqueId, splitProps, useContext, type JSX } from 'solid-js'
+import { isObject } from '@ew-color-picker/utils'
 import { cn } from '../../utils/cn'
 
 type RadioValue = string | number
@@ -92,7 +93,7 @@ export function RadioGroup(props: RadioGroupProps) {
   ])
   const name = local.name ?? `ew-radio-${createUniqueId()}`
   const normalized = (option: RadioOption | RadioValue): RadioOption =>
-    typeof option === 'object' ? option : { label: String(option), value: option }
+    isObject(option) ? option : { label: String(option), value: option }
 
   return (
     <RadioGroupContext.Provider

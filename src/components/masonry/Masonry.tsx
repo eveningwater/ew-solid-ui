@@ -7,7 +7,7 @@ import {
   onMount,
   type JSX,
 } from 'solid-js'
-import { off, on } from '@ew-color-picker/utils'
+import { isFunction, isNumber, isShallowObject, off, on } from '@ew-color-picker/utils'
 import { cn } from '../../utils/cn'
 import { createFrameScheduler } from '../../utils/dom'
 import { createElementSize } from '../../headless/createElementSize'
@@ -118,7 +118,7 @@ const pickByBreakpoint = (
   screens: Partial<Record<MasonryBreakpoint, boolean>>,
 ): number | undefined => {
   if (gap === undefined) return undefined
-  if (typeof gap === 'number') return gap
+  if (isNumber(gap)) return gap
   for (let index = BREAKPOINTS.length - 1; index >= 0; index -= 1) {
     const bp = BREAKPOINTS[index]
     if (screens[bp] && gap[bp] !== undefined) return gap[bp]
@@ -127,7 +127,7 @@ const pickByBreakpoint = (
 }
 
 const isItemDescriptor = (value: unknown): value is MasonryItem<unknown> =>
-  typeof value === 'object' && value !== null && !('nodeType' in value)
+  isShallowObject(value) && !('nodeType' in value)
 
 /**
  * 瀑布流：JS 计算列高 + 绝对定位。
@@ -141,7 +141,7 @@ const isItemDescriptor = (value: unknown): value is MasonryItem<unknown> =>
 export function Masonry<T = unknown>(props: MasonryProps<T>) {
   const screens = createScreens()
   const semantic = <V,>(value: MasonrySemanticValue<V> | undefined): V | undefined =>
-    typeof value === 'function' ? (value as (info: { props: MasonryProps<T> }) => V)({ props }) : value
+    isFunction(value) ? (value as (info: { props: MasonryProps<T> }) => V)({ props }) : value
   let rootEl: HTMLDivElement | undefined
   // 顶层统一监听容器尺寸，替代组件内手写 ResizeObserver / Observe the container at the top level instead of a hand-written ResizeObserver
   const rootSize = createElementSize(() => rootEl, { dpr: false })
@@ -160,7 +160,7 @@ export function Masonry<T = unknown>(props: MasonryProps<T>) {
   const columnCount = createMemo(() => {
     const columns = props.columns
     if (columns === undefined) return 3
-    if (typeof columns === 'number') return Math.max(1, columns)
+    if (isNumber(columns)) return Math.max(1, columns)
     for (let index = BREAKPOINTS.length - 1; index >= 0; index -= 1) {
       const bp = BREAKPOINTS[index]
       if (screens()[bp] && columns[bp] !== undefined) return Math.max(1, columns[bp]!)

@@ -1,5 +1,5 @@
 import { For, Show, createMemo, createSignal, splitProps, type JSX } from 'solid-js'
-import { isString } from '@ew-color-picker/utils'
+import { isFunction, isString } from '@ew-color-picker/utils'
 import { Empty } from '../empty'
 import { Pagination } from '../pagination'
 import { Skeleton } from '../skeleton'
@@ -185,7 +185,7 @@ function ListRoot<T>(props: ListProps<T>) {
     count: () => (virtualConfig() ? source().length : 0),
     itemHeight: (index: number) => {
       const height = virtualConfig()?.itemHeight ?? 1
-      return typeof height === 'function' ? height(index) : height
+      return isFunction(height) ? height(index) : height
     },
     container: () => viewportEl(),
     overscan: () => virtualConfig()?.overscan ?? 3,

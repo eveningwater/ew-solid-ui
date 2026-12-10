@@ -1,5 +1,5 @@
 import { createEffect, createSignal, onCleanup, type Accessor } from 'solid-js'
-import { isBrowser, off, on } from '@ew-color-picker/utils'
+import { isBrowser, isFunction, off, on } from '@ew-color-picker/utils'
 
 export interface UseFileDropOptions {
   /** 松手时回调，拿到文件列表 / Called with the dropped files */
@@ -32,9 +32,9 @@ export function useFileDrop(options: UseFileDropOptions = {}): UseFileDropReturn
   const [dragging, setDragging] = createSignal(false)
   let handler = options.onDrop
 
-  const readEnabled = () => (typeof options.enabled === 'function' ? options.enabled() : options.enabled ?? true)
+  const readEnabled = () => (isFunction(options.enabled) ? options.enabled() : options.enabled ?? true)
   const readTarget = () => {
-    const target = typeof options.target === 'function' ? options.target() : options.target
+    const target = isFunction(options.target) ? options.target() : options.target
     return target ?? (isBrowser ? document : undefined)
   }
 

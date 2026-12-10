@@ -1,5 +1,5 @@
 import { Show, createSignal, onCleanup, splitProps, type JSX } from 'solid-js'
-import { isBrowser, isFunction } from '@ew-color-picker/utils'
+import { isBrowser, isFunction, isObject } from '@ew-color-picker/utils'
 import { Button } from '../button'
 import { Icon } from '../icon'
 import { TextareaField } from '../field'
@@ -84,7 +84,7 @@ export function Sender(props: SenderProps) {
   const [listening, setListening] = createSignal(false)
   let recognition: SpeechRecognitionLike | undefined
 
-  const autoSize = () => (typeof local.autoSize === 'object' ? local.autoSize : undefined)
+  const autoSize = () => (isObject(local.autoSize) ? local.autoSize : undefined)
   const minRows = () => autoSize()?.minRows ?? 1
   const maxRows = () => autoSize()?.maxRows ?? 6
 
