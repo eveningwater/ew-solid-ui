@@ -29,6 +29,7 @@ pnpm add ew-solid-ui solid-js
 ## Table of contents
 
 - [Features](#features)
+- [How it compares](#how-it-compares)
 - [Packages](#packages)
 - [Requirements](#requirements)
 - [Install](#install)
@@ -68,6 +69,26 @@ pnpm add ew-solid-ui solid-js
 - **Tree-shakeable** — per-component entry points such as `ew-solid-ui/components/button`
 - **Accessible by default** — keyboard navigation, focus restore, Esc / outside-click dismissal, ARIA wiring
 - **Composable by design** — higher-level components reuse the base ones (`Button`, `InputField`, `Checkbox`, `Icon`, `Modal`…) instead of re-implementing them
+
+## How it compares
+
+ew-solid-ui is deliberately opinionated: it ships **styled, token-driven components** rather than
+unstyled primitives, so a table, a form and a theme work on day one. That is the main difference from
+the rest of the Solid ecosystem.
+
+| | ew-solid-ui | Kobalte / Ark UI | Suid | Tailwind-based kits (Solid Bootstrap, Flowbite SolidJS, Mystic UI) |
+| --- | --- | --- | --- | --- |
+| Model | 90 styled components plus ProComponents, charts, bits and an admin shell | Unstyled, accessible primitives | Port of Material-UI (MUI) | Components styled with Tailwind / Bootstrap classes |
+| Styling | CSS variables as design tokens; 6 themes and light / dark / system / custom modes | Bring your own, usually Tailwind | MUI theme system | Tailwind or Bootstrap tokens |
+| Distribution | Main package + `ew-solid-pro` / `ew-solid-charts` / `ew-solid-bits` / `ew-solid-ui-admin` | Single package | Single package | Single package |
+| Starting a project | `pnpm create ew-solid-ui my-app --template full` | Assemble the stack yourself | Assemble the stack yourself | Assemble the stack yourself |
+| Copy | zh-CN / en-US built in through `LocaleProvider` | App-side | App-side | App-side |
+
+### When not to pick ew-solid-ui
+
+- You want fully headless primitives and your own design system on top — use Kobalte or Ark UI;
+- Your app has to share one Tailwind token pipeline across everything — a Tailwind-based kit fits better;
+- You only need one or two components and would rather not adopt a design system at all.
 
 ## Packages
 

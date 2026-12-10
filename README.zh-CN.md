@@ -28,6 +28,7 @@
 
 ## 目录
 
+- [与其他方案的对比](#与其他方案的对比)
 - [扩展包](#扩展包)
 - [环境要求](#环境要求)
 - [安装](#安装)
@@ -53,6 +54,24 @@
 - [发布](#发布)
 - [从 ew-article-system 迁移](#从-ew-article-system-迁移)
 - [已知待办](#已知待办)
+
+## 与其他方案的对比
+
+ew-solid-ui 是刻意做成"有主张"的库：交付的是**带样式的、由令牌驱动的组件**，而不是无样式基元，所以表格、表单和主题在第一天就能用。这也是它和 Solid 生态里其他方案最主要的区别。
+
+| | ew-solid-ui | Kobalte / Ark UI | Suid | Tailwind 系（Solid Bootstrap / Flowbite SolidJS / Mystic UI） |
+| --- | --- | --- | --- | --- |
+| 定位 | 90 个成品组件，外加 ProComponents、图表、动效与后台方案 | 无样式的可访问基元 | Material-UI（MUI）的 Solid 移植 | 用 Tailwind / Bootstrap 类名上样式 |
+| 样式来源 | CSS 变量即设计令牌；6 套主题 + 亮 / 暗 / 跟随系统 / 自定义四种模式 | 自己配，通常是 Tailwind | MUI 主题体系 | Tailwind 或 Bootstrap 令牌 |
+| 交付形态 | 主包 + `ew-solid-pro` / `ew-solid-charts` / `ew-solid-bits` / `ew-solid-ui-admin` | 单一包 | 单一包 | 单一包 |
+| 起项目 | `pnpm create ew-solid-ui my-app --template full` | 自行搭建 | 自行搭建 | 自行搭建 |
+| 文案 | 内置 zh-CN / en-US，`LocaleProvider` 一行切换 | 应用侧自行处理 | 应用侧自行处理 | 应用侧自行处理 |
+
+### 什么情况下不要选 ew-solid-ui
+
+- 你想要完全无样式的基元，自己往上搭设计体系 —— 选 Kobalte 或 Ark UI；
+- 整个应用必须共用一套 Tailwind 令牌管线 —— Tailwind 系方案更合适；
+- 你只需要一两个组件，不想引入一套设计体系。
 
 ## 扩展包
 
