@@ -169,4 +169,25 @@ describe('Tabs', () => {
     fireEvent.click(getAllByRole('tab')[1])
     expect(onChange).toHaveBeenCalledWith('api')
   })
+
+  it('href 标签渲染为原生链接，仍会切换面板', () => {
+    const onChange = vi.fn()
+    const { getAllByRole, getByRole } = render(() => (
+      <Tabs
+        onChange={onChange}
+        items={[
+          { key: 'overview', label: '概览', href: '#overview', children: '概览面板内容' },
+          { key: 'api', label: 'API', children: 'API 面板内容' },
+        ]}
+      />
+    ))
+
+    const link = getAllByRole('tab')[0]
+    expect(link.tagName).toBe('A')
+    expect(link.getAttribute('href')).toBe('#overview')
+
+    fireEvent.click(getAllByRole('tab')[1])
+    expect(onChange).toHaveBeenCalledWith('api')
+    expect(getByRole('tabpanel').textContent).toBe('API 面板内容')
+  })
 })

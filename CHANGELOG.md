@@ -11,6 +11,27 @@ All notable changes to this project are documented in this file. Versions follow
 - `ew-solid-bits@0.0.6`: the stable release of the controlled `Typewriter` (`value` / `setValue` /
   `skip(text)` / `render` / `cursor`), published on its own so hosts can leave the beta range
 
+## [0.0.13] - 2026-12-10
+
+### Added
+
+- `Upload`: `customRequest` receives a second context argument with `onProgress(percent)` and
+  `signal`, so progress syncs to `UploadFileItem.percent` and the built-in `Progress`; removing a
+  file or unmounting aborts the request and a cancelled upload settles back to `ready`. New
+  `showFileList`, `trigger`, `headless` and `ref` (`open()`) support headless and custom-trigger
+  usage; the docs add progress/cancellation and headless examples plus the controlled `files` +
+  `maxCount` note
+- `Menu` / `Tabs`: items accept `href` / `target` / `rel` and render a native `<a>` while keeping
+  menu / tab semantics, so new-tab opening, copy-link and SEO work; `Menu` gains `ariaLabel`;
+  the docs cover router navigation, external links and command items in one list
+- Overlay flipping: `useDropUp` picks the roomier side when neither side fits and writes the
+  available height to `--ew-dropup-max-height`; date/time pickers, select, auto-complete,
+  cascader, tree-select and mentions panels cap their height and scroll internally instead of
+  being clipped
+- Form controls: `Select`, `DatePicker` / `DateRangePicker` / `TimePicker` / `TimeRangePicker`,
+  `Checkbox` and `Radio` accept `id` (plus `name` / `value` / `required` where relevant) and fall
+  back to the `FormItemContext` controlId, so a `FormItem` label focuses or opens the right control
+
 ## [0.0.12] - 2026-12-10
 
 ### Added

@@ -320,4 +320,11 @@ describe('日期时间范围选择器', () => {
     fireEvent.click(getByText('确定'))
     expect(onSelect).toHaveBeenLastCalledWith(['2026-11-15T08:30', '2026-11-20T18:00'])
   })
+
+  it('id 透传到范围选择器的触发器', () => {
+    const { getByRole } = render(() => (
+      <DateRangePicker id="publish-range" value={['', '']} onSelect={() => {}} />
+    ))
+    expect((getByRole('button', { name: /开始日期/ }) as HTMLButtonElement).id).toBe('publish-range')
+  })
 })

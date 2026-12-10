@@ -3,6 +3,7 @@ import { isServer, render } from 'solid-js/web'
 import { Switch as RawSwitch, type SwitchOptions } from '@ew-color-picker/switch'
 import { isString } from '@ew-color-picker/utils'
 import { Spin } from '../spin'
+import { useFormItemContext } from '../form/FormItemContext'
 import { cn } from '../../utils/cn'
 import { UI_PREFIX, withStaticPrefix } from '../../utils/prefix'
 import { staticText } from '../../utils/ssr'
@@ -60,6 +61,10 @@ export function Switch(props: SwitchProps) {
     'onChange',
     'class',
   ])
+  const formItem = useFormItemContext()
+
+  /** id 缺省复用 FormItem 生成的 controlId / Fall back to the FormItem controlId when no id is given */
+  const controlId = () => local.id ?? formItem?.controlId
 
   const [inner, setInner] = createSignal(false)
   const checked = () => local.checked ?? inner()
@@ -77,7 +82,8 @@ export function Switch(props: SwitchProps) {
     const attrs: Record<string, string> = {}
     const label = switchLabel()
     if (label) attrs['aria-label'] = label
-    if (local.id) attrs.id = local.id
+    const id = controlId()
+    if (id) attrs.id = id
     return Object.keys(attrs).length > 0 ? attrs : undefined
   }
 
@@ -98,6 +104,7 @@ export function Switch(props: SwitchProps) {
       local.name ?? '',
       local.value ?? '',
       String(!!local.required),
+      controlId() ?? '',
     ].join('|')
 
   /** 转圈渲染进 vendor 生成的 thumb 里 / The spinner is rendered into the vendor-generated thumb */

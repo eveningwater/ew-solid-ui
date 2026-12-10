@@ -75,4 +75,82 @@ describe('Upload', () => {
     await waitFor(() => expect(queryByText('cover.png')).toBeNull())
     expect(container.querySelectorAll('li')).toHaveLength(0)
   })
+
+  it('customRequest 的 onProgress 同步到进度条', async () => {
+    let report: ((percent: number) => void) | undefined
+    const { container, getByRole } = render(() => (
+      <Upload
+        customRequest={(_file, ctx) =>
+          new Promise<void>(resolve => {
+            report = ctx.onProgress
+            setTimeout(resolve, 50)
+          })
+        }
+      />
+    ))
+    pickFiles(container, [new File(['x'], 'b.png', { type: 'image/png' })])
+
+    await waitFor(() => expect(report).toBeTruthy())
+    report?.(42)
+    await waitFor(() =>
+      expect(getByRole('progressbar').getAttribute('aria-valuenow')).toBe('42'),
+    )
+
+    // 越界的进度会被夹到 0-100 / Out-of-range values are clamped
+    report?.(140)
+    await waitFor(() =>
+      expect(getByRole('progressbar').getAttribute('aria-valuenow')).toBe('100'),
+    )
+  })
+
+  it('移除上传中的文件会中止请求', async () => {
+    let signal: AbortSignal | undefined
+    const { container, getByRole } = render(() => (
+      <Upload
+        customRequest={(_file, ctx) => {
+          signal = ctx.signal
+          return new Promise<void>(() => {})
+        }}
+      />
+    ))
+    pickFiles(container, [new File(['x'], 'c.png', { type: 'image/png' })])
+
+    await waitFor(() => expect(signal).toBeTruthy())
+    expect(signal?.aborted).toBe(false)
+    fireEvent.click(getByRole('button', { name: '移除文件' }))
+    expect(signal?.aborted).toBe(true)
+  })
+
+  it('headless 只保留隐藏 input，ref.open 触发选择', () => {
+    let api: { open: () => void } | undefined
+    const { container } = render(() => (
+      <Upload
+        headless
+        ref={value => {
+          api = value
+        }}
+      />
+    ))
+
+    expect(container.querySelector('.ew-upload__trigger')).toBeNull()
+    expect(container.querySelector('.ew-upload__list')).toBeNull()
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement
+    const onClick = vi.fn()
+    input.addEventListener('click', onClick)
+    api?.open()
+    expect(onClick).toHaveBeenCalledTimes(1)
+  })
+
+  it('showFileList=false 隐藏内置列表，trigger 渲染自定义触发区', () => {
+    const { getByText, queryByText } = render(() => (
+      <Upload
+        showFileList={false}
+        defaultFiles={[{ uid: 'a', name: 'cover.png', status: 'done', percent: 100 }]}
+        trigger={<span>选择作品图</span>}
+      />
+    ))
+
+    expect(getByText('选择作品图')).toBeTruthy()
+    expect(queryByText('cover.png')).toBeNull()
+  })
 })

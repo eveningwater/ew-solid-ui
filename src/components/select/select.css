@@ -54,6 +54,8 @@
 
 .ewcp-select__dropdown {
   z-index: var(--ew-z-popover);
+  max-height: var(--ew-dropup-max-height, 200px);
+  overflow-y: auto;
   padding: 4px;
   border: 1px solid var(--ew-select-border);
   border-radius: var(--ew-radius-md);

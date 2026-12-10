@@ -36,4 +36,15 @@ describe('Checkbox', () => {
     fireEvent.click(input)
     expect(onChange).not.toHaveBeenCalled()
   })
+
+  it('id / name / value / required 透传到原生 input', () => {
+    const { getByRole } = render(() => (
+      <Checkbox id="agree" name="agree" value="yes" required checked={false} onChange={() => {}} />
+    ))
+    const input = getByRole('checkbox') as HTMLInputElement
+    expect(input.id).toBe('agree')
+    expect(input.name).toBe('agree')
+    expect(input.value).toBe('yes')
+    expect(input.required).toBe(true)
+  })
 })

@@ -13,6 +13,10 @@ export interface TabItem {
   disabled?: boolean
   /** 单独控制该标签是否可关闭，优先于 Tabs 的 closable / Per-tab close switch that takes precedence over the Tabs closable prop */
   closable?: boolean
+  /** 提供后标签渲染为原生链接 / When set, the tab renders as a native link */
+  href?: string
+  target?: string
+  rel?: string
 }
 
 export interface TabsProps {
@@ -189,6 +193,9 @@ export function Tabs(props: TabsProps) {
                       : String(tabA11y(item.key)['aria-controls'])
                   }
                   disabled={item.disabled}
+                  href={item.href}
+                  target={item.target}
+                  rel={item.rel}
                   ref={el => {
                     tabRefs.set(item.key, el)
                   }}

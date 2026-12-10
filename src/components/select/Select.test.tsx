@@ -95,4 +95,11 @@ describe('Select', () => {
     fireEvent.click(getByRole('combobox'))
     expect(getByText('正在加载选项')).toBeTruthy()
   })
+
+  it('id 透传到触发器按钮', () => {
+    const { getByRole } = render(() => (
+      <Select id="visibility" value="public" options={OPTIONS} onSelect={() => {}} />
+    ))
+    expect((getByRole('combobox') as HTMLButtonElement).id).toBe('visibility')
+  })
 })

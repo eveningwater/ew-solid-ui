@@ -10,6 +10,24 @@
 - `ew-solid-bits@0.0.6`：Typewriter 受控模式（`value` / `setValue` / `skip(text)` / `render` /
   `cursor`）转正，单独发版，宿主可直接退出 beta 区间
 
+## [0.0.13] - 2026-12-10
+
+### 新增
+
+- `Upload`：`customRequest` 的第二个参数提供 `onProgress(percent)` 与 `signal`，进度同步到
+  `UploadFileItem.percent` 与内置 `Progress`；移除文件或卸载组件会中止请求，取消后状态收敛回
+  `ready`。新增 `showFileList`、`trigger`、`headless` 与 `ref`（`open()`），覆盖 headless 与自定义
+  触发区用法；文档补充进度/取消、headless 示例，以及受控 `files` 下 `maxCount` 只统计组件自身列表的说明
+- `Menu` / `Tabs`：条目支持 `href` / `target` / `rel`，有 `href` 时渲染原生 `<a>` 并保留
+  menu / tab 语义，新标签打开、右键复制链接与 SEO 都可用；`Menu` 新增 `ariaLabel`；文档补充
+  「路由导航 + 外链 + 命令项混排」写法
+- 浮层翻转兜底：`useDropUp` 在上下都放不下时改选空间更大的一侧，并把可用高度写到
+  `--ew-dropup-max-height`；日期/时间选择器、select、auto-complete、cascader、tree-select、
+  mentions 的面板据此限制高度并内部滚动，不再被视口直接裁切
+- 表单控件：`Select`、`DatePicker` / `DateRangePicker` / `TimePicker` / `TimeRangePicker`、
+  `Checkbox`、`Radio` 支持 `id`（以及相应的 `name` / `value` / `required`），未传时复用
+  `FormItemContext` 的 controlId，点击 `FormItem` 标签即可聚焦或打开对应控件
+
 ## [0.0.12] - 2026-12-10
 
 ### 新增

@@ -1,4 +1,5 @@
 import { For, Show, createContext, createUniqueId, splitProps, useContext, type JSX } from 'solid-js'
+import { useFormItemContext } from '../form/FormItemContext'
 import { cn } from '../../utils/cn'
 
 type RadioValue = string | number
@@ -18,14 +19,28 @@ export interface RadioProps {
   checked?: boolean
   disabled?: boolean
   onChange?: (checked: boolean) => void
+  /** 原生 input 的 id；未传时复用 FormItemContext 的 controlId / Native input id; falls back to the FormItemContext controlId */
+  id?: string
+  /** 原生 input 的 name，缺省复用 RadioGroup 的 name / Native input name, defaults to the RadioGroup name */
+  name?: string
   class?: string
   children?: JSX.Element
 }
 
 /** 单选框：原生 radio + 自定义圆点，配合 RadioGroup 时由上下文托管选中态 / Radio: native radio input plus a custom dot; RadioGroup manages the checked state through context */
 export function Radio(props: RadioProps) {
-  const [local] = splitProps(props, ['value', 'checked', 'disabled', 'onChange', 'class', 'children'])
+  const [local] = splitProps(props, [
+    'value',
+    'checked',
+    'disabled',
+    'onChange',
+    'id',
+    'name',
+    'class',
+    'children',
+  ])
   const group = useContext(RadioGroupContext)
+  const formItem = useFormItemContext()
 
   const checked = () => (group ? group.value() === local.value : !!local.checked)
   const disabled = () => !!local.disabled || (group?.disabled() ?? false)
@@ -42,7 +57,8 @@ export function Radio(props: RadioProps) {
       <input
         type="radio"
         class="ew-radio__input"
-        name={group?.name}
+        id={local.id ?? formItem?.controlId}
+        name={local.name ?? group?.name}
         value={String(local.value ?? '')}
         checked={checked()}
         disabled={disabled()}

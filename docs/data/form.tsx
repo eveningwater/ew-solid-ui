@@ -43,6 +43,7 @@ import {
   type SliderCaptchaResult,
   type TimeRangeValue,
   type UploadFileItem,
+  type UploadRef,
 } from 'ew-solid-ui'
 import type { DocEntry } from '../types'
 import { useDocT } from '../demo-i18n'
@@ -1157,6 +1158,38 @@ function FormVerticalDemo() {
   )
 }
 
+function FormA11yDemo() {
+  const t = useDocT()
+  const form = createForm({ initialValues: { scope: 'public', date: '', agree: false } })
+  return (
+    <Form form={form} layout="vertical" labelWidth="96px">
+      <FormItem label={t('Visibility', '可见范围')}>
+        <Select
+          value={String(form.values().scope ?? '')}
+          options={[
+            { label: t('Public', '公开'), value: 'public' },
+            { label: t('Private', '私密'), value: 'private' },
+          ]}
+          onSelect={value => form.setField('scope', value)}
+        />
+      </FormItem>
+      <FormItem label={t('Publish date', '发布日期')}>
+        <DatePicker
+          value={String(form.values().date ?? '')}
+          onSelect={value => form.setField('date', value)}
+        />
+      </FormItem>
+      <FormItem label={t('Agreement', '协议')}>
+        <Checkbox
+          checked={!!form.values().agree}
+          label={t('I have read the terms', '我已阅读并同意条款')}
+          onChange={value => form.setField('agree', value)}
+        />
+      </FormItem>
+    </Form>
+  )
+}
+
 function FormRulesDemo() {
   const t = useDocT()
   const form = createForm({
@@ -1801,6 +1834,57 @@ function UploadDemo() {
       <Upload accept="image/*" hint={t('Images only', '仅支持图片文件')}>
         {t('Upload an image', '上传图片')}
       </Upload>
+    </div>
+  )
+}
+
+function UploadProgressDemo() {
+  const t = useDocT()
+  return (
+    <Upload
+      multiple
+      customRequest={(file, { onProgress, signal }) =>
+        new Promise<void>((resolve, reject) => {
+          let percent = 0
+          const timer = setInterval(() => {
+            percent = Math.min(100, percent + 20)
+            onProgress(percent)
+            if (percent < 100) return
+            clearInterval(timer)
+            toast.success(t(`${file.name} uploaded`, `${file.name} 上传完成`))
+            resolve()
+          }, 200)
+          signal.addEventListener('abort', () => {
+            clearInterval(timer)
+            reject(new Error('aborted'))
+          })
+        })
+      }
+    />
+  )
+}
+
+function UploadHeadlessDemo() {
+  const t = useDocT()
+  const [api, setApi] = createSignal<UploadRef>()
+  const [files, setFiles] = createSignal<UploadFileItem[]>([])
+  return (
+    <div class="doc-col" style={{ 'max-width': '420px' }}>
+      <Upload
+        headless
+        multiple
+        accept="image/*"
+        files={files()}
+        onChange={setFiles}
+        ref={value => setApi(() => value)}
+        customRequest={() => new Promise<void>(resolve => setTimeout(resolve, 600))}
+      />
+      <Button onClick={() => api()?.open()}>
+        {t('Choose cover images', '选择作品图')}
+      </Button>
+      <Text type="secondary">
+        {t(`${files().length} files selected`, `已选择 ${files().length} 个文件`)}
+      </Text>
     </div>
   )
 }
@@ -2910,12 +2994,69 @@ const [files, setFiles] = createSignal<UploadFileItem[]>([
   onRemove={file => toast.info(\`Removed \${file.name}\`)}
 />`,
       },
+      {
+        title: { zh: '进度与取消', en: 'Progress and cancellation' },
+        desc: {
+          zh: 'customRequest 的第二个参数提供 onProgress 与 signal：进度同步到列表项与内置进度条，移除文件或卸载组件时会 abort。',
+          en: 'The second customRequest argument exposes onProgress and signal: progress syncs to the item and built-in bar, and removing a file or unmounting aborts the request.',
+        },
+        since: '0.0.13',
+        demo: () => <UploadProgressDemo />,
+        code: `import { Upload } from 'ew-solid-ui'
+
+<Upload
+  multiple
+  customRequest={(_file, { onProgress, signal }) =>
+    new Promise<void>((resolve, reject) => {
+      let percent = 0
+      const timer = setInterval(() => {
+        percent = Math.min(100, percent + 20)
+        onProgress(percent)
+        if (percent < 100) return
+        clearInterval(timer)
+        resolve()
+      }, 200)
+      signal.addEventListener('abort', () => {
+        clearInterval(timer)
+        reject(new Error('aborted'))
+      })
+    })
+  }
+/>`,
+      },
+      {
+        title: { zh: 'headless 与自定义触发区', en: 'Headless and custom trigger' },
+        desc: {
+          zh: 'headless 只保留隐藏 input 与选择 / 校验 / 上传逻辑，用 ref 拿到的 open() 触发选择；受控 files 时 maxCount 只统计组件自身列表。',
+          en: 'headless keeps only the hidden input and the pick / validate / upload logic; the ref exposes open(). With controlled files, maxCount only counts this list.',
+        },
+        since: '0.0.13',
+        demo: () => <UploadHeadlessDemo />,
+        code: `import { Button, Upload, type UploadRef } from 'ew-solid-ui'
+
+const [api, setApi] = createSignal<UploadRef>()
+const [files, setFiles] = createSignal<UploadFileItem[]>([])
+
+<Upload
+  headless
+  multiple
+  accept="image/*"
+  files={files()}
+  onChange={setFiles}
+  ref={value => setApi(() => value)}
+  customRequest={() => new Promise<void>(resolve => setTimeout(resolve, 600))}
+/>
+
+<Button onClick={() => api()?.open()}>Choose cover images</Button>`,
+      },
     ],
     props: [
-      { name: 'files / defaultFiles', type: 'UploadFileItem[]', desc: { zh: '受控 / 默认文件列表', en: 'Controlled / default files' } },
-      { name: 'customRequest', type: '(file) => Promise<string | void> | void', desc: { zh: '自定义上传', en: 'Custom request' } },
+      { name: 'files / defaultFiles', type: 'UploadFileItem[]', desc: { zh: '受控 / 默认文件列表；受控时 maxCount 只统计组件自身列表', en: 'Controlled / default files; with controlled files, maxCount only counts this list' } },
+      { name: 'customRequest', type: '(file, { onProgress, signal }) => Promise<string | void> | void', desc: { zh: '自定义上传，可上报进度与响应取消', en: 'Custom request with progress and cancellation' } },
       { name: 'beforeUpload', type: '(file: File) => boolean | Promise<boolean>', desc: { zh: '上传前校验', en: 'Before upload' } },
       { name: 'drag', type: 'boolean', default: 'false', desc: { zh: '拖拽区', en: 'Drag zone' } },
+      { name: 'showFileList', type: 'boolean', default: 'true', desc: { zh: '是否渲染内置列表', en: 'Render the built-in list' } },
+      { name: 'trigger / headless / ref', type: 'JSX.Element / boolean / (api) => void', desc: { zh: '自定义触发区、headless 模式与 open() 入口', en: 'Custom trigger, headless mode and the open() entry' } },
       { name: 'accept / multiple / maxCount', type: 'string / boolean / number', desc: { zh: '文件约束', en: 'File constraints' } },
       { name: 'onChange / onRemove', type: '(files) => void', desc: { zh: '列表变化 / 移除', en: 'Change / remove' } },
     ],
@@ -3153,6 +3294,41 @@ const form = createForm({
 </Button>
 <Button onClick={() => form.reset()}>Reset</Button>`,
       },
+      {
+        title: { zh: 'FormItem 与非 Input 控件', en: 'FormItem with non-input controls' },
+        since: '0.0.13',
+        desc: {
+          zh: 'Select / DatePicker / Checkbox 等控件会复用 FormItem 生成的 controlId，点击标签即可聚焦或打开控件；也可显式传 id 覆盖。',
+          en: 'Select, DatePicker, Checkbox and friends reuse the FormItem controlId, so clicking the label focuses or opens the control; pass id explicitly to override.',
+        },
+        demo: () => <FormA11yDemo />,
+        code: `import { Checkbox, DatePicker, Form, FormItem, Select, createForm } from 'ew-solid-ui'
+
+const form = createForm({ initialValues: { scope: 'public', date: '', agree: false } })
+
+<Form form={form}>
+  <FormItem label="Visibility">
+    <Select
+      value={String(form.values().scope ?? '')}
+      options={options}
+      onSelect={value => form.setField('scope', value)}
+    />
+  </FormItem>
+  <FormItem label="Publish date">
+    <DatePicker
+      value={String(form.values().date ?? '')}
+      onSelect={value => form.setField('date', value)}
+    />
+  </FormItem>
+  <FormItem label="Agreement">
+    <Checkbox
+      checked={!!form.values().agree}
+      label="I have read the terms"
+      onChange={value => form.setField('agree', value)}
+    />
+  </FormItem>
+</Form>`,
+      },
     ],
     props: [
       { name: 'form', type: 'FormInstance', desc: { zh: 'createForm 返回值', en: 'Returned by createForm' } },
@@ -3236,6 +3412,14 @@ const [tone, setTone] = createSignal<string | number>('warm')
       { name: 'value / onChange', type: 'string | number / (v) => void', desc: { zh: '受控值', en: 'Controlled value' } },
       { name: 'direction', type: "'horizontal' | 'vertical'", default: "'horizontal'", desc: { zh: '排列方向', en: 'Direction' } },
       { name: 'disabled', type: 'boolean', desc: { zh: '禁用整组', en: 'Disable group' } },
+      {
+        name: 'Radio 的 id / name',
+        type: 'string / string',
+        desc: {
+          zh: '透传到原生 input；id 未传时复用 FormItemContext，name 缺省复用 RadioGroup 的 name',
+          en: 'Forwarded to the native input; id falls back to the FormItemContext and name to the RadioGroup name',
+        },
+      },
     ],
   },
   {
@@ -3339,7 +3523,7 @@ const [checked, setChecked] = createSignal(true)
       { name: 'checkedText / uncheckedText', type: 'string', desc: { zh: '开关文案', en: 'Labels' } },
       { name: 'name / value / required', type: 'string / string / boolean', desc: { zh: '表单字段名、提交值与必填标记，由开关自身的原生 checkbox 承载', en: 'Form field name, submitted value and required flag, carried by the switch native checkbox' } },
       { name: 'label', type: 'JSX.Element', desc: { zh: '整行包进 <label>，点文字也能切换；字符串同时作为可访问名称', en: 'Wraps the row in a <label> so clicking the text toggles it; a string also becomes the accessible name' } },
-      { name: 'aria-label / id', type: 'string', desc: { zh: 'label 为复杂节点时的可访问名称，以及原生 checkbox 的 id', en: 'Accessible name for rich labels, plus the native checkbox id' } },
+      { name: 'aria-label / id', type: 'string', desc: { zh: 'label 为复杂节点时的可访问名称，以及原生 checkbox 的 id（未传时复用 FormItemContext）', en: 'Accessible name for rich labels, plus the native checkbox id (falls back to the FormItemContext)' } },
     ],
   },
   {
@@ -3784,6 +3968,14 @@ const [checked, setChecked] = createSignal(true)
         desc: { zh: '变化回调', en: 'Change handler' },
       },
       { name: 'label', type: 'string', desc: { zh: '右侧文案', en: 'Label' } },
+      {
+        name: 'id / name / value / required',
+        type: 'string / string / string / boolean',
+        desc: {
+          zh: '透传到原生 input，可被 FormItem 的 label for 关联；id 未传时自动复用 FormItemContext',
+          en: 'Forwarded to the native input and linked by the FormItem label for; id falls back to the FormItemContext',
+        },
+      },
     ],
   },
   {
@@ -3913,6 +4105,14 @@ const [open, setOpen] = createSignal(false)
       { name: 'value', type: 'string', desc: { zh: '当前值', en: 'Current value' } },
       { name: 'options', type: 'SelectOption[]', desc: { zh: '选项列表', en: 'Options' } },
       {
+        name: 'id',
+        type: 'string',
+        desc: {
+          zh: '触发器按钮 id，配合 FormItem 的 label for 使用；未传时自动复用 FormItemContext',
+          en: 'Trigger button id for the FormItem label for wiring; falls back to the FormItemContext',
+        },
+      },
+      {
         name: 'vendorOptions',
         type: 'Partial<SelectOptions>',
         desc: {
@@ -4026,6 +4226,14 @@ const [value, setValue] = createSignal('2026-12-01T09:30')
         desc: { zh: '是否可清空', en: 'Allow clearing' },
       },
       { name: 'minDate / maxDate', type: 'string', desc: { zh: '可选范围', en: 'Selectable range' } },
+      {
+        name: 'id',
+        type: 'string',
+        desc: {
+          zh: '触发器按钮 id，配合 FormItem 的 label for；未传时自动复用 FormItemContext',
+          en: 'Trigger button id for the FormItem label for; falls back to the FormItemContext',
+        },
+      },
     ],
   },
   {
@@ -4107,6 +4315,14 @@ const [range, setRange] = createSignal<DateRangeValue>(['', ''])
         default: "'bottom-left'",
         desc: { zh: '面板对齐方式', en: 'Panel alignment' },
       },
+      {
+        name: 'id',
+        type: 'string',
+        desc: {
+          zh: '触发器按钮 id，配合 FormItem 的 label for；未传时自动复用 FormItemContext',
+          en: 'Trigger button id for the FormItem label for; falls back to the FormItemContext',
+        },
+      },
     ],
   },
   {
@@ -4168,6 +4384,14 @@ const [range, setRange] = createSignal<TimeRangeValue>(['09:00', '18:00'])
         type: 'boolean',
         default: 'false',
         desc: { zh: '禁用整个控件', en: 'Disable the control' },
+      },
+      {
+        name: 'id',
+        type: 'string',
+        desc: {
+          zh: '触发器按钮 id，配合 FormItem 的 label for；未传时自动复用 FormItemContext',
+          en: 'Trigger button id for the FormItem label for; falls back to the FormItemContext',
+        },
       },
       {
         name: 'placeholder',

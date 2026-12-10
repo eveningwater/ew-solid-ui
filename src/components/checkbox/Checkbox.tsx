@@ -1,6 +1,7 @@
 import { createEffect, onCleanup, onMount, splitProps, type JSX } from 'solid-js'
 import { render, isServer } from 'solid-js/web'
 import { Checkbox as RawCheckbox, type CheckboxOptions } from '@ew-color-picker/checkbox'
+import { useFormItemContext } from '../form/FormItemContext'
 import { cn } from '../../utils/cn'
 import { UI_PREFIX, withStaticPrefix } from '../../utils/prefix'
 import { staticText } from '../../utils/ssr'
@@ -11,6 +12,14 @@ export interface CheckboxProps {
   label?: JSX.Element
   disabled?: boolean
   ariaLabel?: string
+  /** 原生 input 的 id；未传时复用 FormItemContext 的 controlId / Native input id; falls back to the FormItemContext controlId */
+  id?: string
+  /** 表单字段名 / Form field name */
+  name?: string
+  /** 表单提交值 / Submitted value */
+  value?: string
+  /** 表单必填标记 / Mark the control as required */
+  required?: boolean
   /** 半选态（如表格全选框） / Indeterminate state (e.g. a table select-all box) */
   indeterminate?: boolean
   class?: string
@@ -31,15 +40,52 @@ export function Checkbox(props: CheckboxProps) {
     'disabled',
     'ariaLabel',
     'indeterminate',
+    'id',
+    'name',
+    'value',
+    'required',
     'class',
   ])
+  const formItem = useFormItemContext()
 
   let hostEl: HTMLSpanElement | undefined
   let instance: RawCheckbox | undefined
   let labelEl: HTMLSpanElement | undefined
   let disposeLabel: (() => void) | undefined
+  // name / value / required / id 没有对应 setter，变化时需要重建实例 / No setters for name, value, required or id, so the instance is rebuilt on change
+  let signature = ''
 
-  const buildAttrs = () => (local.ariaLabel ? { 'aria-label': local.ariaLabel } : undefined)
+  const controlId = () => local.id ?? formItem?.controlId
+
+  const buildAttrs = () => {
+    const attrs: Record<string, string> = {}
+    if (local.ariaLabel) attrs['aria-label'] = local.ariaLabel
+    const id = controlId()
+    if (id) attrs.id = id
+    return Object.keys(attrs).length > 0 ? attrs : undefined
+  }
+
+  const currentSignature = () =>
+    [local.name ?? '', local.value ?? '', String(!!local.required), local.class ?? '', controlId() ?? ''].join('|')
+
+  const createInstance = () => {
+    if (!hostEl) return
+    signature = currentSignature()
+    instance = new RawCheckbox({
+      checked: local.checked,
+      indeterminate: local.indeterminate ?? false,
+      label: local.label ? labelEl : undefined,
+      disabled: local.disabled ?? false,
+      name: local.name,
+      value: local.value,
+      required: local.required ?? false,
+      prefix: UI_PREFIX,
+      className: cn('ew-checkbox', local.class),
+      attrs: buildAttrs(),
+      onChange: checked => local.onChange(checked),
+    } satisfies CheckboxOptions)
+    instance.mount(hostEl)
+  }
 
   onMount(() => {
     if (!hostEl) return
@@ -48,22 +94,18 @@ export function Checkbox(props: CheckboxProps) {
     labelEl = document.createElement('span')
     labelEl.className = 'ew-checkbox__label-content'
     disposeLabel = render(() => local.label, labelEl)
-
-    instance = new RawCheckbox({
-      checked: local.checked,
-      indeterminate: local.indeterminate ?? false,
-      label: local.label ? labelEl : undefined,
-      disabled: local.disabled ?? false,
-      prefix: UI_PREFIX,
-      className: cn('ew-checkbox', local.class),
-      attrs: buildAttrs(),
-      onChange: checked => local.onChange(checked),
-    } satisfies CheckboxOptions)
-    instance.mount(hostEl)
+    createInstance()
   })
 
   createEffect(() => {
     if (!instance) return
+    if (currentSignature() !== signature) {
+      instance.destroy()
+      instance = undefined
+      if (hostEl) hostEl.innerHTML = ''
+      createInstance()
+      return
+    }
     const checked = local.checked
     if (instance.isChecked() !== checked) instance.setChecked(checked, false)
     const indeterminate = local.indeterminate ?? false
@@ -92,6 +134,9 @@ export function Checkbox(props: CheckboxProps) {
             indeterminate: local.indeterminate ?? false,
             disabled: local.disabled ?? false,
             label: staticText(local.label) || undefined,
+            name: local.name,
+            value: local.value,
+            required: local.required ?? false,
             className: cn('ew-checkbox', local.class),
             attrs: buildAttrs(),
           } satisfies CheckboxOptions),

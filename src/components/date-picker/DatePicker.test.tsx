@@ -53,4 +53,11 @@ describe('DatePicker', () => {
     expect(cells.filter(cell => cell.disabled).length).toBeGreaterThan(0)
     expect((getByRole('button', { name: '20' }) as HTMLButtonElement).disabled).toBe(false)
   })
+
+  it('id 透传到触发器按钮', () => {
+    const { getByRole } = render(() => (
+      <DatePicker id="publish-date" value="2026-11-15" onSelect={() => {}} />
+    ))
+    expect((getByRole('button', { name: /2026-11-15/ }) as HTMLButtonElement).id).toBe('publish-date')
+  })
 })

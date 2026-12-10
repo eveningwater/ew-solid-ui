@@ -8,6 +8,10 @@ export interface MenuItem {
   label: JSX.Element | string
   icon?: JSX.Element
   disabled?: boolean
+  /** 提供后渲染原生链接而不是按钮 / When set, renders a native link instead of a button */
+  href?: string
+  target?: string
+  rel?: string
   children?: MenuItem[]
 }
 
@@ -18,6 +22,8 @@ export interface MenuProps {
   onSelect?: (key: string) => void
   /** vertical / inline 支持子菜单展开；horizontal 仅渲染顶层 / vertical and inline expand submenus; horizontal renders the top level only */
   mode?: 'vertical' | 'horizontal' | 'inline'
+  /** 导航区的可访问名称，默认 menu / Accessible name of the nav landmark, defaults to menu */
+  ariaLabel?: string
   class?: string
 }
 
@@ -34,6 +40,7 @@ export function Menu(props: MenuProps) {
     'defaultSelectedKey',
     'onSelect',
     'mode',
+    'ariaLabel',
     'class',
   ])
   const [inner, setInner] = createSignal(local.defaultSelectedKey ?? '')
@@ -72,6 +79,9 @@ export function Menu(props: MenuProps) {
                   'ew-menu__item--open': hasChildren() && open(),
                 })}
                 disabled={item.disabled}
+                href={item.href}
+                target={item.target}
+                rel={item.rel}
                 aria-expanded={hasChildren() ? open() : undefined}
                 onClick={() => {
                   if (hasChildren()) toggle(item.key)
@@ -97,7 +107,10 @@ export function Menu(props: MenuProps) {
   )
 
   return (
-    <nav class={cn('ew-menu', `ew-menu--${mode()}`, local.class)} aria-label="menu">
+    <nav
+      class={cn('ew-menu', `ew-menu--${mode()}`, local.class)}
+      aria-label={local.ariaLabel ?? 'menu'}
+    >
       {renderItems(local.items, 0)}
     </nav>
   )

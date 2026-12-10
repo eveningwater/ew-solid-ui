@@ -17,6 +17,7 @@ import {
 } from '../../utils/date'
 import { cn } from '../../utils/cn'
 import { useDropUp } from '../../headless/useDropUp'
+import { useFormItemContext } from '../form/FormItemContext'
 
 /** 范围值：[开始, 结束]，未选择时为空字符串 / Range value: [start, end]; empty strings when nothing is selected */
 export type DateRangeValue = [string, string]
@@ -37,6 +38,8 @@ export interface DateRangePickerProps {
   /** 值格式 [YYYY-MM-DD, YYYY-MM-DD] / Value format [YYYY-MM-DD, YYYY-MM-DD] */
   value: DateRangeValue
   onSelect: (value: DateRangeValue) => void
+  /** 触发器按钮的 id；未传时复用 FormItemContext 的 controlId / Trigger button id; falls back to the FormItemContext controlId */
+  id?: string
   disabled?: boolean
   /** [开始占位, 结束占位] / [start placeholder, end placeholder] */
   placeholder?: [string, string]
@@ -57,6 +60,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
   const [local] = splitProps(props, [
     'value',
     'onSelect',
+    'id',
     'disabled',
     'placeholder',
     'minDate',
@@ -65,6 +69,8 @@ export function DateRangePicker(props: DateRangePickerProps) {
     'placement',
     'class',
   ])
+  const formItem = useFormItemContext()
+  const controlId = () => local.id ?? formItem?.controlId
 
   const start = () => local.value?.[0] ?? ''
   const end = () => local.value?.[1] ?? ''
@@ -199,6 +205,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
       <div class="ew-date-picker__field">
         {/* 触发器由 Button 组合图标、区间值与清空位，焦点与禁用行为跟基础按钮保持一致 / The trigger is a Button combining the icon, range value and clear slot, so focus and disabled behavior match the base button */}
         <Button
+          id={controlId()}
           class={cn('ew-date-picker__trigger', {
             'ew-date-picker__trigger--open': open(),
             'ew-date-picker__trigger--placeholder': !start() && !end(),
@@ -374,6 +381,8 @@ export interface TimeRangePickerProps {
   /** 值格式 [HH:mm, HH:mm] / Value format [HH:mm, HH:mm] */
   value: TimeRangeValue
   onSelect: (value: TimeRangeValue) => void
+  /** 触发器按钮的 id；未传时复用 FormItemContext 的 controlId / Trigger button id; falls back to the FormItemContext controlId */
+  id?: string
   disabled?: boolean
   /** [开始占位, 结束占位] / [start placeholder, end placeholder] */
   placeholder?: [string, string]
@@ -388,7 +397,17 @@ const MINUTES = Array.from({ length: 60 }, (_, index) => index)
 /** 时间范围：单个触发器，面板内同时选择开始与结束的时分 / Time range: a single trigger, with start and end hour/minute picked together in one panel */
 export function TimeRangePicker(props: TimeRangePickerProps) {
   const t = useLocale()
-  const [local] = splitProps(props, ['value', 'onSelect', 'disabled', 'placeholder', 'clearable', 'class'])
+  const [local] = splitProps(props, [
+    'value',
+    'onSelect',
+    'id',
+    'disabled',
+    'placeholder',
+    'clearable',
+    'class',
+  ])
+  const formItem = useFormItemContext()
+  const controlId = () => local.id ?? formItem?.controlId
 
   const start = () => local.value?.[0] ?? ''
   const end = () => local.value?.[1] ?? ''
@@ -504,6 +523,7 @@ export function TimeRangePicker(props: TimeRangePickerProps) {
       <div class="ew-date-picker__field">
         {/* 触发器由 Button 组合图标、区间值与清空位，焦点与禁用行为跟基础按钮保持一致 / The trigger is a Button combining the icon, range value and clear slot, so focus and disabled behavior match the base button */}
         <Button
+          id={controlId()}
           class={cn('ew-time-picker__trigger', {
             'ew-time-picker__trigger--open': open(),
             'ew-time-picker__trigger--placeholder': !start() && !end(),
