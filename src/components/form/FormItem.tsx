@@ -4,7 +4,10 @@ import { useFormContext } from './Form'
 import { FormItemContext } from './FormItemContext'
 
 export interface FormItemProps {
-  label?: string
+  /** 标签文案；传 JSX 可放富文本，交互按钮请用 labelExtra / Label copy; pass JSX for rich text, and use labelExtra for action buttons */
+  label?: string | JSX.Element
+  /** 标签行右侧的插槽（如「朗读」按钮），与 label 同一行 / Slot on the right of the label row (e.g. a read-aloud button), sharing the label line */
+  labelExtra?: JSX.Element
   /** 与 form.rules 的 key 对应，用于展示错误 / Matches a key in form.rules and is used to display errors */
   name?: string
   required?: boolean
@@ -22,6 +25,7 @@ export interface FormItemProps {
 export function FormItem(props: FormItemProps) {
   const [local] = splitProps(props, [
     'label',
+    'labelExtra',
     'name',
     'required',
     'help',
@@ -48,20 +52,29 @@ export function FormItem(props: FormItemProps) {
           local.class,
         )}
       >
-        <Show when={local.label}>
-          <label
-            class="ew-form-item__label"
-            classList={{ 'ew-form-item__label--colon': ctx?.colon() }}
+        <Show when={local.label !== undefined || local.labelExtra !== undefined}>
+          <div
+            class="ew-form-item__label-row"
             style={{ width: local.labelWidth ?? ctx?.labelWidth() }}
-            for={controlId}
           >
-            {local.label}
-            <Show when={local.required}>
-              <span class="ew-form-item__required" aria-hidden="true">
-                *
-              </span>
+            <Show when={local.label !== undefined}>
+              <label
+                class="ew-form-item__label"
+                classList={{ 'ew-form-item__label--colon': ctx?.colon() }}
+                for={controlId}
+              >
+                {local.label}
+                <Show when={local.required}>
+                  <span class="ew-form-item__required" aria-hidden="true">
+                    *
+                  </span>
+                </Show>
+              </label>
             </Show>
-          </label>
+            <Show when={local.labelExtra}>
+              <div class="ew-form-item__label-extra">{local.labelExtra}</div>
+            </Show>
+          </div>
         </Show>
         <div class="ew-form-item__control">
           {local.children}

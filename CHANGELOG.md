@@ -31,6 +31,15 @@ All notable changes to this project are documented in this file. Versions follow
 - Form controls: `Select`, `DatePicker` / `DateRangePicker` / `TimePicker` / `TimeRangePicker`,
   `Checkbox` and `Radio` accept `id` (plus `name` / `value` / `required` where relevant) and fall
   back to the `FormItemContext` controlId, so a `FormItem` label focuses or opens the right control
+- `FormItem`: `label` accepts `JSX.Element`, and the new `labelExtra` slot renders on the right of
+  the label row (space-between) for actions such as read-aloud or copy without breaking the
+  `for={controlId}` wiring
+
+### Fixed
+
+- `Tabs`: syncing a controlled `activeKey` into the core no longer calls `onChange`; only user
+  interaction (click, keyboard) emits it, so route-driven tabs no longer navigate back and
+  overwrite the current page
 
 ## [0.0.12] - 2026-12-10
 

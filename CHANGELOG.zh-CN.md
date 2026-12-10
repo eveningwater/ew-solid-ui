@@ -27,6 +27,13 @@
 - 表单控件：`Select`、`DatePicker` / `DateRangePicker` / `TimePicker` / `TimeRangePicker`、
   `Checkbox`、`Radio` 支持 `id`（以及相应的 `name` / `value` / `required`），未传时复用
   `FormItemContext` 的 controlId，点击 `FormItem` 标签即可聚焦或打开对应控件
+- `FormItem`：`label` 支持 `JSX.Element`，新增 `labelExtra` 插槽渲染在标签行右侧
+  （space-between），用于「朗读」「复制」这类操作，同时保留 `for={controlId}` 的可访问性
+
+### 修复
+
+- `Tabs`：受控 `activeKey` 同步到内核时不再回调 `onChange`，只有点击 / 键盘等用户交互才触发，
+  路由驱动的标签页不会再把当前页面导航回父级
 
 ## [0.0.12] - 2026-12-10
 

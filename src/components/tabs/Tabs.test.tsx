@@ -170,6 +170,22 @@ describe('Tabs', () => {
     expect(onChange).toHaveBeenCalledWith('api')
   })
 
+  it('受控 activeKey 变化只同步状态，不回调 onChange', () => {
+    const [active, setActive] = createSignal('overview')
+    const onChange = vi.fn()
+    const { getAllByRole } = render(() => (
+      <Tabs items={items} activeKey={active()} onChange={onChange} />
+    ))
+
+    setActive('api')
+    expect(getAllByRole('tab')[1].getAttribute('aria-selected')).toBe('true')
+    expect(onChange).not.toHaveBeenCalled()
+
+    // 用户交互仍然回调 / User interaction still fires the callback
+    fireEvent.click(getAllByRole('tab')[0])
+    expect(onChange).toHaveBeenCalledWith('overview')
+  })
+
   it('href 标签渲染为原生链接，仍会切换面板', () => {
     const onChange = vi.fn()
     const { getAllByRole, getByRole } = render(() => (

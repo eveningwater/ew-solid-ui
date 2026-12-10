@@ -121,4 +121,53 @@ describe('createForm', () => {
     finish?.()
     await waitFor(() => expect(form.submitting()).toBe(false))
   })
+
+  it('labelExtra 渲染在标签行右侧，label 的 for 仍指向控件', () => {
+    const form = createForm({ initialValues: { title: '' } })
+    const onSpeak = vi.fn()
+    const { container, getByText } = render(() => (
+      <Form form={form}>
+        <FormItem
+          label="正文"
+          labelExtra={
+            <button type="button" onClick={onSpeak}>
+              朗读
+            </button>
+          }
+        >
+          <InputField value="" onInput={() => {}} />
+        </FormItem>
+      </Form>
+    ))
+
+    const row = container.querySelector('.ew-form-item__label-row') as HTMLElement
+    const label = container.querySelector('.ew-form-item__label') as HTMLLabelElement
+    const extra = container.querySelector('.ew-form-item__label-extra') as HTMLElement
+    expect(row.contains(label)).toBe(true)
+    expect(row.contains(extra)).toBe(true)
+    expect(extra.textContent).toBe('朗读')
+    expect(label.getAttribute('for')).toBe((container.querySelector('input') as HTMLInputElement).id)
+
+    fireEvent.click(getByText('朗读'))
+    expect(onSpeak).toHaveBeenCalledTimes(1)
+  })
+
+  it('label 支持 JSX 节点', () => {
+    const form = createForm({ initialValues: { title: '' } })
+    const { container } = render(() => (
+      <Form form={form}>
+        <FormItem
+          label={
+            <span>
+              <strong>正</strong>文
+            </span>
+          }
+        >
+          <InputField value="" onInput={() => {}} />
+        </FormItem>
+      </Form>
+    ))
+
+    expect(container.querySelector('.ew-form-item__label')?.textContent).toContain('正文')
+  })
 })

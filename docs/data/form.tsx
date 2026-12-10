@@ -1190,6 +1190,36 @@ function FormA11yDemo() {
   )
 }
 
+function FormLabelExtraDemo() {
+  const t = useDocT()
+  const form = createForm({ initialValues: { body: '' } })
+  return (
+    <Form form={form} labelWidth="96px">
+      <FormItem
+        label={t('Body', '正文')}
+        labelExtra={
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => toast.info(t('Reading aloud', '开始朗读'))}
+          >
+            <Icon name="volume" size="sm" />
+            {t('Read aloud', '朗读')}
+          </Button>
+        }
+        name="body"
+      >
+        <TextareaField
+          rows={3}
+          placeholder={t('Write the article body', '请输入正文')}
+          value={String(form.values().body ?? '')}
+          onInput={value => form.setField('body', value)}
+        />
+      </FormItem>
+    </Form>
+  )
+}
+
 function FormRulesDemo() {
   const t = useDocT()
   const form = createForm({
@@ -3329,9 +3359,41 @@ const form = createForm({ initialValues: { scope: 'public', date: '', agree: fal
   </FormItem>
 </Form>`,
       },
+      {
+        title: { zh: '标签行右侧插槽', en: 'Label row slot' },
+        since: '0.0.13',
+        desc: {
+          zh: 'labelExtra 与 label 同行渲染，适合「朗读」「复制」这类操作；label 也支持 JSX，但交互按钮建议放 labelExtra，避免点击通过 label 传导到控件。',
+          en: 'labelExtra shares the label line for actions such as read-aloud or copy; label also accepts JSX, but interactive buttons belong in labelExtra so clicks do not reach the control through the label.',
+        },
+        demo: () => <FormLabelExtraDemo />,
+        code: `import { Button, Form, FormItem, Icon, TextareaField, createForm } from 'ew-solid-ui'
+
+const form = createForm({ initialValues: { body: '' } })
+
+<Form form={form} labelWidth="96px">
+  <FormItem
+    label="Body"
+    labelExtra={
+      <Button size="sm" variant="ghost">
+        <Icon name="volume" size="sm" />
+        Read aloud
+      </Button>
+    }
+    name="body"
+  >
+    <TextareaField
+      rows={3}
+      value={String(form.values().body ?? '')}
+      onInput={value => form.setField('body', value)}
+    />
+  </FormItem>
+</Form>`,
+      },
     ],
     props: [
       { name: 'form', type: 'FormInstance', desc: { zh: 'createForm 返回值', en: 'Returned by createForm' } },
+      { name: 'FormItem.label / labelExtra', type: 'string | JSX.Element / JSX.Element', desc: { zh: '标签文案（支持 JSX）与标签行右侧插槽', en: 'Label copy (JSX allowed) and the slot on the right of the label row' } },
       { name: 'layout', type: "'horizontal' | 'vertical' | 'inline'", default: "'horizontal'", desc: { zh: '布局', en: 'Layout' } },
       { name: 'labelWidth', type: 'string', desc: { zh: '标签宽度', en: 'Label width' } },
       { name: 'colon', type: 'boolean', default: 'true', desc: { zh: '标签冒号', en: 'Label colon' } },
