@@ -73,6 +73,8 @@ ew-solid-ui 是刻意做成"有主张"的库：交付的是**带样式的、由�
 - 整个应用必须共用一套 Tailwind 令牌管线 —— Tailwind 系方案更合适；
 - 你只需要一两个组件，不想引入一套设计体系。
 
+> 表格只反映各项目在自己文档里声明的定位（[Kobalte](https://kobalte.dev/)、[Ark UI](https://ark-ui.com/)、[Suid](https://github.com/swordev/suid)、[Solid Bootstrap](https://solid-libs.github.io/solid-bootstrap/)、[Flowbite SolidJS](https://flowbite.com/docs/getting-started/solid-js/)、[Mystic UI](https://mystic-ui.vercel.app/)），时间点为 2026 年 12 月。它不是性能基准，这些项目也在持续演进，具体能力请以各自文档为准。
+
 ## 扩展包
 
 | 包名 | 内容 | peerDependencies |

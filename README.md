@@ -90,6 +90,13 @@ the rest of the Solid ecosystem.
 - Your app has to share one Tailwind token pipeline across everything — a Tailwind-based kit fits better;
 - You only need one or two components and would rather not adopt a design system at all.
 
+> The table reflects the positioning each project states in its own documentation
+> ([Kobalte](https://kobalte.dev/), [Ark UI](https://ark-ui.com/), [Suid](https://github.com/swordev/suid),
+> [Solid Bootstrap](https://solid-libs.github.io/solid-bootstrap/),
+> [Flowbite SolidJS](https://flowbite.com/docs/getting-started/solid-js/),
+> [Mystic UI](https://mystic-ui.vercel.app/)) as of December 2026. It is not a performance benchmark, and
+> these projects keep evolving — check their docs for the current capabilities.
+
 ## Packages
 
 | Package | What you get | Peer dependencies |
