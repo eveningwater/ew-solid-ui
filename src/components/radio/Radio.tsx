@@ -1,5 +1,6 @@
 import { For, Show, createContext, createUniqueId, splitProps, useContext, type JSX } from 'solid-js'
 import { isShallowObject } from '@ew-color-picker/utils'
+import { useFormItemContext, useFormItemControlId } from '../form/FormItemContext'
 import { cn } from '../../utils/cn'
 
 type RadioValue = string | number
@@ -19,17 +20,35 @@ export interface RadioProps {
   checked?: boolean
   disabled?: boolean
   onChange?: (checked: boolean) => void
+  /** 原生 input 的 id；未传时复用 FormItemContext 的 controlId / Native input id; falls back to the FormItemContext controlId */
+  id?: string
+  /** 原生 input 的 name，缺省复用 RadioGroup 的 name / Native input name, defaults to the RadioGroup name */
+  name?: string
   class?: string
   children?: JSX.Element
 }
 
 /** 单选框：原生 radio + 自定义圆点，配合 RadioGroup 时由上下文托管选中态 / Radio: native radio input plus a custom dot; RadioGroup manages the checked state through context */
 export function Radio(props: RadioProps) {
-  const [local] = splitProps(props, ['value', 'checked', 'disabled', 'onChange', 'class', 'children'])
+  const [local] = splitProps(props, [
+    'value',
+    'checked',
+    'disabled',
+    'onChange',
+    'id',
+    'name',
+    'class',
+    'children',
+  ])
   const group = useContext(RadioGroupContext)
+  const formItem = useFormItemContext()
 
   const checked = () => (group ? group.value() === local.value : !!local.checked)
   const disabled = () => !!local.disabled || (group?.disabled() ?? false)
+  // 组内选项不复用 FormItem 的 controlId，避免所有 radio 拿到同一个 id / Options in a group do not reuse the FormItem controlId, so their ids stay unique
+  const inputId = () => local.id ?? (group ? undefined : formItem?.controlId)
+
+  useFormItemControlId(() => local.id)
 
   return (
     <label
@@ -43,7 +62,8 @@ export function Radio(props: RadioProps) {
       <input
         type="radio"
         class="ew-radio__input"
-        name={group?.name}
+        id={inputId()}
+        name={local.name ?? group?.name}
         value={String(local.value ?? '')}
         checked={checked()}
         disabled={disabled()}
@@ -92,6 +112,7 @@ export function RadioGroup(props: RadioGroupProps) {
     'children',
   ])
   const name = local.name ?? `ew-radio-${createUniqueId()}`
+  const formItem = useFormItemContext()
   const normalized = (option: RadioOption | RadioValue): RadioOption =>
     isShallowObject(option) ? option : { label: String(option), value: option }
 
@@ -107,13 +128,19 @@ export function RadioGroup(props: RadioGroupProps) {
       <div
         class={cn('ew-radio-group', local.direction === 'vertical' && 'ew-radio-group--vertical', local.class)}
         role="radiogroup"
+        aria-labelledby={formItem?.labelId?.()}
       >
         <Show when={local.options} fallback={local.children}>
           <For each={local.options}>
-            {option => {
+            {(option, index) => {
               const item = normalized(option)
               return (
-                <Radio value={item.value} disabled={item.disabled}>
+                <Radio
+                  // 第一个选项接管 FormItem 的 controlId，让 label 的 for 有落点 / The first option takes the FormItem controlId so the label's for has a target
+                  id={index() === 0 ? formItem?.controlId : undefined}
+                  value={item.value}
+                  disabled={item.disabled}
+                >
                   {item.label}
                 </Radio>
               )

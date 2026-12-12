@@ -7,11 +7,14 @@ import { useLocale } from '../../locale'
 import { formatDate, formatTime, parseDateTime, parseTime } from '../../utils/date'
 import { cn } from '../../utils/cn'
 import { useDropUp } from '../../headless/useDropUp'
+import { useFormItemContext, useFormItemControlId } from '../form/FormItemContext'
 
 export interface DatePickerProps {
   /** 值格式 YYYY-MM-DD / Value format YYYY-MM-DD */
   value: string
   onSelect: (value: string) => void
+  /** 触发器按钮的 id；未传时复用 FormItemContext 的 controlId / Trigger button id; falls back to the FormItemContext controlId */
+  id?: string
   disabled?: boolean
   placeholder?: string
   /** 最小可选日期 YYYY-MM-DD / Earliest selectable date YYYY-MM-DD */
@@ -31,6 +34,7 @@ export function DatePicker(props: DatePickerProps) {
   const [local] = splitProps(props, [
     'value',
     'onSelect',
+    'id',
     'disabled',
     'placeholder',
     'minDate',
@@ -39,6 +43,9 @@ export function DatePicker(props: DatePickerProps) {
     'placement',
     'class',
   ])
+  const formItem = useFormItemContext()
+  const controlId = () => local.id ?? formItem?.controlId
+  useFormItemControlId(() => local.id)
 
   const picker = useDatePicker({
     value: () => local.value,
@@ -66,6 +73,7 @@ export function DatePicker(props: DatePickerProps) {
       <div class="ew-date-picker__field">
         {/* 触发器由 Button 组合图标、值与清空位，焦点与禁用行为跟基础按钮保持一致 / The trigger is a Button combining the icon, value and clear slot, so focus and disabled behavior match the base button */}
         <Button
+          id={controlId()}
           class={cn('ew-date-picker__trigger', {
             'ew-date-picker__trigger--open': picker.open(),
             'ew-date-picker__trigger--placeholder': !local.value,
@@ -256,6 +264,8 @@ export interface TimePickerProps {
   /** 值格式 HH:mm / Value format HH:mm */
   value: string
   onSelect: (value: string) => void
+  /** 触发器按钮的 id；未传时复用 FormItemContext 的 controlId / Trigger button id; falls back to the FormItemContext controlId */
+  id?: string
   disabled?: boolean
   placeholder?: string
   class?: string
@@ -267,7 +277,10 @@ const MINUTES = Array.from({ length: 60 }, (_, index) => index)
 /** 时间选择：时分两列面板 / Time picker: a two-column panel for hour and minute */
 export function TimePicker(props: TimePickerProps) {
   const t = useLocale()
-  const [local] = splitProps(props, ['value', 'onSelect', 'disabled', 'placeholder', 'class'])
+  const [local] = splitProps(props, ['value', 'onSelect', 'id', 'disabled', 'placeholder', 'class'])
+  const formItem = useFormItemContext()
+  const controlId = () => local.id ?? formItem?.controlId
+  useFormItemControlId(() => local.id)
   const [open, setOpen] = createSignal(false)
   const [hour, setHour] = createSignal(parseTime(props.value)?.hour ?? new Date().getHours())
   const [minute, setMinute] = createSignal(parseTime(props.value)?.minute ?? new Date().getMinutes())
@@ -310,6 +323,7 @@ export function TimePicker(props: TimePickerProps) {
     >
       {/* 触发器由 Button 组合图标与值，焦点与禁用行为跟基础按钮保持一致 / The trigger is a Button combining the icon and value, so focus and disabled behavior match the base button */}
       <Button
+        id={controlId()}
         class={cn('ew-time-picker__trigger', {
           'ew-time-picker__trigger--open': open(),
           'ew-time-picker__trigger--placeholder': !local.value,
@@ -397,6 +411,8 @@ export interface DateTimePickerProps {
   /** 值格式 YYYY-MM-DDTHH:mm / Value format YYYY-MM-DDTHH:mm */
   value: string
   onSelect: (value: string) => void
+  /** 日期触发器按钮的 id；时间触发器自动追加 -time，未传时复用 FormItemContext / Date trigger id; the time trigger gets a -time suffix, falls back to the FormItemContext */
+  id?: string
   disabled?: boolean
   /** 是否强制带时间，默认 true / Whether the time part is required, defaults to true */
   requireTime?: boolean
@@ -408,6 +424,8 @@ export interface DateTimePickerProps {
 /** 日期 + 时间组合选择 / Combined date and time selection */
 export function DateTimePicker(props: DateTimePickerProps) {
   const t = useLocale()
+  const formItem = useFormItemContext()
+  const baseId = () => props.id ?? formItem?.controlId
   const parsed = () => parseDateTime(props.value)
   const dateValue = () => formatDate(parsed())
   const timeValue = () => {
@@ -434,6 +452,7 @@ export function DateTimePicker(props: DateTimePickerProps) {
   return (
     <div class={cn('ew-datetime-picker', props.class)}>
       <DatePicker
+        id={baseId()}
         value={dateValue()}
         onSelect={onDate}
         disabled={props.disabled}
@@ -443,6 +462,7 @@ export function DateTimePicker(props: DateTimePickerProps) {
       />
       <span class="ew-datetime-picker__sep">·</span>
       <TimePicker
+        id={baseId() ? `${baseId()}-time` : undefined}
         value={timeValue()}
         onSelect={onTime}
         disabled={props.disabled || !dateValue()}

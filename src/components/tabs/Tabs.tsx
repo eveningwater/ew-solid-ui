@@ -13,6 +13,10 @@ export interface TabItem {
   disabled?: boolean
   /** 单独控制该标签是否可关闭，优先于 Tabs 的 closable / Per-tab close switch that takes precedence over the Tabs closable prop */
   closable?: boolean
+  /** 提供后标签渲染为原生链接 / When set, the tab renders as a native link */
+  href?: string
+  target?: string
+  rel?: string
 }
 
 export interface TabsProps {
@@ -67,6 +71,10 @@ export function Tabs(props: TabsProps) {
       closable: item.closable,
     }))
 
+  // 受控值同步到内核时不算用户交互，不能回调 onChange
+  // Syncing a controlled value into the core is not user interaction, so it must not fire onChange
+  let syncingFromProps = false
+
   // id 前缀固定，保证 SSR 与客户端输出一致；与旧版一致仍然是 ew-tabs-tab-<key>
   // A fixed id prefix keeps SSR and client output identical; ids stay ew-tabs-tab-<key>
   const core = createTabsCore({
@@ -75,7 +83,10 @@ export function Tabs(props: TabsProps) {
     value: local.activeKey,
     orientation: vertical() ? 'vertical' : 'horizontal',
     id: 'ew-tabs',
-    onChange: key => local.onChange?.(key),
+    onChange: key => {
+      if (syncingFromProps) return
+      local.onChange?.(key)
+    },
   })
 
   const [state, setState] = createSignal(core.getState())
@@ -114,7 +125,13 @@ export function Tabs(props: TabsProps) {
     const key = local.activeKey
     if (key === undefined) return
     const next = resolveKey(key)
-    if (next && core.getState().activeKey !== next) core.setActive(next)
+    if (!next || core.getState().activeKey === next) return
+    syncingFromProps = true
+    try {
+      core.setActive(next)
+    } finally {
+      syncingFromProps = false
+    }
   })
 
   const tabRefs = new Map<string, HTMLElement>()
@@ -189,6 +206,9 @@ export function Tabs(props: TabsProps) {
                       : String(tabA11y(item.key)['aria-controls'])
                   }
                   disabled={item.disabled}
+                  href={item.href}
+                  target={item.target}
+                  rel={item.rel}
                   ref={el => {
                     tabRefs.set(item.key, el)
                   }}

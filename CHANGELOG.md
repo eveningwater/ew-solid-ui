@@ -11,6 +11,49 @@ All notable changes to this project are documented in this file. Versions follow
 - `ew-solid-bits@0.0.6`: the stable release of the controlled `Typewriter` (`value` / `setValue` /
   `skip(text)` / `render` / `cursor`), published on its own so hosts can leave the beta range
 
+## [0.0.13-beta.1] - 2026-12-10
+
+### Added
+
+- `Upload`: `customRequest` receives a second context argument with `onProgress(percent)` and
+  `signal`, so progress syncs to `UploadFileItem.percent` and the built-in `Progress`; removing a
+  file or unmounting aborts the request and a cancelled upload settles back to `ready`. New
+  `showFileList`, `trigger`, `headless` and `ref` (`open()`) support headless and custom-trigger
+  usage; the docs add progress/cancellation and headless examples plus the controlled `files` +
+  `maxCount` note
+- `Menu` / `Tabs`: items accept `href` / `target` / `rel` and render a native `<a>` while keeping
+  menu / tab semantics, so new-tab opening, copy-link and SEO work; `Menu` gains `ariaLabel`;
+  the docs cover router navigation, external links and command items in one list
+- Overlay flipping: `useDropUp` picks the roomier side when neither side fits and writes the
+  available height to `--ew-dropup-max-height`; date/time pickers, select, auto-complete,
+  cascader, tree-select and mentions panels cap their height and scroll internally instead of
+  being clipped
+- Form controls: `Select`, `DatePicker` / `DateRangePicker` / `TimePicker` / `TimeRangePicker`,
+  `Checkbox` and `Radio` accept `id` (plus `name` / `value` / `required` where relevant) and fall
+  back to the `FormItemContext` controlId, so a `FormItem` label focuses or opens the right control
+- `FormItem`: `label` accepts `JSX.Element`, and the new `labelExtra` slot renders on the right of
+  the label row (space-between) for actions such as read-aloud or copy without breaking the
+  `for={controlId}` wiring
+
+### Fixed
+
+- `Tabs`: syncing a controlled `activeKey` into the core no longer calls `onChange`; only user
+  interaction (click, keyboard) emits it, so route-driven tabs no longer navigate back and
+  overwrite the current page
+- `Upload`: a cancelled upload settles back to `ready` whether the request rejects or resolves;
+  a pending `beforeUpload` no longer writes the list after unmount; `headless` hides the built-in
+  list as well; a plain-text `trigger` renders as a focusable button that opens the picker with
+  Enter / Space
+- `Select`: compares the space above and below on open, opens upward with the matching
+  `--ew-dropup-max-height` when the space below is short, and re-measures on scroll or resize
+- `FormItem`: the label's `for` follows an explicit inner control `id`; `RadioGroup` options keep
+  unique ids and the group links the label through `aria-labelledby`; `DateTimePicker` /
+  `DateTimeRangePicker` accept `id` and no longer share one id between the date and time triggers
+- `Checkbox` / `Switch`: instance signatures compare field by field, so `undefined` and an empty
+  string are no longer treated as equal; the `Checkbox` SSR markup keeps an explicit `value=""`
+- Overlay panels use `box-sizing: border-box`, so `--ew-dropup-max-height` constrains the outer box
+  instead of being overflowed by padding and borders
+
 ## [0.0.12] - 2026-12-10
 
 ### Added

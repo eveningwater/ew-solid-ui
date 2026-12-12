@@ -44,8 +44,10 @@ const createHarness = (top: number, height: number, panelHeight: number) => {
 
   return {
     frames,
+    root,
     setOpen,
     dropUp: () => hook.dropUp(),
+    maxHeight: () => hook.maxHeight(),
     dispose,
   }
 }
@@ -70,6 +72,38 @@ describe('useDropUp', () => {
     harness.frames.forEach(callback => callback(0))
 
     expect(harness.dropUp()).toBe(false)
+    harness.dispose()
+  })
+
+  it('上下都放不下时改选空间更大的一侧', () => {
+    const height = viewportHeight()
+    // 触发器贴近底部：下方几乎没有空间，面板比两侧都高，仍应选择空间更大的上方
+    const nearBottom = createHarness(height - 40, 32, height)
+    nearBottom.setOpen(true)
+    nearBottom.frames.forEach(callback => callback(0))
+    expect(nearBottom.dropUp()).toBe(true)
+    nearBottom.dispose()
+
+    // 触发器贴近顶部：下方空间明显更大
+    const nearTop = createHarness(20, 32, height)
+    nearTop.setOpen(true)
+    nearTop.frames.forEach(callback => callback(0))
+    expect(nearTop.dropUp()).toBe(false)
+    nearTop.dispose()
+  })
+
+  it('把可用高度写到 --ew-dropup-max-height，关闭时清除', () => {
+    const harness = createHarness(10, 32, 300)
+    harness.setOpen(true)
+    harness.frames.forEach(callback => callback(0))
+
+    // 下方可用高度 = 视口高 - 触发器底边 - 间距
+    const expected = viewportHeight() - 42 - 6
+    expect(harness.maxHeight()).toBe(expected)
+    expect(harness.root.style.getPropertyValue('--ew-dropup-max-height')).toBe(`${expected}px`)
+
+    harness.setOpen(false)
+    expect(harness.root.style.getPropertyValue('--ew-dropup-max-height')).toBe('')
     harness.dispose()
   })
 

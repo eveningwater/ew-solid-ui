@@ -10,6 +10,42 @@
 - `ew-solid-bits@0.0.6`：Typewriter 受控模式（`value` / `setValue` / `skip(text)` / `render` /
   `cursor`）转正，单独发版，宿主可直接退出 beta 区间
 
+## [0.0.13-beta.1] - 2026-12-10
+
+### 新增
+
+- `Upload`：`customRequest` 的第二个参数提供 `onProgress(percent)` 与 `signal`，进度同步到
+  `UploadFileItem.percent` 与内置 `Progress`；移除文件或卸载组件会中止请求，取消后状态收敛回
+  `ready`。新增 `showFileList`、`trigger`、`headless` 与 `ref`（`open()`），覆盖 headless 与自定义
+  触发区用法；文档补充进度/取消、headless 示例，以及受控 `files` 下 `maxCount` 只统计组件自身列表的说明
+- `Menu` / `Tabs`：条目支持 `href` / `target` / `rel`，有 `href` 时渲染原生 `<a>` 并保留
+  menu / tab 语义，新标签打开、右键复制链接与 SEO 都可用；`Menu` 新增 `ariaLabel`；文档补充
+  「路由导航 + 外链 + 命令项混排」写法
+- 浮层翻转兜底：`useDropUp` 在上下都放不下时改选空间更大的一侧，并把可用高度写到
+  `--ew-dropup-max-height`；日期/时间选择器、select、auto-complete、cascader、tree-select、
+  mentions 的面板据此限制高度并内部滚动，不再被视口直接裁切
+- 表单控件：`Select`、`DatePicker` / `DateRangePicker` / `TimePicker` / `TimeRangePicker`、
+  `Checkbox`、`Radio` 支持 `id`（以及相应的 `name` / `value` / `required`），未传时复用
+  `FormItemContext` 的 controlId，点击 `FormItem` 标签即可聚焦或打开对应控件
+- `FormItem`：`label` 支持 `JSX.Element`，新增 `labelExtra` 插槽渲染在标签行右侧
+  （space-between），用于「朗读」「复制」这类操作，同时保留 `for={controlId}` 的可访问性
+
+### 修复
+
+- `Tabs`：受控 `activeKey` 同步到内核时不再回调 `onChange`，只有点击 / 键盘等用户交互才触发，
+  路由驱动的标签页不会再把当前页面导航回父级
+- `Upload`：取消后无论请求是 reject 还是正常 resolve 都复位为 `ready`；卸载时未完成的
+  `beforeUpload` 不再回填列表；`headless` 同样不渲染内置列表；纯文本 `trigger` 渲染为可聚焦按钮，
+  Enter / Space 可打开选择框
+- `Select`：展开时比较上下空间，下方不足时改为向上展开并写入对应的 `--ew-dropup-max-height`，
+  页面滚动或视口变化后重新测量
+- `FormItem`：内部控件传显式 `id` 时标签的 `for` 跟随它；`RadioGroup` 选项 id 保持唯一，组容器用
+  `aria-labelledby` 关联标签；`DateTimePicker` / `DateTimeRangePicker` 新增 `id`，日期与时间触发器
+  不再共用同一个 id
+- `Checkbox` / `Switch`：实例签名改为逐字段比较，`undefined` 与空字符串不再被视为相同；`Checkbox`
+  的 SSR 静态输出保留显式 `value=""`
+- 浮层面板统一 `box-sizing: border-box`，`--ew-dropup-max-height` 约束外框，不再被内边距与边框撑出视口
+
 ## [0.0.12] - 2026-12-10
 
 ### 新增

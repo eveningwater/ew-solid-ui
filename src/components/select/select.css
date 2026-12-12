@@ -54,11 +54,19 @@
 
 .ewcp-select__dropdown {
   z-index: var(--ew-z-popover);
+  max-height: var(--ew-dropup-max-height, 200px);
+  overflow-y: auto;
   padding: 4px;
   border: 1px solid var(--ew-select-border);
   border-radius: var(--ew-radius-md);
   background: var(--ew-select-bg);
   box-shadow: var(--ew-shadow-lg);
+}
+
+/* 下方空间不足时向上展开 / Opens upward when there is not enough space below */
+.ewcp-select--dropup .ewcp-select__dropdown {
+  top: auto;
+  bottom: calc(100% + 4px);
 }
 
 .ewcp-select__option {

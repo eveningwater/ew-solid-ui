@@ -1,10 +1,13 @@
-import { Show, createUniqueId, splitProps, type JSX } from 'solid-js'
+import { Show, createSignal, createUniqueId, splitProps, type JSX } from 'solid-js'
 import { cn } from '../../utils/cn'
 import { useFormContext } from './Form'
 import { FormItemContext } from './FormItemContext'
 
 export interface FormItemProps {
-  label?: string
+  /** 标签文案；传 JSX 可放富文本，交互按钮请用 labelExtra / Label copy; pass JSX for rich text, and use labelExtra for action buttons */
+  label?: string | JSX.Element
+  /** 标签行右侧的插槽（如「朗读」按钮），与 label 同一行 / Slot on the right of the label row (e.g. a read-aloud button), sharing the label line */
+  labelExtra?: JSX.Element
   /** 与 form.rules 的 key 对应，用于展示错误 / Matches a key in form.rules and is used to display errors */
   name?: string
   required?: boolean
@@ -22,6 +25,7 @@ export interface FormItemProps {
 export function FormItem(props: FormItemProps) {
   const [local] = splitProps(props, [
     'label',
+    'labelExtra',
     'name',
     'required',
     'help',
@@ -35,11 +39,20 @@ export function FormItem(props: FormItemProps) {
   // label 的 for 指向这个 id，内部 InputField / TextareaField 未显式传 name 时复用它
   // The label's for points at this id; inner InputField / TextareaField reuse it when no name is given
   const controlId = `ew-form-item-${createUniqueId()}`
+  // 内部控件传了显式 id 时，label 的 for 跟随它，避免指向自动生成的 id
+  // When an inner control passes an explicit id, the label's for follows it instead of the generated id
+  const [registeredIds, setRegisteredIds] = createSignal<string[]>([])
+  const registerControlId = (id: string) => {
+    setRegisteredIds(ids => [...ids, id])
+    return () => setRegisteredIds(ids => ids.filter(item => item !== id))
+  }
+  const forId = () => registeredIds()[0] ?? controlId
 
   const error = () => (local.name ? ctx?.form.errors()[local.name] : undefined)
+  const labelId = () => (local.label !== undefined ? `${controlId}-label` : undefined)
 
   return (
-    <FormItemContext.Provider value={{ controlId }}>
+    <FormItemContext.Provider value={{ controlId, labelId, registerControlId }}>
       <div
         class={cn(
           'ew-form-item',
@@ -48,20 +61,30 @@ export function FormItem(props: FormItemProps) {
           local.class,
         )}
       >
-        <Show when={local.label}>
-          <label
-            class="ew-form-item__label"
-            classList={{ 'ew-form-item__label--colon': ctx?.colon() }}
+        <Show when={local.label !== undefined || local.labelExtra !== undefined}>
+          <div
+            class="ew-form-item__label-row"
             style={{ width: local.labelWidth ?? ctx?.labelWidth() }}
-            for={controlId}
           >
-            {local.label}
-            <Show when={local.required}>
-              <span class="ew-form-item__required" aria-hidden="true">
-                *
-              </span>
+            <Show when={local.label !== undefined}>
+              <label
+                id={labelId()}
+                class="ew-form-item__label"
+                classList={{ 'ew-form-item__label--colon': ctx?.colon() }}
+                for={forId()}
+              >
+                {local.label}
+                <Show when={local.required}>
+                  <span class="ew-form-item__required" aria-hidden="true">
+                    *
+                  </span>
+                </Show>
+              </label>
             </Show>
-          </label>
+            <Show when={local.labelExtra}>
+              <div class="ew-form-item__label-extra">{local.labelExtra}</div>
+            </Show>
+          </div>
         </Show>
         <div class="ew-form-item__control">
           {local.children}
