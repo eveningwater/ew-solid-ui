@@ -34,6 +34,17 @@
 
 - `Tabs`：受控 `activeKey` 同步到内核时不再回调 `onChange`，只有点击 / 键盘等用户交互才触发，
   路由驱动的标签页不会再把当前页面导航回父级
+- `Upload`：取消后无论请求是 reject 还是正常 resolve 都复位为 `ready`；卸载时未完成的
+  `beforeUpload` 不再回填列表；`headless` 同样不渲染内置列表；纯文本 `trigger` 渲染为可聚焦按钮，
+  Enter / Space 可打开选择框
+- `Select`：展开时比较上下空间，下方不足时改为向上展开并写入对应的 `--ew-dropup-max-height`，
+  页面滚动或视口变化后重新测量
+- `FormItem`：内部控件传显式 `id` 时标签的 `for` 跟随它；`RadioGroup` 选项 id 保持唯一，组容器用
+  `aria-labelledby` 关联标签；`DateTimePicker` / `DateTimeRangePicker` 新增 `id`，日期与时间触发器
+  不再共用同一个 id
+- `Checkbox` / `Switch`：实例签名改为逐字段比较，`undefined` 与空字符串不再被视为相同；`Checkbox`
+  的 SSR 静态输出保留显式 `value=""`
+- 浮层面板统一 `box-sizing: border-box`，`--ew-dropup-max-height` 约束外框，不再被内边距与边框撑出视口
 
 ## [0.0.12] - 2026-12-10
 

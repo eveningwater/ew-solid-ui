@@ -3,7 +3,7 @@ import { isServer, render } from 'solid-js/web'
 import { Switch as RawSwitch, type SwitchOptions } from '@ew-color-picker/switch'
 import { isString } from '@ew-color-picker/utils'
 import { Spin } from '../spin'
-import { useFormItemContext } from '../form/FormItemContext'
+import { useFormItemContext, useFormItemControlId } from '../form/FormItemContext'
 import { cn } from '../../utils/cn'
 import { UI_PREFIX, withStaticPrefix } from '../../utils/prefix'
 import { staticText } from '../../utils/ssr'
@@ -65,6 +65,7 @@ export function Switch(props: SwitchProps) {
 
   /** id 缺省复用 FormItem 生成的 controlId / Fall back to the FormItem controlId when no id is given */
   const controlId = () => local.id ?? formItem?.controlId
+  useFormItemControlId(() => local.id)
 
   const [inner, setInner] = createSignal(false)
   const checked = () => local.checked ?? inner()
@@ -97,15 +98,16 @@ export function Switch(props: SwitchProps) {
   let signature = ''
   let lastHasContent: boolean | undefined
 
+  // 逐字段序列化，保留 undefined 与空串的差异，也避免分隔符碰撞 / Serialize per field so undefined and '' stay distinct and delimiters cannot collide
   const currentSignature = () =>
-    [
+    JSON.stringify([
       toRawSize(local.size),
-      local.class ?? '',
-      local.name ?? '',
-      local.value ?? '',
-      String(!!local.required),
-      controlId() ?? '',
-    ].join('|')
+      local.class ?? null,
+      local.name ?? null,
+      local.value === undefined ? null : local.value,
+      !!local.required,
+      controlId() ?? null,
+    ])
 
   /** 转圈渲染进 vendor 生成的 thumb 里 / The spinner is rendered into the vendor-generated thumb */
   const mountLoading = () => {

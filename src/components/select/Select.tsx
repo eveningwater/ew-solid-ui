@@ -8,7 +8,7 @@ import {
 import { getViewportBounds, isFunction } from '@ew-color-picker/utils'
 import { useLocale } from '../../locale'
 import { type SelectOption } from '../../headless/useSelect'
-import { useFormItemContext } from '../form/FormItemContext'
+import { useFormItemContext, useFormItemControlId } from '../form/FormItemContext'
 import { cn } from '../../utils/cn'
 import { UI_PREFIX, withStaticPrefix } from '../../utils/prefix'
 
@@ -125,6 +125,9 @@ export function Select(props: SelectProps) {
   /** 触发器 id：显式传入优先，其次复用 FormItem 生成的 controlId / Trigger id: explicit prop first, then the FormItem controlId */
   const controlId = () => local.id ?? formItem?.controlId
 
+  // 显式 id 同步给 FormItem 的 label for / Forward an explicit id to the FormItem label for
+  useFormItemControlId(() => local.id)
+
   /** 合并 vendorOptions.attrs 与 id，透传到触发器按钮 / Merge vendorOptions.attrs with id for the trigger button */
   const resolveAttrs = () => {
     const attrs = { ...(local.vendorOptions?.attrs ?? {}) }
@@ -133,20 +136,35 @@ export function Select(props: SelectProps) {
     return Object.keys(attrs).length > 0 ? attrs : undefined
   }
 
-  /** 浮层打开时把可用高度写到 --ew-dropup-max-height，空间不足时内部滚动 / Write the available height to --ew-dropup-max-height when open so a short viewport scrolls inside */
+  /** 浮层打开时比较上下空间，写下展开方向与可用高度，空间不足时内部滚动 / When open, compare the space above and below and write the direction and available height so a short viewport scrolls inside */
+  const measureDropdown = () => {
+    const root = instance?.getElement()
+    const trigger = root?.querySelector<HTMLElement>('.ewcp-select__trigger')
+    if (!root || !trigger) return
+    const bounds = getViewportBounds()
+    const anchor = trigger.getBoundingClientRect()
+    const below = Math.max(0, bounds.bottom - anchor.bottom - 4)
+    const above = Math.max(0, anchor.top - bounds.top - 4)
+    const dropUp = below < 160 && above > below
+    root.classList.toggle('ewcp-select--dropup', dropUp)
+    root.style.setProperty('--ew-dropup-max-height', `${dropUp ? above : below}px`)
+  }
+
   createEffect(() => {
     if (!open()) {
-      instance?.getElement()?.style.removeProperty('--ew-dropup-max-height')
+      const root = instance?.getElement()
+      root?.classList.remove('ewcp-select--dropup')
+      root?.style.removeProperty('--ew-dropup-max-height')
       return
     }
-    requestAnimationFrame(() => {
-      const root = instance?.getElement()
-      const trigger = root?.querySelector<HTMLElement>('.ewcp-select__trigger')
-      if (!root || !trigger) return
-      const bounds = getViewportBounds()
-      const anchor = trigger.getBoundingClientRect()
-      const below = Math.max(0, bounds.bottom - anchor.bottom - 4)
-      root.style.setProperty('--ew-dropup-max-height', `${below}px`)
+    const frame = requestAnimationFrame(measureDropdown)
+    // 滚动或视口变化后重新测量，避免页面滚动后高度停留在旧值 / Re-measure on scroll or resize so the height does not go stale after scrolling
+    window.addEventListener('scroll', measureDropdown, true)
+    window.addEventListener('resize', measureDropdown)
+    onCleanup(() => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', measureDropdown, true)
+      window.removeEventListener('resize', measureDropdown)
     })
   })
 

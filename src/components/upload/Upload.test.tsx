@@ -153,4 +153,66 @@ describe('Upload', () => {
     expect(getByText('选择作品图')).toBeTruthy()
     expect(queryByText('cover.png')).toBeNull()
   })
+
+  it('纯文本触发区渲染为可聚焦按钮，点击仍打开选择框', () => {
+    const { getByRole } = render(() => <Upload trigger="选择作品图" />)
+    const button = getByRole('button', { name: '选择作品图' })
+    expect(button.tagName).toBe('BUTTON')
+
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement
+    const onClick = vi.fn()
+    input.addEventListener('click', onClick)
+    fireEvent.click(button)
+    expect(onClick).toHaveBeenCalledTimes(1)
+  })
+
+  it('headless 且有文件时也不渲染内置列表', () => {
+    const { container } = render(() => (
+      <Upload headless defaultFiles={[{ uid: 'a', name: 'cover.png', status: 'done', percent: 100 }]} />
+    ))
+    expect(container.querySelector('.ew-upload__list')).toBeNull()
+  })
+
+  it('卸载后请求正常 resolve 也会把状态复位为待上传', async () => {
+    let resolveRequest: (() => void) | undefined
+    const onChange = vi.fn()
+    const { container, unmount } = render(() => (
+      <Upload
+        onChange={onChange}
+        customRequest={() =>
+          new Promise<void>(resolve => {
+            resolveRequest = resolve
+          })
+        }
+      />
+    ))
+    pickFiles(container, [new File(['x'], 'd.png', { type: 'image/png' })])
+    await waitFor(() => expect(resolveRequest).toBeTruthy())
+
+    unmount()
+    resolveRequest?.()
+    await waitFor(() => expect(onChange.mock.calls.at(-1)?.[0][0].status).toBe('ready'))
+  })
+
+  it('卸载时未完成的 beforeUpload 不再回填列表', async () => {
+    let passValidation: ((ok: boolean) => void) | undefined
+    const onChange = vi.fn()
+    const { container, unmount } = render(() => (
+      <Upload
+        onChange={onChange}
+        beforeUpload={() =>
+          new Promise<boolean>(resolve => {
+            passValidation = resolve
+          })
+        }
+      />
+    ))
+    pickFiles(container, [new File(['x'], 'e.png', { type: 'image/png' })])
+    await waitFor(() => expect(passValidation).toBeTruthy())
+
+    unmount()
+    passValidation?.(true)
+    await new Promise(resolve => setTimeout(resolve, 0))
+    expect(onChange).not.toHaveBeenCalled()
+  })
 })

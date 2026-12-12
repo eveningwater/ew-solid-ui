@@ -17,7 +17,7 @@ import {
 } from '../../utils/date'
 import { cn } from '../../utils/cn'
 import { useDropUp } from '../../headless/useDropUp'
-import { useFormItemContext } from '../form/FormItemContext'
+import { useFormItemContext, useFormItemControlId } from '../form/FormItemContext'
 
 /** 范围值：[开始, 结束]，未选择时为空字符串 / Range value: [start, end]; empty strings when nothing is selected */
 export type DateRangeValue = [string, string]
@@ -71,6 +71,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
   ])
   const formItem = useFormItemContext()
   const controlId = () => local.id ?? formItem?.controlId
+  useFormItemControlId(() => local.id)
 
   const start = () => local.value?.[0] ?? ''
   const end = () => local.value?.[1] ?? ''
@@ -408,6 +409,7 @@ export function TimeRangePicker(props: TimeRangePickerProps) {
   ])
   const formItem = useFormItemContext()
   const controlId = () => local.id ?? formItem?.controlId
+  useFormItemControlId(() => local.id)
 
   const start = () => local.value?.[0] ?? ''
   const end = () => local.value?.[1] ?? ''
@@ -607,6 +609,8 @@ export interface DateTimeRangePickerProps {
   /** 值格式 [YYYY-MM-DDTHH:mm, YYYY-MM-DDTHH:mm] / Value format [YYYY-MM-DDTHH:mm, YYYY-MM-DDTHH:mm] */
   value: DateTimeRangeValue
   onSelect: (value: DateTimeRangeValue) => void
+  /** 日期触发器按钮的 id；时间触发器自动追加 -time，未传时复用 FormItemContext / Date trigger id; the time trigger gets a -time suffix, falls back to the FormItemContext */
+  id?: string
   disabled?: boolean
   /** 是否强制带时间，默认 true / Whether the time part is required, defaults to true */
   requireTime?: boolean
@@ -624,6 +628,8 @@ const timePartOf = (value: string) => {
 /** 日期时间范围：日期范围与时间范围组合，任一侧修改都会同步到完整值 / Datetime range combining a date range and a time range; edits on either side keep the full value in sync */
 export function DateTimeRangePicker(props: DateTimeRangePickerProps) {
   const t = useLocale()
+  const formItem = useFormItemContext()
+  const baseId = () => props.id ?? formItem?.controlId
   const startValue = () => props.value?.[0] ?? ''
   const endValue = () => props.value?.[1] ?? ''
 
@@ -654,6 +660,7 @@ export function DateTimeRangePicker(props: DateTimeRangePickerProps) {
   return (
     <div class={cn('ew-datetime-range-picker', props.class)}>
       <DateRangePicker
+        id={baseId()}
         value={[datePartOf(startValue()), datePartOf(endValue())]}
         onSelect={onDates}
         disabled={props.disabled}
@@ -663,6 +670,7 @@ export function DateTimeRangePicker(props: DateTimeRangePickerProps) {
       />
       <span class="ew-datetime-range-picker__sep">·</span>
       <TimeRangePicker
+        id={baseId() ? `${baseId()}-time` : undefined}
         value={[timePartOf(startValue()), timePartOf(endValue())]}
         onSelect={onTimes}
         disabled={props.disabled || !datePartOf(startValue())}

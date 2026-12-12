@@ -63,6 +63,12 @@
   box-shadow: var(--ew-shadow-lg);
 }
 
+/* 下方空间不足时向上展开 / Opens upward when there is not enough space below */
+.ewcp-select--dropup .ewcp-select__dropdown {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
 .ewcp-select__option {
   border-radius: var(--ew-radius-sm);
   color: var(--ew-ink-soft);

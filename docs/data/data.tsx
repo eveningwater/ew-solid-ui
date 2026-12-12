@@ -33,7 +33,7 @@ import {
   type PcMobDataColumn,
   type TableColumn,
 } from 'ew-solid-ui'
-import { useDocT } from '../demo-i18n'
+import { useDocLang, useDocT } from '../demo-i18n'
 import type { DocEntry } from '../types'
 
 interface ArticleRow {
@@ -1225,19 +1225,22 @@ function TabsControlledDemo() {
 
 function TabsLinksDemo() {
   const t = useDocT()
+  const lang = useDocLang()
+  // 指向文档站自身的路由，避免片段链接把 hash 路由改写成首页 / Point at the docs route so fragment links do not rewrite the hash router into the home page
+  const pageHash = `#/${lang}/tabs`
   return (
     <Tabs
       items={[
         {
           key: 'overview',
           label: t('Overview', '概览'),
-          href: '#tabs-links-overview',
+          href: pageHash,
           children: <Text>{t('Overview panel', '概览面板')}</Text>,
         },
         {
           key: 'api',
           label: t('API', 'API'),
-          href: '#tabs-links-api',
+          href: pageHash,
           children: <Text>{t('API panel', 'API 面板')}</Text>,
         },
       ]}
@@ -1247,11 +1250,13 @@ function TabsLinksDemo() {
 
 function MenuLinksDemo() {
   const t = useDocT()
+  const lang = useDocLang()
+  const pageHash = `#/${lang}/home`
   return (
     <Menu
       ariaLabel={t('Admin navigation', '后台导航')}
       items={[
-        { key: 'home', label: t('Home', '首页'), href: '#menu-links-home' },
+        { key: 'home', label: t('Home', '首页'), href: pageHash },
         {
           key: 'docs',
           label: t('Docs (new tab)', '文档（新标签）'),
@@ -3333,13 +3338,18 @@ const [selected, setSelected] = createSignal('home')
           en: 'With href an item renders as a native <a> (pair it with @solidjs/router A semantics), external links can carry target / rel, and items without href stay buttons for commands such as sign-out. ariaLabel overrides the default menu label.',
         },
         demo: () => <MenuLinksDemo />,
-        code: `import { Menu } from 'ew-solid-ui'
+        code: `import { useLocation } from '@solidjs/router'
+
+const pathname = useLocation().pathname
+// 路径先映射成菜单 key：/admin → home，/admin/users → users，避免受控值盖掉点击
+const selectedKey = () => (pathname() === '/admin' ? 'home' : pathname().split('/').pop())
 
 <Menu
   ariaLabel="Admin navigation"
-  selectedKey={pathname()}   // 由 useLocation().pathname 推导，子路由归到父级 key
+  selectedKey={selectedKey()}
   items={[
     { key: 'home', label: 'Home', href: '/admin' },
+    { key: 'users', label: 'Users', href: '/admin/users' },
     { key: 'docs', label: 'Docs', href: 'https://example.com', target: '_blank', rel: 'noreferrer' },
     { key: 'logout', label: 'Sign out' },
   ]}

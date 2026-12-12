@@ -1,7 +1,7 @@
 import { createEffect, onCleanup, onMount, splitProps, type JSX } from 'solid-js'
 import { render, isServer } from 'solid-js/web'
 import { Checkbox as RawCheckbox, type CheckboxOptions } from '@ew-color-picker/checkbox'
-import { useFormItemContext } from '../form/FormItemContext'
+import { useFormItemContext, useFormItemControlId } from '../form/FormItemContext'
 import { cn } from '../../utils/cn'
 import { UI_PREFIX, withStaticPrefix } from '../../utils/prefix'
 import { staticText } from '../../utils/ssr'
@@ -57,6 +57,9 @@ export function Checkbox(props: CheckboxProps) {
 
   const controlId = () => local.id ?? formItem?.controlId
 
+  // 显式 id 同步给 FormItem 的 label for / Forward an explicit id to the FormItem label for
+  useFormItemControlId(() => local.id)
+
   const buildAttrs = () => {
     const attrs: Record<string, string> = {}
     if (local.ariaLabel) attrs['aria-label'] = local.ariaLabel
@@ -65,8 +68,15 @@ export function Checkbox(props: CheckboxProps) {
     return Object.keys(attrs).length > 0 ? attrs : undefined
   }
 
+  // 逐字段序列化，保留 undefined 与空串的差异，也避免分隔符碰撞 / Serialize per field so undefined and '' stay distinct and delimiters cannot collide
   const currentSignature = () =>
-    [local.name ?? '', local.value ?? '', String(!!local.required), local.class ?? '', controlId() ?? ''].join('|')
+    JSON.stringify([
+      local.name ?? null,
+      local.value === undefined ? null : local.value,
+      !!local.required,
+      local.class ?? null,
+      controlId() ?? null,
+    ])
 
   const createInstance = () => {
     if (!hostEl) return
@@ -125,22 +135,25 @@ export function Checkbox(props: CheckboxProps) {
 
   // 服务端：输出静态复选框，label 仅支持纯文本 / Server side: emit a static checkbox, the label only supports plain text
   if (isServer) {
+    const html = RawCheckbox.renderStatic(
+      withStaticPrefix({
+        checked: local.checked,
+        indeterminate: local.indeterminate ?? false,
+        disabled: local.disabled ?? false,
+        label: staticText(local.label) || undefined,
+        name: local.name,
+        value: local.value,
+        required: local.required ?? false,
+        className: cn('ew-checkbox', local.class),
+        attrs: buildAttrs(),
+      } satisfies CheckboxOptions),
+    )
     return (
       <span
         class="ew-checkbox-host"
-        innerHTML={RawCheckbox.renderStatic(
-          withStaticPrefix({
-            checked: local.checked,
-            indeterminate: local.indeterminate ?? false,
-            disabled: local.disabled ?? false,
-            label: staticText(local.label) || undefined,
-            name: local.name,
-            value: local.value,
-            required: local.required ?? false,
-            className: cn('ew-checkbox', local.class),
-            attrs: buildAttrs(),
-          } satisfies CheckboxOptions),
-        )}
+        // vendor 的静态序列化会丢掉空字符串属性，显式 value="" 需要补回，否则默认提交值为 on
+        // The vendor serializer drops empty attributes; restore an explicit value="" so the default submitted value is not "on"
+        innerHTML={local.value === '' && !html.includes('value=') ? html.replace('<input ', '<input value="" ') : html}
       />
     )
   }

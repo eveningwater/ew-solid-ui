@@ -142,4 +142,44 @@ describe('Select', () => {
     fireEvent.click(trigger)
     expect(root.style.getPropertyValue('--ew-dropup-max-height')).toBe('')
   })
+
+  it('下方空间不足时向上展开，按上方空间限制高度', () => {
+    const frames: FrameRequestCallback[] = []
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+      frames.push(callback)
+      return frames.length
+    })
+
+    const { getByRole, container } = render(() => (
+      <Select value="public" options={OPTIONS} onSelect={() => {}} />
+    ))
+    const trigger = getByRole('combobox') as HTMLButtonElement
+    const viewport = document.documentElement.clientHeight || window.innerHeight
+    const anchorTop = viewport - 68
+    let rect = {
+      top: anchorTop,
+      bottom: viewport - 28,
+      left: 0,
+      right: 240,
+      width: 240,
+      height: 40,
+      x: 0,
+      y: anchorTop,
+      toJSON: () => ({}),
+    }
+    trigger.getBoundingClientRect = () => rect as DOMRect
+
+    fireEvent.click(trigger)
+    frames.forEach(callback => callback(0))
+
+    const root = container.querySelector('.ewcp-select') as HTMLElement
+    expect(root.classList.contains('ewcp-select--dropup')).toBe(true)
+    expect(root.style.getPropertyValue('--ew-dropup-max-height')).toBe(`${anchorTop - 4}px`)
+
+    // 页面滚动后重新测量，朝下时移除 dropup / Re-measure on scroll and drop the dropup state when there is room below
+    rect = { ...rect, top: 60, bottom: 100, y: 60 }
+    window.dispatchEvent(new Event('scroll'))
+    expect(root.classList.contains('ewcp-select--dropup')).toBe(false)
+    expect(root.style.getPropertyValue('--ew-dropup-max-height')).toBe(`${viewport - 104}px`)
+  })
 })

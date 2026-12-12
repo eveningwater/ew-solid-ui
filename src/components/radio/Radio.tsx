@@ -1,6 +1,6 @@
 import { For, Show, createContext, createUniqueId, splitProps, useContext, type JSX } from 'solid-js'
 import { isShallowObject } from '@ew-color-picker/utils'
-import { useFormItemContext } from '../form/FormItemContext'
+import { useFormItemContext, useFormItemControlId } from '../form/FormItemContext'
 import { cn } from '../../utils/cn'
 
 type RadioValue = string | number
@@ -45,6 +45,10 @@ export function Radio(props: RadioProps) {
 
   const checked = () => (group ? group.value() === local.value : !!local.checked)
   const disabled = () => !!local.disabled || (group?.disabled() ?? false)
+  // 组内选项不复用 FormItem 的 controlId，避免所有 radio 拿到同一个 id / Options in a group do not reuse the FormItem controlId, so their ids stay unique
+  const inputId = () => local.id ?? (group ? undefined : formItem?.controlId)
+
+  useFormItemControlId(() => local.id)
 
   return (
     <label
@@ -58,7 +62,7 @@ export function Radio(props: RadioProps) {
       <input
         type="radio"
         class="ew-radio__input"
-        id={local.id ?? formItem?.controlId}
+        id={inputId()}
         name={local.name ?? group?.name}
         value={String(local.value ?? '')}
         checked={checked()}
@@ -108,6 +112,7 @@ export function RadioGroup(props: RadioGroupProps) {
     'children',
   ])
   const name = local.name ?? `ew-radio-${createUniqueId()}`
+  const formItem = useFormItemContext()
   const normalized = (option: RadioOption | RadioValue): RadioOption =>
     isShallowObject(option) ? option : { label: String(option), value: option }
 
@@ -123,13 +128,19 @@ export function RadioGroup(props: RadioGroupProps) {
       <div
         class={cn('ew-radio-group', local.direction === 'vertical' && 'ew-radio-group--vertical', local.class)}
         role="radiogroup"
+        aria-labelledby={formItem?.labelId?.()}
       >
         <Show when={local.options} fallback={local.children}>
           <For each={local.options}>
-            {option => {
+            {(option, index) => {
               const item = normalized(option)
               return (
-                <Radio value={item.value} disabled={item.disabled}>
+                <Radio
+                  // 第一个选项接管 FormItem 的 controlId，让 label 的 for 有落点 / The first option takes the FormItem controlId so the label's for has a target
+                  id={index() === 0 ? formItem?.controlId : undefined}
+                  value={item.value}
+                  disabled={item.disabled}
+                >
                   {item.label}
                 </Radio>
               )

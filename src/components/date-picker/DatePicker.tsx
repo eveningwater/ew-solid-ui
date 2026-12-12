@@ -7,7 +7,7 @@ import { useLocale } from '../../locale'
 import { formatDate, formatTime, parseDateTime, parseTime } from '../../utils/date'
 import { cn } from '../../utils/cn'
 import { useDropUp } from '../../headless/useDropUp'
-import { useFormItemContext } from '../form/FormItemContext'
+import { useFormItemContext, useFormItemControlId } from '../form/FormItemContext'
 
 export interface DatePickerProps {
   /** 值格式 YYYY-MM-DD / Value format YYYY-MM-DD */
@@ -45,6 +45,7 @@ export function DatePicker(props: DatePickerProps) {
   ])
   const formItem = useFormItemContext()
   const controlId = () => local.id ?? formItem?.controlId
+  useFormItemControlId(() => local.id)
 
   const picker = useDatePicker({
     value: () => local.value,
@@ -279,6 +280,7 @@ export function TimePicker(props: TimePickerProps) {
   const [local] = splitProps(props, ['value', 'onSelect', 'id', 'disabled', 'placeholder', 'class'])
   const formItem = useFormItemContext()
   const controlId = () => local.id ?? formItem?.controlId
+  useFormItemControlId(() => local.id)
   const [open, setOpen] = createSignal(false)
   const [hour, setHour] = createSignal(parseTime(props.value)?.hour ?? new Date().getHours())
   const [minute, setMinute] = createSignal(parseTime(props.value)?.minute ?? new Date().getMinutes())
@@ -409,6 +411,8 @@ export interface DateTimePickerProps {
   /** 值格式 YYYY-MM-DDTHH:mm / Value format YYYY-MM-DDTHH:mm */
   value: string
   onSelect: (value: string) => void
+  /** 日期触发器按钮的 id；时间触发器自动追加 -time，未传时复用 FormItemContext / Date trigger id; the time trigger gets a -time suffix, falls back to the FormItemContext */
+  id?: string
   disabled?: boolean
   /** 是否强制带时间，默认 true / Whether the time part is required, defaults to true */
   requireTime?: boolean
@@ -420,6 +424,8 @@ export interface DateTimePickerProps {
 /** 日期 + 时间组合选择 / Combined date and time selection */
 export function DateTimePicker(props: DateTimePickerProps) {
   const t = useLocale()
+  const formItem = useFormItemContext()
+  const baseId = () => props.id ?? formItem?.controlId
   const parsed = () => parseDateTime(props.value)
   const dateValue = () => formatDate(parsed())
   const timeValue = () => {
@@ -446,6 +452,7 @@ export function DateTimePicker(props: DateTimePickerProps) {
   return (
     <div class={cn('ew-datetime-picker', props.class)}>
       <DatePicker
+        id={baseId()}
         value={dateValue()}
         onSelect={onDate}
         disabled={props.disabled}
@@ -455,6 +462,7 @@ export function DateTimePicker(props: DateTimePickerProps) {
       />
       <span class="ew-datetime-picker__sep">·</span>
       <TimePicker
+        id={baseId() ? `${baseId()}-time` : undefined}
         value={timeValue()}
         onSelect={onTime}
         disabled={props.disabled || !dateValue()}

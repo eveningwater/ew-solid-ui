@@ -93,6 +93,8 @@ export function Upload(props: UploadProps) {
   const [inner, setInner] = createSignal<UploadFileItem[]>(local.defaultFiles ?? [])
   const [over, setOver] = createSignal(false)
   const controllers = new Map<string, AbortController>()
+  // 卸载后异步校验 / 请求都不应再回写列表 / After unmount, pending validation or requests must not write the list back
+  let destroyed = false
   let inputEl: HTMLInputElement | undefined
 
   const files = () => local.files ?? inner()
@@ -122,7 +124,11 @@ export function Upload(props: UploadProps) {
           patch(item.uid, { percent: clampPercent(percent) })
         },
       })
-      if (controller.signal.aborted) return
+      // 取消后无论请求是否 reject 都收敛回待上传 / After a cancel, settle back to ready whether the request rejects or resolves
+      if (controller.signal.aborted) {
+        patch(item.uid, { status: 'ready', percent: 0 })
+        return
+      }
       patch(item.uid, { status: 'done', percent: 100, url: isString(url) ? url : item.url })
     } catch (error) {
       // 取消后收敛回待上传，避免留下半截上传态 / After an abort, settle back to ready instead of a half-uploaded state
@@ -144,10 +150,12 @@ export function Upload(props: UploadProps) {
     const limit = local.maxCount ?? Number.POSITIVE_INFINITY
     const accepted: UploadFileItem[] = []
     for (const file of Array.from(list)) {
+      if (destroyed) return
       if (files().length + accepted.length >= limit) break
       if (local.beforeUpload) {
         const ok = await local.beforeUpload(file)
-        if (!ok) continue
+        // 等待校验期间可能已卸载 / The component may unmount while validation is pending
+        if (destroyed || !ok) continue
       }
       accepted.push({
         uid: `${file.name}-${file.size}-${file.lastModified}-${Math.random().toString(36).slice(2, 7)}`,
@@ -157,7 +165,7 @@ export function Upload(props: UploadProps) {
         raw: file,
       })
     }
-    if (accepted.length === 0) return
+    if (destroyed || accepted.length === 0) return
     const next = [...files(), ...accepted]
     update(next)
     for (const item of accepted) void startUpload(item)
@@ -180,6 +188,7 @@ export function Upload(props: UploadProps) {
   onMount(() => local.ref?.({ open: openPicker }))
 
   onCleanup(() => {
+    destroyed = true
     controllers.forEach(controller => controller.abort())
     controllers.clear()
   })
@@ -232,9 +241,21 @@ export function Upload(props: UploadProps) {
             </Show>
           }
         >
-          <div class="ew-upload__trigger" onClick={openPicker}>
-            {local.trigger}
-          </div>
+          <Show
+            when={isString(local.trigger)}
+            fallback={
+              <div class="ew-upload__trigger" onClick={openPicker}>
+                {local.trigger}
+              </div>
+            }
+          >
+            {/* 纯文本触发区套一层 Button，保证可聚焦、可回车 / 空格触发 / A plain-text trigger is wrapped in Button so it is focusable and keyboard operable */}
+            <div class="ew-upload__trigger">
+              <Button variant="ghost" disabled={local.disabled} onClick={openPicker}>
+                {local.trigger}
+              </Button>
+            </div>
+          </Show>
         </Show>
       </Show>
 
@@ -256,7 +277,7 @@ export function Upload(props: UploadProps) {
         }}
       />
 
-      <Show when={local.showFileList !== false && files().length > 0}>
+      <Show when={!local.headless && local.showFileList !== false && files().length > 0}>
         <ul class="ew-upload__list">
           <For each={files()}>
             {item => (

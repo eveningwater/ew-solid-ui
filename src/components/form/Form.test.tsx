@@ -4,6 +4,9 @@ import { Form } from './Form'
 import { FormItem } from './FormItem'
 import { createForm } from './useForm'
 import { InputField } from '../field'
+import { Checkbox } from '../checkbox'
+import { RadioGroup } from '../radio'
+import { DateTimePicker } from '../date-picker'
 
 const renderForm = (form: ReturnType<typeof createForm>) =>
   render(() => (
@@ -169,5 +172,60 @@ describe('createForm', () => {
     ))
 
     expect(container.querySelector('.ew-form-item__label')?.textContent).toContain('正文')
+  })
+
+  it('Checkbox 传显式 id 时 label 的 for 跟随显式 id', async () => {
+    const form = createForm({ initialValues: {} })
+    const { container } = render(() => (
+      <Form form={form}>
+        <FormItem label="同意">
+          <Checkbox id="agree" checked={false} onChange={() => {}} />
+        </FormItem>
+      </Form>
+    ))
+
+    const label = container.querySelector('.ew-form-item__label') as HTMLLabelElement
+    const input = container.querySelector('input') as HTMLInputElement
+    expect(input.id).toBe('agree')
+    await waitFor(() => expect(label.getAttribute('for')).toBe('agree'))
+  })
+
+  it('RadioGroup 的选项 id 唯一，label 关联第一个选项与组容器', () => {
+    const form = createForm({ initialValues: {} })
+    const { container } = render(() => (
+      <Form form={form}>
+        <FormItem label="角色">
+          <RadioGroup options={['admin', 'user']} value="admin" onChange={() => {}} />
+        </FormItem>
+      </Form>
+    ))
+
+    const label = container.querySelector('.ew-form-item__label') as HTMLLabelElement
+    const inputs = Array.from(container.querySelectorAll('input[type="radio"]')) as HTMLInputElement[]
+    expect(inputs).toHaveLength(2)
+    expect(new Set(inputs.map(input => input.id)).size).toBe(2)
+    expect(inputs[0].id).toBe(label.getAttribute('for'))
+    expect(
+      container.querySelector('[role="radiogroup"]')?.getAttribute('aria-labelledby'),
+    ).toBe(label.id)
+  })
+
+  it('DateTimePicker 的两个触发器 id 不重复，label 指向日期触发器', () => {
+    const form = createForm({ initialValues: {} })
+    const { container } = render(() => (
+      <Form form={form}>
+        <FormItem label="发布时间">
+          <DateTimePicker value="" onSelect={() => {}} />
+        </FormItem>
+      </Form>
+    ))
+
+    const label = container.querySelector('.ew-form-item__label') as HTMLLabelElement
+    const triggers = Array.from(
+      container.querySelectorAll<HTMLButtonElement>('button[id]'),
+    )
+    expect(triggers).toHaveLength(2)
+    expect(new Set(triggers.map(trigger => trigger.id)).size).toBe(2)
+    expect(label.getAttribute('for')).toBe(triggers[0].id)
   })
 })

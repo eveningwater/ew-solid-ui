@@ -129,6 +129,7 @@
   z-index: var(--ew-z-popover);
   display: flex;
   max-height: var(--ew-dropup-max-height, 280px);
+  box-sizing: border-box;
   overflow: hidden;
   border: 1px solid var(--ew-line);
   border-radius: var(--ew-radius-md);
