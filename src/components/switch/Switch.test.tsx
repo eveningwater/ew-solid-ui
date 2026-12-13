@@ -2,6 +2,7 @@ import { createSignal } from 'solid-js'
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render } from '@solidjs/testing-library'
 import { Switch } from './Switch'
+import { FormItem } from '../form'
 
 describe('Switch', () => {
   it('渲染 switch 角色并反映 aria-checked', () => {
@@ -132,5 +133,15 @@ describe('Switch', () => {
   it('required 落到原生 checkbox 上', () => {
     const { container } = render(() => <Switch required name="notify" />)
     expect(container.querySelector<HTMLInputElement>('input[name="notify"]')?.required).toBe(true)
+  })
+
+  it('在 FormItem 内复用 controlId 作为 id', () => {
+    const { getByRole, container } = render(() => (
+      <FormItem label="通知">
+        <Switch checked />
+      </FormItem>
+    ))
+    const label = container.querySelector('label.ew-form-item__label') as HTMLLabelElement
+    expect(getByRole('switch').id).toBe(label.getAttribute('for'))
   })
 })

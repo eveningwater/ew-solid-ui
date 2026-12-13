@@ -33,7 +33,7 @@ import {
   type PcMobDataColumn,
   type TableColumn,
 } from 'ew-solid-ui'
-import { useDocT } from '../demo-i18n'
+import { useDocLang, useDocT } from '../demo-i18n'
 import type { DocEntry } from '../types'
 
 interface ArticleRow {
@@ -1221,6 +1221,44 @@ function TabsControlledDemo() {
       </div>
     </div>
   )
+}
+
+function TabsLinksDemo() {
+  const t = useDocT()
+  // 指向文档站自身的路由，避免片段链接把 hash 路由改写成首页；用 getter 保证切换语言后链接跟着更新
+  // Point at the docs route so fragment links do not rewrite the hash router into the home page; a getter keeps the links in sync with the language
+  const items = () => [
+    {
+      key: 'overview',
+      label: t('Overview', '概览'),
+      href: `#/${useDocLang()}/tabs`,
+      children: <Text>{t('Overview panel', '概览面板')}</Text>,
+    },
+    {
+      key: 'api',
+      label: t('API', 'API'),
+      href: `#/${useDocLang()}/tabs`,
+      children: <Text>{t('API panel', 'API 面板')}</Text>,
+    },
+  ]
+  return <Tabs items={items()} />
+}
+
+function MenuLinksDemo() {
+  const t = useDocT()
+  // 每项读取当前语言，语言切换后不会保留旧语言的首页链接 / Read the current language per item so a language switch does not keep the old home link
+  const items = () => [
+    { key: 'home', label: t('Home', '首页'), href: `#/${useDocLang()}/home` },
+    {
+      key: 'docs',
+      label: t('Docs (new tab)', '文档（新标签）'),
+      href: 'https://github.com/eveningwater/ew-solid-ui',
+      target: '_blank',
+      rel: 'noreferrer',
+    },
+    { key: 'logout', label: t('Sign out', '退出登录') },
+  ]
+  return <Menu ariaLabel={t('Admin navigation', '后台导航')} items={items()} />
 }
 
 function MenuDemo() {
@@ -3181,9 +3219,27 @@ const [active, setActive] = createSignal('week')
 
 <Button size="sm" onClick={() => setActive('day')}>Go to today</Button>`,
       },
+      {
+        title: { zh: '链接标签', en: 'Link tabs' },
+        since: '0.0.13',
+        desc: {
+          zh: 'item 传 href / target / rel 时标签渲染为原生 <a>，保留新标签打开、右键复制链接与 SEO；仍会切换面板并触发 onChange。',
+          en: 'With href / target / rel on an item the tab renders as a native <a>, keeping new-tab opening, copy-link and SEO while still switching panels and firing onChange.',
+        },
+        demo: () => <TabsLinksDemo />,
+        code: `import { Tabs } from 'ew-solid-ui'
+
+<Tabs
+  items={[
+    { key: 'overview', label: 'Overview', href: '/articles', children: <Overview /> },
+    { key: 'api', label: 'API', href: '/articles/api', children: <Api /> },
+  ]}
+/>`,
+      },
     ],
     props: [
       { name: 'items', type: 'TabItem[]', desc: { zh: '标签与面板；不传 children 时只渲染标签栏', en: 'Tabs and panels; items without children render a tab list only' } },
+      { name: 'TabItem.href / target / rel', type: 'string', desc: { zh: '提供后标签渲染为原生链接', en: 'When set the tab renders as a native link' } },
       { name: 'activeKey / defaultActiveKey', type: 'string', desc: { zh: '受控 / 默认选中', en: 'Controlled / default key' } },
       { name: 'position', type: "'top' | 'bottom' | 'left' | 'right'", default: "'top'", desc: { zh: '位置', en: 'Position' } },
       { name: 'type', type: "'line' | 'card'", default: "'line'", desc: { zh: '形态', en: 'Style' } },
@@ -3265,11 +3321,39 @@ const [selected, setSelected] = createSignal('home')
   ]}
 />`,
       },
+      {
+        title: { zh: '路由链接与命令项混排', en: 'Router links mixed with commands' },
+        since: '0.0.13',
+        desc: {
+          zh: 'item 传 href 时渲染原生 <a>（配合 @solidjs/router 的 A 语义可自行替换渲染），外链可带 target / rel；没有 href 的项仍是按钮，用于「退出登录」这类命令。ariaLabel 可覆盖默认的 menu。',
+          en: 'With href an item renders as a native <a> (pair it with @solidjs/router A semantics), external links can carry target / rel, and items without href stay buttons for commands such as sign-out. ariaLabel overrides the default menu label.',
+        },
+        demo: () => <MenuLinksDemo />,
+        code: `import { useLocation } from '@solidjs/router'
+import { Menu } from 'ew-solid-ui'
+
+const location = useLocation()
+// 路径先映射成菜单 key：/admin → home，/admin/users → users，避免受控值盖掉点击
+const selectedKey = () => (location.pathname === '/admin' ? 'home' : location.pathname.split('/').pop())
+
+<Menu
+  ariaLabel="Admin navigation"
+  selectedKey={selectedKey()}
+  items={[
+    { key: 'home', label: 'Home', href: '/admin' },
+    { key: 'users', label: 'Users', href: '/admin/users' },
+    { key: 'docs', label: 'Docs', href: 'https://example.com', target: '_blank', rel: 'noreferrer' },
+    { key: 'logout', label: 'Sign out' },
+  ]}
+/>`,
+      },
     ],
     props: [
       { name: 'items', type: 'MenuItem[]', desc: { zh: '菜单项，children 为子菜单', en: 'Menu items with children' } },
-      { name: 'selectedKey / defaultSelectedKey', type: 'string', desc: { zh: '受控 / 默认选中', en: 'Selected key' } },
+      { name: 'selectedKey / defaultSelectedKey', type: 'string', desc: { zh: '受控 / 默认选中；路由场景由 pathname 推导', en: 'Controlled / default key; derive it from the pathname in router setups' } },
       { name: 'mode', type: "'vertical' | 'horizontal' | 'inline'", default: "'vertical'", desc: { zh: '形态', en: 'Mode' } },
+      { name: 'MenuItem.href / target / rel', type: 'string', desc: { zh: '提供后菜单项渲染为原生链接', en: 'When set the item renders as a native link' } },
+      { name: 'ariaLabel', type: 'string', default: "'menu'", desc: { zh: '导航区的可访问名称', en: 'Accessible name of the nav landmark' } },
       { name: 'onSelect', type: '(key: string) => void', desc: { zh: '选中回调', en: 'Select handler' } },
     ],
   },

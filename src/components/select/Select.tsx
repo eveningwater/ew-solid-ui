@@ -1,13 +1,14 @@
-import { createEffect, onCleanup, onMount, splitProps, type JSX } from 'solid-js'
+import { createEffect, createSignal, onCleanup, onMount, splitProps, type JSX } from 'solid-js'
 import { render, isServer } from 'solid-js/web'
 import {
   Select as RawSelect,
   type SelectOption as RawSelectOption,
   type SelectOptions,
 } from '@ew-color-picker/select'
-import { isFunction } from '@ew-color-picker/utils'
+import { getViewportBounds, isFunction } from '@ew-color-picker/utils'
 import { useLocale } from '../../locale'
 import { type SelectOption } from '../../headless/useSelect'
+import { useFormItemContext, useFormItemControlId } from '../form/FormItemContext'
 import { cn } from '../../utils/cn'
 import { UI_PREFIX, withStaticPrefix } from '../../utils/prefix'
 
@@ -38,6 +39,8 @@ export type SelectVendorOptions = Omit<
 export interface SelectProps {
   value: string
   options: SelectOption[]
+  /** 触发器按钮的 id；未传时复用 FormItemContext 的 controlId / Trigger button id; falls back to the FormItemContext controlId */
+  id?: string
   placeholder?: string
   onSelect: (value: string) => void
   disabled?: boolean
@@ -86,9 +89,11 @@ const toRawSize = (size?: SelectProps['size']) =>
  */
 export function Select(props: SelectProps) {
   const t = useLocale()
+  const formItem = useFormItemContext()
   const [local] = splitProps(props, [
     'value',
     'options',
+    'id',
     'placeholder',
     'onSelect',
     'disabled',
@@ -115,6 +120,53 @@ export function Select(props: SelectProps) {
   let signature = ''
   // vendor 的 setDisabled(false) 会写成 disabled="false"（仍被浏览器视为禁用），需要手动清理 / The vendor's setDisabled(false) writes disabled="false" (still treated as disabled by the browser), so it must be cleaned up manually
   let lastDisabled: boolean | undefined
+  const [open, setOpen] = createSignal(false)
+
+  /** 触发器 id：显式传入优先，其次复用 FormItem 生成的 controlId / Trigger id: explicit prop first, then the FormItem controlId */
+  const controlId = () => local.id ?? formItem?.controlId
+
+  // 显式 id 同步给 FormItem 的 label for / Forward an explicit id to the FormItem label for
+  useFormItemControlId(() => local.id)
+
+  /** 合并 vendorOptions.attrs 与 id，透传到触发器按钮 / Merge vendorOptions.attrs with id for the trigger button */
+  const resolveAttrs = () => {
+    const attrs = { ...(local.vendorOptions?.attrs ?? {}) }
+    const id = controlId()
+    if (id) attrs.id = id
+    return Object.keys(attrs).length > 0 ? attrs : undefined
+  }
+
+  /** 浮层打开时比较上下空间，写下展开方向与可用高度，空间不足时内部滚动 / When open, compare the space above and below and write the direction and available height so a short viewport scrolls inside */
+  const measureDropdown = () => {
+    const root = instance?.getElement()
+    const trigger = root?.querySelector<HTMLElement>('.ewcp-select__trigger')
+    if (!root || !trigger) return
+    const bounds = getViewportBounds()
+    const anchor = trigger.getBoundingClientRect()
+    const below = Math.max(0, bounds.bottom - anchor.bottom - 4)
+    const above = Math.max(0, anchor.top - bounds.top - 4)
+    const dropUp = below < 160 && above > below
+    root.classList.toggle('ewcp-select--dropup', dropUp)
+    root.style.setProperty('--ew-dropup-max-height', `${dropUp ? above : below}px`)
+  }
+
+  createEffect(() => {
+    if (!open()) {
+      const root = instance?.getElement()
+      root?.classList.remove('ewcp-select--dropup')
+      root?.style.removeProperty('--ew-dropup-max-height')
+      return
+    }
+    const frame = requestAnimationFrame(measureDropdown)
+    // 滚动或视口变化后重新测量，避免页面滚动后高度停留在旧值 / Re-measure on scroll or resize so the height does not go stale after scrolling
+    window.addEventListener('scroll', measureDropdown, true)
+    window.addEventListener('resize', measureDropdown)
+    onCleanup(() => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', measureDropdown, true)
+      window.removeEventListener('resize', measureDropdown)
+    })
+  })
 
   /** 同步禁用态，并修正 vendor 对 disabled="false" 的处理 / Sync the disabled state and fix the vendor's disabled="false" handling */
   const applyDisabled = (disabled: boolean) => {
@@ -142,6 +194,8 @@ export function Select(props: SelectProps) {
     toRawSize(local.size) +
     '|' +
     (local.class ?? '') +
+    '|' +
+    (controlId() ?? '') +
     // 以下选项没有对应 setter，变化时需要重建实例 / These options have no setters, so the instance must be rebuilt when they change
     '|' +
     JSON.stringify([
@@ -175,10 +229,12 @@ export function Select(props: SelectProps) {
   const createInstance = () => {
     if (!hostEl) return
     signature = currentSignature()
+    setOpen(false)
     instance = new RawSelect({
       // 使用方传入的底层选项优先，受控项与回调仍由本组件接管
       // Caller options win, while controlled values and callbacks stay owned by this component
       ...(local.vendorOptions ?? {}),
+      attrs: resolveAttrs(),
       value: local.value,
       items: buildItems(),
       placeholder: local.placeholder ?? t.select.placeholder,
@@ -198,6 +254,10 @@ export function Select(props: SelectProps) {
       loading: local.loading ?? false,
       loadingText: local.loadingText ?? t.select.loading,
       onSearch: query => local.onSearch?.(query),
+      onOpenChange: next => {
+        setOpen(next)
+        local.vendorOptions?.onOpenChange?.(next)
+      },
       onChange: value => local.onSelect(String(value)),
     } satisfies SelectOptions)
     instance.mount(hostEl)
@@ -245,6 +305,7 @@ export function Select(props: SelectProps) {
         innerHTML={RawSelect.renderStatic(
           withStaticPrefix({
             ...(local.vendorOptions ?? {}),
+            attrs: resolveAttrs(),
             value: local.value,
             items: local.options.map(option => ({
               label: option.label,

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render } from '@solidjs/testing-library'
-import { DatePicker } from './DatePicker'
+import { DatePicker, TimePicker } from './DatePicker'
 import { formatDate } from '../../utils/date'
 
 const today = () => formatDate(new Date())
@@ -52,5 +52,19 @@ describe('DatePicker', () => {
     expect(cells.length).toBe(42)
     expect(cells.filter(cell => cell.disabled).length).toBeGreaterThan(0)
     expect((getByRole('button', { name: '20' }) as HTMLButtonElement).disabled).toBe(false)
+  })
+
+  it('id 透传到触发器按钮', () => {
+    const { getByRole } = render(() => (
+      <DatePicker id="publish-date" value="2026-11-15" onSelect={() => {}} />
+    ))
+    expect((getByRole('button', { name: /2026-11-15/ }) as HTMLButtonElement).id).toBe('publish-date')
+  })
+
+  it('TimePicker 的 id 透传到触发器按钮', () => {
+    const { getByRole } = render(() => (
+      <TimePicker id="publish-time" value="08:30" onSelect={() => {}} />
+    ))
+    expect((getByRole('button', { name: /08:30/ }) as HTMLButtonElement).id).toBe('publish-time')
   })
 })

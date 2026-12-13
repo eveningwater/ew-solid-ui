@@ -54,4 +54,11 @@ describe('Radio', () => {
     fireEvent.click(radios[1])
     expect(onGroupChange).not.toHaveBeenCalled()
   })
+
+  it('id / name 透传到原生 input', () => {
+    const { getByRole } = render(() => <Radio id="plan-a" name="plan" value="a" checked>A</Radio>)
+    const input = getByRole('radio') as HTMLInputElement
+    expect(input.id).toBe('plan-a')
+    expect(input.name).toBe('plan')
+  })
 })

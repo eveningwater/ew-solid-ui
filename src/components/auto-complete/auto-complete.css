@@ -23,7 +23,8 @@
   right: 0;
   left: 0;
   z-index: var(--ew-z-popover);
-  max-height: 240px;
+  max-height: var(--ew-dropup-max-height, 240px);
+  box-sizing: border-box;
   padding: var(--ew-auto-complete-panel-padding);
   overflow-y: auto;
   border: 1px solid var(--ew-auto-complete-panel-border);

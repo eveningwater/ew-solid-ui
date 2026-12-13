@@ -135,7 +135,10 @@
   left: 0;
   z-index: var(--ew-z-popover);
   width: 268px;
+  max-height: var(--ew-dropup-max-height, none);
+  box-sizing: border-box;
   padding: 10px 10px 8px;
+  overflow-y: auto;
   border: 1px solid var(--ew-line);
   border-radius: var(--ew-radius-md);
   background: var(--ew-card);
@@ -400,7 +403,10 @@
   flex-wrap: wrap;
   gap: 4px;
   width: 220px;
+  max-height: var(--ew-dropup-max-height, none);
+  box-sizing: border-box;
   padding: 8px 8px 6px;
+  overflow-y: auto;
   border: 1px solid var(--ew-line);
   border-radius: var(--ew-radius-md);
   background: var(--ew-card);

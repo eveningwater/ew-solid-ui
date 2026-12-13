@@ -124,7 +124,8 @@
   left: 0;
   z-index: var(--ew-z-popover);
   min-width: 100%;
-  max-height: 280px;
+  max-height: var(--ew-dropup-max-height, 280px);
+  box-sizing: border-box;
   padding: var(--ew-tree-select-panel-padding);
   overflow-y: auto;
   border: 1px solid var(--ew-tree-select-panel-border);

@@ -47,4 +47,22 @@ describe('Menu', () => {
     expect(getAllByRole('menuitem')).toHaveLength(3)
     expect(getByRole('menuitem', { name: '归档' })).toHaveProperty('disabled', true)
   })
+
+  it('href 项渲染为原生链接，ariaLabel 可配置', () => {
+    const { getByRole } = render(() => (
+      <Menu
+        ariaLabel="主导航"
+        items={[
+          { key: 'home', label: '首页', href: '/home' },
+          { key: 'logout', label: '退出登录' },
+        ]}
+      />
+    ))
+
+    const link = getByRole('menuitem', { name: '首页' })
+    expect(link.tagName).toBe('A')
+    expect(link.getAttribute('href')).toBe('/home')
+    expect(getByRole('navigation').getAttribute('aria-label')).toBe('主导航')
+    expect(getByRole('menuitem', { name: '退出登录' }).tagName).toBe('BUTTON')
+  })
 })
