@@ -8,6 +8,7 @@
  * 规则：
  *   - 主包 stable tag：v{package.json.version}，发布前 [Unreleased] 必须清空
  *   - 主包 beta tag：CHANGELOG 最新版本段为 {version}-beta.N 且是本次提交新增时创建 v{version}-beta.N
+ *   - beta 验证阶段（只有 {version}-beta.N 段、没有 {version} 稳定段）跳过稳定 tag，等稳定段补齐再发
  *   - 文档包 tag：{前缀}{该包 package.json.version}，版本没变化的包直接跳过
  *   - 版本变了但 CHANGELOG 校验不通过：直接失败，避免把不完整的版本发出去
  *   - 版本没变且校验不通过：跳过，不打扰日常提交
@@ -83,6 +84,10 @@ const plans = []
 const rootPkg = readJson('package.json')
 const rootTags = new Set([`v${rootPkg.version}`])
 const newest = newestReleasedVersion()
+// beta 验证阶段：package.json 已是稳定基线，但 CHANGELOG 只有 -beta.N 段，稳定 tag 还不能发
+// Beta staging: package.json already carries the stable baseline while the CHANGELOG only has the -beta.N section
+const betaStaged = tag =>
+  tag === `v${rootPkg.version}` && newest?.startsWith(`${rootPkg.version}-beta.`)
 if (newest?.startsWith(`${rootPkg.version}-beta.`)) {
   if (isDispatch || changelogChanged) {
     rootTags.add(`v${newest}`)
@@ -138,6 +143,12 @@ for (const plan of plans) {
         (result.kind === 'press' ? ` → ${result.name}@${result.version}` : '')
     )
   } catch (error) {
+    if (plan.kind === 'root' && betaStaged(plan.tag)) {
+      console.warn(
+        `[release-bot] 跳过 ${plan.tag}：CHANGELOG 稳定版段尚未补齐，先完成 ${newest} 验证`
+      )
+      continue
+    }
     if (plan.changed()) {
       console.error(`\n[release-bot] ${error.message}\n`)
       process.exit(1)
