@@ -84,6 +84,7 @@ reviews:
       instructions: |
         - 中英文 CHANGELOG 必须同一版本段、同一日期、条目数量一一对应。
         - 不要修改已发布版本段。
+        - 预发布段允许比 package.json 多 -beta.N / -rc.N 后缀，属于预期差异。
 
   pre_merge_checks:
     title:
@@ -97,6 +98,9 @@ reviews:
         instructions: |
           功能、API 或文档示例改动必须同时提升相关包 package.json 的补丁版本，并在
           CHANGELOG.md 与 CHANGELOG.zh-CN.md 写同一版本条目；纯 CI、测试或内部重构可不改版本。
+          预发布（beta / rc）走 tag 发版时，package.json 保留稳定基线版本（如 0.0.13），
+          CHANGELOG 版本段写预发布版本（如 0.0.13-beta.1），由 release.mjs 在发布时注入版本号；
+          此时两者后缀不同属于预期行为，不要报同步问题。
 
   tools:
     gitleaks:

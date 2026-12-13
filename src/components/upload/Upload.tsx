@@ -115,9 +115,11 @@ export function Upload(props: UploadProps) {
     const controller = new AbortController()
     controllers.set(item.uid, controller)
     patch(item.uid, { status: 'uploading', percent: 0 })
-    // onChange 可能同步卸载组件，此时不再把文件交给适配器 / onChange may unmount the component synchronously, so do not hand the file to the adapter anymore
+    // onChange 可能同步卸载组件，此时不再把文件交给适配器，并把条目退回待上传
+    // onChange may unmount the component synchronously; stop before handing the file to the adapter and move the item back to ready
     if (destroyed) {
       controllers.delete(item.uid)
+      patch(item.uid, { status: 'ready', percent: 0 })
       return
     }
     try {

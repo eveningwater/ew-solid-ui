@@ -238,9 +238,11 @@ describe('Upload', () => {
 
   it('启动上传时被同步卸载则不再调用 customRequest', async () => {
     const customRequest = vi.fn(() => Promise.resolve())
+    const onChange = vi.fn()
     const { container, unmount } = render(() => (
       <Upload
         onChange={next => {
+          onChange(next)
           if (next[0]?.status === 'uploading') unmount()
         }}
         customRequest={customRequest}
@@ -250,5 +252,6 @@ describe('Upload', () => {
     pickFiles(container, [new File(['x'], 'g.png', { type: 'image/png' })])
     await new Promise(resolve => setTimeout(resolve, 0))
     expect(customRequest).not.toHaveBeenCalled()
+    expect(onChange.mock.calls.at(-1)?.[0][0].status).toBe('ready')
   })
 })
