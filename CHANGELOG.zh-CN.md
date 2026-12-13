@@ -34,9 +34,9 @@
 
 - `Tabs`：受控 `activeKey` 同步到内核时不再回调 `onChange`，只有点击 / 键盘等用户交互才触发，
   路由驱动的标签页不会再把当前页面导航回父级
-- `Upload`：取消后无论请求是 reject 还是正常 resolve 都复位为 `ready`；卸载时未完成的
-  `beforeUpload` 不再回填列表；`headless` 同样不渲染内置列表；纯文本 `trigger` 渲染为可聚焦按钮，
-  Enter / Space 可打开选择框
+- `Upload`：取消或卸载后若适配器 reject 则退回 `ready`，若请求已成功返回 URL 则保留完成状态与地址，
+  避免重复上传；卸载时未完成的 `beforeUpload` 不再回填列表；`headless` 同样不渲染内置列表；
+  纯文本 `trigger` 渲染为可聚焦按钮，Enter / Space 可打开选择框
 - `Select`：展开时比较上下空间，下方不足时改为向上展开并写入对应的 `--ew-dropup-max-height`，
   页面滚动或视口变化后重新测量
 - `FormItem`：内部控件传显式 `id` 时标签的 `for` 跟随它；`RadioGroup` 选项 id 保持唯一，组容器用

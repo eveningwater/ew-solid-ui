@@ -40,10 +40,11 @@ All notable changes to this project are documented in this file. Versions follow
 - `Tabs`: syncing a controlled `activeKey` into the core no longer calls `onChange`; only user
   interaction (click, keyboard) emits it, so route-driven tabs no longer navigate back and
   overwrite the current page
-- `Upload`: a cancelled upload settles back to `ready` whether the request rejects or resolves;
-  a pending `beforeUpload` no longer writes the list after unmount; `headless` hides the built-in
-  list as well; a plain-text `trigger` renders as a focusable button that opens the picker with
-  Enter / Space
+- `Upload`: after a cancel or unmount, a rejected adapter puts the item back to `ready`, while a
+  request that already returned a URL keeps the done state and address so the upload is not
+  repeated; a pending `beforeUpload` no longer writes the list after unmount; `headless` hides the
+  built-in list as well; a plain-text `trigger` renders as a focusable button that opens the picker
+  with Enter / Space
 - `Select`: compares the space above and below on open, opens upward with the matching
   `--ew-dropup-max-height` when the space below is short, and re-measures on scroll or resize
 - `FormItem`: the label's `for` follows an explicit inner control `id`; `RadioGroup` options keep

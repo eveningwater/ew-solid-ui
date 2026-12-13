@@ -173,14 +173,14 @@ describe('Upload', () => {
     expect(container.querySelector('.ew-upload__list')).toBeNull()
   })
 
-  it('卸载后请求正常 resolve 也会把状态复位为待上传', async () => {
-    let resolveRequest: (() => void) | undefined
+  it('卸载后请求成功返回时仍发布完成状态与地址', async () => {
+    let resolveRequest: ((url: string) => void) | undefined
     const onChange = vi.fn()
     const { container, unmount } = render(() => (
       <Upload
         onChange={onChange}
         customRequest={() =>
-          new Promise<void>(resolve => {
+          new Promise<string>(resolve => {
             resolveRequest = resolve
           })
         }
@@ -190,8 +190,13 @@ describe('Upload', () => {
     await waitFor(() => expect(resolveRequest).toBeTruthy())
 
     unmount()
-    resolveRequest?.()
-    await waitFor(() => expect(onChange.mock.calls.at(-1)?.[0][0].status).toBe('ready'))
+    resolveRequest?.('https://cdn.example.com/d.png')
+    await waitFor(() =>
+      expect(onChange.mock.calls.at(-1)?.[0][0]).toMatchObject({
+        status: 'done',
+        url: 'https://cdn.example.com/d.png',
+      }),
+    )
   })
 
   it('卸载时未完成的 beforeUpload 不再回填列表', async () => {

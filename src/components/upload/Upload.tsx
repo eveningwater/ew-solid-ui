@@ -131,11 +131,8 @@ export function Upload(props: UploadProps) {
           patch(item.uid, { percent: clampPercent(percent) })
         },
       })
-      // 取消后无论请求是否 reject 都收敛回待上传 / After a cancel, settle back to ready whether the request rejects or resolves
-      if (controller.signal.aborted) {
-        patch(item.uid, { status: 'ready', percent: 0 })
-        return
-      }
+      // 适配器可能不读取 signal；只要请求成功返回 URL，就按完成结算，避免丢弃已上传结果
+      // An adapter may ignore the signal; once it returns a URL, settle as done so a finished upload is not lost
       patch(item.uid, { status: 'done', percent: 100, url: isString(url) ? url : item.url })
     } catch (error) {
       // 取消后收敛回待上传，避免留下半截上传态 / After an abort, settle back to ready instead of a half-uploaded state
