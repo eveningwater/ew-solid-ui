@@ -1225,49 +1225,40 @@ function TabsControlledDemo() {
 
 function TabsLinksDemo() {
   const t = useDocT()
-  const lang = useDocLang()
-  // 指向文档站自身的路由，避免片段链接把 hash 路由改写成首页 / Point at the docs route so fragment links do not rewrite the hash router into the home page
-  const pageHash = `#/${lang}/tabs`
-  return (
-    <Tabs
-      items={[
-        {
-          key: 'overview',
-          label: t('Overview', '概览'),
-          href: pageHash,
-          children: <Text>{t('Overview panel', '概览面板')}</Text>,
-        },
-        {
-          key: 'api',
-          label: t('API', 'API'),
-          href: pageHash,
-          children: <Text>{t('API panel', 'API 面板')}</Text>,
-        },
-      ]}
-    />
-  )
+  // 指向文档站自身的路由，避免片段链接把 hash 路由改写成首页；用 getter 保证切换语言后链接跟着更新
+  // Point at the docs route so fragment links do not rewrite the hash router into the home page; a getter keeps the links in sync with the language
+  const items = () => [
+    {
+      key: 'overview',
+      label: t('Overview', '概览'),
+      href: `#/${useDocLang()}/tabs`,
+      children: <Text>{t('Overview panel', '概览面板')}</Text>,
+    },
+    {
+      key: 'api',
+      label: t('API', 'API'),
+      href: `#/${useDocLang()}/tabs`,
+      children: <Text>{t('API panel', 'API 面板')}</Text>,
+    },
+  ]
+  return <Tabs items={items()} />
 }
 
 function MenuLinksDemo() {
   const t = useDocT()
-  const lang = useDocLang()
-  const pageHash = `#/${lang}/home`
-  return (
-    <Menu
-      ariaLabel={t('Admin navigation', '后台导航')}
-      items={[
-        { key: 'home', label: t('Home', '首页'), href: pageHash },
-        {
-          key: 'docs',
-          label: t('Docs (new tab)', '文档（新标签）'),
-          href: 'https://github.com/eveningwater/ew-solid-ui',
-          target: '_blank',
-          rel: 'noreferrer',
-        },
-        { key: 'logout', label: t('Sign out', '退出登录') },
-      ]}
-    />
-  )
+  // 每项读取当前语言，语言切换后不会保留旧语言的首页链接 / Read the current language per item so a language switch does not keep the old home link
+  const items = () => [
+    { key: 'home', label: t('Home', '首页'), href: `#/${useDocLang()}/home` },
+    {
+      key: 'docs',
+      label: t('Docs (new tab)', '文档（新标签）'),
+      href: 'https://github.com/eveningwater/ew-solid-ui',
+      target: '_blank',
+      rel: 'noreferrer',
+    },
+    { key: 'logout', label: t('Sign out', '退出登录') },
+  ]
+  return <Menu ariaLabel={t('Admin navigation', '后台导航')} items={items()} />
 }
 
 function MenuDemo() {
@@ -3339,10 +3330,11 @@ const [selected, setSelected] = createSignal('home')
         },
         demo: () => <MenuLinksDemo />,
         code: `import { useLocation } from '@solidjs/router'
+import { Menu } from 'ew-solid-ui'
 
-const pathname = useLocation().pathname
+const location = useLocation()
 // 路径先映射成菜单 key：/admin → home，/admin/users → users，避免受控值盖掉点击
-const selectedKey = () => (pathname() === '/admin' ? 'home' : pathname().split('/').pop())
+const selectedKey = () => (location.pathname === '/admin' ? 'home' : location.pathname.split('/').pop())
 
 <Menu
   ariaLabel="Admin navigation"
