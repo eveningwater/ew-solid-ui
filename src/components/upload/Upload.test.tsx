@@ -215,4 +215,40 @@ describe('Upload', () => {
     await new Promise(resolve => setTimeout(resolve, 0))
     expect(onChange).not.toHaveBeenCalled()
   })
+
+  it('请求成功后的迟到进度不再回写', async () => {
+    let notifyProgress: ((percent: number) => void) | undefined
+    const onChange = vi.fn()
+    const { container } = render(() => (
+      <Upload
+        onChange={onChange}
+        customRequest={(_, options) => {
+          notifyProgress = options.onProgress
+          options.onProgress(40)
+          return Promise.resolve()
+        }}
+      />
+    ))
+    pickFiles(container, [new File(['x'], 'f.png', { type: 'image/png' })])
+    await waitFor(() => expect(onChange.mock.calls.at(-1)?.[0][0].status).toBe('done'))
+
+    notifyProgress?.(10)
+    expect(onChange.mock.calls.at(-1)?.[0][0]).toMatchObject({ status: 'done', percent: 100 })
+  })
+
+  it('启动上传时被同步卸载则不再调用 customRequest', async () => {
+    const customRequest = vi.fn(() => Promise.resolve())
+    const { container, unmount } = render(() => (
+      <Upload
+        onChange={next => {
+          if (next[0]?.status === 'uploading') unmount()
+        }}
+        customRequest={customRequest}
+      />
+    ))
+
+    pickFiles(container, [new File(['x'], 'g.png', { type: 'image/png' })])
+    await new Promise(resolve => setTimeout(resolve, 0))
+    expect(customRequest).not.toHaveBeenCalled()
+  })
 })

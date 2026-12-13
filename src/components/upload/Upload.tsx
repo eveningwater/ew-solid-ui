@@ -111,16 +111,21 @@ export function Upload(props: UploadProps) {
     Number.isFinite(percent) ? Math.min(100, Math.max(0, percent)) : 0
 
   const startUpload = async (item: UploadFileItem) => {
-    if (!local.customRequest) return
+    if (destroyed || !local.customRequest) return
     const controller = new AbortController()
     controllers.set(item.uid, controller)
     patch(item.uid, { status: 'uploading', percent: 0 })
+    // onChange 可能同步卸载组件，此时不再把文件交给适配器 / onChange may unmount the component synchronously, so do not hand the file to the adapter anymore
+    if (destroyed) {
+      controllers.delete(item.uid)
+      return
+    }
     try {
       const url = await local.customRequest(item, {
         signal: controller.signal,
         onProgress: percent => {
-          // 已取消的上传不再回写进度 / A cancelled upload stops writing progress
-          if (controller.signal.aborted) return
+          // 已取消或已终结的请求不再回写进度 / A cancelled or settled request stops writing progress
+          if (controller.signal.aborted || controllers.get(item.uid) !== controller) return
           patch(item.uid, { percent: clampPercent(percent) })
         },
       })
@@ -168,7 +173,11 @@ export function Upload(props: UploadProps) {
     if (destroyed || accepted.length === 0) return
     const next = [...files(), ...accepted]
     update(next)
-    for (const item of accepted) void startUpload(item)
+    for (const item of accepted) {
+      // 上一项的 onChange 可能已经卸载组件 / The previous onChange call may have unmounted the component
+      if (destroyed) return
+      void startUpload(item)
+    }
   }
 
   const remove = (uid: string) => {
