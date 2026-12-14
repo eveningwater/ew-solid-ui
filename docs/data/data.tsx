@@ -1247,6 +1247,7 @@ function TabsLinksDemo() {
 function TabsKeepAliveDemo() {
   const t = useDocT()
   const [draft, setDraft] = createSignal('')
+  const rows = Array.from({ length: 30 }, (_, index) => index + 1)
   return (
     <div class="doc-col">
       <Tabs
@@ -1265,18 +1266,30 @@ function TabsKeepAliveDemo() {
             ),
           },
           {
-            key: 'preview',
-            label: t('Preview', '预览'),
+            key: 'list',
+            label: t('Scrolling list', '滚动列表'),
             children: (
-              <Text>{t('Switch back to Form — the input is still there.', '切回表单，输入内容仍在。')}</Text>
+              <div
+                style={{
+                  'max-height': '160px',
+                  'overflow-y': 'auto',
+                  border: '1px solid var(--ew-line)',
+                  'border-radius': '8px',
+                  padding: '8px 12px',
+                }}
+              >
+                <For each={rows}>
+                  {row => <div class="doc-note">{t(`Row ${row}`, `第 ${row} 行`)}</div>}
+                </For>
+              </div>
             ),
           },
         ]}
       />
       <div class="doc-note">
         {t(
-          'keepAlive mounts every panel and toggles hidden, so scroll position and form state survive tab switches.',
-          'keepAlive 会挂载全部面板并用 hidden 切换，滚动位置与表单状态在切换后仍然保留。',
+          'Scroll the list or type in the form, then switch tabs: keepAlive mounts every panel and toggles hidden, so scroll position and form state survive.',
+          '滚动列表或在表单里输入后切换标签：keepAlive 会挂载全部面板并用 hidden 切换，滚动位置与表单内容都不会丢失。',
         )}
       </div>
     </div>

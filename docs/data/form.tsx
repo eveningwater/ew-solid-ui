@@ -1790,14 +1790,30 @@ function RateDemo() {
 
 function RateSizeDemo() {
   const t = useDocT()
+  const sizes = [
+    { size: 11, label: t('11px · list row', '11px · 列表行') },
+    { size: 14, label: t('14px · card meta', '14px · 卡片信息') },
+    { size: 15, label: t('15px · form', '15px · 表单') },
+    { size: 22, label: t('22px · detail header', '22px · 详情页头') },
+  ]
   return (
     <div class="doc-col">
-      <Rate size={14} value={3} />
-      <Rate size={22} value={4} allowHalf />
+      <For each={sizes}>
+        {item => (
+          <div class="doc-row">
+            <Rate size={item.size} value={4} />
+            <Text type="secondary">{item.label}</Text>
+          </div>
+        )}
+      </For>
+      <div class="doc-row">
+        <Rate size="1.5rem" value={3.5} allowHalf />
+        <Text type="secondary">{t('CSS length (1.5rem)', 'CSS 长度（1.5rem）')}</Text>
+      </div>
       <div class="doc-note">
         {t(
-          'size takes a number (px) or any CSS length such as 1.25rem.',
-          'size 支持数字（按 px）或 1.25rem 等任意 CSS 长度。',
+          'size takes a number (px) or any CSS length such as 1.5rem, so one component covers every business size instead of one class per size.',
+          'size 支持数字（按 px）或 1.5rem 等任意 CSS 长度，一个组件即可覆盖所有业务尺寸，不必为每个尺寸写一套类。',
         )}
       </div>
     </div>
