@@ -52,6 +52,32 @@ export const useExamples: UseExample[] = [
     "html": "<h2>项目简介</h2>\n<p>这是 <code>ew-solid-ui</code> 仓库自带的在线后台演示，用来验证组件库在真实后台场景下的组合效果。它把\n布局、权限、增删改查、值班表和图表串成一条完整链路，也是新项目用 CLI 脚手架生成的默认模板。</p>\n<h2>用到的能力</h2>\n<ul>\n<li>布局与导航：<code>ProLayout</code>，侧边栏、面包屑和账号菜单开箱即用</li>\n<li>数据展示：<code>ProTable</code> / <code>DataTable</code>，含排序、树形、行编辑与虚拟滚动</li>\n<li>表单：<code>ProForm</code> 配合 <code>Form</code>，同一份 schema 生成查询区和编辑弹窗</li>\n<li>业务组件：<code>ProDutyRoster</code> 值班表，支持按日期聚合发布与恢复</li>\n<li>图表：<code>ew-solid-charts</code> 的 ECharts 封装</li>\n</ul>\n<h2>本地体验</h2>\n<pre><code class=\"language-bash\">pnpm create ew-solid-ui\n# 选择 admin 模板，安装后 pnpm dev\n</code></pre>\n"
   },
   {
+    "slug": "tami-deploy",
+    "title": "獭米部署平台",
+    "titleEn": "Tami deploy platform",
+    "summary": "面向内部的部署控制台，统一认证登录后管理发布流程，前端使用 SolidJS + ew-solid-ui。",
+    "summaryEn": "An internal deployment console with unified SSO login and release management, built with SolidJS and ew-solid-ui.",
+    "author": "aulence",
+    "authorUrl": "https://github.com/aulence",
+    "site": "https://deploy.tami-network.com/",
+    "screenshot": "use-examples/images/deploy-tami-network.png",
+    "tags": [
+      "deploy",
+      "admin",
+      "tool"
+    ],
+    "components": [
+      "Button",
+      "InputField",
+      "Modal",
+      "Card",
+      "DataTable"
+    ],
+    "date": "2026-12-14",
+    "featured": false,
+    "html": "<h2>项目简介</h2>\n<p>「獭米部署平台」是成都獭米网络科技有限公司内部的部署控制台。登录入口接入统一用户中心（SSO），\n认证成功后自动跳回控制台，账号与角色由统一用户中心分配。前端使用 SolidJS + ew-solid-ui 构建，\n主题与品牌色全部走设计令牌。</p>\n<h2>用到的能力</h2>\n<ul>\n<li>登录入口：<code>Button</code> 触发统一认证跳转，<code>InputField</code> 承载表单输入与校验反馈</li>\n<li>控制台：<code>Card</code> 组织面板信息，<code>Modal</code> 处理确认与编辑弹窗</li>\n<li>数据展示：<code>DataTable</code> 呈现列表数据</li>\n<li>主题：<code>var(--ew-*)</code> 令牌统一配色，登录页与控制台共用一套视觉</li>\n</ul>\n<h2>实践经验</h2>\n<ul>\n<li>登录页保持轻量：只依赖 <code>Button</code> 与表单组件，不在首屏引入图表、编辑器等重依赖</li>\n<li>SSO 回调页不持有全局登录态，回到控制台后再拉取用户与权限，避免回调失败时残留半登录状态</li>\n<li>弹窗与表单的校验反馈统一用库里的字段状态，业务侧只关心错误文案，不重复写样式</li>\n</ul>\n"
+  },
+  {
     "slug": "deepseek-chat-demo",
     "title": "ew-solid-ui 深度求索对话 Demo",
     "titleEn": "DeepSeek Chat Demo",
