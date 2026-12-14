@@ -186,6 +186,49 @@ describe('Tabs', () => {
     expect(onChange).toHaveBeenCalledWith('overview')
   })
 
+  it('keepAlive 保留非激活面板的 DOM 与输入状态', () => {
+    const { container, getAllByRole } = render(() => (
+      <Tabs
+        keepAlive
+        items={[
+          { key: 'form', label: '表单', children: <input class="probe" value="草稿" /> },
+          { key: 'other', label: '其它', children: '其它面板' },
+        ]}
+      />
+    ))
+
+    const panels = container.querySelectorAll<HTMLElement>('.ew-tabs__panel')
+    expect(panels).toHaveLength(2)
+    expect(panels[0].hidden).toBe(false)
+    expect(panels[0].getAttribute('tabindex')).toBe('0')
+    expect(panels[1].hidden).toBe(true)
+    expect(panels[1].getAttribute('tabindex')).toBe('-1')
+
+    fireEvent.click(getAllByRole('tab')[1])
+
+    const next = container.querySelectorAll<HTMLElement>('.ew-tabs__panel')
+    expect(next[0].hidden).toBe(true)
+    expect(next[1].hidden).toBe(false)
+    // 非激活面板不卸载，输入状态得以保留 / Inactive panels stay mounted, so form state survives
+    expect(container.querySelector('input.probe')).toBeTruthy()
+  })
+
+  it('默认不保留非激活面板，切换后旧面板卸载', () => {
+    const { container, getAllByRole } = render(() => (
+      <Tabs
+        items={[
+          { key: 'form', label: '表单', children: <input class="probe" value="草稿" /> },
+          { key: 'other', label: '其它', children: '其它面板' },
+        ]}
+      />
+    ))
+
+    expect(container.querySelectorAll('.ew-tabs__panel')).toHaveLength(1)
+    fireEvent.click(getAllByRole('tab')[1])
+    expect(container.querySelector('input.probe')).toBeNull()
+    expect(container.querySelectorAll('.ew-tabs__panel')).toHaveLength(1)
+  })
+
   it('href 标签渲染为原生链接，仍会切换面板', () => {
     const onChange = vi.fn()
     const { getAllByRole, getByRole } = render(() => (

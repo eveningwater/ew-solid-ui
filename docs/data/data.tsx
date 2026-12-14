@@ -1244,6 +1244,45 @@ function TabsLinksDemo() {
   return <Tabs items={items()} />
 }
 
+function TabsKeepAliveDemo() {
+  const t = useDocT()
+  const [draft, setDraft] = createSignal('')
+  return (
+    <div class="doc-col">
+      <Tabs
+        keepAlive
+        items={[
+          {
+            key: 'form',
+            label: t('Form', '表单'),
+            children: (
+              <InputField
+                label={t('Draft title', '草稿标题')}
+                placeholder={t('Type something, then switch tabs', '输入内容后切换标签')}
+                value={draft()}
+                onInput={setDraft}
+              />
+            ),
+          },
+          {
+            key: 'preview',
+            label: t('Preview', '预览'),
+            children: (
+              <Text>{t('Switch back to Form — the input is still there.', '切回表单，输入内容仍在。')}</Text>
+            ),
+          },
+        ]}
+      />
+      <div class="doc-note">
+        {t(
+          'keepAlive mounts every panel and toggles hidden, so scroll position and form state survive tab switches.',
+          'keepAlive 会挂载全部面板并用 hidden 切换，滚动位置与表单状态在切换后仍然保留。',
+        )}
+      </div>
+    </div>
+  )
+}
+
 function MenuLinksDemo() {
   const t = useDocT()
   // 每项读取当前语言，语言切换后不会保留旧语言的首页链接 / Read the current language per item so a language switch does not keep the old home link
@@ -2674,8 +2713,8 @@ export const dataEntries: DocEntry[] = [
     group: 'data',
     name: { zh: 'List 列表', en: 'List' },
     desc: {
-      zh: 'dataSource + renderItem 驱动，支持头尾区域、边框、栅格（固定列数或 auto-fit 自适应）、竖向布局、分页、虚拟滚动、加载骨架与空状态；条目用 List.Item / List.Item.Meta 组合。',
-      en: 'Driven by dataSource + renderItem with header/footer, borders, grid (fixed columns or auto-fit), vertical layout, pagination, virtual scrolling, skeleton and empty state; items compose via List.Item / List.Item.Meta.',
+      zh: 'dataSource + renderItem 驱动，支持头尾区域、边框、栅格（固定列数或 auto-fit 自适应）、竖向布局、分页、虚拟滚动、加载骨架与空状态；条目用 List.Item / List.Item.Meta 组合，List.Item 的原生属性与事件会透传到 li。',
+      en: 'Driven by dataSource + renderItem with header/footer, borders, grid (fixed columns or auto-fit), vertical layout, pagination, virtual scrolling, skeleton and empty state; items compose via List.Item / List.Item.Meta, and List.Item forwards native attributes and events to the li.',
     },
     demo: () => <ListDemo />,
     code: `import { Avatar, Button, List } from 'ew-solid-ui'
@@ -2822,7 +2861,7 @@ const rows = Array.from({ length: 1000 }, (_, index) => ({
       { name: 'pagination', type: 'false | { pageSize?, current?, onChange? }', desc: { zh: '内建分页', en: 'Built-in pagination' } },
       { name: 'virtual', type: '{ height, itemHeight, overscan? }', desc: { zh: '虚拟滚动，itemHeight 可为函数以支持变高；与 children / grid / pagination 互斥', en: 'Virtual scrolling; itemHeight may be a function for variable heights. Exclusive with children, grid and pagination' } },
       { name: 'loading / empty', type: 'boolean / JSX.Element | string', desc: { zh: '加载骨架与空状态', en: 'Skeleton and empty state' } },
-      { name: 'List.Item', type: '{ actions?, extra? }', desc: { zh: '条目容器', en: 'Item container' } },
+      { name: 'List.Item', type: '{ actions?, extra?, ...原生属性 }', desc: { zh: '条目容器；class / onClick / aria-* 等透传到 li，可整行点击', en: 'Item container; class / onClick / aria-* are forwarded to the li for whole-row clicks' } },
       { name: 'List.Item.Meta', type: '{ avatar?, title?, description? }', desc: { zh: '条目元信息', en: 'Item meta' } },
     ],
   },
@@ -3236,6 +3275,28 @@ const [active, setActive] = createSignal('week')
   ]}
 />`,
       },
+      {
+        title: { zh: '保留面板状态', en: 'Keep panel state' },
+        since: '0.0.13',
+        desc: {
+          zh: 'keepAlive 让非激活面板保持挂载，只用 hidden 隐藏；滚动位置、表单输入与内部组件状态在切换后不丢失，代价是首次渲染会挂载全部面板。',
+          en: 'keepAlive keeps inactive panels mounted and hides them with hidden, so scroll position, form input and inner component state survive switches, at the cost of mounting every panel up front.',
+        },
+        demo: () => <TabsKeepAliveDemo />,
+        code: `import { InputField, Tabs } from 'ew-solid-ui'
+
+<Tabs
+  keepAlive
+  items={[
+    {
+      key: 'form',
+      label: 'Form',
+      children: <InputField label="Draft title" value={draft()} onInput={setDraft} />,
+    },
+    { key: 'preview', label: 'Preview', children: <Text>Preview panel</Text> },
+  ]}
+/>`,
+      },
     ],
     props: [
       { name: 'items', type: 'TabItem[]', desc: { zh: '标签与面板；不传 children 时只渲染标签栏', en: 'Tabs and panels; items without children render a tab list only' } },
@@ -3244,6 +3305,7 @@ const [active, setActive] = createSignal('week')
       { name: 'position', type: "'top' | 'bottom' | 'left' | 'right'", default: "'top'", desc: { zh: '位置', en: 'Position' } },
       { name: 'type', type: "'line' | 'card'", default: "'line'", desc: { zh: '形态', en: 'Style' } },
       { name: 'closable / onClose', type: 'boolean / (key) => void', default: 'false', desc: { zh: '全部标签可关闭与关闭回调', en: 'Make every tab closable and handle close' } },
+      { name: 'keepAlive', type: 'boolean', default: 'false', desc: { zh: '保留非激活面板的挂载状态（滚动位置、表单输入）', en: 'Keep inactive panels mounted to preserve scroll and form state' } },
       { name: 'onChange', type: '(key: string) => void', desc: { zh: '切换回调', en: 'Change handler' } },
     ],
   },

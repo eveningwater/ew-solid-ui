@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { createSignal } from 'solid-js'
 import { fireEvent, render, screen } from '@solidjs/testing-library'
 import { Modal } from './Modal'
 
@@ -62,5 +63,59 @@ describe('Modal', () => {
     ))
     fireEvent.click(screen.getByRole('dialog').parentElement as HTMLElement)
     expect(onClose2).toHaveBeenCalledTimes(1)
+  })
+
+  it('嵌套弹层只有最上层响应 Esc', async () => {
+    const outerClose = vi.fn()
+    const innerClose = vi.fn()
+    const [innerOpen, setInnerOpen] = createSignal(true)
+
+    render(() => (
+      <>
+        <Modal open title="外层" onClose={outerClose}>
+          <p>外层正文</p>
+        </Modal>
+        <Modal
+          open={innerOpen()}
+          title="内层"
+          onClose={() => {
+            innerClose()
+            setInnerOpen(false)
+          }}
+        >
+          <p>内层正文</p>
+        </Modal>
+      </>
+    ))
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(innerClose).toHaveBeenCalledTimes(1)
+    expect(outerClose).not.toHaveBeenCalled()
+
+    await new Promise(resolve => setTimeout(resolve, 0))
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(outerClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('Tab 与 Shift+Tab 在弹层内循环', async () => {
+    render(() => (
+      <Modal open title="焦点环" onClose={() => {}}>
+        <button>第一个</button>
+        <button>第二个</button>
+      </Modal>
+    ))
+    await new Promise(resolve => setTimeout(resolve, 0))
+
+    const buttons = screen.getAllByRole('button')
+    const first = buttons[0]
+    const last = buttons[buttons.length - 1]
+
+    last.focus()
+    fireEvent.keyDown(document, { key: 'Tab' })
+    expect(document.activeElement).toBe(first)
+
+    first.focus()
+    fireEvent.keyDown(document, { key: 'Tab', shiftKey: true })
+    expect(document.activeElement).toBe(last)
   })
 })

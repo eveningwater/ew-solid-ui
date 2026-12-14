@@ -32,6 +32,28 @@ const FOCUSABLE_SELECTOR = [
   '[tabindex]:not([tabindex="-1"])',
 ].join(',')
 
+/**
+ * 弹层层级栈：后打开的弹层在栈顶，只有栈顶响应 Esc 与 Tab 循环，
+ * 避免抽屉与确认框同时关闭。
+ * Modal layer stack: the last opened layer sits on top; only the top layer reacts to Esc and traps Tab,
+ * so a drawer and a confirm dialog never close together.
+ */
+const layerStack: symbol[] = []
+
+const pushLayer = (id: symbol) => {
+  layerStack.push(id)
+}
+
+const popLayer = (id: symbol) => {
+  const index = layerStack.lastIndexOf(id)
+  if (index !== -1) layerStack.splice(index, 1)
+}
+
+const isTopLayer = (id: symbol) => layerStack[layerStack.length - 1] === id
+
+const focusableIn = (root: HTMLElement) =>
+  Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
+
 export interface UseModalReturn {
   getOverlayProps: () => ModalOverlayProps
   getDialogProps: () => ModalDialogProps
@@ -43,6 +65,7 @@ export interface UseModalReturn {
  */
 export function useModal(options: UseModalOptions): UseModalReturn {
   let dialogEl: HTMLElement | undefined
+  const layerId = Symbol('ew-modal-layer')
 
   const closeOnEsc = () => options.closeOnEsc !== false
   const closeOnMask = () => options.closeOnMask !== false
@@ -50,8 +73,30 @@ export function useModal(options: UseModalOptions): UseModalReturn {
 
   onMount(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || !options.open() || !closeOnEsc()) return
-      options.onClose()
+      if (!options.open() || !isTopLayer(layerId)) return
+      if (event.key === 'Escape') {
+        if (!closeOnEsc()) return
+        options.onClose()
+        return
+      }
+      if (event.key !== 'Tab' || !dialogEl) return
+      const nodes = focusableIn(dialogEl)
+      if (nodes.length === 0) {
+        event.preventDefault()
+        dialogEl.focus()
+        return
+      }
+      const first = nodes[0]
+      const last = nodes[nodes.length - 1]
+      const active = document.activeElement
+      const outside = !dialogEl.contains(active)
+      if (event.shiftKey && (active === first || outside)) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && (active === last || outside)) {
+        event.preventDefault()
+        first.focus()
+      }
     }
     on(document, 'keydown', onKeyDown as EventListener)
     onCleanup(() => off(document, 'keydown', onKeyDown as EventListener))
@@ -59,6 +104,7 @@ export function useModal(options: UseModalOptions): UseModalReturn {
 
   createEffect(() => {
     if (!options.open()) return
+    pushLayer(layerId)
     const body = document.body
     const previousOverflow = body.style.overflow
     const previousFocus = document.activeElement as HTMLElement | null
@@ -70,6 +116,7 @@ export function useModal(options: UseModalOptions): UseModalReturn {
     })
 
     onCleanup(() => {
+      popLayer(layerId)
       if (lockScroll()) body.style.overflow = previousOverflow
       previousFocus?.focus?.()
     })

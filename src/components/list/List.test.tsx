@@ -95,6 +95,26 @@ describe('List', () => {
     expect(container.querySelectorAll('.ew-list__item')).toHaveLength(3)
   })
 
+  it('ListItem 透传原生属性与点击事件', () => {
+    const onClick = vi.fn()
+    const { container } = render(() => (
+      <List>
+        <List.Item class="goods-item" onClick={onClick} aria-label="商品项" tabindex={0}>
+          商品内容
+        </List.Item>
+      </List>
+    ))
+
+    const item = container.querySelector('.ew-list__item') as HTMLElement
+    expect(item.tagName).toBe('LI')
+    expect(item.className).toContain('goods-item')
+    expect(item.getAttribute('aria-label')).toBe('商品项')
+    expect(item.getAttribute('tabindex')).toBe('0')
+
+    fireEvent.click(item)
+    expect(onClick).toHaveBeenCalledTimes(1)
+  })
+
   it('grid.column="auto-fit" 时启用自动列数并写入最小列宽', () => {
     const { container } = render(() => (
       <List

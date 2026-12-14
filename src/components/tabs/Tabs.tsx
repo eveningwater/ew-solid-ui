@@ -28,6 +28,8 @@ export interface TabsProps {
   type?: 'line' | 'card'
   /** 全部标签可关闭（tab 自身 closable=false 时不渲染关闭按钮） / Make every tab closable (no close button is rendered when a tab sets closable=false) */
   closable?: boolean
+  /** 保留非激活面板的挂载状态（滚动位置、表单输入等），默认 false / Keep inactive panels mounted to preserve scroll and form state; defaults to false */
+  keepAlive?: boolean
   onClose?: (key: string) => void
   class?: string
 }
@@ -51,6 +53,7 @@ export function Tabs(props: TabsProps) {
     'position',
     'type',
     'closable',
+    'keepAlive',
     'onClose',
     'class',
   ])
@@ -236,21 +239,41 @@ export function Tabs(props: TabsProps) {
           }}
         </For>
       </div>
-      <Show when={current()}>
-        {item => (
-          // 没有 children 时只渲染标签栏，不生成空面板 / Render the tab list only when no panel content is provided
-          <Show when={item().children !== undefined}>
+      <Show
+        when={local.keepAlive}
+        fallback={
+          <Show when={current()}>
+            {item => (
+              // 没有 children 时只渲染标签栏，不生成空面板 / Render the tab list only when no panel content is provided
+              <Show when={item().children !== undefined}>
+                <div
+                  class="ew-tabs__panel"
+                  role="tabpanel"
+                  tabindex={0}
+                  id={String(panelA11y(item().key).id)}
+                  aria-labelledby={String(panelA11y(item().key)['aria-labelledby'])}
+                >
+                  {item().children}
+                </div>
+              </Show>
+            )}
+          </Show>
+        }
+      >
+        <For each={local.items.filter(item => item.children !== undefined)}>
+          {item => (
             <div
               class="ew-tabs__panel"
               role="tabpanel"
-              tabindex={0}
-              id={String(panelA11y(item().key).id)}
-              aria-labelledby={String(panelA11y(item().key)['aria-labelledby'])}
+              tabindex={item.key === active() ? 0 : -1}
+              id={String(panelA11y(item.key).id)}
+              aria-labelledby={String(panelA11y(item.key)['aria-labelledby'])}
+              hidden={item.key !== active()}
             >
-              {item().children}
+              {item.children}
             </div>
-          </Show>
-        )}
+          )}
+        </For>
       </Show>
     </div>
   )
