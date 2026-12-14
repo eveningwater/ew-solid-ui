@@ -6,7 +6,7 @@ summaryEn: An internal deployment console with unified SSO login and release man
 author: aulence
 authorUrl: https://github.com/aulence
 site: https://deploy.tami-network.com/
-screenshot: images/deploy-tami-network.png
+screenshot: images/deploy-tami-network.webp
 tags: [deploy, admin, tool]
 components: [Button, InputField, Modal, Card, DataTable]
 date: 2026-12-14

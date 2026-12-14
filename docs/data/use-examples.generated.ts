@@ -60,7 +60,7 @@ export const useExamples: UseExample[] = [
     "author": "aulence",
     "authorUrl": "https://github.com/aulence",
     "site": "https://deploy.tami-network.com/",
-    "screenshot": "use-examples/images/deploy-tami-network.png",
+    "screenshot": "use-examples/images/deploy-tami-network.webp",
     "tags": [
       "deploy",
       "admin",
