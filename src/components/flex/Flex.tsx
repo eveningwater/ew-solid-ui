@@ -51,10 +51,14 @@ export function Flex(props: FlexProps) {
     'children',
   ])
 
+  const hidden = () => props.hidden === true
+
   const style = () =>
     mergeStyle(
       {
-        display: local.inline ? 'inline-flex' : 'flex',
+        // 内联 display 会覆盖 [hidden] 的 UA 样式，隐藏时需要显式写 none
+        // The inline display overrides the UA [hidden] rule, so hiding sets none explicitly
+        display: hidden() ? 'none' : local.inline ? 'inline-flex' : 'flex',
         'flex-direction': local.vertical ? 'column' : 'row',
         'flex-wrap': local.wrap ? 'wrap' : undefined,
         gap: isNumber(local.gap) ? `${local.gap}px` : local.gap,

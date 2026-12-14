@@ -51,6 +51,11 @@
   padding: var(--ew-list-padding-y) var(--ew-list-padding-x);
 }
 
+/* display:flex 会覆盖 [hidden] 的 UA 样式，隐藏时需要显式关闭 / display:flex overrides the UA [hidden] rule, so hiding is explicit */
+.ew-list__item[hidden] {
+  display: none;
+}
+
 .ew-list--sm .ew-list__item {
   padding: 8px 12px;
 }

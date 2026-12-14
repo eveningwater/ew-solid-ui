@@ -26,7 +26,7 @@ export interface ModalDialogProps {
 const FOCUSABLE_SELECTOR = [
   'a[href]',
   'button:not([disabled])',
-  'input:not([disabled])',
+  'input:not([disabled]):not([type="hidden"])',
   'select:not([disabled])',
   'textarea:not([disabled])',
   '[tabindex]:not([tabindex="-1"])',
@@ -51,8 +51,19 @@ const popLayer = (id: symbol) => {
 
 const isTopLayer = (id: symbol) => layerStack[layerStack.length - 1] === id
 
+/**
+ * 同一事件只消费一次：关闭最上层会同步出栈，下一个监听器里它就成了栈顶，
+ * 不标记事件会让一次 Esc 连关两层。
+ * Consume each event once: closing the top layer pops it synchronously, so the next listener
+ * would already see itself on top and one Escape would close two layers.
+ */
+let handledEscape: Event | null = null
+
+/** 可聚焦元素，跳过隐藏祖先（如 keepAlive 隐藏面板）与隐藏输入 / Focusable elements, skipping hidden ancestors (e.g. keepAlive panels) and hidden inputs */
 const focusableIn = (root: HTMLElement) =>
-  Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
+  Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+    el => !el.closest('[hidden]'),
+  )
 
 export interface UseModalReturn {
   getOverlayProps: () => ModalOverlayProps
@@ -75,7 +86,8 @@ export function useModal(options: UseModalOptions): UseModalReturn {
     const onKeyDown = (event: KeyboardEvent) => {
       if (!options.open() || !isTopLayer(layerId)) return
       if (event.key === 'Escape') {
-        if (!closeOnEsc()) return
+        if (handledEscape === event || !closeOnEsc()) return
+        handledEscape = event
         options.onClose()
         return
       }
@@ -111,7 +123,7 @@ export function useModal(options: UseModalOptions): UseModalReturn {
 
     if (lockScroll()) body.style.overflow = 'hidden'
     queueMicrotask(() => {
-      const target = dialogEl?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR) ?? dialogEl
+      const target = (dialogEl && focusableIn(dialogEl)[0]) ?? dialogEl
       target?.focus()
     })
 

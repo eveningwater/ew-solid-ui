@@ -19,5 +19,11 @@ export const mergeStyle = (
 ): JSX.CSSProperties | string => {
   if (!style) return base
   if (isString(style)) return `${toStyleText(base)}${style}`
-  return { ...base, ...style }
+  // 显式 undefined 视为未设置，保留内置样式，避免 <Flex style={{ display: undefined }}> 丢布局
+  // An explicit undefined counts as unset so the built-in rule survives, e.g. <Flex style={{ display: undefined }}> keeps its layout
+  const merged: JSX.CSSProperties = { ...base }
+  for (const [key, value] of Object.entries(style)) {
+    if (value !== undefined) (merged as Record<string, unknown>)[key] = value
+  }
+  return merged
 }

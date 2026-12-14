@@ -71,7 +71,7 @@ export interface ListProps<T> {
   children?: JSX.Element
 }
 
-export interface ListItemProps extends Omit<JSX.HTMLAttributes<HTMLLIElement>, 'children'> {
+export interface ListItemProps extends Omit<JSX.IntrinsicElements['li'], 'children'> {
   /** 操作组，渲染在条目右侧（vertical 布局时在内容下方） / Action group rendered on the item's right (below the content in vertical layout) */
   actions?: JSX.Element[]
   /** 附加内容，固定在条目最右侧 / Extra content pinned to the item's far right */

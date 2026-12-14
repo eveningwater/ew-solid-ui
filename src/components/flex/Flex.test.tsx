@@ -1,4 +1,5 @@
 import { render, fireEvent } from '@solidjs/testing-library'
+import { createSignal } from 'solid-js'
 import { vi } from 'vitest'
 import { Flex } from './Flex'
 
@@ -65,5 +66,23 @@ describe('Flex', () => {
     expect(el.style.flexDirection).toBe('column')
     expect(el.style.background).toBe('red')
     expect(el.style.gap).toBe('4px')
+  })
+
+  it('hidden 真正隐藏，显式 undefined 的样式不覆盖内置布局', () => {
+    const [isHidden, setIsHidden] = createSignal(true)
+    const { container } = render(() => (
+      <Flex hidden={isHidden()} style={{ gap: '8px', display: undefined }}>
+        内容
+      </Flex>
+    ))
+    const el = root(container)
+
+    expect(el.style.display).toBe('none')
+    expect(el.hasAttribute('hidden')).toBe(true)
+
+    setIsHidden(false)
+    expect(el.style.display).toBe('flex')
+    expect(el.hasAttribute('hidden')).toBe(false)
+    expect(el.style.gap).toBe('8px')
   })
 })

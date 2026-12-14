@@ -97,6 +97,67 @@ describe('Modal', () => {
     expect(outerClose).toHaveBeenCalledTimes(1)
   })
 
+  it('先挂载后打开时，一次 Esc 只关闭最上层', async () => {
+    const firstClose = vi.fn()
+    const secondClose = vi.fn()
+    const [firstOpen, setFirstOpen] = createSignal(false)
+    const [secondOpen, setSecondOpen] = createSignal(false)
+
+    render(() => (
+      <>
+        <Modal
+          open={firstOpen()}
+          title="先挂载"
+          onClose={() => {
+            firstClose()
+            setFirstOpen(false)
+          }}
+        >
+          <p>先挂载正文</p>
+        </Modal>
+        <Modal
+          open={secondOpen()}
+          title="后挂载"
+          onClose={() => {
+            secondClose()
+            setSecondOpen(false)
+          }}
+        >
+          <p>后挂载正文</p>
+        </Modal>
+      </>
+    ))
+
+    // 后挂载的先打开，先挂载的后打开，栈顶是「先挂载」的弹层
+    // The later-mounted modal opens first, so the earlier-mounted one is on top
+    setSecondOpen(true)
+    await new Promise(resolve => setTimeout(resolve, 0))
+    setFirstOpen(true)
+    await new Promise(resolve => setTimeout(resolve, 0))
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(firstClose).toHaveBeenCalledTimes(1)
+    expect(secondClose).not.toHaveBeenCalled()
+  })
+
+  it('隐藏输入不参与焦点环', async () => {
+    render(() => (
+      <Modal open title="焦点环" onClose={() => {}}>
+        <button>第一个</button>
+        <button>第二个</button>
+        <input type="hidden" value="hidden" />
+      </Modal>
+    ))
+    await new Promise(resolve => setTimeout(resolve, 0))
+
+    const first = screen.getAllByRole('button')[0]
+    const secondButton = screen.getByRole('button', { name: '第二个' })
+    secondButton.focus()
+    fireEvent.keyDown(document, { key: 'Tab' })
+
+    expect(document.activeElement).toBe(first)
+  })
+
   it('Tab 与 Shift+Tab 在弹层内循环', async () => {
     render(() => (
       <Modal open title="焦点环" onClose={() => {}}>
