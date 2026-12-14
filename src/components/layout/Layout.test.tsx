@@ -101,6 +101,30 @@ describe('Layout', () => {
     expect(container.querySelector('footer')?.getAttribute('role')).toBe('contentinfo')
   })
 
+  it('Header 透传原生属性与事件，可整块点击', () => {
+    const onClick = vi.fn()
+    const { container } = render(() => (
+      <Layout>
+        <LayoutHeader
+          class="seller-header"
+          onClick={onClick}
+          aria-label="商家页头"
+          tabindex={0}
+        >
+          页头
+        </LayoutHeader>
+      </Layout>
+    ))
+
+    const header = container.querySelector('header') as HTMLElement
+    expect(header.className).toContain('seller-header')
+    expect(header.getAttribute('aria-label')).toBe('商家页头')
+    expect(header.getAttribute('tabindex')).toBe('0')
+
+    fireEvent.click(header)
+    expect(onClick).toHaveBeenCalledTimes(1)
+  })
+
   it('bare 去掉各层默认框架', () => {
     const { container } = render(() => (
       <Layout>

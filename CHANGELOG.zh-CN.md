@@ -10,6 +10,29 @@
 - `ew-solid-bits@0.0.6`：Typewriter 受控模式（`value` / `setValue` / `skip(text)` / `render` /
   `cursor`）转正，单独发版，宿主可直接退出 beta 区间
 
+## [0.0.13-beta.2] - 2026-12-14
+
+### 新增
+
+- `Tabs`：新增 `keepAlive`，非激活面板保持挂载并用 `hidden` 隐藏，切换标签后滚动位置、表单输入与
+  内部组件状态不丢失，`tabindex` 只留给当前面板
+- `Rate`：新增 `size`，数字按 px 写入 `--ew-rate-size`，也接受 rem 等 CSS 长度，不同业务尺寸不必再
+  各自维护一套类
+- `Flex` / `Layout` / `List.Item`：接受原生属性并透传到根节点，`ref` / `onClick` / `tabindex` /
+  `aria-*` / `style` 可直接使用，`style` 会与内置布局样式合并
+
+### 修复
+
+- 弹层层级：`Modal` / `Drawer` 共用的 `useModal` 增加层级栈，多层叠加时只有最上层响应 `Esc`，
+  抽屉内再打开确认框不会再一起关闭
+- 弹层焦点：`Tab` / `Shift+Tab` 在当前层内循环，焦点不再落到 `body`，与 `role="dialog"` /
+  `aria-modal="true"` 保持一致
+
+### 文档
+
+- 补充 `Flex` / `Layout` / `List.Item` 原生属性透传、`Layout` 的 `bare` 仍保留 flex 横排（块级布局需
+  覆盖 `display`）、`Tabs` 的 `keepAlive`、`Rate` 的 `size`，以及弹层层级与焦点循环行为
+
 ## [0.0.13-beta.1] - 2026-12-10
 
 ### 新增

@@ -51,6 +51,12 @@
   padding: var(--ew-list-padding-y) var(--ew-list-padding-x);
 }
 
+/* display:flex 会覆盖 [hidden] 的 UA 样式，隐藏时需要显式关闭；until-found 要留给浏览器做页面查找
+   display:flex overrides the UA [hidden] rule, so hiding is explicit while until-found stays with the browser */
+.ew-list__item[hidden]:not([hidden='until-found' i]) {
+  display: none;
+}
+
 .ew-list--sm .ew-list__item {
   padding: 8px 12px;
 }

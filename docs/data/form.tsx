@@ -1788,6 +1788,22 @@ function RateDemo() {
   )
 }
 
+function RateSizeDemo() {
+  const t = useDocT()
+  return (
+    <div class="doc-col">
+      <Rate size={14} value={3} />
+      <Rate size={22} value={4} allowHalf />
+      <div class="doc-note">
+        {t(
+          'size takes a number (px) or any CSS length such as 1.25rem.',
+          'size 支持数字（按 px）或 1.25rem 等任意 CSS 长度。',
+        )}
+      </div>
+    </div>
+  )
+}
+
 function UploadLimitDemo() {
   const t = useDocT()
   return (
@@ -3781,10 +3797,25 @@ const [score, setScore] = createSignal(7)
 <Rate count={10} value={score()} onChange={setScore} />
 <Rate count={10} value={score()} disabled />`,
       },
+      {
+        title: { zh: '自定义星星尺寸', en: 'Custom star size' },
+        since: '0.0.13',
+        desc: {
+          zh: 'size 写入 --ew-rate-size：数字按 px 处理，也可以传 rem 等 CSS 长度，不同业务尺寸不必各写一套类。',
+          en: 'size writes --ew-rate-size: numbers are treated as px and any CSS length works, so no per-size class is needed.',
+        },
+        demo: () => <RateSizeDemo />,
+        code: `import { Rate } from 'ew-solid-ui'
+
+<Rate size={14} value={3} />
+<Rate size={22} value={4} allowHalf />
+<Rate size="1.25rem" value={5} />`,
+      },
     ],
     props: [
       { name: 'value / onChange', type: 'number / (v: number) => void', desc: { zh: '分值', en: 'Score' } },
       { name: 'count', type: 'number', default: '5', desc: { zh: '星星数量', en: 'Star count' } },
+      { name: 'size', type: 'number | string', desc: { zh: '星星尺寸，数字按 px 写入 --ew-rate-size', en: 'Star size; numbers are written as px into --ew-rate-size' } },
       { name: 'allowHalf', type: 'boolean', default: 'false', desc: { zh: '允许半星', en: 'Allow half' } },
       { name: 'allowClear', type: 'boolean', default: 'true', desc: { zh: '再次点击清零', en: 'Clear on repeat click' } },
       { name: 'disabled', type: 'boolean', default: 'false', desc: { zh: '禁用', en: 'Disabled' } },

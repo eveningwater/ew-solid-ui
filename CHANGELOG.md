@@ -11,6 +11,32 @@ All notable changes to this project are documented in this file. Versions follow
 - `ew-solid-bits@0.0.6`: the stable release of the controlled `Typewriter` (`value` / `setValue` /
   `skip(text)` / `render` / `cursor`), published on its own so hosts can leave the beta range
 
+## [0.0.13-beta.2] - 2026-12-14
+
+### Added
+
+- `Tabs`: new `keepAlive` keeps inactive panels mounted and hides them with `hidden`, so scroll
+  position, form input and inner component state survive tab switches; only the active panel keeps
+  a `tabindex`
+- `Rate`: new `size` writes `--ew-rate-size` (numbers as px, any CSS length accepted), so business
+  sizes no longer need one class each
+- `Flex` / `Layout` / `List.Item`: accept native attributes and forward them to the root element,
+  so `ref` / `onClick` / `tabindex` / `aria-*` / `style` work directly; `style` merges with the
+  built-in layout rules
+
+### Fixed
+
+- Layer order: `useModal`, shared by `Modal` / `Drawer`, keeps a layer stack so only the topmost
+  layer reacts to `Esc`; a confirm dialog inside a drawer no longer closes both at once
+- Layer focus: `Tab` / `Shift+Tab` cycle inside the current layer, so focus no longer escapes to
+  `body` while the node declares `role="dialog"` / `aria-modal="true"`
+
+### Docs
+
+- Cover native attribute forwarding for `Flex` / `Layout` / `List.Item`, the `bare` header keeping
+  its flex row (override `display` for block layout), `Tabs` `keepAlive`, `Rate` `size`, and the
+  layer / focus behaviour
+
 ## [0.0.13-beta.1] - 2026-12-10
 
 ### Added

@@ -4,34 +4,28 @@ import { Button } from '../button'
 import { Icon } from '../icon'
 import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
+import { mergeStyle } from '../../utils/style'
 
-export interface LayoutProps {
+export interface LayoutProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>, 'children' | 'role'> {
   /** 是否包含侧栏（横向排布） / Whether a sider is present (horizontal arrangement) */
   hasSider?: boolean
   /** 语义角色等原生属性透传到根节点 / Native attributes such as role forwarded to the root */
   role?: LayoutRole
-  /** 根节点引用，用于测量或浮层定位 / Root element ref, for measuring or anchoring overlays */
-  ref?: (el: HTMLDivElement) => void
-  class?: string
-  style?: JSX.CSSProperties
   children?: JSX.Element
 }
 
-export interface LayoutHeaderProps {
+export interface LayoutHeaderProps extends Omit<JSX.HTMLAttributes<HTMLElement>, 'children' | 'role'> {
   /** 头部高度，默认取 --ew-layout-header-height / Header height; defaults to --ew-layout-header-height */
   height?: string
-  /** 裸头部：去掉固定高度、内边距、分隔线与背景 / Bare header: drops the fixed height, padding, divider and background */
+  /** 裸头部：去掉固定高度、内边距、分隔线与背景，仍保留 flex 横排；需要块级布局时用 CSS 覆盖 display
+   * Bare header: drops the fixed height, padding, divider and background while keeping the flex row; override display in CSS for block layout */
   bare?: boolean
   /** 语义角色等原生属性透传到根节点 / Native attributes such as role forwarded to the root */
   role?: LayoutRole
-  /** 根节点引用，用于测量或浮层定位 / Root element ref, for measuring or anchoring overlays */
-  ref?: (el: HTMLElement) => void
-  class?: string
-  style?: JSX.CSSProperties
   children?: JSX.Element
 }
 
-export interface LayoutSiderProps {
+export interface LayoutSiderProps extends Omit<JSX.HTMLAttributes<HTMLElement>, 'children' | 'role'> {
   width?: number | string
   collapsedWidth?: number
   /** 受控折叠；不传时内部维护 / Controlled collapsed state; managed internally when omitted */
@@ -45,34 +39,22 @@ export interface LayoutSiderProps {
   bare?: boolean
   /** 语义角色等原生属性透传到根节点 / Native attributes such as role forwarded to the root */
   role?: LayoutRole
-  /** 根节点引用，用于测量或浮层定位 / Root element ref, for measuring or anchoring overlays */
-  ref?: (el: HTMLElement) => void
-  class?: string
-  style?: JSX.CSSProperties
   children?: JSX.Element
 }
 
-export interface LayoutContentProps {
+export interface LayoutContentProps extends Omit<JSX.HTMLAttributes<HTMLElement>, 'children' | 'role'> {
   /** 语义角色等原生属性透传到根节点 / Native attributes such as role forwarded to the root */
   role?: LayoutRole
   /** 裸内容区：去掉默认内边距 / Bare content: drops the default padding */
   bare?: boolean
-  /** 根节点引用，用于测量或浮层定位 / Root element ref, for measuring or anchoring overlays */
-  ref?: (el: HTMLElement) => void
-  class?: string
-  style?: JSX.CSSProperties
   children?: JSX.Element
 }
 
-export interface LayoutFooterProps {
+export interface LayoutFooterProps extends Omit<JSX.HTMLAttributes<HTMLElement>, 'children' | 'role'> {
   /** 语义角色等原生属性透传到根节点 / Native attributes such as role forwarded to the root */
   role?: LayoutRole
   /** 裸页脚：去掉默认内边距 / Bare footer: drops the default padding */
   bare?: boolean
-  /** 根节点引用，用于测量或浮层定位 / Root element ref, for measuring or anchoring overlays */
-  ref?: (el: HTMLElement) => void
-  class?: string
-  style?: JSX.CSSProperties
   children?: JSX.Element
 }
 
@@ -103,7 +85,10 @@ export function LayoutHeader(props: LayoutHeaderProps) {
     <header
       {...rest}
       class={cn('ew-layout__header', local.bare && 'ew-layout__header--bare', local.class)}
-      style={{ height: local.bare && local.height === undefined ? undefined : local.height, ...local.style }}
+      style={mergeStyle(
+        { height: local.bare && local.height === undefined ? undefined : local.height },
+        local.style,
+      )}
     >
       {local.children}
     </header>
@@ -165,15 +150,17 @@ export function LayoutSider(props: LayoutSiderProps) {
         local.bare && 'ew-layout__sider--bare',
         local.class,
       )}
-      style={{
-        width:
-          local.bare && local.width === undefined
-            ? undefined
-            : isCollapsed()
-              ? `${local.collapsedWidth ?? 64}px`
-              : toWidth(local.width ?? 'var(--ew-layout-sider-width)'),
-        ...local.style,
-      }}
+      style={mergeStyle(
+        {
+          width:
+            local.bare && local.width === undefined
+              ? undefined
+              : isCollapsed()
+                ? `${local.collapsedWidth ?? 64}px`
+                : toWidth(local.width ?? 'var(--ew-layout-sider-width)'),
+        },
+        local.style,
+      )}
     >
       <Show when={!local.bare} fallback={local.children}>
         <div class="ew-layout__sider-body">{local.children}</div>

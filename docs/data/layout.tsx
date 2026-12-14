@@ -295,6 +295,37 @@ function FlexWrapDemo() {
   )
 }
 
+function FlexNativeDemo() {
+  const t = useDocT()
+  const [count, setCount] = createSignal(0)
+  return (
+    <div class="doc-col">
+      <Flex
+        gap={12}
+        align="center"
+        role="group"
+        aria-label={t('Clickable flex container', '可点击的弹性容器')}
+        onClick={() => setCount(value => value + 1)}
+        style={{
+          padding: '12px',
+          'border-radius': '8px',
+          background: 'var(--ew-fill)',
+          cursor: 'pointer',
+        }}
+      >
+        <Text>{t('Click anywhere inside the container', '点击容器内任意位置')}</Text>
+        <StatusBadge label={`${t('Clicks', '点击')} ${count()}`} tone="primary" />
+      </Flex>
+      <div class="doc-note">
+        {t(
+          'Flex forwards the remaining native attributes and events: ref, onClick, style and aria-* land on the root div, and style merges with the built-in layout rules.',
+          'Flex 会把其余原生属性与事件透传到根节点：ref、onClick、style、aria-* 都能直接用，style 会与内置布局样式合并。',
+        )}
+      </div>
+    </div>
+  )
+}
+
 function GridDemo() {
   return (
     <div class="doc-col">
@@ -1474,8 +1505,8 @@ export const layoutEntries: DocEntry[] = [
     group: 'layout',
     name: { zh: 'Flex 弹性布局', en: 'Flex' },
     desc: {
-      zh: 'display:flex 的薄封装：方向、换行、gap、对齐与自身 flex。',
-      en: 'Thin display:flex wrapper: direction, wrap, gap, alignment and flex.',
+      zh: 'display:flex 的薄封装：方向、换行、gap、对齐与自身 flex；其余原生属性与事件（ref / onClick / style / aria-*）透传到根节点。',
+      en: 'Thin display:flex wrapper: direction, wrap, gap, alignment and flex; remaining native attributes and events (ref / onClick / style / aria-*) are forwarded to the root.',
     },
     demo: () => <FlexDemo />,
     code: `import { Flex } from 'ew-solid-ui'
@@ -1520,6 +1551,27 @@ export const layoutEntries: DocEntry[] = [
   {labels.map(label => <div style={{ width: '120px' }}>{label}</div>)}
 </Flex>`,
       },
+      {
+        title: { zh: '原生属性与事件透传', en: 'Native attributes and events' },
+        since: '0.0.13',
+        desc: {
+          zh: 'Flex 接受 ref、onClick、style、aria-* 等原生属性并透传到根 div；style 与内置的 display / 方向 / gap 合并，同名时以传入值为准。',
+          en: 'Flex accepts ref, onClick, style and aria-* and forwards them to the root div; style merges with the built-in display / direction / gap and wins on conflicts.',
+        },
+        demo: () => <FlexNativeDemo />,
+        code: `import { Flex } from 'ew-solid-ui'
+
+<Flex
+  gap={12}
+  align="center"
+  role="group"
+  aria-label="Clickable container"
+  onClick={() => setCount(value => value + 1)}
+  style={{ padding: '12px', background: 'var(--ew-fill)', cursor: 'pointer' }}
+>
+  <Text>Click anywhere inside the container</Text>
+</Flex>`,
+      },
     ],
     props: [
       { name: 'vertical', type: 'boolean', default: 'false', desc: { zh: '纵向排列', en: 'Column direction' } },
@@ -1528,6 +1580,7 @@ export const layoutEntries: DocEntry[] = [
       { name: 'align / justify', type: 'string', desc: { zh: '交叉轴 / 主轴对齐', en: 'Cross / main axis alignment' } },
       { name: 'flex', type: 'number | string', desc: { zh: '自身 flex 简写', en: 'Self flex shorthand' } },
       { name: 'inline', type: 'boolean', default: 'false', desc: { zh: 'inline-flex', en: 'inline-flex' } },
+      { name: 'class / style / onClick / ref / aria-*', type: '原生属性', desc: { zh: '透传到根 div，style 与内置布局样式合并', en: 'Forwarded to the root div; style merges with the built-in layout rules' } },
     ],
   },
   {
@@ -1704,10 +1757,11 @@ const [collapsed, setCollapsed] = createSignal(false)
         type: 'boolean',
         default: 'false',
         desc: {
-          zh: 'Header / Content / Footer / Sider 的裸模式：去掉默认高度、内边距、边框、背景与 overflow；bare 侧栏也不再包一层 sider-body',
-          en: 'Bare mode for Header / Content / Footer / Sider: drops the default height, padding, border, background and overflow; a bare sider also omits the sider-body wrapper',
+          zh: 'Header / Content / Footer / Sider 的裸模式：去掉默认高度、内边距、边框、背景与 overflow；Header 仍保留 flex 横排，需要块级布局时用 CSS 覆盖 display。bare 侧栏也不再包一层 sider-body',
+          en: 'Bare mode for Header / Content / Footer / Sider: drops the default height, padding, border, background and overflow; a bare header keeps the flex row, so override display in CSS for block layout. A bare sider also omits the sider-body wrapper',
         },
       },
+      { name: 'class / style / onClick / ref / aria-*', type: '原生属性', desc: { zh: '透传到各层根元素（div / header / aside / main / footer）', en: 'Forwarded to each root element (div / header / aside / main / footer)' } },
     ],
   },
   {

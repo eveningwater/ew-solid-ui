@@ -28,4 +28,14 @@ describe('Rate', () => {
     fireEvent.click(getByRole('button', { name: '4' }))
     expect(onChange).not.toHaveBeenCalled()
   })
+
+  it('size 写入 --ew-rate-size，数字按 px 处理', () => {
+    const { container, unmount } = render(() => <Rate value={2} size={15} />)
+    const root = container.firstElementChild as HTMLElement
+    expect(root.style.getPropertyValue('--ew-rate-size')).toBe('15px')
+    unmount()
+
+    const named = render(() => <Rate value={2} size="1.5rem" />)
+    expect((named.container.firstElementChild as HTMLElement).style.getPropertyValue('--ew-rate-size')).toBe('1.5rem')
+  })
 })

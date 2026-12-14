@@ -71,12 +71,11 @@ export interface ListProps<T> {
   children?: JSX.Element
 }
 
-export interface ListItemProps {
+export interface ListItemProps extends Omit<JSX.IntrinsicElements['li'], 'children'> {
   /** 操作组，渲染在条目右侧（vertical 布局时在内容下方） / Action group rendered on the item's right (below the content in vertical layout) */
   actions?: JSX.Element[]
   /** 附加内容，固定在条目最右侧 / Extra content pinned to the item's far right */
   extra?: JSX.Element
-  class?: string
   children?: JSX.Element
 }
 
@@ -92,9 +91,9 @@ export interface ListItemMetaProps {
  * List item: uses li semantically; wrapping it in Button/div would break the ul > li structure, so the native tag is kept.
  */
 function ListItemRoot(props: ListItemProps) {
-  const [local] = splitProps(props, ['actions', 'extra', 'class', 'children'])
+  const [local, rest] = splitProps(props, ['actions', 'extra', 'class', 'children'])
   return (
-    <li class={cn('ew-list__item', local.class)}>
+    <li {...rest} class={cn('ew-list__item', local.class)}>
       <div class="ew-list__main">{local.children}</div>
       <Show when={local.extra}>
         <div class="ew-list__extra">{local.extra}</div>

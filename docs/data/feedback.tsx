@@ -1622,8 +1622,8 @@ export const feedbackEntries: DocEntry[] = [
     group: 'feedback',
     name: { zh: 'Drawer 抽屉', en: 'Drawer' },
     desc: {
-      zh: '四向滑入面板，复用 useModal 的 Esc / 遮罩关闭、滚动锁定与焦点还原。',
-      en: 'Four-direction panel reusing useModal for Esc / mask close, scroll lock and focus restore.',
+      zh: '四向滑入面板，复用 useModal 的 Esc / 遮罩关闭、滚动锁定与焦点还原；抽屉上再开弹窗时只有最上层响应 Esc，Tab 焦点在当前层内循环。',
+      en: 'Four-direction panel reusing useModal for Esc / mask close, scroll lock and focus restore; when a modal opens above a drawer only the topmost layer reacts to Esc, and Tab focus cycles inside the current layer.',
     },
     demo: () => <DrawerDemo />,
     code: `import { Button, Drawer } from 'ew-solid-ui'
@@ -2016,8 +2016,8 @@ const [size, setSize] = createSignal<'sm' | 'md' | 'lg'>('sm')
     group: 'feedback',
     name: { zh: 'Modal 弹窗', en: 'Modal' },
     desc: {
-      zh: 'Portal 挂到 body，支持 Esc / 遮罩关闭、滚动锁定与焦点还原。',
-      en: 'Portaled to body with Esc / mask closing, scroll lock and focus restore.',
+      zh: 'Portal 挂到 body，支持 Esc / 遮罩关闭、滚动锁定与焦点还原；多层弹窗只有最上层响应 Esc，Tab 焦点在最上层弹窗内循环。',
+      en: 'Portaled to body with Esc / mask closing, scroll lock and focus restore; with stacked layers only the topmost reacts to Esc, and Tab focus cycles inside the top layer.',
     },
     demo: () => <ModalDemo />,
     code: `import { Modal } from 'ew-solid-ui'
