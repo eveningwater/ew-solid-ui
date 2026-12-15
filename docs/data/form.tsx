@@ -1220,6 +1220,48 @@ function FormLabelExtraDemo() {
   )
 }
 
+function FormAutoBindDemo() {
+  const t = useDocT()
+  const form = createForm({
+    initialValues: { name: '', role: 'developer', agree: false, notify: true, score: 3 },
+    rules: {
+      name: [{ required: true, message: t('Please enter your name', '请输入姓名') }],
+    },
+    onSubmit: values => {
+      toast.success(t(`Submitted: ${JSON.stringify(values)}`, `已提交：${JSON.stringify(values)}`))
+    },
+  })
+  return (
+    <Form form={form} layout="vertical">
+      <FormItem label={t('Name', '姓名')} name="name" required>
+        <InputField placeholder={t('Please enter your name', '请输入姓名')} />
+      </FormItem>
+      <FormItem label={t('Role', '角色')} name="role">
+        <RadioGroup
+          options={[
+            { label: t('Developer', '开发'), value: 'developer' },
+            { label: t('Designer', '设计'), value: 'designer' },
+          ]}
+        />
+      </FormItem>
+      <FormItem label={t('Agreement', '协议')} name="agree">
+        <Checkbox label={t('I have read the terms', '我已阅读并同意条款')} />
+      </FormItem>
+      <FormItem label={t('Notifications', '通知')} name="notify">
+        <Switch />
+      </FormItem>
+      <FormItem label={t('Score', '评分')} name="score">
+        <Slider min={0} max={10} showValue ariaLabel={t('Score', '评分')} />
+      </FormItem>
+      <FormItem>
+        <Button variant="primary" onClick={() => form.submit()}>
+          {t('Submit', '提交')}
+        </Button>
+      </FormItem>
+    </Form>
+  )
+}
+
 function FormRulesDemo() {
   const t = useDocT()
   const form = createForm({
@@ -3261,8 +3303,8 @@ const [value, setValue] = createSignal(['south', 'guangdong', 'shenzhen'])
     group: 'form',
     name: { zh: 'Form 表单', en: 'Form' },
     desc: {
-      zh: 'createForm 管理值与校验，Form 提供布局上下文与提交拦截，FormItem 负责标签与错误展示。',
-      en: 'createForm manages values and validation; Form provides layout context and submit interception; FormItem renders label and errors.',
+      zh: 'createForm 管理值与校验，Form 提供布局上下文与提交拦截，FormItem 负责标签与错误展示；FormItem 传 name 后，内部受控组件自动读写表单值，不必再手写 value 与 onChange。',
+      en: 'createForm manages values and validation; Form provides layout context and submit interception; FormItem renders label and errors. With a name, the controls inside read and write through the form automatically, so no hand-written value / onChange is needed.',
     },
     demo: () => <FormDemo />,
     code: `import { Button, Form, FormItem, InputField, createForm } from 'ew-solid-ui'
@@ -3422,10 +3464,48 @@ const form = createForm({ initialValues: { body: '' } })
   </FormItem>
 </Form>`,
       },
+      {
+        title: { zh: '字段自动绑定', en: 'Automatic field binding' },
+        since: '0.0.13',
+        desc: {
+          zh: 'FormItem 传了 name 后，InputField / TextareaField / Select / Checkbox / Switch / RadioGroup / Slider / NumberInput 自动从表单读写值，不用再手写 value 与 onChange；失焦会触发该字段校验。显式传入 value / checked 时由调用方接管，不再写回表单，避免组合组件内部控件覆盖字段。',
+          en: 'Once a FormItem has a name, InputField / TextareaField / Select / Checkbox / Switch / RadioGroup / Slider / NumberInput read and write through the form with no hand-written value / onChange, and blur validates the field. An explicit value / checked hands ownership back to the caller and stops form writes, so inner controls of composite components cannot overwrite the field.',
+        },
+        demo: () => <FormAutoBindDemo />,
+        code: `import { Button, Checkbox, Form, FormItem, InputField, RadioGroup, Slider, Switch, createForm } from 'ew-solid-ui'
+
+const form = createForm({
+  initialValues: { name: '', role: 'developer', agree: false, notify: true, score: 3 },
+  rules: { name: [{ required: true, message: 'Please enter your name' }] },
+  onSubmit: values => console.log(values),
+})
+
+<Form form={form} layout="vertical">
+  <FormItem label="Name" name="name" required>
+    <InputField placeholder="Please enter your name" />
+  </FormItem>
+  <FormItem label="Role" name="role">
+    <RadioGroup options={[{ label: 'Developer', value: 'developer' }, { label: 'Designer', value: 'designer' }]} />
+  </FormItem>
+  <FormItem label="Agreement" name="agree">
+    <Checkbox label="I have read the terms" />
+  </FormItem>
+  <FormItem label="Notifications" name="notify">
+    <Switch />
+  </FormItem>
+  <FormItem label="Score" name="score">
+    <Slider min={0} max={10} showValue ariaLabel="Score" />
+  </FormItem>
+  <FormItem>
+    <Button variant="primary" onClick={() => form.submit()}>Submit</Button>
+  </FormItem>
+</Form>`,
+      },
     ],
     props: [
       { name: 'form', type: 'FormInstance', desc: { zh: 'createForm 返回值', en: 'Returned by createForm' } },
       { name: 'FormItem.label / labelExtra', type: 'string | JSX.Element / JSX.Element', desc: { zh: '标签文案（支持 JSX）与标签行右侧插槽', en: 'Label copy (JSX allowed) and the slot on the right of the label row' } },
+      { name: 'FormItem.name', type: 'string', desc: { zh: '字段名；提供后内部受控组件自动绑定值与校验，同时决定错误文案来源', en: 'Field name; controls inside bind their value and validation automatically, and it selects the error copy' } },
       { name: 'layout', type: "'horizontal' | 'vertical' | 'inline'", default: "'horizontal'", desc: { zh: '布局', en: 'Layout' } },
       { name: 'labelWidth', type: 'string', desc: { zh: '标签宽度', en: 'Label width' } },
       { name: 'colon', type: 'boolean', default: 'true', desc: { zh: '标签冒号', en: 'Label colon' } },

@@ -1,5 +1,6 @@
 import { Show, createSignal, createUniqueId, splitProps } from 'solid-js'
 import { cn } from '../../utils/cn'
+import { useFormItemContext, useFormItemControlId, useFormItemField } from '../form/FormItemContext'
 
 export interface SliderProps {
   value?: number
@@ -38,19 +39,37 @@ export function Slider(props: SliderProps) {
     'class',
   ])
   const [inner, setInner] = createSignal(props.value ?? props.min ?? 0)
+  const formField = useFormItemField()
+  const formItem = useFormItemContext()
+  // 显式 id 优先，其次复用 FormItem 的 controlId，让 label 的 for 指向滑块
+  // Explicit id first, then the FormItem controlId so the label's for targets the slider
+  useFormItemControlId(() => local.id)
   // 读数 output 通过 for 关联到 range，读屏会把两者当成一组；外部传 id 时沿用
   // The readout output links to the range with for so assistive tech treats them as a pair;
   // an external id wins over the generated one
   const generatedId = createUniqueId()
-  const inputId = () => local.id ?? generatedId
+  const inputId = () => local.id ?? formItem?.controlId ?? generatedId
 
   const min = () => local.min ?? 0
   const max = () => local.max ?? 100
-  const current = () => local.value ?? inner()
+  /** 显式 value 优先，其次 FormItem 字段值，最后是非受控内部状态；绑定但字段为空时回到 min
+   *  Explicit value, then the FormItem field value, then the uncontrolled inner state; when bound
+   *  but the field is empty, fall back to min so form.reset() restores the initial display */
+  const current = () => {
+    if (local.value !== undefined) return local.value
+    const fieldValue = formField?.value()
+    if (formField) {
+      return fieldValue === undefined || fieldValue === null ? min() : Number(fieldValue)
+    }
+    return inner()
+  }
+  /** 显式 value 表示调用方接管，不再写入表单 / An explicit value means the caller owns it, so the form is not written */
+  const bound = () => (local.value === undefined ? formField : undefined)
   const percent = () => ((current() - min()) / (max() - min() || 1)) * 100
 
   const update = (value: number) => {
     setInner(value)
+    bound()?.onInput(value)
     local.onChange?.(value)
   }
 
@@ -68,6 +87,7 @@ export function Slider(props: SliderProps) {
         aria-label={local.ariaLabel}
         style={{ '--ew-slider-percent': `${percent()}%` }}
         onInput={event => update(Number(event.currentTarget.value))}
+        onBlur={() => bound()?.onBlur()}
         onPointerUp={() => local.onAfterChange?.(current())}
         onKeyUp={() => local.onAfterChange?.(current())}
       />

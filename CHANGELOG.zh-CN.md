@@ -3,12 +3,20 @@
 本项目的所有重要变更都记录在这里，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)，
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
-## [Unreleased]
+## [0.0.13-beta.4] - 2026-12-15
 
-### 变更
+### 新增
 
-- `ew-solid-bits@0.0.6`：Typewriter 受控模式（`value` / `setValue` / `skip(text)` / `render` /
-  `cursor`）转正，单独发版，宿主可直接退出 beta 区间
+- `FormItem` 支持字段自动绑定：传了 `name` 后，`InputField` / `TextareaField` / `Select` / `Checkbox` /
+  `Switch` / `RadioGroup` / `Slider` / `NumberInput` 通过上下文自动读写表单值并在失焦时校验，
+  无需再手写 `value` 与 `onChange`；显式传入 `value` / `checked` 时由调用方接管、不再写回表单，
+  组合组件内部控件不会覆盖外层字段
+- `Checkbox` / `Select` / `RadioGroup` 的 `checked` / `value` / `onChange` 改为可选，便于放在带 `name`
+  的 `FormItem` 里省略受控属性
+
+### 文档
+
+- 新增「字段自动绑定」示例，更新 `FormItem.name` 说明
 
 ## [0.0.13-beta.3] - 2026-12-15
 
@@ -134,6 +142,13 @@
 ### 文档
 
 - 新增「AI 最佳实践」页、包含 18 条 antd 与 22 条 Element Plus 映射的《从 Ant Design / Element Plus 迁移》章节、`ThemeSwitcher` / `Kbd` / `Scrollbar` / `Canvas` / `LoadingOverlay` / `ControlPanel` / `RichTextEditor` / `CodeEditor` 文档页、琉璃主题与按需 CSS 指南，以及 Shadow DOM 挂载章节；主题文档覆盖 6 个主题与四种模式，`llms.txt` 升到 0.0.12 并补全包列表，README 与 Bits 页说明 `ew-solid-bits` 属可选包（`ew-solid-ui/bits` 只是再导出，仍需自行安装）
+
+## [ew-solid-bits@0.0.6] - 2026-12-10
+
+### 变更
+
+- Typewriter 受控模式（`value` / `setValue` / `skip(text)` / `render` / `cursor`）转正，单独发版，
+  宿主可直接退出 beta 区间
 
 ## [0.0.11] - 2026-12-05
 

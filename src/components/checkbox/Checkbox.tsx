@@ -1,14 +1,15 @@
 import { createEffect, onCleanup, onMount, splitProps, type JSX } from 'solid-js'
 import { render, isServer } from 'solid-js/web'
 import { Checkbox as RawCheckbox, type CheckboxOptions } from '@ew-color-picker/checkbox'
-import { useFormItemContext, useFormItemControlId } from '../form/FormItemContext'
+import { useFormItemContext, useFormItemControlId, useFormItemField, useFieldBlur } from '../form/FormItemContext'
 import { cn } from '../../utils/cn'
 import { UI_PREFIX, withStaticPrefix } from '../../utils/prefix'
 import { staticText } from '../../utils/ssr'
 
 export interface CheckboxProps {
-  checked: boolean
-  onChange: (checked: boolean) => void
+  /** 受控选中态；放在带 name 的 FormItem 里时可省略 / Controlled checked state; can be omitted inside a named FormItem */
+  checked?: boolean
+  onChange?: (checked: boolean) => void
   label?: JSX.Element
   disabled?: boolean
   ariaLabel?: string
@@ -47,6 +48,11 @@ export function Checkbox(props: CheckboxProps) {
     'class',
   ])
   const formItem = useFormItemContext()
+  const formField = useFormItemField()
+  /** 显式 checked 优先，其次取 FormItem 的字段值 / Explicit checked wins, then the FormItem field value */
+  const checked = () => local.checked ?? !!formField?.value()
+  /** 显式 checked 表示调用方接管，不再写入表单 / An explicit checked means the caller owns it, so the form is not written */
+  const bound = () => (local.checked === undefined ? formField : undefined)
 
   let hostEl: HTMLSpanElement | undefined
   let instance: RawCheckbox | undefined
@@ -54,6 +60,7 @@ export function Checkbox(props: CheckboxProps) {
   let disposeLabel: (() => void) | undefined
   // name / value / required / id 没有对应 setter，变化时需要重建实例 / No setters for name, value, required or id, so the instance is rebuilt on change
   let signature = ''
+  useFieldBlur(() => hostEl, bound)
 
   const controlId = () => local.id ?? formItem?.controlId
 
@@ -82,7 +89,7 @@ export function Checkbox(props: CheckboxProps) {
     if (!hostEl) return
     signature = currentSignature()
     instance = new RawCheckbox({
-      checked: local.checked,
+      checked: checked(),
       indeterminate: local.indeterminate ?? false,
       label: local.label ? labelEl : undefined,
       disabled: local.disabled ?? false,
@@ -92,7 +99,10 @@ export function Checkbox(props: CheckboxProps) {
       prefix: UI_PREFIX,
       className: cn('ew-checkbox', local.class),
       attrs: buildAttrs(),
-      onChange: checked => local.onChange(checked),
+      onChange: next => {
+        bound()?.onInput(next)
+        local.onChange?.(next)
+      },
     } satisfies CheckboxOptions)
     instance.mount(hostEl)
   }
@@ -116,8 +126,8 @@ export function Checkbox(props: CheckboxProps) {
       createInstance()
       return
     }
-    const checked = local.checked
-    if (instance.isChecked() !== checked) instance.setChecked(checked, false)
+    const next = checked()
+    if (instance.isChecked() !== next) instance.setChecked(next, false)
     const indeterminate = local.indeterminate ?? false
     if (instance.isIndeterminate() !== indeterminate) instance.setIndeterminate(indeterminate)
     instance.setDisabled(local.disabled ?? false)
@@ -137,7 +147,7 @@ export function Checkbox(props: CheckboxProps) {
   if (isServer) {
     const html = RawCheckbox.renderStatic(
       withStaticPrefix({
-        checked: local.checked,
+        checked: checked(),
         indeterminate: local.indeterminate ?? false,
         disabled: local.disabled ?? false,
         label: staticText(local.label) || undefined,

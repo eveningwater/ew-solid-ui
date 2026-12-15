@@ -8,7 +8,7 @@ import {
 import { getViewportBounds, isFunction } from '@ew-color-picker/utils'
 import { useLocale } from '../../locale'
 import { type SelectOption } from '../../headless/useSelect'
-import { useFormItemContext, useFormItemControlId } from '../form/FormItemContext'
+import { useFormItemContext, useFormItemControlId, useFormItemField } from '../form/FormItemContext'
 import { cn } from '../../utils/cn'
 import { UI_PREFIX, withStaticPrefix } from '../../utils/prefix'
 
@@ -37,12 +37,13 @@ export type SelectVendorOptions = Omit<
 >
 
 export interface SelectProps {
-  value: string
+  /** 受控值；放在带 name 的 FormItem 里时可省略 / Controlled value; can be omitted inside a named FormItem */
+  value?: string
   options: SelectOption[]
   /** 触发器按钮的 id；未传时复用 FormItemContext 的 controlId / Trigger button id; falls back to the FormItemContext controlId */
   id?: string
   placeholder?: string
-  onSelect: (value: string) => void
+  onSelect?: (value: string) => void
   disabled?: boolean
   size?: 'sm' | 'md' | 'lg'
   full?: boolean
@@ -90,6 +91,7 @@ const toRawSize = (size?: SelectProps['size']) =>
 export function Select(props: SelectProps) {
   const t = useLocale()
   const formItem = useFormItemContext()
+  const formField = useFormItemField()
   const [local] = splitProps(props, [
     'value',
     'options',
@@ -124,6 +126,43 @@ export function Select(props: SelectProps) {
 
   /** 触发器 id：显式传入优先，其次复用 FormItem 生成的 controlId / Trigger id: explicit prop first, then the FormItem controlId */
   const controlId = () => local.id ?? formItem?.controlId
+  /** 显式 value 优先，其次取 FormItem 字段值 / Explicit value wins, then the FormItem field value */
+  const value = () =>
+    local.value !== undefined ? local.value : String(formField?.value() ?? '')
+  /** 显式 value 表示调用方接管，不再写入表单 / An explicit value means the caller owns it, so the form is not written */
+  const bound = () => (local.value === undefined ? formField : undefined)
+
+  /**
+   * 浮层可能被 appendTo 移到 body，用触发器上的 aria-controls 定位当前实例的浮层，
+   * 不用 class 拼选择器（自定义 class 可能含特殊字符），也不会误匹配其它 Select。
+   * The popup may be portaled to body; locate this instance's popup through the trigger's
+   * aria-controls instead of building a class selector, which can break on special characters
+   * and could match another Select.
+   */
+  const dropdownElement = () => {
+    const id = hostEl?.querySelector<HTMLElement>('[aria-controls]')?.getAttribute('aria-controls')
+    return id ? document.getElementById(id) : null
+  }
+  const focusScope = (node: EventTarget | null) => {
+    const el = node as HTMLElement | null
+    if (!el || typeof el.closest !== 'function') return null
+    if (hostEl?.contains(el)) return hostEl
+    const dropdown = dropdownElement()
+    if (dropdown && (dropdown === el || dropdown.contains(el))) return dropdown
+    return null
+  }
+
+  createEffect(() => {
+    const binding = bound()
+    if (!binding || isServer) return
+    const handle = (event: FocusEvent) => {
+      if (!focusScope(event.target)) return
+      if (focusScope(event.relatedTarget)) return
+      binding.onBlur()
+    }
+    document.addEventListener('focusout', handle)
+    onCleanup(() => document.removeEventListener('focusout', handle))
+  })
 
   // 显式 id 同步给 FormItem 的 label for / Forward an explicit id to the FormItem label for
   useFormItemControlId(() => local.id)
@@ -235,7 +274,7 @@ export function Select(props: SelectProps) {
       // Caller options win, while controlled values and callbacks stay owned by this component
       ...(local.vendorOptions ?? {}),
       attrs: resolveAttrs(),
-      value: local.value,
+      value: value(),
       items: buildItems(),
       placeholder: local.placeholder ?? t.select.placeholder,
       disabled: local.disabled ?? false,
@@ -258,7 +297,10 @@ export function Select(props: SelectProps) {
         setOpen(next)
         local.vendorOptions?.onOpenChange?.(next)
       },
-      onChange: value => local.onSelect(String(value)),
+      onChange: next => {
+        bound()?.onInput(String(next))
+        local.onSelect?.(String(next))
+      },
     } satisfies SelectOptions)
     instance.mount(hostEl)
     lastDisabled = local.disabled ?? false
@@ -287,7 +329,7 @@ export function Select(props: SelectProps) {
       createInstance()
       return
     }
-    if (instance.getValue() !== local.value) instance.setValue(local.value, false)
+    if (instance.getValue() !== value()) instance.setValue(value(), false)
     instance.setPlaceholder(local.placeholder ?? t.select.placeholder)
     instance.setLoading(local.loading ?? false)
     applyDisabled(local.disabled ?? false)
@@ -306,7 +348,7 @@ export function Select(props: SelectProps) {
           withStaticPrefix({
             ...(local.vendorOptions ?? {}),
             attrs: resolveAttrs(),
-            value: local.value,
+            value: value(),
             items: local.options.map(option => ({
               label: option.label,
               value: option.value,

@@ -1,6 +1,6 @@
 import { For, Show, createContext, createUniqueId, splitProps, useContext, type JSX } from 'solid-js'
 import { isShallowObject } from '@ew-color-picker/utils'
-import { useFormItemContext, useFormItemControlId } from '../form/FormItemContext'
+import { useFormItemContext, useFormItemControlId, useFormItemField } from '../form/FormItemContext'
 import { cn } from '../../utils/cn'
 
 type RadioValue = string | number
@@ -90,6 +90,7 @@ export interface RadioOption {
 export interface RadioGroupProps {
   /** 选项列表；也可直接写 Radio 子元素 / Option list; Radio children can also be passed directly */
   options?: (RadioOption | RadioValue)[]
+  /** 受控值；放在带 name 的 FormItem 里时可省略 / Controlled value; can be omitted inside a named FormItem */
   value?: RadioValue
   onChange?: (value: RadioValue) => void
   direction?: 'horizontal' | 'vertical'
@@ -113,22 +114,35 @@ export function RadioGroup(props: RadioGroupProps) {
   ])
   const name = local.name ?? `ew-radio-${createUniqueId()}`
   const formItem = useFormItemContext()
+  const formField = useFormItemField()
+  /** 显式 value 优先，其次取 FormItem 字段值 / Explicit value wins, then the FormItem field value */
+  const current = () => local.value ?? (formField?.value() as RadioValue | undefined)
+  /** 显式 value 表示调用方接管，不再写入表单 / An explicit value means the caller owns it, so the form is not written */
+  const bound = () => (local.value === undefined ? formField : undefined)
   const normalized = (option: RadioOption | RadioValue): RadioOption =>
     isShallowObject(option) ? option : { label: String(option), value: option }
 
   return (
     <RadioGroupContext.Provider
       value={{
-        value: () => local.value,
+        value: () => current(),
         name,
         disabled: () => !!local.disabled,
-        select: value => local.onChange?.(value),
+        select: value => {
+          bound()?.onInput(value)
+          local.onChange?.(value)
+        },
       }}
     >
       <div
         class={cn('ew-radio-group', local.direction === 'vertical' && 'ew-radio-group--vertical', local.class)}
         role="radiogroup"
         aria-labelledby={formItem?.labelId?.()}
+        onFocusOut={event => {
+          const next = event.relatedTarget as Node | null
+          if (next && event.currentTarget.contains(next)) return
+          bound()?.onBlur()
+        }}
       >
         <Show when={local.options} fallback={local.children}>
           <For each={local.options}>

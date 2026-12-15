@@ -1,14 +1,46 @@
-import { Show, createSignal, createUniqueId, splitProps, type JSX } from 'solid-js'
+import { Show, createMemo, createSignal, createUniqueId, splitProps, type JSX } from 'solid-js'
 import { cn } from '../../utils/cn'
 import { useFormContext } from './Form'
-import { FormItemContext } from './FormItemContext'
+import {
+  FormItemContext,
+  FormItemFieldContext,
+  type FormItemField,
+} from './FormItemContext'
+
+/**
+ * 始终下发 Provider：没有 name 时传 undefined 主动隔离外层绑定，避免嵌套 FormItem 串字段。
+ * keyed 让 name 变化时重建 Provider，绑定不会停留在旧字段。
+ * Always provide: an undefined value isolates any outer binding, so a nested FormItem cannot leak
+ * into the outer field. keyed rebuilds the Provider when the name changes, so bindings never stick
+ * to the previous field.
+ */
+function FieldScope(props: { field?: FormItemField; children: JSX.Element }) {
+  return (
+    <Show
+      keyed
+      when={props.field}
+      fallback={
+        <FormItemFieldContext.Provider value={undefined}>
+          {props.children}
+        </FormItemFieldContext.Provider>
+      }
+    >
+      {field => (
+        <FormItemFieldContext.Provider value={field}>
+          {props.children}
+        </FormItemFieldContext.Provider>
+      )}
+    </Show>
+  )
+}
 
 export interface FormItemProps {
   /** 标签文案；传 JSX 可放富文本，交互按钮请用 labelExtra / Label copy; pass JSX for rich text, and use labelExtra for action buttons */
   label?: string | JSX.Element
   /** 标签行右侧的插槽（如「朗读」按钮），与 label 同一行 / Slot on the right of the label row (e.g. a read-aloud button), sharing the label line */
   labelExtra?: JSX.Element
-  /** 与 form.rules 的 key 对应，用于展示错误 / Matches a key in form.rules and is used to display errors */
+  /** 字段名：既用于展示 form.rules 的错误，也把值与校验自动绑定给内部受控组件
+   *  Field name: shows the form.rules error and auto-binds the value plus validation to the inner control */
   name?: string
   required?: boolean
   /** 常驻帮助文案 / Persistent help text */
@@ -21,7 +53,8 @@ export interface FormItemProps {
   children: JSX.Element
 }
 
-/** 表单项：标签 / 必填星号 / 控件 / 错误与帮助文案，不持有值 / Form item: label, required asterisk, control, error and help text; holds no value */
+/** 表单项：标签 / 必填星号 / 控件 / 错误与帮助文案；传了 name 时通过上下文自动绑定内部控件的值与校验
+ *  Form item: label, required asterisk, control, error and help text; with a name it auto-binds the inner control's value and validation through context */
 export function FormItem(props: FormItemProps) {
   const [local] = splitProps(props, [
     'label',
@@ -50,6 +83,24 @@ export function FormItem(props: FormItemProps) {
 
   const error = () => (local.name ? ctx?.form.errors()[local.name] : undefined)
   const labelId = () => (local.label !== undefined ? `${controlId}-label` : undefined)
+
+  /**
+   * 字段绑定：复用 form.field 的写入与校验时机，value 每次重新取，保证控件拿到的是实时值。
+   * Field binding: reuse form.field for writes and validation timing, and re-read value each time
+   * so the control always sees the live value.
+   */
+  const field = createMemo<FormItemField | undefined>(() => {
+    const name = local.name
+    const form = ctx?.form
+    if (!name || !form) return undefined
+    return {
+      name,
+      value: () => form.field<unknown>(name).value,
+      onInput: value => form.field<unknown>(name).onInput(value),
+      onBlur: () => form.field<unknown>(name).onBlur(),
+      error: () => form.errors()[name],
+    }
+  })
 
   return (
     <FormItemContext.Provider value={{ controlId, labelId, registerControlId }}>
@@ -87,7 +138,7 @@ export function FormItem(props: FormItemProps) {
           </div>
         </Show>
         <div class="ew-form-item__control">
-          {local.children}
+          <FieldScope field={field()}>{local.children}</FieldScope>
           <Show when={error()}>
             <div class="ew-form-item__error">{error()}</div>
           </Show>

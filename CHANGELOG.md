@@ -4,12 +4,21 @@ All notable changes to this project are documented in this file. Versions follow
 [Semantic Versioning](https://semver.org/) and the format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.0.13-beta.4] - 2026-12-15
 
-### Changed
+### Added
 
-- `ew-solid-bits@0.0.6`: the stable release of the controlled `Typewriter` (`value` / `setValue` /
-  `skip(text)` / `render` / `cursor`), published on its own so hosts can leave the beta range
+- `FormItem` now supports automatic field binding: with a `name`, `InputField` / `TextareaField` / `Select` /
+  `Checkbox` / `Switch` / `RadioGroup` / `Slider` / `NumberInput` read and write the form value through
+  context and validate on blur, so `value` and `onChange` no longer need to be written by hand; an
+  explicit `value` / `checked` hands ownership back to the caller and stops form writes, so inner
+  controls of composite components cannot overwrite the field
+- `checked` / `value` / `onChange` on `Checkbox` / `Select` / `RadioGroup` are now optional so those props
+  can be omitted inside a named `FormItem`
+
+### Docs
+
+- New "Automatic field binding" example and updated `FormItem.name` notes
 
 ## [0.0.13-beta.3] - 2026-12-15
 
@@ -243,6 +252,13 @@ All notable changes to this project are documented in this file. Versions follow
   the four modes, `llms.txt` moves to 0.0.12 with the full package list, and the README / Bits page
   spell out that `ew-solid-bits` is opt-in (`ew-solid-ui/bits` only re-exports it, so it still needs
   its own install)
+
+## [ew-solid-bits@0.0.6] - 2026-12-10
+
+### Changed
+
+- The controlled `Typewriter` (`value` / `setValue` / `skip(text)` / `render` / `cursor`) is out of
+  beta and published on its own, so hosts can leave the beta range
 
 ## [0.0.11] - 2026-12-05
 
