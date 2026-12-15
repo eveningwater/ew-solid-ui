@@ -1,5 +1,6 @@
 import { For, Show, createSignal, lazy, splitProps } from 'solid-js'
 import type { ThemeMode } from '@ew-color-picker/theme/core'
+import { isNumber } from '@ew-color-picker/utils'
 import { Button } from '../button'
 import { Popover } from '../popover'
 import { Tabs } from '../tabs'
@@ -24,6 +25,8 @@ type CustomField = 'baseColor' | 'textColor' | 'background'
 const CUSTOM_FIELDS: CustomField[] = ['baseColor', 'textColor', 'background']
 const MODES: ThemeMode[] = ['light', 'dark', 'system', 'custom']
 const HEX = /^#[0-9a-f]{6}$/i
+/** 圆点尺寸预设，与样式表默认值 18px 对齐 / Dot size presets, aligned with the 18px stylesheet default */
+const SIZES: Record<'sm' | 'md' | 'lg', string> = { sm: '14px', md: '18px', lg: '22px' }
 
 /**
  * 取色器依赖体积较大，且只有自定义面板会用到：改为按需加载，
@@ -44,6 +47,13 @@ export interface ThemeSwitcherProps {
   'aria-label'?: string
   /** 是否显示自定义主题入口，默认 true / Show the custom theme entry, defaults to true */
   custom?: boolean
+  /**
+   * 圆点尺寸：预设 sm 14 / md 18 / lg 22，或直接给数字（px）；
+   * 不传时沿用样式表里的 --ew-theme-switcher-size 默认值
+   * Dot size: presets sm 14 / md 18 / lg 22, or a number in px; the stylesheet default of
+   * --ew-theme-switcher-size is kept when omitted.
+   */
+  size?: 'sm' | 'md' | 'lg' | number
   class?: string
   onChange?: (id: string) => void
 }
@@ -63,7 +73,15 @@ const solidColor = (value: string | undefined, fallbackVar: string): string => {
  * Must be rendered inside <ThemeProvider>; a missing theme context throws an explicit error.
  */
 export function ThemeSwitcher(props: ThemeSwitcherProps) {
-  const [local] = splitProps(props, ['variant', 'labels', 'aria-label', 'custom', 'class', 'onChange'])
+  const [local] = splitProps(props, [
+    'variant',
+    'labels',
+    'aria-label',
+    'custom',
+    'size',
+    'class',
+    'onChange',
+  ])
   const { themeId, theme, themes, mode, custom, setTheme, setMode, setCustom, resetTheme } =
     useTheme()
   const t = useLocale()
@@ -71,6 +89,12 @@ export function ThemeSwitcher(props: ThemeSwitcherProps) {
 
   const variant = () => local.variant ?? 'dots'
   const showCustom = () => local.custom !== false
+  /** 尺寸变量：只在显式传入时覆盖样式表默认值 / Size variable: overrides the stylesheet default only when explicitly set */
+  const sizeVar = () => {
+    const size = local.size
+    if (size === undefined) return undefined
+    return isNumber(size) ? `${size}px` : SIZES[size]
+  }
   const label = (theme: Theme) => local.labels?.[theme.id] ?? theme.name
   const accent = (theme: Theme) => theme.vars['--ew-accent'] ?? 'var(--ew-accent)'
   const items = () => themes.map(theme => ({ key: theme.id, label: label(theme) }))
@@ -135,6 +159,7 @@ export function ThemeSwitcher(props: ThemeSwitcherProps) {
       class={cn('ew-theme-switcher', `ew-theme-switcher--${variant()}`, local.class)}
       role="group"
       aria-label={local['aria-label'] ?? t.theme.label}
+      style={{ '--ew-theme-switcher-size': sizeVar() }}
     >
       <Show when={variant() === 'dots'}>
         <For each={themes}>
