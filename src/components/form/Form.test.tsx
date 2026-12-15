@@ -235,6 +235,25 @@ describe('Form', () => {
     expect(form.values().selected).toEqual(['a'])
   })
 
+  it('自动绑定的滑块失焦触发校验', async () => {
+    const form = createForm({
+      initialValues: { score: 3 },
+      rules: {
+        score: [{ validator: value => (Number(value) < 4 ? '分值不能低于 4' : undefined) }],
+      },
+    })
+    const { getByRole, getByText } = render(() => (
+      <Form form={form}>
+        <FormItem label="评分" name="score">
+          <Slider min={0} max={10} />
+        </FormItem>
+      </Form>
+    ))
+
+    fireEvent.blur(getByRole('slider'))
+    await waitFor(() => expect(getByText('分值不能低于 4')).toBeTruthy())
+  })
+
   it('reset 恢复初始值并清空错误', async () => {
     const form = createForm({
       initialValues: { title: '' },

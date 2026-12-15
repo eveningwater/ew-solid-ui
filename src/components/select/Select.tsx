@@ -8,7 +8,7 @@ import {
 import { getViewportBounds, isFunction } from '@ew-color-picker/utils'
 import { useLocale } from '../../locale'
 import { type SelectOption } from '../../headless/useSelect'
-import { useFormItemContext, useFormItemControlId, useFormItemField, useFieldBlur } from '../form/FormItemContext'
+import { useFormItemContext, useFormItemControlId, useFormItemField } from '../form/FormItemContext'
 import { cn } from '../../utils/cn'
 import { UI_PREFIX, withStaticPrefix } from '../../utils/prefix'
 
@@ -131,8 +131,35 @@ export function Select(props: SelectProps) {
     local.value !== undefined ? local.value : String(formField?.value() ?? '')
   /** 显式 value 表示调用方接管，不再写入表单 / An explicit value means the caller owns it, so the form is not written */
   const bound = () => (local.value === undefined ? formField : undefined)
-  // 焦点离开整个选择器时按 blur 触发校验 / Validate on blur when focus leaves the whole select
-  useFieldBlur(() => hostEl, bound)
+
+  /** 浮层可能被 appendTo 移到 body，失焦判断要把触发器和浮层都算作选择器内部
+   *  The popup may be portaled to body by appendTo, so both the trigger and the popup count as inside */
+  const dropdownSelector = () => {
+    const custom = (local.vendorOptions?.dropdownClass ?? '')
+      .split(' ')
+      .filter(Boolean)
+      .map(name => `.${name}`)
+      .join(',')
+    return custom ? `.ewcp-select__dropdown,${custom}` : '.ewcp-select__dropdown'
+  }
+  const focusScope = (node: EventTarget | null) => {
+    const el = node as HTMLElement | null
+    if (!el || typeof el.closest !== 'function') return null
+    if (hostEl?.contains(el)) return hostEl
+    return el.closest(dropdownSelector())
+  }
+
+  createEffect(() => {
+    const binding = bound()
+    if (!binding || isServer) return
+    const handle = (event: FocusEvent) => {
+      if (!focusScope(event.target)) return
+      if (focusScope(event.relatedTarget)) return
+      binding.onBlur()
+    }
+    document.addEventListener('focusout', handle)
+    onCleanup(() => document.removeEventListener('focusout', handle))
+  })
 
   // 显式 id 同步给 FormItem 的 label for / Forward an explicit id to the FormItem label for
   useFormItemControlId(() => local.id)
