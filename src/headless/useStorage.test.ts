@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'solid-js'
 import { StoreType } from '@ew-color-picker/utils/solid'
 import { useStorage, type UseStorageReturn } from './useStorage'
@@ -94,5 +94,76 @@ describe('useStorage', () => {
 
     localStorage.removeItem(key)
     dispose()
+  })
+
+  it('raw: true 等价 parse: auto，裸字符串原样读出', () => {
+    const key = uniqueKey()
+    localStorage.setItem(key, 'abc123')
+
+    const { result, dispose } = withRoot(() => useStorage(key, '', { raw: true }))
+
+    expect(result.value()).toBe('abc123')
+
+    localStorage.removeItem(key)
+    dispose()
+  })
+
+  it('raw 模式下对象仍按 JSON 解析', () => {
+    const key = uniqueKey()
+    localStorage.setItem(key, JSON.stringify({ token: 'x' }))
+
+    const { result, dispose } = withRoot(() => useStorage<Record<string, string>>(key, {}, { raw: true }))
+
+    expect(result.value()).toEqual({ token: 'x' })
+
+    localStorage.removeItem(key)
+    dispose()
+  })
+
+  it('默认 json 模式解析失败与 beta.4 一致：回落初始值并输出 console.error', () => {
+    const key = uniqueKey()
+    localStorage.setItem(key, 'not-json')
+
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const { result, dispose } = withRoot(() => useStorage(key, 'fallback'))
+
+    expect(result.value()).toBe('fallback')
+    expect(error).toHaveBeenCalled()
+
+    error.mockRestore()
+    localStorage.removeItem(key)
+    dispose()
+  })
+
+  it('silent: true 不输出 console.error，值仍回落初始值', () => {
+    const key = uniqueKey()
+    localStorage.setItem(key, 'not-json')
+
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const { result, dispose } = withRoot(() => useStorage(key, 'fallback', { silent: true }))
+
+    expect(result.value()).toBe('fallback')
+    expect(error).not.toHaveBeenCalled()
+
+    error.mockRestore()
+    localStorage.removeItem(key)
+    dispose()
+  })
+
+  it('支持模块作用域初始化（无响应式 owner）', () => {
+    const key = uniqueKey()
+    localStorage.setItem(key, JSON.stringify('scoped'))
+
+    // 故意不套 createRoot，模拟模块顶部创建的全局单例
+    // Deliberately outside createRoot to mimic a global singleton created at module scope
+    const store = useStorage(key, '')
+
+    expect(store.value()).toBe('scoped')
+
+    store.setValue('next')
+    expect(store.value()).toBe('next')
+    expect(localStorage.getItem(key)).toBe('"next"')
+
+    localStorage.removeItem(key)
   })
 })
