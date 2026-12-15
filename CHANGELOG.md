@@ -11,6 +11,21 @@ All notable changes to this project are documented in this file. Versions follow
 - `ew-solid-bits@0.0.6`: the stable release of the controlled `Typewriter` (`value` / `setValue` /
   `skip(text)` / `render` / `cursor`), published on its own so hosts can leave the beta range
 
+## [0.0.13-beta.4] - 2026-12-15
+
+### Added
+
+- `FormItem` now supports automatic field binding: with a `name`, `InputField` / `TextareaField` / `Select` /
+  `Checkbox` / `Switch` / `RadioGroup` / `Slider` / `NumberInput` read and write the form value through
+  context and validate on blur, so `value` and `onChange` no longer need to be written by hand; explicit
+  `value` / `onChange` still win and can coexist with non-bound usage
+- `checked` / `value` / `onChange` on `Checkbox` / `Select` / `RadioGroup` are now optional so those props
+  can be omitted inside a named `FormItem`
+
+### Docs
+
+- New "Automatic field binding" example and updated `FormItem.name` notes
+
 ## [0.0.13-beta.3] - 2026-12-15
 
 ### Added

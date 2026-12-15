@@ -5,6 +5,8 @@ import { FormItem } from './FormItem'
 import { createForm } from './useForm'
 import { InputField } from '../field'
 import { Checkbox } from '../checkbox'
+import { Switch } from '../switch'
+import { Slider } from '../slider'
 import { RadioGroup } from '../radio'
 import { DateTimePicker } from '../date-picker'
 
@@ -67,6 +69,101 @@ describe('Form', () => {
     const { container } = renderForm(form)
     fireEvent.submit(container.querySelector('form') as HTMLFormElement)
     await waitFor(() => expect(onSubmit).toHaveBeenCalledWith({ title: '可提交' }))
+  })
+
+  it('FormItem 有 name 时自动绑定输入框、复选框与开关', () => {
+    const form = createForm({ initialValues: { title: '', agree: false, notify: true } })
+    const { getByRole } = render(() => (
+      <Form form={form}>
+        <FormItem label="标题" name="title">
+          <InputField />
+        </FormItem>
+        <FormItem label="同意" name="agree">
+          <Checkbox label="同意" />
+        </FormItem>
+        <FormItem label="通知" name="notify">
+          <Switch />
+        </FormItem>
+      </Form>
+    ))
+
+    fireEvent.input(getByRole('textbox'), { target: { value: '自动绑定' } })
+    expect(form.values().title).toBe('自动绑定')
+
+    fireEvent.click(getByRole('checkbox'))
+    expect(form.values().agree).toBe(true)
+
+    fireEvent.click(getByRole('switch'))
+    expect(form.values().notify).toBe(false)
+  })
+
+  it('自动绑定时 blur 触发校验', async () => {
+    const form = createForm({
+      initialValues: { title: '' },
+      rules: { title: [{ required: true, message: '标题不能为空' }] },
+    })
+    const { getByRole, getByText } = render(() => (
+      <Form form={form}>
+        <FormItem label="标题" name="title" required>
+          <InputField />
+        </FormItem>
+      </Form>
+    ))
+
+    fireEvent.blur(getByRole('textbox'))
+    await waitFor(() => expect(getByText('标题不能为空')).toBeTruthy())
+  })
+
+  it('显式 value 优先于 FormItem 绑定', () => {
+    const form = createForm({ initialValues: { title: '表单值' } })
+    const { getByRole } = render(() => (
+      <Form form={form}>
+        <FormItem label="标题" name="title">
+          <InputField value="外部值" />
+        </FormItem>
+      </Form>
+    ))
+
+    expect((getByRole('textbox') as HTMLInputElement).value).toBe('外部值')
+  })
+
+  it('没有 name 的 FormItem 不注入绑定', () => {
+    const form = createForm({ initialValues: {} })
+    const { getByRole } = render(() => (
+      <Form form={form}>
+        <FormItem label="标题">
+          <InputField />
+        </FormItem>
+      </Form>
+    ))
+
+    fireEvent.input(getByRole('textbox'), { target: { value: '未绑定' } })
+    expect(form.values().title).toBeUndefined()
+  })
+
+  it('自动绑定单选组与滑块', () => {
+    const form = createForm({ initialValues: { role: 'dev', score: 3 } })
+    const { getByRole } = render(() => (
+      <Form form={form}>
+        <FormItem label="角色" name="role">
+          <RadioGroup
+            options={[
+              { label: '开发', value: 'dev' },
+              { label: '设计', value: 'design' },
+            ]}
+          />
+        </FormItem>
+        <FormItem label="分值" name="score">
+          <Slider min={0} max={10} />
+        </FormItem>
+      </Form>
+    ))
+
+    fireEvent.click(getByRole('radio', { name: '设计' }))
+    expect(form.values().role).toBe('design')
+
+    fireEvent.input(getByRole('slider'), { target: { value: '8' } })
+    expect(form.values().score).toBe(8)
   })
 
   it('reset 恢复初始值并清空错误', async () => {

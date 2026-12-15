@@ -3,7 +3,7 @@ import { isServer, render } from 'solid-js/web'
 import { Switch as RawSwitch, type SwitchOptions } from '@ew-color-picker/switch'
 import { isString } from '@ew-color-picker/utils'
 import { Spin } from '../spin'
-import { useFormItemContext, useFormItemControlId } from '../form/FormItemContext'
+import { useFormItemContext, useFormItemControlId, useFormItemField } from '../form/FormItemContext'
 import { cn } from '../../utils/cn'
 import { UI_PREFIX, withStaticPrefix } from '../../utils/prefix'
 import { staticText } from '../../utils/ssr'
@@ -62,13 +62,15 @@ export function Switch(props: SwitchProps) {
     'class',
   ])
   const formItem = useFormItemContext()
+  const formField = useFormItemField()
 
   /** id 缺省复用 FormItem 生成的 controlId / Fall back to the FormItem controlId when no id is given */
   const controlId = () => local.id ?? formItem?.controlId
   useFormItemControlId(() => local.id)
 
   const [inner, setInner] = createSignal(false)
-  const checked = () => local.checked ?? inner()
+  /** 显式 checked 优先，其次 FormItem 字段值，最后是非受控内部状态 / Explicit checked, then the FormItem field value, then the uncontrolled inner state */
+  const checked = () => local.checked ?? (formField ? !!formField.value() : inner())
   // 加载中同样不可交互，直接复用禁用态 / Loading is non-interactive too, so it reuses the disabled state
   const inactive = () => !!local.disabled || !!local.loading
   const hasContent = () =>
@@ -139,6 +141,7 @@ export function Switch(props: SwitchProps) {
       attrs: buildAttrs(),
       onChange: next => {
         setInner(next)
+        formField?.onInput(next)
         local.onChange?.(next)
         // 受控模式下父级没接受这次变化时，把原生状态拉回受控值
         // In controlled mode, pull the native state back when the parent does not accept the change

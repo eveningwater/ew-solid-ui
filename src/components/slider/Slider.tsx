@@ -1,5 +1,6 @@
 import { Show, createSignal, createUniqueId, splitProps } from 'solid-js'
 import { cn } from '../../utils/cn'
+import { useFormItemField } from '../form/FormItemContext'
 
 export interface SliderProps {
   value?: number
@@ -38,6 +39,7 @@ export function Slider(props: SliderProps) {
     'class',
   ])
   const [inner, setInner] = createSignal(props.value ?? props.min ?? 0)
+  const formField = useFormItemField()
   // 读数 output 通过 for 关联到 range，读屏会把两者当成一组；外部传 id 时沿用
   // The readout output links to the range with for so assistive tech treats them as a pair;
   // an external id wins over the generated one
@@ -46,11 +48,18 @@ export function Slider(props: SliderProps) {
 
   const min = () => local.min ?? 0
   const max = () => local.max ?? 100
-  const current = () => local.value ?? inner()
+  /** 显式 value 优先，其次 FormItem 字段值，最后是非受控内部状态 / Explicit value, then the FormItem field value, then the uncontrolled inner state */
+  const current = () => {
+    if (local.value !== undefined) return local.value
+    const fieldValue = formField?.value()
+    if (formField && fieldValue !== undefined && fieldValue !== null) return Number(fieldValue)
+    return inner()
+  }
   const percent = () => ((current() - min()) / (max() - min() || 1)) * 100
 
   const update = (value: number) => {
     setInner(value)
+    formField?.onInput(value)
     local.onChange?.(value)
   }
 

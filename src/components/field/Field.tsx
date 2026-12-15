@@ -17,7 +17,7 @@ import { Icon } from '../icon'
 import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
 import { clamp } from '../../utils/number'
-import { useFormItemContext } from '../form/FormItemContext'
+import { useFormItemContext, useFormItemField } from '../form/FormItemContext'
 
 export type FieldSize = 'sm' | 'md' | 'lg'
 /** 外观：default 描边 / ghost 仅下划线 / plain 完全无边框 / Appearance: bordered, underline only, or fully borderless */
@@ -162,7 +162,11 @@ export function InputField(props: InputFieldProps) {
   // 在 FormItem 内且未显式传 name 时，复用 FormItem 的 id，让外部 label 的 for 能关联到输入框
   // Inside a FormItem without an explicit name, reuse the FormItem id so the outer label's for targets this input
   const formItem = useFormItemContext()
+  const formField = useFormItemField()
   const controlId = () => local.name || formItem?.controlId || `ew-field-${autoId}`
+  // 显式 value 优先；放在带 name 的 FormItem 里时自动取表单值 / Explicit value wins; inside a named FormItem the form value is used
+  const value = () =>
+    local.value !== undefined ? local.value : ((formField?.value() as string | number | undefined) ?? '')
 
   let hostEl: HTMLSpanElement | undefined
   let instance: RawInput | undefined
@@ -200,7 +204,7 @@ export function InputField(props: InputFieldProps) {
       // 使用方传入的底层选项优先，受控项与回调仍由本组件接管
       // Caller options win, while controlled values and callbacks stay owned by this component
       ...(local.options ?? {}),
-      value: String(local.value ?? ''),
+      value: String(value() ?? ''),
       placeholder: local.placeholder,
       disabled: local.disabled ?? false,
       readonly: local.readonly ?? false,
@@ -212,10 +216,16 @@ export function InputField(props: InputFieldProps) {
       pattern: local.pattern,
       className: cn('ew-field__input', local.inputClass),
       attrs: buildAttrs(),
-      onInput: (value, event) => local.onInput?.(value, event as Event),
+      onInput: (value, event) => {
+        formField?.onInput(value)
+        local.onInput?.(value, event as Event)
+      },
       onChange: (value, event) => local.onChange?.(value, event as Event),
       onFocus: (_value, event) => local.onFocus?.(event as FocusEvent),
-      onBlur: (_value, event) => local.onBlur?.(event as FocusEvent),
+      onBlur: (_value, event) => {
+        formField?.onBlur()
+        local.onBlur?.(event as FocusEvent)
+      },
     } satisfies InputComponentOptions)
     instance.mount(hostEl)
     inputEl = hostEl.querySelector('input') ?? undefined
@@ -226,8 +236,8 @@ export function InputField(props: InputFieldProps) {
   createEffect(() => {
     if (!instance) return
     if (inputEl) inputEl.type = local.type ?? 'text'
-    if (instance.getValue() !== String(local.value ?? '')) {
-      instance.setValue(String(local.value ?? ''), false)
+    if (instance.getValue() !== String(value() ?? '')) {
+      instance.setValue(String(value() ?? ''), false)
     }
     instance.setPlaceholder(local.placeholder ?? '')
     instance.setReadonly(local.readonly ?? false)
@@ -280,7 +290,7 @@ export function InputField(props: InputFieldProps) {
               {...(buildAttrs() as Omit<JSX.HTMLAttributes<HTMLInputElement>, 'ref'>)}
               class={cn('ew-field__input', local.inputClass)}
               type={local.type ?? 'text'}
-              value={local.value ?? ''}
+              value={value() ?? ''}
               placeholder={local.placeholder}
               disabled={local.disabled}
               readOnly={local.readonly}
@@ -421,7 +431,10 @@ export function TextareaField(props: TextareaFieldProps) {
   // 与 InputField 一致：优先 name，其次 FormItem 提供的 id
   // Same as InputField: prefer name, then the id provided by FormItem
   const formItem = useFormItemContext()
+  const formField = useFormItemField()
   const controlId = () => local.name || formItem?.controlId || `ew-field-${autoId}`
+  const value = () =>
+    local.value !== undefined ? local.value : ((formField?.value() as string | undefined) ?? '')
   const autoResize = () => local.autoResize !== false
   const minRows = () => local.minRows ?? local.rows ?? 3
   const maxRows = () => local.maxRows ?? 12
@@ -447,7 +460,7 @@ export function TextareaField(props: TextareaFieldProps) {
 
   createEffect(() => {
     // 受控值变化后重新计算高度 / Recompute the height after the controlled value changes
-    void local.value
+    void value()
     resize()
   })
 
@@ -480,19 +493,23 @@ export function TextareaField(props: TextareaFieldProps) {
           id={controlId()}
           class={cn('ew-field__input', 'ew-field__textarea', local.inputClass)}
           rows={local.rows ?? minRows()}
-          value={local.value ?? ''}
+          value={value() ?? ''}
           placeholder={local.placeholder}
           disabled={local.disabled}
           readOnly={local.readonly}
           name={local.name}
           maxlength={local.maxLength}
           onInput={event => {
+            formField?.onInput(event.currentTarget.value)
             local.onInput?.(event.currentTarget.value, event)
             resize()
           }}
           onChange={event => local.onChange?.(event.currentTarget.value, event)}
           onFocus={local.onFocus}
-          onBlur={local.onBlur}
+          onBlur={event => {
+            formField?.onBlur()
+            local.onBlur?.(event)
+          }}
           onKeyDown={local.onKeyDown}
         />
       </div>

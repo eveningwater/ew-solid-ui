@@ -10,6 +10,20 @@
 - `ew-solid-bits@0.0.6`：Typewriter 受控模式（`value` / `setValue` / `skip(text)` / `render` /
   `cursor`）转正，单独发版，宿主可直接退出 beta 区间
 
+## [0.0.13-beta.4] - 2026-12-15
+
+### 新增
+
+- `FormItem` 支持字段自动绑定：传了 `name` 后，`InputField` / `TextareaField` / `Select` / `Checkbox` /
+  `Switch` / `RadioGroup` / `Slider` / `NumberInput` 通过上下文自动读写表单值并在 blur 时校验，
+  无需再手写 `value` 与 `onChange`；显式传入的 `value` / `onChange` 仍然优先，可与非绑定用法共存
+- `Checkbox` / `Select` / `RadioGroup` 的 `checked` / `value` / `onChange` 改为可选，便于放在带 `name`
+  的 `FormItem` 里省略受控属性
+
+### 文档
+
+- 新增「字段自动绑定」示例，更新 `FormItem.name` 说明
+
 ## [0.0.13-beta.3] - 2026-12-15
 
 ### 新增

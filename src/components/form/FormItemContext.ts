@@ -15,6 +15,31 @@ export const FormItemContext = createContext<FormItemContextValue>()
 export const useFormItemContext = () => useContext(FormItemContext)
 
 /**
+ * FormItem 下发给内部控件的字段绑定：FormItem 传了 name 时自动提供。
+ * The field binding a FormItem hands to its control; provided automatically when the FormItem has a name.
+ */
+export interface FormItemField {
+  name: string
+  /** 读取表单里的实时值 / Read the live value from the form */
+  value: () => unknown
+  /** 写入值，并按 rules 的 trigger: 'input' 触发校验 / Write the value and validate when a rule uses trigger: 'input' */
+  onInput: (value: unknown) => void
+  /** 失焦校验 / Validate on blur */
+  onBlur: () => void
+  error: () => string | undefined
+}
+
+export const FormItemFieldContext = createContext<FormItemField>()
+
+/**
+ * 控件读取 FormItem 的自动绑定。显式传入的 value / onChange 优先，
+ * 这里只在未传时兜底，因此同一控件既可以手动绑定也能放进带 name 的 FormItem。
+ * A control reads the FormItem auto-binding here. Explicit value / onChange win, so a control
+ * can be hand-wired or dropped into a named FormItem without changing its own props.
+ */
+export const useFormItemField = () => useContext(FormItemFieldContext)
+
+/**
  * 把显式 id 注册给 FormItem，让 label 的 for 指向真实控件。
  * 多个控件同时注册时以第一个为准（组合控件里日期触发器先于时间触发器挂载）。
  * Register an explicit id with the FormItem so the label's for points at the real control.

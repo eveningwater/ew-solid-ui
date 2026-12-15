@@ -8,6 +8,7 @@ import { isFunction, isNumber } from '@ew-color-picker/utils'
 import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
 import { UI_PREFIX } from '../../utils/prefix'
+import { useFormItemField } from '../form/FormItemContext'
 
 export type InputNumberSize = 'small' | 'medium' | 'default' | 'large'
 export type InputNumberStatus = 'error' | 'warning'
@@ -137,6 +138,12 @@ export function NumberInput(props: NumberInputProps) {
   ])
 
   const t = useLocale()
+  const formField = useFormItemField()
+  /** 显式 value 优先，其次取 FormItem 字段值 / Explicit value wins, then the FormItem field value */
+  const value = () =>
+    local.value !== undefined
+      ? local.value
+      : ((formField?.value() as number | null | undefined) ?? null)
 
   let hostEl: HTMLDivElement | undefined
   let instance: RawInputNumber | undefined
@@ -144,7 +151,9 @@ export function NumberInput(props: NumberInputProps) {
 
   const emitValue = (value: number | string | null, info: InputNumberChangeInfo) => {
     if (syncing) return
-    local.onChange?.(toNumber(value), info)
+    const next = toNumber(value)
+    formField?.onInput(next)
+    local.onChange?.(next, info)
   }
 
   /** 底层选项里可序列化的部分，用于判断是否需要重建 / Serializable part of the vendor options, used to decide whether a rebuild is needed */
@@ -222,7 +231,7 @@ export function NumberInput(props: NumberInputProps) {
         ? { ...(local.options?.attrs ?? {}), 'aria-label': label }
         : local.options?.attrs,
       prefix: PREFIX,
-      value: local.value ?? null,
+      value: value(),
       min: local.min,
       max: local.max,
       step: local.step,
@@ -278,7 +287,7 @@ export function NumberInput(props: NumberInputProps) {
 
   // 外部 value 变化 → 同步到输入框 / External value change → sync into the input
   createEffect(() => {
-    const next = local.value ?? null
+    const next = value()
     if (!instance) return
     if (toNumber(instance.getValue()) === next) return
     syncing = true
