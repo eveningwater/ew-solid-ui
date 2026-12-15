@@ -1,0 +1,14 @@
+/* ===== Container ===== */
+
+/*
+ * 内容宽度 = min(--ew-container-max-width, 100% - 2 * padding)，
+ * 等价于业务手写的 `width: min(1180px, 100% - 32px)`。
+ * The content width is min(--ew-container-max-width, 100% - 2 * padding), equivalent to
+ * the hand-written `width: min(1180px, 100% - 32px)`.
+ */
+.ew-container {
+  box-sizing: border-box;
+  width: min(calc(var(--ew-container-max-width, 1180px) + var(--ew-container-padding, 16px) * 2), 100%);
+  margin-inline: auto;
+  padding-inline: var(--ew-container-padding, 16px);
+}
