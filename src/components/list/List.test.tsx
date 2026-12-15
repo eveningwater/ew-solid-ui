@@ -128,4 +128,26 @@ describe('List', () => {
     expect(root.style.getPropertyValue('--ew-list-min-column')).toBe('180px')
     expect(root.style.getPropertyValue('--ew-list-columns')).toBe('auto-fit')
   })
+
+  it('variant="plain" 去掉包裹层，仍是语义 li', () => {
+    const { container, getAllByRole } = render(() => (
+      <List variant="plain" dataSource={['条款一', '条款二']} />
+    ))
+    const root = container.firstElementChild as HTMLElement
+
+    expect(root.className).toContain('ew-list--plain')
+    expect(container.querySelector('.ew-list__main')).toBeNull()
+    expect(getAllByRole('listitem')).toHaveLength(2)
+  })
+
+  it('List.Item 单独传 variant="plain" 时只保留内容层', () => {
+    const { container } = render(() => (
+      <ul>
+        <List.Item variant="plain">条款</List.Item>
+      </ul>
+    ))
+
+    expect(container.querySelector('.ew-list__item--plain')).toBeTruthy()
+    expect(container.querySelector('.ew-list__main')).toBeNull()
+  })
 })

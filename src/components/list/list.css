@@ -73,6 +73,24 @@
   border-top: 0;
 }
 
+/* plain：还原语义清单观感，去掉包裹层、内边距与分隔线 / plain restores a semantic list look without wrappers, padding or separators */
+.ew-list--plain .ew-list__items {
+  padding-left: 1.25em;
+  list-style: disc;
+}
+
+.ew-list--plain .ew-list__item,
+.ew-list__item--plain {
+  display: list-item;
+  gap: 0;
+  padding: 0;
+}
+
+.ew-list--plain .ew-list__item + .ew-list__item,
+.ew-list__item--plain + .ew-list__item--plain {
+  border-top: 0;
+}
+
 .ew-list__main {
   flex: 1;
   min-width: 0;
