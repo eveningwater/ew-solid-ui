@@ -206,9 +206,15 @@ All notable changes to this project are documented in this file. Versions follow
   release notes in the docs changelog instead of this file
 - Shipped with this release: `ew-viewer@0.0.4` (minimal preview mode) and
   `ew-auto-image@0.0.3` (template helpers from `@ew-color-picker/utils`), so the main package depends
-  on stable versions of both; `create-ew-solid-ui` stays on its prerelease line, while `ew-solid-bits`
-  goes stable as `0.0.6` the same day (the controlled `Typewriter` — `value` / `setValue` /
-  `skip(text)` / `render` / `cursor` — is out of beta, so hosts can leave the beta range)
+  on stable versions of both; `ew-solid-bits` and `create-ew-solid-ui` stay on their prerelease lines
+  until they are verified and promoted separately
+
+## [ew-solid-bits@0.0.6] - 2026-12-10
+
+### Changed
+
+- The controlled `Typewriter` (`value` / `setValue` / `skip(text)` / `render` / `cursor`) is out of
+  beta and published on its own, so hosts can leave the beta range
 
 ### Fixed
 

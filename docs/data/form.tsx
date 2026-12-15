@@ -1251,7 +1251,7 @@ function FormAutoBindDemo() {
         <Switch />
       </FormItem>
       <FormItem label={t('Score', '评分')} name="score">
-        <Slider min={0} max={10} showValue />
+        <Slider min={0} max={10} showValue ariaLabel={t('Score', '评分')} />
       </FormItem>
       <FormItem>
         <Button variant="primary" onClick={() => form.submit()}>
@@ -3494,7 +3494,7 @@ const form = createForm({
     <Switch />
   </FormItem>
   <FormItem label="Score" name="score">
-    <Slider min={0} max={10} showValue />
+    <Slider min={0} max={10} showValue ariaLabel="Score" />
   </FormItem>
   <FormItem>
     <Button variant="primary" onClick={() => form.submit()}>Submit</Button>

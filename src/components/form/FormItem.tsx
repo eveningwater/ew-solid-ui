@@ -7,12 +7,26 @@ import {
   type FormItemField,
 } from './FormItemContext'
 
-/** 有 name 时才下发字段绑定，没有 name 时保持原样 / Provide the field binding only when a name is present */
+/**
+ * 始终下发 Provider：没有 name 时传 undefined 主动隔离外层绑定，避免嵌套 FormItem 串字段。
+ * keyed 让 name 变化时重建 Provider，绑定不会停留在旧字段。
+ * Always provide: an undefined value isolates any outer binding, so a nested FormItem cannot leak
+ * into the outer field. keyed rebuilds the Provider when the name changes, so bindings never stick
+ * to the previous field.
+ */
 function FieldScope(props: { field?: FormItemField; children: JSX.Element }) {
   return (
-    <Show when={props.field} fallback={props.children}>
+    <Show
+      keyed
+      when={props.field}
+      fallback={
+        <FormItemFieldContext.Provider value={undefined}>
+          {props.children}
+        </FormItemFieldContext.Provider>
+      }
+    >
       {field => (
-        <FormItemFieldContext.Provider value={field()}>
+        <FormItemFieldContext.Provider value={field}>
           {props.children}
         </FormItemFieldContext.Provider>
       )}

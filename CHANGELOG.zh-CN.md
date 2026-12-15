@@ -122,7 +122,14 @@
 - `Canvas`、`LoadingOverlay`、`ControlPanel` 与取色器面板的默认文案改为来自 `useLocale`，仍可被 props 覆盖；`Masonry`、`Mentions`、`BubbleList` 复用 headless 的尺寸 / 帧调度能力，`canUseDOM` 复用 `@ew-color-picker/utils` 的调用时判断
 - `TextareaField` 通过 `--ew-field-textarea-control-min-height`、`--ew-field-textarea-padding` 与 `--ew-field-textarea-min-height` 暴露外壳最小高度、内边距与输入最小高度，外壳规则改用 `:where()`，单个消费者类即可覆盖
 - beta 期间单独发布的生态包保持各自的预发布号：`ew-solid-bits@0.0.6-beta.3` 与 `create-ew-solid-ui@0.0.8-beta.1`；`ew-solid-press` 及其主题包的更新日志维护在文档站的独立更新日志里，不再写入本文件
-- 随本次一起发布：`ew-viewer@0.0.4`（极简预览模式）与 `ew-auto-image@0.0.3`（模板工具改用 `@ew-color-picker/utils`），主包因此依赖它们的稳定版本；`create-ew-solid-ui` 继续停留在预发布线上，`ew-solid-bits` 同日转为稳定版 `0.0.6`（Typewriter 受控模式 `value` / `setValue` / `skip(text)` / `render` / `cursor` 转正，宿主可直接退出 beta 区间）
+- 随本次一起发布：`ew-viewer@0.0.4`（极简预览模式）与 `ew-auto-image@0.0.3`（模板工具改用 `@ew-color-picker/utils`），主包因此依赖它们的稳定版本；`ew-solid-bits` 与 `create-ew-solid-ui` 继续停留在各自的预发布版本线上，待单独验证后再提升为稳定版
+
+## [ew-solid-bits@0.0.6] - 2026-12-10
+
+### 变更
+
+- Typewriter 受控模式（`value` / `setValue` / `skip(text)` / `render` / `cursor`）转正，单独发版，
+  宿主可直接退出 beta 区间
 
 ### 修复
 

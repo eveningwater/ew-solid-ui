@@ -1,6 +1,6 @@
 import { Show, createSignal, createUniqueId, splitProps } from 'solid-js'
 import { cn } from '../../utils/cn'
-import { useFormItemField } from '../form/FormItemContext'
+import { useFormItemContext, useFormItemControlId, useFormItemField } from '../form/FormItemContext'
 
 export interface SliderProps {
   value?: number
@@ -40,11 +40,15 @@ export function Slider(props: SliderProps) {
   ])
   const [inner, setInner] = createSignal(props.value ?? props.min ?? 0)
   const formField = useFormItemField()
+  const formItem = useFormItemContext()
+  // 显式 id 优先，其次复用 FormItem 的 controlId，让 label 的 for 指向滑块
+  // Explicit id first, then the FormItem controlId so the label's for targets the slider
+  useFormItemControlId(() => local.id)
   // 读数 output 通过 for 关联到 range，读屏会把两者当成一组；外部传 id 时沿用
   // The readout output links to the range with for so assistive tech treats them as a pair;
   // an external id wins over the generated one
   const generatedId = createUniqueId()
-  const inputId = () => local.id ?? generatedId
+  const inputId = () => local.id ?? formItem?.controlId ?? generatedId
 
   const min = () => local.min ?? 0
   const max = () => local.max ?? 100

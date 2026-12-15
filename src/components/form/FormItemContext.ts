@@ -29,7 +29,8 @@ export interface FormItemField {
   error: () => string | undefined
 }
 
-export const FormItemFieldContext = createContext<FormItemField>()
+/** 没有 name 的 FormItem 显式下发 undefined，隔离外层的字段绑定 / A FormItem without a name provides undefined to isolate any outer binding */
+export const FormItemFieldContext = createContext<FormItemField | undefined>()
 
 /**
  * 控件读取 FormItem 的自动绑定。显式传入的 value / onChange 优先，

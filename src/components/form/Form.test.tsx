@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, waitFor } from '@solidjs/testing-library'
+import { createSignal } from 'solid-js'
 import { Form } from './Form'
 import { FormItem } from './FormItem'
 import { createForm } from './useForm'
@@ -164,6 +165,56 @@ describe('Form', () => {
 
     fireEvent.input(getByRole('slider'), { target: { value: '8' } })
     expect(form.values().score).toBe(8)
+  })
+
+  it('内层无 name 的 FormItem 隔离外层字段绑定', () => {
+    const form = createForm({ initialValues: { outer: true } })
+    const { getByRole } = render(() => (
+      <Form form={form}>
+        <FormItem label="外层" name="outer">
+          <FormItem label="内层">
+            <Switch />
+          </FormItem>
+        </FormItem>
+      </Form>
+    ))
+
+    fireEvent.click(getByRole('switch'))
+    expect(form.values().outer).toBe(true)
+  })
+
+  it('name 变化后绑定跟随新字段', () => {
+    const form = createForm({ initialValues: { a: '', b: '' } })
+    const [name, setName] = createSignal('a')
+    const { getByRole } = render(() => (
+      <Form form={form}>
+        <FormItem label="字段" name={name()}>
+          <InputField />
+        </FormItem>
+      </Form>
+    ))
+
+    fireEvent.input(getByRole('textbox'), { target: { value: '旧值' } })
+    expect(form.values().a).toBe('旧值')
+
+    setName('b')
+    fireEvent.input(getByRole('textbox'), { target: { value: '新值' } })
+    expect(form.values().b).toBe('新值')
+    expect(form.values().a).toBe('旧值')
+  })
+
+  it('自动绑定的滑块复用 FormItem 的 id，label 可关联', () => {
+    const form = createForm({ initialValues: { score: 3 } })
+    const { container, getByRole } = render(() => (
+      <Form form={form}>
+        <FormItem label="评分" name="score">
+          <Slider min={0} max={10} />
+        </FormItem>
+      </Form>
+    ))
+
+    const label = container.querySelector('.ew-form-item__label') as HTMLLabelElement
+    expect(label.getAttribute('for')).toBe(getByRole('slider').id)
   })
 
   it('reset 恢复初始值并清空错误', async () => {
