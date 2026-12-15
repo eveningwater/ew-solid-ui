@@ -43,6 +43,11 @@ export function Rate(props: RateProps) {
   const [hover, setHover] = createSignal<number | null>(null)
 
   const count = () => local.count ?? 5
+  // 旧版自定义语言包没有 rate 分组，缺失时退回无名 / 纯数字，避免直接抛错
+  // Older custom locale packs have no rate group; fall back to an unnamed group / plain numbers instead of throwing
+  const groupLabel = () => local.ariaLabel ?? t.rate?.label
+  const starLabel = (index: number) =>
+    t.rate?.star ? `${index + 1} ${t.rate.star}` : `${index + 1}`
   const rateStyle = () =>
     local.size === undefined
       ? undefined
@@ -68,7 +73,7 @@ export function Rate(props: RateProps) {
       class={cn('ew-rate', local.disabled && 'ew-rate--disabled', local.class)}
       style={rateStyle()}
       role="group"
-      aria-label={local.ariaLabel ?? t.rate.label}
+      aria-label={groupLabel()}
       onPointerLeave={() => setHover(null)}
     >
       {/* 数值取当前分值而非悬停预览，避免鼠标移动不断触发读屏播报 / Use the committed score rather than the hover preview so pointer movement does not spam the announcement */}
@@ -88,7 +93,7 @@ export function Rate(props: RateProps) {
               variant="plain"
               class="ew-rate__item"
               disabled={local.disabled}
-              aria-label={`${index() + 1} ${t.rate.star}`}
+              aria-label={starLabel(index())}
               onPointerMove={event => setHover(valueAt(index(), event))}
               onClick={event => commit(valueAt(index(), event))}
               onKeyDown={event => {

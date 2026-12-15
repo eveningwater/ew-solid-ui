@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render } from '@solidjs/testing-library'
+import { LocaleProvider, zhCN } from '../../locale'
 import { Rate } from './Rate'
 
 describe('Rate', () => {
@@ -38,6 +39,18 @@ describe('Rate', () => {
 
     const custom = render(() => <Rate value={3} ariaLabel="商品评分" />)
     expect(custom.getByRole('group').getAttribute('aria-label')).toBe('商品评分')
+  })
+
+  it('旧语言包缺少 rate 分组时不报错，退回纯数字名称', () => {
+    const legacy = { ...zhCN, rate: undefined } as unknown as typeof zhCN
+    const { getByRole } = render(() => (
+      <LocaleProvider locale={legacy}>
+        <Rate value={2} />
+      </LocaleProvider>
+    ))
+
+    expect(getByRole('group').getAttribute('aria-label')).toBeNull()
+    expect(getByRole('button', { name: '3' })).toBeTruthy()
   })
 
   it('小数分值通过读屏文本暴露', () => {
