@@ -52,11 +52,15 @@ export function Slider(props: SliderProps) {
 
   const min = () => local.min ?? 0
   const max = () => local.max ?? 100
-  /** 显式 value 优先，其次 FormItem 字段值，最后是非受控内部状态 / Explicit value, then the FormItem field value, then the uncontrolled inner state */
+  /** 显式 value 优先，其次 FormItem 字段值，最后是非受控内部状态；绑定但字段为空时回到 min
+   *  Explicit value, then the FormItem field value, then the uncontrolled inner state; when bound
+   *  but the field is empty, fall back to min so form.reset() restores the initial display */
   const current = () => {
     if (local.value !== undefined) return local.value
     const fieldValue = formField?.value()
-    if (formField && fieldValue !== undefined && fieldValue !== null) return Number(fieldValue)
+    if (formField) {
+      return fieldValue === undefined || fieldValue === null ? min() : Number(fieldValue)
+    }
     return inner()
   }
   /** 显式 value 表示调用方接管，不再写入表单 / An explicit value means the caller owns it, so the form is not written */

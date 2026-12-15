@@ -132,21 +132,24 @@ export function Select(props: SelectProps) {
   /** 显式 value 表示调用方接管，不再写入表单 / An explicit value means the caller owns it, so the form is not written */
   const bound = () => (local.value === undefined ? formField : undefined)
 
-  /** 浮层可能被 appendTo 移到 body，失焦判断要把触发器和浮层都算作选择器内部
-   *  The popup may be portaled to body by appendTo, so both the trigger and the popup count as inside */
-  const dropdownSelector = () => {
-    const custom = (local.vendorOptions?.dropdownClass ?? '')
-      .split(' ')
-      .filter(Boolean)
-      .map(name => `.${name}`)
-      .join(',')
-    return custom ? `.ewcp-select__dropdown,${custom}` : '.ewcp-select__dropdown'
+  /**
+   * 浮层可能被 appendTo 移到 body，用触发器上的 aria-controls 定位当前实例的浮层，
+   * 不用 class 拼选择器（自定义 class 可能含特殊字符），也不会误匹配其它 Select。
+   * The popup may be portaled to body; locate this instance's popup through the trigger's
+   * aria-controls instead of building a class selector, which can break on special characters
+   * and could match another Select.
+   */
+  const dropdownElement = () => {
+    const id = hostEl?.querySelector<HTMLElement>('[aria-controls]')?.getAttribute('aria-controls')
+    return id ? document.getElementById(id) : null
   }
   const focusScope = (node: EventTarget | null) => {
     const el = node as HTMLElement | null
     if (!el || typeof el.closest !== 'function') return null
     if (hostEl?.contains(el)) return hostEl
-    return el.closest(dropdownSelector())
+    const dropdown = dropdownElement()
+    if (dropdown && (dropdown === el || dropdown.contains(el))) return dropdown
+    return null
   }
 
   createEffect(() => {

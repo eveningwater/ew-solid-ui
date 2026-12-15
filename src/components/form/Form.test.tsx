@@ -235,6 +235,26 @@ describe('Form', () => {
     expect(form.values().selected).toEqual(['a'])
   })
 
+  it('绑定的滑块在 reset 后回到 min，不残留上次交互值', () => {
+    const form = createForm({ initialValues: {} })
+    const { getByRole } = render(() => (
+      <Form form={form}>
+        <FormItem label="音量" name="volume">
+          <Slider min={0} max={100} />
+        </FormItem>
+      </Form>
+    ))
+
+    const slider = getByRole('slider') as HTMLInputElement
+    expect(slider.value).toBe('0')
+
+    fireEvent.input(slider, { target: { value: '40' } })
+    expect(form.values().volume).toBe(40)
+
+    form.reset()
+    expect(slider.value).toBe('0')
+  })
+
   it('自动绑定的滑块失焦触发校验', async () => {
     const form = createForm({
       initialValues: { score: 3 },
