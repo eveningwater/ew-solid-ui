@@ -59,11 +59,13 @@ export function Slider(props: SliderProps) {
     if (formField && fieldValue !== undefined && fieldValue !== null) return Number(fieldValue)
     return inner()
   }
+  /** 显式 value 表示调用方接管，不再写入表单 / An explicit value means the caller owns it, so the form is not written */
+  const bound = () => (local.value === undefined ? formField : undefined)
   const percent = () => ((current() - min()) / (max() - min() || 1)) * 100
 
   const update = (value: number) => {
     setInner(value)
-    formField?.onInput(value)
+    bound()?.onInput(value)
     local.onChange?.(value)
   }
 
@@ -81,6 +83,7 @@ export function Slider(props: SliderProps) {
         aria-label={local.ariaLabel}
         style={{ '--ew-slider-percent': `${percent()}%` }}
         onInput={event => update(Number(event.currentTarget.value))}
+        onBlur={() => bound()?.onBlur()}
         onPointerUp={() => local.onAfterChange?.(current())}
         onKeyUp={() => local.onAfterChange?.(current())}
       />

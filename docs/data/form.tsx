@@ -3468,8 +3468,8 @@ const form = createForm({ initialValues: { body: '' } })
         title: { zh: '字段自动绑定', en: 'Automatic field binding' },
         since: '0.0.13',
         desc: {
-          zh: 'FormItem 传了 name 后，InputField / TextareaField / Select / Checkbox / Switch / RadioGroup / Slider / NumberInput 自动从表单读写值，不用再手写 value 与 onChange；blur 会触发该字段校验。显式传入的 value / onChange 仍然优先，两者可以共存。',
-          en: 'Once a FormItem has a name, InputField / TextareaField / Select / Checkbox / Switch / RadioGroup / Slider / NumberInput read and write through the form with no hand-written value / onChange, and blur validates the field. Explicit value / onChange still win and can coexist.',
+          zh: 'FormItem 传了 name 后，InputField / TextareaField / Select / Checkbox / Switch / RadioGroup / Slider / NumberInput 自动从表单读写值，不用再手写 value 与 onChange；失焦会触发该字段校验。显式传入 value / checked 时由调用方接管，不再写回表单，避免组合组件内部控件覆盖字段。',
+          en: 'Once a FormItem has a name, InputField / TextareaField / Select / Checkbox / Switch / RadioGroup / Slider / NumberInput read and write through the form with no hand-written value / onChange, and blur validates the field. An explicit value / checked hands ownership back to the caller and stops form writes, so inner controls of composite components cannot overwrite the field.',
         },
         demo: () => <FormAutoBindDemo />,
         code: `import { Button, Checkbox, Form, FormItem, InputField, RadioGroup, Slider, Switch, createForm } from 'ew-solid-ui'

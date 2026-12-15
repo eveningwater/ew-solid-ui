@@ -8,7 +8,7 @@ import {
 import { getViewportBounds, isFunction } from '@ew-color-picker/utils'
 import { useLocale } from '../../locale'
 import { type SelectOption } from '../../headless/useSelect'
-import { useFormItemContext, useFormItemControlId, useFormItemField } from '../form/FormItemContext'
+import { useFormItemContext, useFormItemControlId, useFormItemField, useFieldBlur } from '../form/FormItemContext'
 import { cn } from '../../utils/cn'
 import { UI_PREFIX, withStaticPrefix } from '../../utils/prefix'
 
@@ -129,6 +129,10 @@ export function Select(props: SelectProps) {
   /** 显式 value 优先，其次取 FormItem 字段值 / Explicit value wins, then the FormItem field value */
   const value = () =>
     local.value !== undefined ? local.value : String(formField?.value() ?? '')
+  /** 显式 value 表示调用方接管，不再写入表单 / An explicit value means the caller owns it, so the form is not written */
+  const bound = () => (local.value === undefined ? formField : undefined)
+  // 焦点离开整个选择器时按 blur 触发校验 / Validate on blur when focus leaves the whole select
+  useFieldBlur(() => hostEl, bound)
 
   // 显式 id 同步给 FormItem 的 label for / Forward an explicit id to the FormItem label for
   useFormItemControlId(() => local.id)
@@ -264,7 +268,7 @@ export function Select(props: SelectProps) {
         local.vendorOptions?.onOpenChange?.(next)
       },
       onChange: next => {
-        formField?.onInput(String(next))
+        bound()?.onInput(String(next))
         local.onSelect?.(String(next))
       },
     } satisfies SelectOptions)

@@ -1,4 +1,5 @@
 import { createContext, createEffect, onCleanup, useContext } from 'solid-js'
+import { off, on } from '@ew-color-picker/utils'
 
 /** FormItem 与内部控件共享的 id 上下文 / Id context shared between FormItem and its control */
 export interface FormItemContextValue {
@@ -39,6 +40,29 @@ export const FormItemFieldContext = createContext<FormItemField | undefined>()
  * can be hand-wired or dropped into a named FormItem without changing its own props.
  */
 export const useFormItemField = () => useContext(FormItemFieldContext)
+
+/**
+ * 控件根节点的失焦转发：焦点真正移出整个控件时才校验，组合控件内部换焦点不触发。
+ * Forward blur from a control root: validate only when focus leaves the whole control, so moving
+ * focus between the inner parts of a composite control does not fire it.
+ */
+export const useFieldBlur = (
+  root: () => HTMLElement | undefined,
+  field: () => FormItemField | undefined,
+) => {
+  createEffect(() => {
+    const el = root()
+    const binding = field()
+    if (!el || !binding) return
+    const handle = (event: FocusEvent) => {
+      const next = event.relatedTarget as Node | null
+      if (next && el.contains(next)) return
+      binding.onBlur()
+    }
+    on(el, 'focusout', handle as EventListener)
+    onCleanup(() => off(el, 'focusout', handle as EventListener))
+  })
+}
 
 /**
  * 把显式 id 注册给 FormItem，让 label 的 for 指向真实控件。

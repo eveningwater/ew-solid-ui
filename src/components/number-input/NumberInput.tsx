@@ -8,7 +8,7 @@ import { isFunction, isNumber } from '@ew-color-picker/utils'
 import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
 import { UI_PREFIX } from '../../utils/prefix'
-import { useFormItemField } from '../form/FormItemContext'
+import { useFormItemField, useFieldBlur } from '../form/FormItemContext'
 
 export type InputNumberSize = 'small' | 'medium' | 'default' | 'large'
 export type InputNumberStatus = 'error' | 'warning'
@@ -144,15 +144,18 @@ export function NumberInput(props: NumberInputProps) {
     local.value !== undefined
       ? local.value
       : ((formField?.value() as number | null | undefined) ?? null)
+  /** 显式 value 表示调用方接管，不再写入表单 / An explicit value means the caller owns it, so the form is not written */
+  const bound = () => (local.value === undefined ? formField : undefined)
 
   let hostEl: HTMLDivElement | undefined
   let instance: RawInputNumber | undefined
   let syncing = false
+  useFieldBlur(() => hostEl, bound)
 
   const emitValue = (value: number | string | null, info: InputNumberChangeInfo) => {
     if (syncing) return
     const next = toNumber(value)
-    formField?.onInput(next)
+    bound()?.onInput(next)
     local.onChange?.(next, info)
   }
 

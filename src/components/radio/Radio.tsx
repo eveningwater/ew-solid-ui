@@ -117,6 +117,8 @@ export function RadioGroup(props: RadioGroupProps) {
   const formField = useFormItemField()
   /** 显式 value 优先，其次取 FormItem 字段值 / Explicit value wins, then the FormItem field value */
   const current = () => local.value ?? (formField?.value() as RadioValue | undefined)
+  /** 显式 value 表示调用方接管，不再写入表单 / An explicit value means the caller owns it, so the form is not written */
+  const bound = () => (local.value === undefined ? formField : undefined)
   const normalized = (option: RadioOption | RadioValue): RadioOption =>
     isShallowObject(option) ? option : { label: String(option), value: option }
 
@@ -127,7 +129,7 @@ export function RadioGroup(props: RadioGroupProps) {
         name,
         disabled: () => !!local.disabled,
         select: value => {
-          formField?.onInput(value)
+          bound()?.onInput(value)
           local.onChange?.(value)
         },
       }}
@@ -136,6 +138,11 @@ export function RadioGroup(props: RadioGroupProps) {
         class={cn('ew-radio-group', local.direction === 'vertical' && 'ew-radio-group--vertical', local.class)}
         role="radiogroup"
         aria-labelledby={formItem?.labelId?.()}
+        onFocusOut={event => {
+          const next = event.relatedTarget as Node | null
+          if (next && event.currentTarget.contains(next)) return
+          bound()?.onBlur()
+        }}
       >
         <Show when={local.options} fallback={local.children}>
           <For each={local.options}>

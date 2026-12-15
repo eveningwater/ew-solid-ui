@@ -10,8 +10,9 @@ All notable changes to this project are documented in this file. Versions follow
 
 - `FormItem` now supports automatic field binding: with a `name`, `InputField` / `TextareaField` / `Select` /
   `Checkbox` / `Switch` / `RadioGroup` / `Slider` / `NumberInput` read and write the form value through
-  context and validate on blur, so `value` and `onChange` no longer need to be written by hand; explicit
-  `value` / `onChange` still win and can coexist with non-bound usage
+  context and validate on blur, so `value` and `onChange` no longer need to be written by hand; an
+  explicit `value` / `checked` hands ownership back to the caller and stops form writes, so inner
+  controls of composite components cannot overwrite the field
 - `checked` / `value` / `onChange` on `Checkbox` / `Select` / `RadioGroup` are now optional so those props
   can be omitted inside a named `FormItem`
 
@@ -209,13 +210,6 @@ All notable changes to this project are documented in this file. Versions follow
   on stable versions of both; `ew-solid-bits` and `create-ew-solid-ui` stay on their prerelease lines
   until they are verified and promoted separately
 
-## [ew-solid-bits@0.0.6] - 2026-12-10
-
-### Changed
-
-- The controlled `Typewriter` (`value` / `setValue` / `skip(text)` / `render` / `cursor`) is out of
-  beta and published on its own, so hosts can leave the beta range
-
 ### Fixed
 
 - `Popover`: the `padding: 0` reset lost to the equally weighted tooltip rule, so the card was
@@ -258,6 +252,13 @@ All notable changes to this project are documented in this file. Versions follow
   the four modes, `llms.txt` moves to 0.0.12 with the full package list, and the README / Bits page
   spell out that `ew-solid-bits` is opt-in (`ew-solid-ui/bits` only re-exports it, so it still needs
   its own install)
+
+## [ew-solid-bits@0.0.6] - 2026-12-10
+
+### Changed
+
+- The controlled `Typewriter` (`value` / `setValue` / `skip(text)` / `render` / `cursor`) is out of
+  beta and published on its own, so hosts can leave the beta range
 
 ## [0.0.11] - 2026-12-05
 

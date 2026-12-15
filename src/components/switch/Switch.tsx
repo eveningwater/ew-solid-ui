@@ -3,7 +3,7 @@ import { isServer, render } from 'solid-js/web'
 import { Switch as RawSwitch, type SwitchOptions } from '@ew-color-picker/switch'
 import { isString } from '@ew-color-picker/utils'
 import { Spin } from '../spin'
-import { useFormItemContext, useFormItemControlId, useFormItemField } from '../form/FormItemContext'
+import { useFormItemContext, useFormItemControlId, useFormItemField, useFieldBlur } from '../form/FormItemContext'
 import { cn } from '../../utils/cn'
 import { UI_PREFIX, withStaticPrefix } from '../../utils/prefix'
 import { staticText } from '../../utils/ssr'
@@ -71,6 +71,8 @@ export function Switch(props: SwitchProps) {
   const [inner, setInner] = createSignal(false)
   /** 显式 checked 优先，其次 FormItem 字段值，最后是非受控内部状态 / Explicit checked, then the FormItem field value, then the uncontrolled inner state */
   const checked = () => local.checked ?? (formField ? !!formField.value() : inner())
+  /** 显式 checked 表示调用方接管，不再写入表单 / An explicit checked means the caller owns it, so the form is not written */
+  const bound = () => (local.checked === undefined ? formField : undefined)
   // 加载中同样不可交互，直接复用禁用态 / Loading is non-interactive too, so it reuses the disabled state
   const inactive = () => !!local.disabled || !!local.loading
   const hasContent = () =>
@@ -92,6 +94,7 @@ export function Switch(props: SwitchProps) {
 
   let hostEl: HTMLSpanElement | undefined
   let instance: RawSwitch | undefined
+  useFieldBlur(() => hostEl, bound)
   /** label 槽位内容：富文本标签 + 状态文案 / Label slot content: the rich label plus the state text */
   let contentEl: HTMLSpanElement | undefined
   let disposeContent: (() => void) | undefined
@@ -141,7 +144,7 @@ export function Switch(props: SwitchProps) {
       attrs: buildAttrs(),
       onChange: next => {
         setInner(next)
-        formField?.onInput(next)
+        bound()?.onInput(next)
         local.onChange?.(next)
         // 受控模式下父级没接受这次变化时，把原生状态拉回受控值
         // In controlled mode, pull the native state back when the parent does not accept the change

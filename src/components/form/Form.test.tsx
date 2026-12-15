@@ -217,6 +217,24 @@ describe('Form', () => {
     expect(label.getAttribute('for')).toBe(getByRole('slider').id)
   })
 
+  it('显式 value / checked 由调用方接管，不写回表单', () => {
+    const form = createForm({ initialValues: { selected: ['a'] } })
+    const { getByRole } = render(() => (
+      <Form form={form}>
+        <FormItem label="展示" name="selected">
+          <InputField value="只读展示" onInput={() => {}} />
+        </FormItem>
+        <FormItem label="内部勾选" name="selected">
+          <Checkbox checked onChange={() => {}} label="内部勾选" />
+        </FormItem>
+      </Form>
+    ))
+
+    fireEvent.input(getByRole('textbox'), { target: { value: '外部输入' } })
+    fireEvent.click(getByRole('checkbox'))
+    expect(form.values().selected).toEqual(['a'])
+  })
+
   it('reset 恢复初始值并清空错误', async () => {
     const form = createForm({
       initialValues: { title: '' },

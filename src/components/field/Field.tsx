@@ -167,6 +167,8 @@ export function InputField(props: InputFieldProps) {
   // 显式 value 优先；放在带 name 的 FormItem 里时自动取表单值 / Explicit value wins; inside a named FormItem the form value is used
   const value = () =>
     local.value !== undefined ? local.value : ((formField?.value() as string | number | undefined) ?? '')
+  /** 显式 value 表示调用方接管，不再写入表单 / An explicit value means the caller owns it, so the form is not written */
+  const bound = () => (local.value === undefined ? formField : undefined)
 
   let hostEl: HTMLSpanElement | undefined
   let instance: RawInput | undefined
@@ -217,13 +219,13 @@ export function InputField(props: InputFieldProps) {
       className: cn('ew-field__input', local.inputClass),
       attrs: buildAttrs(),
       onInput: (value, event) => {
-        formField?.onInput(value)
+        bound()?.onInput(value)
         local.onInput?.(value, event as Event)
       },
       onChange: (value, event) => local.onChange?.(value, event as Event),
       onFocus: (_value, event) => local.onFocus?.(event as FocusEvent),
       onBlur: (_value, event) => {
-        formField?.onBlur()
+        bound()?.onBlur()
         local.onBlur?.(event as FocusEvent)
       },
     } satisfies InputComponentOptions)
@@ -435,6 +437,8 @@ export function TextareaField(props: TextareaFieldProps) {
   const controlId = () => local.name || formItem?.controlId || `ew-field-${autoId}`
   const value = () =>
     local.value !== undefined ? local.value : ((formField?.value() as string | undefined) ?? '')
+  /** 显式 value 表示调用方接管，不再写入表单 / An explicit value means the caller owns it, so the form is not written */
+  const bound = () => (local.value === undefined ? formField : undefined)
   const autoResize = () => local.autoResize !== false
   const minRows = () => local.minRows ?? local.rows ?? 3
   const maxRows = () => local.maxRows ?? 12
@@ -500,14 +504,14 @@ export function TextareaField(props: TextareaFieldProps) {
           name={local.name}
           maxlength={local.maxLength}
           onInput={event => {
-            formField?.onInput(event.currentTarget.value)
+            bound()?.onInput(event.currentTarget.value)
             local.onInput?.(event.currentTarget.value, event)
             resize()
           }}
           onChange={event => local.onChange?.(event.currentTarget.value, event)}
           onFocus={local.onFocus}
           onBlur={event => {
-            formField?.onBlur()
+            bound()?.onBlur()
             local.onBlur?.(event)
           }}
           onKeyDown={local.onKeyDown}
