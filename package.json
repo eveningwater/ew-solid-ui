@@ -44,6 +44,18 @@
       "import": "./dist/headless.mjs",
       "require": "./dist/headless.cjs"
     },
+    "./headless/*": {
+      "types": "./dist/headless/*.d.ts",
+      "ssr": "./dist/ssr/headless/*.mjs",
+      "import": "./dist/headless/*.mjs",
+      "require": "./dist/headless/*.cjs"
+    },
+    "./storage": {
+      "types": "./dist/storage.d.ts",
+      "ssr": "./dist/ssr/storage.mjs",
+      "import": "./dist/storage.mjs",
+      "require": "./dist/storage.cjs"
+    },
     "./locale": {
       "types": "./dist/locale.d.ts",
       "ssr": "./dist/ssr/locale.mjs",

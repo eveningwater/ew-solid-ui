@@ -1,5 +1,16 @@
 import { defineConfig, type Options } from 'tsup'
+import { readdirSync } from 'node:fs'
 import { solidPlugin } from 'esbuild-plugin-solid'
+
+/**
+ * headless 子入口：每个 hook / 工具单独产出，支持 `ew-solid-ui/headless/useStorage`
+ * 这类按需引入，只用 useStorage 时不会连带整包。
+ * Headless sub-entries: one output per hook or helper so consumers can import
+ * `ew-solid-ui/headless/useStorage` and skip the rest of the bundle.
+ */
+const headlessEntries = readdirSync('src/headless')
+  .filter(file => file.endsWith('.ts') && !file.endsWith('.test.ts') && file !== 'index.ts')
+  .map(file => file.replace(/\.ts$/, ''))
 
 /** 按需引入入口：每个组件目录都产出独立 chunk，支持 `ew-solid-ui/components/button` */
 const componentEntries = [
@@ -112,6 +123,12 @@ const shared: Options = {
     'components/code-block/hljs': 'src/components/code-block/hljs.ts',
     ...Object.fromEntries(
       componentEntries.map(name => [`components/${name}`, `src/components/${name}/index.ts`]),
+    ),
+    // 存储适配器单列入口，`ew-solid-ui/storage` 直接指向这里
+    // The storage adapter gets its own entry that `ew-solid-ui/storage` points at
+    storage: 'src/headless/useStorage.ts',
+    ...Object.fromEntries(
+      headlessEntries.map(name => [`headless/${name}`, `src/headless/${name}.ts`]),
     ),
   },
   format: ['esm', 'cjs'],
