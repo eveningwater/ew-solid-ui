@@ -8,6 +8,22 @@ import {
 import { off, on } from '@ew-color-picker/utils'
 import { cn } from '../../utils/cn'
 
+/** 播放进度 / Playback progress */
+export interface AudioPlayerProgress {
+  currentTime: number
+  /** 时长，未知时为 0 / Duration, 0 when unknown */
+  duration: number
+}
+
+export interface AudioPlayerController {
+  play: () => void
+  pause: () => void
+  /** 跳到指定秒数，自动裁剪到 [0, duration] / Seek to a second, clamped to [0, duration] */
+  seek: (time: number) => void
+  /** 底层厂商实例 / Underlying vendor instance */
+  instance: AudioPlayerInstance
+}
+
 export interface AudioPlayerProps {
   tracks: AudioTrack[]
   volume?: number
@@ -21,6 +37,19 @@ export interface AudioPlayerProps {
   onPause?: () => void
   onEnded?: () => void
   onTrackChange?: (index: number, track: AudioTrack) => void
+  /** 播放进度变化（timeupdate），供歌词跟随 / Playback progress (timeupdate), used for lyric following */
+  onTimeUpdate?: (progress: AudioPlayerProgress) => void
+  /** 播放 / 暂停状态变化 / Play / pause state changes */
+  onPlayingChange?: (playing: boolean) => void
+  /** 时长变化 / Duration changes */
+  onDurationChange?: (duration: number) => void
+  /**
+   * 播放控制器：拿到 play / pause / seek 与底层实例，卸载或重建时回调 null；
+   * 业务不必再直接操作 player.audio 这种内部细节
+   * Playback controller exposing play / pause / seek and the vendor instance; it is called
+   * with null on unmount or rebuild so consumers never have to reach into player.audio.
+   */
+  controllerRef?: (controller: AudioPlayerController | null) => void
 }
 
 /**
@@ -45,6 +74,10 @@ export function AudioPlayer(props: AudioPlayerProps) {
     'onPause',
     'onEnded',
     'onTrackChange',
+    'onTimeUpdate',
+    'onPlayingChange',
+    'onDurationChange',
+    'controllerRef',
   ])
 
   let hostEl: HTMLDivElement | undefined
@@ -62,9 +95,29 @@ export function AudioPlayer(props: AudioPlayerProps) {
     return local.tracks.findIndex(track => new URL(track.src, document.baseURI).href === current)
   }
 
-  const handlePlay = () => local.onPlay?.()
-  const handlePause = () => local.onPause?.()
+  const handlePlay = () => {
+    local.onPlay?.()
+    local.onPlayingChange?.(true)
+  }
+  const handlePause = () => {
+    local.onPause?.()
+    local.onPlayingChange?.(false)
+  }
   const handleEnded = () => local.onEnded?.()
+
+  /** 时长：媒体尚未就绪时 duration 是 NaN / Duration; it is NaN before the media is ready */
+  const durationOf = (audio: HTMLAudioElement) =>
+    Number.isFinite(audio.duration) ? audio.duration : 0
+
+  const handleTimeUpdate = (event: Event) => {
+    const audio = event.currentTarget as HTMLAudioElement
+    local.onTimeUpdate?.({ currentTime: audio.currentTime, duration: durationOf(audio) })
+  }
+
+  const handleDurationChange = (event: Event) => {
+    local.onDurationChange?.(durationOf(event.currentTarget as HTMLAudioElement))
+  }
+
   const handleLoadedMetadata = () => {
     const index = resolveIndex()
     if (index < 0 || index === currentIndex) return
@@ -73,10 +126,27 @@ export function AudioPlayer(props: AudioPlayerProps) {
     if (track) local.onTrackChange?.(index, track)
   }
 
+  /** 对外控制器：封装 audio 的播放控制，业务不再依赖内部实现 / Public controller wrapping audio playback so consumers stop depending on internals */
+  const toController = (instance: AudioPlayerInstance): AudioPlayerController => ({
+    play: () => {
+      // 自动播放策略会 reject，忽略即可 / Autoplay policies reject; the rejection is ignored
+      void instance.audio.play().catch(() => {})
+    },
+    pause: () => instance.audio.pause(),
+    seek: time => {
+      const audio = instance.audio
+      const max = Number.isFinite(audio.duration) ? audio.duration : time
+      audio.currentTime = Math.min(Math.max(0, time), max)
+    },
+    instance,
+  })
+
   const bindEvents = (instance: AudioPlayerInstance) => {
     on(instance.audio, 'play', handlePlay)
     on(instance.audio, 'pause', handlePause)
     on(instance.audio, 'ended', handleEnded)
+    on(instance.audio, 'timeupdate', handleTimeUpdate)
+    on(instance.audio, 'durationchange', handleDurationChange)
     on(instance.audio, 'loadedmetadata', handleLoadedMetadata)
   }
 
@@ -84,6 +154,8 @@ export function AudioPlayer(props: AudioPlayerProps) {
     off(instance.audio, 'play', handlePlay)
     off(instance.audio, 'pause', handlePause)
     off(instance.audio, 'ended', handleEnded)
+    off(instance.audio, 'timeupdate', handleTimeUpdate)
+    off(instance.audio, 'durationchange', handleDurationChange)
     off(instance.audio, 'loadedmetadata', handleLoadedMetadata)
   }
 
@@ -104,6 +176,7 @@ export function AudioPlayer(props: AudioPlayerProps) {
     currentIndex = -1
     bindEvents(player)
     local.onReady?.(player)
+    local.controllerRef?.(toController(player))
   }
 
   const destroy = () => {
@@ -112,6 +185,7 @@ export function AudioPlayer(props: AudioPlayerProps) {
     player.destroy()
     player = undefined
     currentIndex = -1
+    local.controllerRef?.(null)
   }
 
   onMount(create)
