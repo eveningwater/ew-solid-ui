@@ -4,6 +4,55 @@ All notable changes to this project are documented in this file. Versions follow
 [Semantic Versioning](https://semver.org/) and the format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.0.13-beta.5] - 2026-12-15
+
+### Added
+
+- `useStorage`: new `raw` (shorthand for `parse: 'auto'`, for bare strings written by other systems) and
+  `silent` (no parse-error log while the instance is created, the error still reaches `onError`); `raw`
+  and `parse` are mutually exclusive in the type; module-scope initialisation is now documented as supported
+- `Menu` / `Breadcrumb` / `Tabs`: new `onNavigate`; when provided, a plain left click on an item with
+  `href` prevents the browser navigation and calls back, while modifier keys and middle clicks are let
+  through, so `@solidjs/router` can be wired directly
+- `Menu`: new `currentPath` and `matchPath`, matching the longest `href` prefix to select the item and
+  writing `aria-current`; `selectedKey` still wins
+- `Flex`: `direction` / `gap` / `align` / `justify` / `wrap` accept breakpoint maps
+  (`base / sm / md / lg / xl`) rendered through CSS variables and media queries, correct on the first SSR
+  paint; scalar values keep the inline behaviour of previous versions
+- `Typography`: `Text` / `Title` / `Paragraph` forward native attributes (`style` / `aria-*` / events and
+  more), plus `as` to change the rendered tag and `inherit` (colour, font size, family and line height all
+  follow the parent)
+- New `Container`: owns max width, horizontal padding and centring only, equivalent to
+  `width: min(1180px, 100% - 32px)` and safe to nest
+- `Row`: new `templateColumns` / `templateGap` passing a CSS Grid template straight through, covering card
+  flows such as `repeat(auto-fit, minmax(230px, 1fr))`
+- `Segmented`: literal generics (`Segmented<T extends string>`), so `onChange` params need no assertion
+- `Statistic`: new `layout`; `value-first` puts the value before the label so the DOM order matches the
+  screen-reader order
+- `List` / `List.Item`: new `variant="plain"`, dropping wrappers, padding and separators to restore a
+  bulleted semantic list
+- `ThemeSwitcher`: new `size` (preset or a number in px), no more private `--ew-theme-switcher-size` tweaks
+- `AudioPlayer` / `VideoPlayer`: new `onTimeUpdate` / `onPlayingChange` / `onDurationChange` and
+  `controllerRef` (`play` / `pause` / `seek` / `instance`), so consumers no longer touch the underlying
+  audio / video element
+- `Icon`: new `music` / `disc` / `waveform`
+- `useCopy`: new `feedback` reusing the toast and the locale copy for a success hint
+- New `ew-solid-ui/storage` and `ew-solid-ui/headless/*` build entries, so a single hook no longer pulls in
+  the main bundle
+
+### Fixed
+
+- `createFullscreen`: a missing target (not mounted, unmounted or an unmatched selector) makes `enter()` /
+  `toggle()` reject with `code: 'no-target'` instead of resolving silently; `documentElement` is only used
+  as a fallback when no `target` was given
+
+### Docs
+
+- New "0.0.13 upgrade map": the three deliberately kept breaking defaults (`useStorage` parsing,
+  `Typography` default colours, `Flex` inline direction and gap) are listed with the prop that solves each
+- New examples for `Container`, `Flex` breakpoint maps, `Menu` path matching with in-app navigation, and
+  `Typography` native attributes / `as` / `inherit` (all tagged `since: '0.0.13'`)
+
 ## [0.0.13-beta.4] - 2026-12-15
 
 ### Added
