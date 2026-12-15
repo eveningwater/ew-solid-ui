@@ -1,6 +1,7 @@
 import { For, Show, splitProps, type JSX } from 'solid-js'
 import { Link } from '../typography'
 import { cn } from '../../utils/cn'
+import { shouldHandleNav } from '../../utils/navigation'
 
 export interface BreadcrumbItem {
   /** 面包屑文案，支持任意 JSX / Breadcrumb text, accepts any JSX */
@@ -20,6 +21,14 @@ export interface BreadcrumbProps {
   separator?: JSX.Element
   /** 导航的无障碍名称，默认 Breadcrumb / Accessible name of the nav, defaults to Breadcrumb */
   ariaLabel?: string
+  /**
+   * 站内跳转拦截：传入后点击带 href 的项会阻止浏览器默认跳转并回调，
+   * 由业务交给客户端路由；修饰键与中键仍然放行
+   * In-app navigation interceptor: when provided, clicking an item with href prevents the
+   * browser's default navigation and calls back so the consumer can route on the client;
+   * modifier keys and middle clicks are still let through.
+   */
+  onNavigate?: (item: BreadcrumbItem, event: MouseEvent) => void
   class?: string
 }
 
@@ -30,7 +39,17 @@ export interface BreadcrumbProps {
  * Items with href or onClick render as a link / button, the rest as plain text.
  */
 export function Breadcrumb(props: BreadcrumbProps) {
-  const [local] = splitProps(props, ['items', 'separator', 'ariaLabel', 'class'])
+  const [local] = splitProps(props, ['items', 'separator', 'ariaLabel', 'onNavigate', 'class'])
+
+  const onLinkClick = (item: BreadcrumbItem, event: MouseEvent) => {
+    // 站内跳转：交给业务路由，避免整页刷新 / In-app navigation: hand it to the consumer's router instead of a full reload
+    if (item.href && local.onNavigate && shouldHandleNav(event)) {
+      event.preventDefault()
+      local.onNavigate(item, event)
+      return
+    }
+    item.onClick?.(event)
+  }
 
   return (
     <nav class={cn('ew-breadcrumb', local.class)} aria-label={local.ariaLabel ?? 'Breadcrumb'}>
@@ -55,7 +74,7 @@ export function Breadcrumb(props: BreadcrumbProps) {
                       href={item.href}
                       target={item.target}
                       rel={item.rel}
-                      onClick={item.onClick}
+                      onClick={event => onLinkClick(item, event)}
                     >
                       {item.title}
                     </Link>

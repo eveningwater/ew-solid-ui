@@ -253,4 +253,28 @@ describe('Tabs', () => {
     expect(onChange).toHaveBeenCalledWith('api')
     expect(getByRole('tabpanel').textContent).toBe('API 面板内容')
   })
+
+  it('传 onNavigate 时拦截 href 标签的站内跳转，修饰键仍放行', () => {
+    const onChange = vi.fn()
+    const onNavigate = vi.fn()
+    const { getAllByRole } = render(() => (
+      <Tabs
+        onChange={onChange}
+        onNavigate={onNavigate}
+        items={[
+          { key: 'overview', label: '概览', href: '/overview', children: '概览面板内容' },
+          { key: 'api', label: 'API', children: 'API 面板内容' },
+        ]}
+      />
+    ))
+
+    const link = getAllByRole('tab')[0]
+    expect(fireEvent.click(link)).toBe(false)
+    expect(onNavigate).toHaveBeenCalledTimes(1)
+    expect(onNavigate.mock.calls[0][0].key).toBe('overview')
+    expect(onChange).not.toHaveBeenCalled()
+
+    expect(fireEvent.click(link, { metaKey: true })).toBe(true)
+    expect(onNavigate).toHaveBeenCalledTimes(1)
+  })
 })

@@ -5,6 +5,7 @@ import { Button } from '../button'
 import { Icon } from '../icon'
 import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
+import { shouldHandleNav } from '../../utils/navigation'
 
 export interface TabItem {
   key: string
@@ -31,6 +32,14 @@ export interface TabsProps {
   /** 保留非激活面板的挂载状态（滚动位置、表单输入等），默认 false / Keep inactive panels mounted to preserve scroll and form state; defaults to false */
   keepAlive?: boolean
   onClose?: (key: string) => void
+  /**
+   * 站内跳转拦截：传入后点击带 href 的标签会阻止浏览器默认跳转并回调，
+   * 由业务交给客户端路由；修饰键与中键仍然放行
+   * In-app navigation interceptor: when provided, clicking a tab with href prevents the
+   * browser's default navigation and calls back so the consumer can route on the client;
+   * modifier keys and middle clicks are still let through.
+   */
+  onNavigate?: (item: TabItem, event: MouseEvent) => void
   class?: string
 }
 
@@ -55,6 +64,7 @@ export function Tabs(props: TabsProps) {
     'closable',
     'keepAlive',
     'onClose',
+    'onNavigate',
     'class',
   ])
 
@@ -215,7 +225,15 @@ export function Tabs(props: TabsProps) {
                   ref={el => {
                     tabRefs.set(item.key, el)
                   }}
-                  onClick={() => core.setActive(item.key)}
+                  onClick={event => {
+                    // 站内跳转：交给业务路由，避免整页刷新 / In-app navigation: hand it to the consumer's router instead of a full reload
+                    if (item.href && local.onNavigate && shouldHandleNav(event)) {
+                      event.preventDefault()
+                      local.onNavigate(item, event)
+                      return
+                    }
+                    core.setActive(item.key)
+                  }}
                   onKeyDown={onKeyDown}
                 >
                   {item.label}

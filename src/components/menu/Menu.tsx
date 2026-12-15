@@ -1,7 +1,8 @@
-import { For, Show, createSignal, splitProps, type JSX } from 'solid-js'
+import { For, Show, createMemo, createSignal, splitProps, type JSX } from 'solid-js'
 import { Button } from '../button'
 import { Icon } from '../icon'
 import { cn } from '../../utils/cn'
+import { shouldHandleNav } from '../../utils/navigation'
 
 export interface MenuItem {
   key: string
@@ -26,6 +27,23 @@ export interface MenuProps {
   ariaLabel?: string
   /** 选中项写入的 aria-current，默认 page；传 false 关闭 / aria-current written to the selected item, page by default; pass false to disable */
   ariaCurrent?: 'page' | 'step' | 'location' | 'date' | 'time' | 'true' | false
+  /**
+   * 当前路径：未传 selectedKey 时按 href 前缀自动匹配选中项（最长匹配优先），
+   * 选中项同时得到 aria-current
+   * Current path: when selectedKey is absent the item whose href matches by prefix is
+   * selected automatically (longest match wins) and receives aria-current.
+   */
+  currentPath?: string
+  /** 自定义路径匹配，默认按 href 前缀匹配 / Custom path matcher; href prefix matching by default */
+  matchPath?: (item: MenuItem, currentPath: string) => boolean
+  /**
+   * 站内跳转拦截：传入后点击带 href 的项会阻止浏览器默认跳转并回调，
+   * 由业务交给 @solidjs/router 等客户端路由；修饰键与中键仍然放行
+   * In-app navigation interceptor: when provided, clicking an item with href prevents the
+   * browser's default navigation and calls back so the consumer can route on the client;
+   * modifier keys and middle clicks are still let through.
+   */
+  onNavigate?: (item: MenuItem, event: MouseEvent) => void
   class?: string
 }
 
@@ -44,12 +62,51 @@ export function Menu(props: MenuProps) {
     'mode',
     'ariaLabel',
     'ariaCurrent',
+    'currentPath',
+    'matchPath',
+    'onNavigate',
     'class',
   ])
   const [inner, setInner] = createSignal(local.defaultSelectedKey ?? '')
   const [expanded, setExpanded] = createSignal<string[]>([])
 
-  const selected = () => local.selectedKey ?? inner()
+  /** 去掉 query / hash，只留路径 / Strip the query and hash, keeping the path only */
+  const normalizePath = (path: string) => path.split(/[?#]/)[0]
+
+  const matchesPath = (item: MenuItem, path: string) => {
+    if (local.matchPath) return local.matchPath(item, path)
+    if (!item.href) return false
+    const href = item.href.endsWith('/') ? item.href.slice(0, -1) : item.href
+    if (href === '') return path === '/'
+    return path === href || path.startsWith(`${href}/`)
+  }
+
+  /** 递归找最长 href 匹配项，保证 /docs/api 优先于 /docs / Finds the longest matching href so /docs/api wins over /docs */
+  const findMatchedKey = (items: MenuItem[], path: string): string | undefined => {
+    let matchedKey: string | undefined
+    let matchedLength = -1
+    const walk = (list: MenuItem[]) => {
+      for (const item of list) {
+        if (item.href && item.href.length > matchedLength && matchesPath(item, path)) {
+          matchedKey = item.key
+          matchedLength = item.href.length
+        }
+        if (item.children?.length) walk(item.children)
+      }
+    }
+    walk(items)
+    return matchedKey
+  }
+
+  const selected = createMemo(() => {
+    if (local.selectedKey !== undefined) return local.selectedKey
+    if (local.currentPath !== undefined) {
+      const matched = findMatchedKey(local.items, normalizePath(local.currentPath))
+      if (matched !== undefined) return matched
+    }
+    return inner()
+  })
+
   const mode = () => local.mode ?? 'vertical'
   const nested = () => mode() !== 'horizontal'
 
@@ -91,7 +148,14 @@ export function Menu(props: MenuProps) {
                     ? (local.ariaCurrent ?? 'page')
                     : undefined
                 }
-                onClick={() => {
+                onClick={event => {
+                  // 站内跳转：交给业务路由，选中态由 selectedKey / currentPath 驱动
+                  // In-app navigation: hand it to the consumer's router; selection comes from selectedKey / currentPath
+                  if (item.href && local.onNavigate && shouldHandleNav(event)) {
+                    event.preventDefault()
+                    local.onNavigate(item, event)
+                    return
+                  }
                   if (hasChildren()) toggle(item.key)
                   else if (!item.children?.length) select(item.key)
                 }}

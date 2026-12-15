@@ -82,4 +82,81 @@ describe('Menu', () => {
     expect(getByRole('navigation').getAttribute('aria-label')).toBe('主导航')
     expect(getByRole('menuitem', { name: '退出登录' }).tagName).toBe('BUTTON')
   })
+
+  it('传 onNavigate 时拦截 href 导航，修饰键仍放行', () => {
+    const onNavigate = vi.fn()
+    const onSelect = vi.fn()
+    const { getByRole } = render(() => (
+      <Menu
+        items={[
+          { key: 'home', label: '首页', href: '/home' },
+          { key: 'about', label: '关于' },
+        ]}
+        onNavigate={onNavigate}
+        onSelect={onSelect}
+      />
+    ))
+    const link = getByRole('menuitem', { name: '首页' })
+
+    // fireEvent 返回 false 表示默认行为被阻止 / fireEvent returns false when the default action is prevented
+    expect(fireEvent.click(link)).toBe(false)
+    expect(onNavigate).toHaveBeenCalledTimes(1)
+    expect(onNavigate.mock.calls[0][0].key).toBe('home')
+    // 跳转交给业务路由，组件不再自行切换选中项 / Routing belongs to the consumer, so the component no longer switches selection
+    expect(onSelect).not.toHaveBeenCalled()
+
+    expect(fireEvent.click(link, { ctrlKey: true })).toBe(true)
+    expect(fireEvent.click(link, { metaKey: true })).toBe(true)
+    expect(onNavigate).toHaveBeenCalledTimes(1)
+  })
+
+  it('currentPath 自动匹配选中项并按最长 href 优先', () => {
+    const { getByRole } = render(() => (
+      <Menu
+        currentPath="/docs/api/hooks?tab=1"
+        items={[
+          { key: 'docs', label: '文档', href: '/docs' },
+          { key: 'api', label: 'API', href: '/docs/api' },
+          { key: 'other', label: '其它', href: '/other' },
+        ]}
+      />
+    ))
+
+    expect(getByRole('menuitem', { name: 'API' }).getAttribute('aria-current')).toBe('page')
+    expect(getByRole('menuitem', { name: '文档' }).getAttribute('aria-current')).toBeNull()
+    expect(getByRole('menuitem', { name: '其它' }).getAttribute('aria-current')).toBeNull()
+  })
+
+  it('matchPath 可接管路径匹配，selectedKey 优先级最高', () => {
+    const matchPath = vi.fn(
+      (item: MenuItem, path: string) => item.key === 'home' && path === '/anywhere',
+    )
+    const byPath = render(() => (
+      <Menu
+        currentPath="/anywhere"
+        matchPath={matchPath}
+        items={[
+          { key: 'home', label: '首页', href: '/home' },
+          { key: 'about', label: '关于', href: '/about' },
+        ]}
+      />
+    ))
+    expect(byPath.getByRole('menuitem', { name: '首页' }).getAttribute('aria-current')).toBe('page')
+    expect(matchPath).toHaveBeenCalled()
+
+    const controlled = render(() => (
+      <Menu
+        selectedKey="about"
+        currentPath="/anywhere"
+        matchPath={matchPath}
+        items={[
+          { key: 'home', label: '首页', href: '/home' },
+          { key: 'about', label: '关于', href: '/about' },
+        ]}
+      />
+    ))
+    expect(controlled.getByRole('menuitem', { name: '关于' }).getAttribute('aria-current')).toBe(
+      'page',
+    )
+  })
 })
