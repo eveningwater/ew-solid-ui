@@ -53,4 +53,20 @@ describe('Statistic', () => {
     const loud = render(() => <Statistic value={1} as="output" live />)
     expect(loud.container.querySelector('output')?.hasAttribute('aria-live')).toBe(false)
   })
+
+  it('默认标题在前，layout="value-first" 时 DOM 顺序反转', () => {
+    const normal = render(() => <Statistic title="总销售额" value={12} />)
+    const normalChildren = Array.from(
+      (normal.container.firstElementChild as HTMLElement).children,
+    ).map(node => node.className)
+    expect(normalChildren).toEqual(['ew-statistic__title', 'ew-statistic__value'])
+
+    const reversed = render(() => <Statistic title="总销售额" value={12} layout="value-first" />)
+    const root = reversed.container.firstElementChild as HTMLElement
+    expect(root.classList.contains('ew-statistic--value-first')).toBe(true)
+    expect(Array.from(root.children).map(node => node.className)).toEqual([
+      'ew-statistic__value',
+      'ew-statistic__title',
+    ])
+  })
 })

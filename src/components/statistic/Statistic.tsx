@@ -30,6 +30,13 @@ export interface StatisticProps {
    * aria-live="off" and high-frequency readouts do not flood the reader; opt in explicitly
    */
   live?: boolean
+  /**
+   * DOM 顺序：默认标题在上；value-first 让数值在前、标签在后，
+   * 视觉顺序与读屏顺序保持一致（不用 column-reverse 反转）
+   * DOM order: the title comes first by default; value-first puts the value before the label
+   * so the visual order and the screen-reader order stay identical (no column-reverse).
+   */
+  layout?: 'title-first' | 'value-first'
   class?: string
 }
 
@@ -47,6 +54,7 @@ export function Statistic(props: StatisticProps) {
     'as',
     'for',
     'live',
+    'layout',
     'class',
   ])
 
@@ -61,26 +69,42 @@ export function Statistic(props: StatisticProps) {
     return `${sign}${grouped}${decimal !== undefined ? (local.decimalSeparator ?? '.') + decimal : ''}`
   }
 
+  const title = () => (
+    <Show when={local.title}>
+      <div class="ew-statistic__title">{local.title}</div>
+    </Show>
+  )
+
+  const value = () => (
+    <Show when={!local.loading} fallback={<Skeleton rows={1} title={false} />}>
+      <Dynamic
+        component={local.as === 'output' ? 'output' : 'div'}
+        class="ew-statistic__value"
+        for={local.as === 'output' ? local.for : undefined}
+        aria-live={local.as === 'output' && !local.live ? 'off' : undefined}
+      >
+        <Show when={local.prefix}>
+          <span class="ew-statistic__prefix">{local.prefix}</span>
+        </Show>
+        <span class="ew-statistic__number">{formatted()}</span>
+        <Show when={local.suffix}>
+          <span class="ew-statistic__suffix">{local.suffix}</span>
+        </Show>
+      </Dynamic>
+    </Show>
+  )
+
   return (
-    <div class={cn('ew-statistic', local.class)}>
-      <Show when={local.title}>
-        <div class="ew-statistic__title">{local.title}</div>
-      </Show>
-      <Show when={!local.loading} fallback={<Skeleton rows={1} title={false} />}>
-        <Dynamic
-          component={local.as === 'output' ? 'output' : 'div'}
-          class="ew-statistic__value"
-          for={local.as === 'output' ? local.for : undefined}
-          aria-live={local.as === 'output' && !local.live ? 'off' : undefined}
-        >
-          <Show when={local.prefix}>
-            <span class="ew-statistic__prefix">{local.prefix}</span>
-          </Show>
-          <span class="ew-statistic__number">{formatted()}</span>
-          <Show when={local.suffix}>
-            <span class="ew-statistic__suffix">{local.suffix}</span>
-          </Show>
-        </Dynamic>
+    <div
+      class={cn(
+        'ew-statistic',
+        local.layout === 'value-first' && 'ew-statistic--value-first',
+        local.class,
+      )}
+    >
+      <Show when={local.layout === 'value-first'} fallback={<>{title()}{value()}</>}>
+        {value()}
+        {title()}
       </Show>
     </div>
   )
