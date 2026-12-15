@@ -229,6 +229,12 @@ export interface LocaleMessages {
   tabs: {
     close: string
   }
+  rate: {
+    /** 评分组的可访问名称 / Accessible name of the rating group */
+    label: string
+    /** 单颗星的单位词，用于「1 星」/ Unit word for one star, as in "1 Star" */
+    star: string
+  }
   /** 主题切换器文案 */
   theme: {
     label: string

@@ -211,6 +211,10 @@ describe('Tabs', () => {
     expect(next[1].hidden).toBe(false)
     // 非激活面板不卸载，输入状态得以保留 / Inactive panels stay mounted, so form state survives
     expect(container.querySelector('input.probe')).toBeTruthy()
+    // hidden 之外再写内联 display，避免业务侧 .ew-tabs__panel { display: flex } 让隐藏面板重新可见
+    // Besides hidden, an inline display keeps consumer .ew-tabs__panel { display: flex } from revealing it
+    expect(next[0].style.display).toBe('none')
+    expect(next[1].style.display).toBe('')
   })
 
   it('默认不保留非激活面板，切换后旧面板卸载', () => {

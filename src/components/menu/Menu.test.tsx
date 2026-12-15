@@ -29,6 +29,23 @@ describe('Menu', () => {
     expect(onSelect).toHaveBeenCalledWith('home')
   })
 
+  it('选中项写入 aria-current，可自定义或关闭', () => {
+    const { getByRole } = render(() => <Menu items={items} selectedKey="home" />)
+    expect(getByRole('menuitem', { name: '首页' }).getAttribute('aria-current')).toBe('page')
+
+    const stepped = render(() => <Menu items={items} selectedKey="home" ariaCurrent="step" />)
+    expect(stepped.getByRole('menuitem', { name: '首页' }).getAttribute('aria-current')).toBe('step')
+
+    const off = render(() => <Menu items={items} selectedKey="home" ariaCurrent={false} />)
+    expect(off.getByRole('menuitem', { name: '首页' }).getAttribute('aria-current')).toBeNull()
+  })
+
+  it('父项不写 aria-current', () => {
+    const { getByRole } = render(() => <Menu items={items} selectedKey="content" />)
+    fireEvent.click(getByRole('menuitem', { name: '内容管理' }))
+    expect(getByRole('menuitem', { name: '内容管理' }).getAttribute('aria-current')).toBeNull()
+  })
+
   it('点击父项展开子菜单', () => {
     const { getByRole, queryByRole } = render(() => <Menu items={items} />)
 

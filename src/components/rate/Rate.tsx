@@ -1,6 +1,7 @@
 import { For, createSignal, splitProps } from 'solid-js'
 import { isNumber } from '@ew-color-picker/utils'
 import { Button } from '../button'
+import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
 
 export interface RateProps {
@@ -9,6 +10,8 @@ export interface RateProps {
   count?: number
   /** 星星尺寸：数字按 px 处理，写入 --ew-rate-size / Star size: numbers are treated as px and written to --ew-rate-size */
   size?: number | string
+  /** 评分组的可访问名称，默认取语言包的「评分」 / Accessible name of the rating group; defaults to the locale "Rating" copy */
+  ariaLabel?: string
   /** 允许半星 / Allow half stars */
   allowHalf?: boolean
   /** 再次点击当前分值可清零，默认 true / Clicking the current value clears it, defaults to true */
@@ -24,7 +27,18 @@ export interface RateProps {
  * native buttons are used (with aria-label).
  */
 export function Rate(props: RateProps) {
-  const [local] = splitProps(props, ['value', 'count', 'size', 'allowHalf', 'allowClear', 'disabled', 'onChange', 'class'])
+  const t = useLocale()
+  const [local] = splitProps(props, [
+    'value',
+    'count',
+    'size',
+    'ariaLabel',
+    'allowHalf',
+    'allowClear',
+    'disabled',
+    'onChange',
+    'class',
+  ])
   const [inner, setInner] = createSignal(0)
   const [hover, setHover] = createSignal<number | null>(null)
 
@@ -54,8 +68,13 @@ export function Rate(props: RateProps) {
       class={cn('ew-rate', local.disabled && 'ew-rate--disabled', local.class)}
       style={rateStyle()}
       role="group"
+      aria-label={local.ariaLabel ?? t.rate.label}
       onPointerLeave={() => setHover(null)}
     >
+      {/* 数值取当前分值而非悬停预览，避免鼠标移动不断触发读屏播报 / Use the committed score rather than the hover preview so pointer movement does not spam the announcement */}
+      <span class="ew-rate__value" aria-live="polite">
+        {current()} / {count()}
+      </span>
       <For each={Array.from({ length: count() })}>
         {(_, index) => {
           const fill = () => {
@@ -69,7 +88,7 @@ export function Rate(props: RateProps) {
               variant="plain"
               class="ew-rate__item"
               disabled={local.disabled}
-              aria-label={`${index() + 1}`}
+              aria-label={`${index() + 1} ${t.rate.star}`}
               onPointerMove={event => setHover(valueAt(index(), event))}
               onClick={event => commit(valueAt(index(), event))}
               onKeyDown={event => {

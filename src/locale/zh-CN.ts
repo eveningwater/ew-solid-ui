@@ -223,6 +223,10 @@ export const zhCN: LocaleMessages = {
   tabs: {
     close: '关闭标签',
   },
+  rate: {
+    label: '评分',
+    star: '星',
+  },
   theme: {
     label: '主题',
     custom: '自定义',

@@ -269,6 +269,9 @@ export function Tabs(props: TabsProps) {
               id={String(panelA11y(item.key).id)}
               aria-labelledby={String(panelA11y(item.key)['aria-labelledby'])}
               hidden={item.key !== active()}
+              // hidden 属性会被业务侧 .ew-tabs__panel { display: flex } 覆盖，非激活面板再写一层内联 display
+              // The hidden attribute is overridden by consumer .ew-tabs__panel { display: flex }, so an inactive panel also gets an inline display
+              style={item.key === active() ? undefined : { display: 'none' }}
             >
               {item.children}
             </div>
