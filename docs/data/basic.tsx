@@ -1296,6 +1296,41 @@ function TypographyBareLinkDemo() {
   )
 }
 
+function TypographyInheritDemo() {
+  const t = useDocT()
+  return (
+    <div class="doc-col">
+      <div class="doc-row">
+        <Text style={{ 'margin-right': '8px' }} aria-hidden="true">
+          ▶
+        </Text>
+        <Text as="div" type="secondary">
+          {t('Decorative glyph with aria-hidden; this line renders as a div.', '装饰性文字带 aria-hidden；这一行用 div 渲染。')}
+        </Text>
+      </div>
+      <div
+        style={{
+          color: '#fff',
+          'font-size': '20px',
+          background: '#1b1f2a',
+          padding: '12px 16px',
+          'border-radius': '8px',
+        }}
+      >
+        <Title level={3} inherit>
+          {t('inherit follows the parent colour and font size', 'inherit 跟随父级颜色与字号')}
+        </Title>
+      </div>
+      <div class="doc-note">
+        {t(
+          'Without inherit the heading keeps the theme ink and its own font size, which disappears on a dark cover.',
+          '不传 inherit 时标题仍取主题墨色与自身字号，在深色封面上会看不见。',
+        )}
+      </div>
+    </div>
+  )
+}
+
 /* ---------------- Markdown ---------------- */
 
 /** 离线可用的示例图，避免文档站依赖外链 */
@@ -1456,6 +1491,25 @@ const types = ['default', 'secondary', 'success', 'warning', 'danger'] as const
     <Text strong>A whole card as a link</Text>
   </div>
 </Link>`,
+      },
+      {
+        title: { zh: '原生属性、as 与 inherit', en: 'Native attributes, as and inherit' },
+        since: '0.0.13',
+        desc: {
+          zh: 'Text / Title / Paragraph 现在透传原生属性：style 就地写间距、aria-hidden 标注装饰文字、onClick 等事件也能直接用。as 可以换渲染标签；inherit 让颜色、字号、字族、行高全部跟随父级——深色封面、品牌区这类「父级已经定好文字样式」的场景用它，默认仍是主题墨色与基准字号。',
+          en: 'Text / Title / Paragraph now forward native attributes: inline style for spacing, aria-hidden for decorative glyphs, and events such as onClick. as changes the rendered tag; inherit makes colour, font size, family and line height follow the parent, which is what dark covers and brand strips need, while the theme ink and base size stay the default.',
+        },
+        demo: () => <TypographyInheritDemo />,
+        code: `import { Text, Title } from 'ew-solid-ui'
+
+<Text style={{ 'margin-right': '8px' }} aria-hidden="true">▶</Text>
+<Text as="div">Rendered as a div</Text>
+
+<div style={{ color: '#fff', 'font-size': '20px', background: '#1b1f2a', padding: '12px' }}>
+  <Title level={3} inherit>
+    Inherits the parent colour and font size
+  </Title>
+</div>`,
       },
     ],
     props: [

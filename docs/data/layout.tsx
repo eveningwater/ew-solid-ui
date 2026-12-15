@@ -6,6 +6,7 @@ import {
   Button,
   Card,
   Col,
+  Container,
   Divider,
   Flex,
   Layout,
@@ -320,6 +321,61 @@ function FlexNativeDemo() {
         {t(
           'Flex forwards the remaining native attributes and events: ref, onClick, style and aria-* land on the root div, and style merges with the built-in layout rules.',
           'Flex 会把其余原生属性与事件透传到根节点：ref、onClick、style、aria-* 都能直接用，style 会与内置布局样式合并。',
+        )}
+      </div>
+    </div>
+  )
+}
+
+function FlexResponsiveDemo() {
+  const t = useDocT()
+  return (
+    <div class="doc-col">
+      <Flex
+        direction={{ base: 'column', md: 'row' }}
+        gap={{ base: 8, md: 16 }}
+        align={{ base: 'start', md: 'center' }}
+        style={{ padding: '12px', 'border-radius': '8px', background: 'var(--ew-fill)' }}
+      >
+        <div style={{ ...box, width: '88px', height: '40px' }}>A</div>
+        <div style={{ ...box, width: '88px', height: '40px' }}>B</div>
+        <div style={{ ...box, width: '88px', height: '40px' }}>C</div>
+      </Flex>
+      <div class="doc-note">
+        {t(
+          'Shrink the window below 768px: the container turns into a column with a smaller gap and start alignment, with no JS viewport listener.',
+          '把窗口缩到 768px 以下：容器自动变成纵向、间距变小、交叉轴改为起始对齐，全程没有 JS 监听视口。',
+        )}
+      </div>
+    </div>
+  )
+}
+
+function ContainerDemo() {
+  const t = useDocT()
+  return (
+    <div class="doc-col">
+      <Container
+        size="sm"
+        style={{ background: 'var(--ew-fill)', 'border-radius': '8px', padding: '12px 16px' }}
+      >
+        <Text>size="sm" · 720px</Text>
+      </Container>
+      <Container
+        padding={0}
+        style={{ background: 'var(--ew-fill)', 'border-radius': '8px', padding: '8px' }}
+      >
+        <Container
+          maxWidth={360}
+          style={{ background: 'var(--ew-paper)', 'border-radius': '6px', padding: '8px 12px' }}
+        >
+          <Text>{t('Nested Container with maxWidth={360}', '嵌套 Container，maxWidth={360}')}</Text>
+        </Container>
+      </Container>
+      <div class="doc-note">
+        {t(
+          'Container is width + padding + centring only; nested instances keep the outer width and add their own cap.',
+          'Container 只负责宽度、内边距与居中；嵌套时内层沿用外层宽度并叠加自己的上限。',
         )}
       </div>
     </div>
@@ -1572,15 +1628,73 @@ export const layoutEntries: DocEntry[] = [
   <Text>Click anywhere inside the container</Text>
 </Flex>`,
       },
+      {
+        title: { zh: '断点映射：媒体查询自己接管方向与间距', en: 'Breakpoint maps: media queries take over direction and gap' },
+        since: '0.0.13',
+        desc: {
+          zh: 'direction / gap / align / justify / wrap 都接受 { base, sm, md, lg, xl } 映射：传映射后不再写内联样式，改由 CSS 变量与媒体查询切换，服务端首屏就是正确布局。标量写法与旧版一致，仍是内联样式。',
+          en: 'direction / gap / align / justify / wrap all accept a { base, sm, md, lg, xl } map: with a map no inline style is written and CSS variables plus media queries take over, so the first SSR paint is already correct. Scalar values keep the old inline behaviour.',
+        },
+        demo: () => <FlexResponsiveDemo />,
+        code: `import { Flex } from 'ew-solid-ui'
+
+<Flex direction={{ base: 'column', md: 'row' }} gap={{ base: 8, md: 16 }}>
+  <div>1</div>
+  <div>2</div>
+</Flex>
+
+<Flex align={{ base: 'start', lg: 'center' }} justify={{ md: 'between' }}>…</Flex>`,
+      },
     ],
     props: [
-      { name: 'vertical', type: 'boolean', default: 'false', desc: { zh: '纵向排列', en: 'Column direction' } },
-      { name: 'wrap', type: 'boolean', default: 'false', desc: { zh: '换行', en: 'Wrap' } },
-      { name: 'gap', type: 'number | string', desc: { zh: '间距，数字按 px', en: 'Gap; number = px' } },
-      { name: 'align / justify', type: 'string', desc: { zh: '交叉轴 / 主轴对齐', en: 'Cross / main axis alignment' } },
+      { name: 'vertical', type: 'boolean', default: 'false', desc: { zh: '纵向排列，优先于 direction', en: 'Column direction; wins over direction' } },
+      { name: 'direction', type: "'row' | 'column' | 断点映射", desc: { zh: '方向；映射走 CSS 变量', en: 'Direction; a map goes through CSS variables' } },
+      { name: 'wrap', type: 'boolean | 断点映射', default: 'false', desc: { zh: '换行', en: 'Wrap' } },
+      { name: 'gap', type: 'number | string | 断点映射', desc: { zh: '间距，数字按 px', en: 'Gap; number = px' } },
+      { name: 'align / justify', type: 'string | 断点映射', desc: { zh: '交叉轴 / 主轴对齐', en: 'Cross / main axis alignment' } },
       { name: 'flex', type: 'number | string', desc: { zh: '自身 flex 简写', en: 'Self flex shorthand' } },
       { name: 'inline', type: 'boolean', default: 'false', desc: { zh: 'inline-flex', en: 'inline-flex' } },
       { name: 'class / style / onClick / ref / aria-*', type: '原生属性', desc: { zh: '透传到根 div，style 与内置布局样式合并', en: 'Forwarded to the root div; style merges with the built-in layout rules' } },
+    ],
+  },
+  {
+    id: 'container',
+    group: 'layout',
+    name: { zh: 'Container 内容容器', en: 'Container' },
+    desc: {
+      zh: '只负责最大宽度、左右内边距与水平居中，等价于手写的 width: min(1180px, 100% - 32px)，可以嵌套复用。',
+      en: 'Owns max width, horizontal padding and centring only, equivalent to a hand-written width: min(1180px, 100% - 32px); safe to nest.',
+    },
+    demo: () => <ContainerDemo />,
+    code: `import { Container } from 'ew-solid-ui'
+
+<Container>…</Container>
+<Container size="sm" padding={24}>…</Container>
+<Container as="section" maxWidth={1440}>…</Container>`,
+    props: [
+      {
+        name: 'size',
+        type: "'sm' | 'md' | 'lg' | 'full'",
+        default: "'lg'",
+        desc: { zh: '内容宽度预设：720 / 960 / 1180 / 撑满', en: 'Content width presets: 720 / 960 / 1180 / full' },
+      },
+      {
+        name: 'maxWidth',
+        type: 'number | string',
+        desc: { zh: '内容最大宽度，数字按 px，优先于 size', en: 'Max content width (number = px); wins over size' },
+      },
+      {
+        name: 'padding',
+        type: 'number | string',
+        default: '16',
+        desc: { zh: '左右内边距，数字按 px', en: 'Horizontal padding; number = px' },
+      },
+      {
+        name: 'as',
+        type: "'div' | 'section' | 'article' | 'header' | 'footer' | 'aside' | 'nav'",
+        default: "'div'",
+        desc: { zh: '渲染标签；页面级 main 仍由 LayoutContent 提供', en: 'Rendered tag; the page-level main still belongs to LayoutContent' },
+      },
     ],
   },
   {
