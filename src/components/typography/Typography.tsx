@@ -1,21 +1,32 @@
 import { Show, splitProps, type JSX } from 'solid-js'
 import { Dynamic } from 'solid-js/web'
 import { isNumber, isShallowObject, isString } from '@ew-color-picker/utils'
-import { Button } from '../button'
+import { Button, type ButtonProps } from '../button'
 import { Icon } from '../icon'
 import { toast } from '../toast'
 import { useCopy } from '../../headless/useCopy'
 import { useLocale } from '../../locale'
 import { cn } from '../../utils/cn'
+import { mergeStyle } from '../../utils/style'
 
 export type TypographyType = 'default' | 'secondary' | 'success' | 'warning' | 'danger'
+
+export type TextTag = 'span' | 'div' | 'p' | 'strong' | 'em' | 'label'
+export type TitleTag = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'div' | 'span'
 
 export interface EllipsisConfig {
   /** 最多显示几行，默认 1 / Maximum number of visible rows, defaults to 1 */
   rows?: number
 }
 
-interface TypographyBaseProps {
+/**
+ * 基础属性：原生属性（style / aria-* / onClick / ref 等）全部透传，
+ * 因此装饰性文字也能正常标注 aria-hidden，间距可以就地写 style。
+ * Base props: native attributes (style / aria-* / onClick / ref, etc.) are forwarded, so
+ * decorative text can carry aria-hidden and spacing can be expressed inline.
+ */
+interface TypographyBaseProps
+  extends Omit<JSX.HTMLAttributes<HTMLElement>, 'children' | 'role'> {
   /** 根元素 id，供命令式查询或锚点使用 / Root element id for imperative lookups or anchors */
   id?: string
   /** 任意 data-* 属性，落到根元素 / Arbitrary data-* attributes land on the root element */
@@ -27,7 +38,19 @@ interface TypographyBaseProps {
   children?: JSX.Element
 }
 
+/** 继承模式：不写字号 / 颜色 / 字族 / 行高，全部跟随父级 / Inherit mode: no font size, color, family or line height, all following the parent */
+const INHERIT_STYLE: JSX.CSSProperties = {
+  color: 'inherit',
+  'font-size': 'inherit',
+  'font-family': 'inherit',
+  'line-height': 'inherit',
+}
+
 export interface TextProps extends TypographyBaseProps {
+  /** 渲染标签，默认 span / Rendered tag; defaults to span */
+  as?: TextTag
+  /** 字号与颜色完全继承父级，不写主题墨色 / Inherit font size and color from the parent instead of using the theme ink */
+  inherit?: boolean
   strong?: boolean
   italic?: boolean
   underline?: boolean
@@ -43,6 +66,10 @@ export interface TextProps extends TypographyBaseProps {
 export interface TitleProps extends TypographyBaseProps {
   /** 标题级别，默认 1 / Heading level, defaults to 1 */
   level?: 1 | 2 | 3 | 4 | 5
+  /** 渲染标签，默认按 level 输出 h1 - h5 / Rendered tag; defaults to h1 - h5 following the level */
+  as?: TitleTag
+  /** 字号与颜色完全继承父级 / Inherit font size and color from the parent */
+  inherit?: boolean
 }
 
 export interface ParagraphProps extends TextProps {}
@@ -61,6 +88,8 @@ export interface LinkProps extends TypographyBaseProps {
    * type to opt back into a semantic color.
    */
   bare?: boolean
+  /** 内联样式：链接基于 Button，只接受对象形式的 style / Inline style: the link is Button-based, so only an object style is accepted */
+  style?: JSX.CSSProperties
   onClick?: (event: MouseEvent) => void
 }
 
@@ -104,6 +133,8 @@ function CopyButton(props: { text: string }) {
 /** 正文文本：类型色、加粗 / 斜体 / 下划线 / 删除线、行内代码与高亮、省略、复制 / Body text: type colors, bold / italic / underline / strikethrough, inline code and highlight, ellipsis and copy */
 export function Text(props: TextProps) {
   const [local, rest] = splitProps(props, [
+    'as',
+    'inherit',
     'type',
     'strong',
     'italic',
@@ -114,6 +145,7 @@ export function Text(props: TextProps) {
     'copyable',
     'ellipsis',
     'class',
+    'style',
     'children',
   ])
 
@@ -128,9 +160,16 @@ export function Text(props: TextProps) {
     return local.children
   }
 
+  const style = () =>
+    mergeStyle(
+      { ...(local.inherit ? INHERIT_STYLE : {}), ...(ellipsisStyle(local.ellipsis) ?? {}) },
+      local.style,
+    )
+
   return (
-    <span
+    <Dynamic
       {...rest}
+      component={local.as ?? 'span'}
       class={cn(
         'ew-typography',
         'ew-typography--text',
@@ -142,20 +181,35 @@ export function Text(props: TextProps) {
         ellipsisClass(local.ellipsis),
         local.class,
       )}
-      style={ellipsisStyle(local.ellipsis)}
+      style={style()}
     >
       {content()}
       <Show when={local.copyable && text()}>
         <CopyButton text={text()} />
       </Show>
-    </span>
+    </Dynamic>
   )
 }
 
 /** 标题：h1 - h5，字号走 --ew-font-size-* 令牌 / Heading: h1 - h5, with font sizes taken from the --ew-font-size-* tokens */
 export function Title(props: TitleProps) {
-  const [local, rest] = splitProps(props, ['level', 'type', 'ellipsis', 'class', 'children'])
-  const tag = () => `h${local.level ?? 1}` as 'h1'
+  const [local, rest] = splitProps(props, [
+    'level',
+    'as',
+    'inherit',
+    'type',
+    'ellipsis',
+    'class',
+    'style',
+    'children',
+  ])
+  const tag = () => local.as ?? (`h${local.level ?? 1}` as 'h1')
+
+  const style = () =>
+    mergeStyle(
+      { ...(local.inherit ? INHERIT_STYLE : {}), ...(ellipsisStyle(local.ellipsis) ?? {}) },
+      local.style,
+    )
 
   return (
     <Dynamic
@@ -168,7 +222,7 @@ export function Title(props: TitleProps) {
         ellipsisClass(local.ellipsis),
         local.class,
       )}
-      style={ellipsisStyle(local.ellipsis)}
+      style={style()}
     >
       {local.children}
     </Dynamic>
@@ -178,6 +232,8 @@ export function Title(props: TitleProps) {
 /** 段落：默认 1.8 行高，其余能力与 Text 一致 / Paragraph: 1.8 line height by default, otherwise the same capabilities as Text */
 export function Paragraph(props: ParagraphProps) {
   const [local, rest] = splitProps(props, [
+    'as',
+    'inherit',
     'type',
     'strong',
     'italic',
@@ -188,6 +244,7 @@ export function Paragraph(props: ParagraphProps) {
     'copyable',
     'ellipsis',
     'class',
+    'style',
     'children',
   ])
 
@@ -196,9 +253,16 @@ export function Paragraph(props: ParagraphProps) {
       ? String(local.children)
       : ''
 
+  const style = () =>
+    mergeStyle(
+      { ...(local.inherit ? INHERIT_STYLE : {}), ...(ellipsisStyle(local.ellipsis) ?? {}) },
+      local.style,
+    )
+
   return (
-    <p
+    <Dynamic
       {...rest}
+      component={local.as ?? 'p'}
       class={cn(
         'ew-typography',
         'ew-typography--paragraph',
@@ -210,13 +274,13 @@ export function Paragraph(props: ParagraphProps) {
         ellipsisClass(local.ellipsis),
         local.class,
       )}
-      style={ellipsisStyle(local.ellipsis)}
+      style={style()}
     >
       {local.children}
       <Show when={local.copyable && text()}>
         <CopyButton text={text()} />
       </Show>
-    </p>
+    </Dynamic>
   )
 }
 
@@ -232,19 +296,24 @@ export function Link(props: LinkProps) {
     'type',
     'ellipsis',
     'class',
+    'style',
     'children',
     'onClick',
   ])
 
   return (
     <Button
-      {...rest}
+      // 链接复用 Button，原生属性交给 Button 继续透传；classList 的宽松类型在 Button 侧更严格，这里统一收敛
+      // The link reuses Button and forwards native attributes through it; classList is looser here
+      // than in ButtonProps, so it is narrowed at this boundary
+      {...(rest as unknown as ButtonProps)}
       variant={local.bare ? 'plain' : 'link'}
       href={local.href}
       target={local.target}
       rel={local.rel}
       disabled={local.disabled}
       onClick={local.onClick}
+      style={local.style}
       class={cn(
         local.bare ? 'ew-typography--link-bare' : 'ew-typography ew-typography--link',
         typeClass(local.type),
