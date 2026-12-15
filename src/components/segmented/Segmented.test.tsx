@@ -65,4 +65,22 @@ describe('Segmented', () => {
     expect(root.className).toContain('ew-segmented--sized')
     expect(root.style.getPropertyValue('--ew-segmented-min-item')).toBe('72px')
   })
+
+  it('泛型收窄取值类型，onChange 参数无需断言', () => {
+    type Sort = 'latest' | 'hot'
+    const onChange = vi.fn((value: Sort) => value)
+    const { getByRole } = render(() => (
+      <Segmented<Sort>
+        options={[
+          { label: '最新', value: 'latest' },
+          { label: '热门', value: 'hot' },
+        ]}
+        defaultValue="latest"
+        onChange={onChange}
+      />
+    ))
+
+    fireEvent.click(getByRole('radio', { name: '热门' }))
+    expect(onChange).toHaveBeenCalledWith('hot')
+  })
 })

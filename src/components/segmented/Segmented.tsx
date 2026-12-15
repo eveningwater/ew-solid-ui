@@ -2,18 +2,18 @@ import { For, Show, createMemo, createSignal, splitProps, type JSX } from 'solid
 import { Button } from '../button'
 import { cn } from '../../utils/cn'
 
-export interface SegmentedOption {
+export interface SegmentedOption<T extends string = string> {
   label: JSX.Element | string
-  value: string
+  value: T
   icon?: JSX.Element
   disabled?: boolean
 }
 
-export interface SegmentedProps {
-  options: SegmentedOption[]
-  value?: string
-  defaultValue?: string
-  onChange?: (value: string) => void
+export interface SegmentedProps<T extends string = string> {
+  options: SegmentedOption<T>[]
+  value?: T
+  defaultValue?: T
+  onChange?: (value: T) => void
   /** 撑满父容器宽度 / Stretch to the full width of the parent */
   block?: boolean
   /**
@@ -33,7 +33,7 @@ export interface SegmentedProps {
  * 选项是固定数量的单选项，用原生 button 才能保持 role=radio 的语义与滑块定位。
  * Options form a fixed set of radios; native buttons keep role=radio semantics and thumb positioning intact.
  */
-export function Segmented(props: SegmentedProps) {
+export function Segmented<T extends string = string>(props: SegmentedProps<T>) {
   const [local] = splitProps(props, [
     'options',
     'value',
@@ -45,14 +45,16 @@ export function Segmented(props: SegmentedProps) {
     'disabled',
     'class',
   ])
-  const [inner, setInner] = createSignal(local.defaultValue ?? local.options[0]?.value ?? '')
+  const [inner, setInner] = createSignal<T | ''>(
+    local.defaultValue ?? local.options[0]?.value ?? '',
+  )
 
   const active = () => local.value ?? inner()
   const activeIndex = createMemo(() => local.options.findIndex(item => item.value === active()))
 
-  const select = (option: SegmentedOption) => {
+  const select = (option: SegmentedOption<T>) => {
     if (local.disabled || option.disabled) return
-    setInner(option.value)
+    setInner(() => option.value)
     local.onChange?.(option.value)
   }
 
