@@ -1,6 +1,60 @@
 /* ===== Flex ===== */
 
+/*
+ * 基础规则同时充当变量路径的兜底：direction / wrap / gap / align / justify 走 CSS 变量，
+ * 因此媒体查询可以覆盖；旧的标量 props 仍写内联样式，会直接压过这里。
+ * The base rules double as the fallback of the variable path: direction / wrap / gap /
+ * align / justify read CSS variables so media queries can override them, while the legacy
+ * scalar props still write inline styles and simply win over these rules.
+ */
 .ew-flex {
   box-sizing: border-box;
   min-width: 0;
+  flex-direction: var(--ew-flex-direction, row);
+  flex-wrap: var(--ew-flex-wrap, nowrap);
+  gap: var(--ew-flex-gap, 0);
+  align-items: var(--ew-flex-align, normal);
+  justify-content: var(--ew-flex-justify, normal);
+}
+
+/* 断点值与 utils/breakpoint.ts 的 BREAKPOINTS 一一对应 / Breakpoint values mirror BREAKPOINTS in utils/breakpoint.ts */
+
+@media (min-width: 640px) {
+  .ew-flex[data-ew-sm] {
+    flex-direction: var(--ew-flex-direction-sm, var(--ew-flex-direction, row));
+    flex-wrap: var(--ew-flex-wrap-sm, var(--ew-flex-wrap, nowrap));
+    gap: var(--ew-flex-gap-sm, var(--ew-flex-gap, 0));
+    align-items: var(--ew-flex-align-sm, var(--ew-flex-align, normal));
+    justify-content: var(--ew-flex-justify-sm, var(--ew-flex-justify, normal));
+  }
+}
+
+@media (min-width: 768px) {
+  .ew-flex[data-ew-md] {
+    flex-direction: var(--ew-flex-direction-md, var(--ew-flex-direction, row));
+    flex-wrap: var(--ew-flex-wrap-md, var(--ew-flex-wrap, nowrap));
+    gap: var(--ew-flex-gap-md, var(--ew-flex-gap, 0));
+    align-items: var(--ew-flex-align-md, var(--ew-flex-align, normal));
+    justify-content: var(--ew-flex-justify-md, var(--ew-flex-justify, normal));
+  }
+}
+
+@media (min-width: 1024px) {
+  .ew-flex[data-ew-lg] {
+    flex-direction: var(--ew-flex-direction-lg, var(--ew-flex-direction, row));
+    flex-wrap: var(--ew-flex-wrap-lg, var(--ew-flex-wrap, nowrap));
+    gap: var(--ew-flex-gap-lg, var(--ew-flex-gap, 0));
+    align-items: var(--ew-flex-align-lg, var(--ew-flex-align, normal));
+    justify-content: var(--ew-flex-justify-lg, var(--ew-flex-justify, normal));
+  }
+}
+
+@media (min-width: 1280px) {
+  .ew-flex[data-ew-xl] {
+    flex-direction: var(--ew-flex-direction-xl, var(--ew-flex-direction, row));
+    flex-wrap: var(--ew-flex-wrap-xl, var(--ew-flex-wrap, nowrap));
+    gap: var(--ew-flex-gap-xl, var(--ew-flex-gap, 0));
+    align-items: var(--ew-flex-align-xl, var(--ew-flex-align, normal));
+    justify-content: var(--ew-flex-justify-xl, var(--ew-flex-justify, normal));
+  }
 }
