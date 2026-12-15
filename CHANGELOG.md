@@ -11,6 +11,25 @@ All notable changes to this project are documented in this file. Versions follow
 - `ew-solid-bits@0.0.6`: the stable release of the controlled `Typewriter` (`value` / `setValue` /
   `skip(text)` / `render` / `cursor`), published on its own so hosts can leave the beta range
 
+## [0.0.13-beta.3] - 2026-12-15
+
+### Added
+
+- `Menu`: new `ariaCurrent` (defaults to `page`) writes `aria-current` on the selected item, skips
+  parent items and can be turned off with `false`
+- `Rate`: new `ariaLabel` gives the rating group an accessible name; star names now carry the unit
+  ("1 Star") and the current score, including fractions such as 4.2, is exposed through
+  screen-reader-only text
+
+### Fixed
+
+- `Tabs`: inactive `keepAlive` panels now carry an inline `display: none` in addition to `hidden`,
+  so a consumer `display: flex` on `.ew-tabs__panel` no longer reveals them
+
+### Docs
+
+- Cover the `Tabs` panel hiding mechanism, `Menu` `ariaCurrent` and `Rate` `ariaLabel` / star naming
+
 ## [0.0.13-beta.2] - 2026-12-14
 
 ### Added

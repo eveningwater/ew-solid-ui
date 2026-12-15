@@ -3192,8 +3192,8 @@ const [keys, setKeys] = createSignal<string[]>(['profile'])
     group: 'data',
     name: { zh: 'Tabs 标签页', en: 'Tabs' },
     desc: {
-      zh: 'line / card 两种形态、四向位置、方向键切换与禁用标签。不传 children 时只渲染标签栏，可直接做后台多页签。',
-      en: 'Line or card style, four positions, arrow-key navigation and disabled tabs. Items without children render a tab list only, ready for admin tab bars.',
+      zh: 'line / card 两种形态、四向位置、方向键切换与禁用标签。不传 children 时只渲染标签栏，可直接做后台多页签。keepAlive 隐藏的非激活面板同时写 hidden 与内联 display:none，业务侧再给面板加 display:flex 也不会把隐藏面板露出来。',
+      en: 'Line or card style, four positions, arrow-key navigation and disabled tabs. Items without children render a tab list only, ready for admin tab bars. With keepAlive the inactive panels carry both hidden and an inline display:none, so a consumer display:flex cannot reveal them.',
     },
     demo: () => <TabsDemo />,
     code: `import { Tabs } from 'ew-solid-ui'
@@ -3292,8 +3292,8 @@ const [active, setActive] = createSignal('week')
         title: { zh: '保留面板状态', en: 'Keep panel state' },
         since: '0.0.13',
         desc: {
-          zh: 'keepAlive 让非激活面板保持挂载，只用 hidden 隐藏；滚动位置、表单输入与内部组件状态在切换后不丢失，代价是首次渲染会挂载全部面板。',
-          en: 'keepAlive keeps inactive panels mounted and hides them with hidden, so scroll position, form input and inner component state survive switches, at the cost of mounting every panel up front.',
+          zh: 'keepAlive 让非激活面板保持挂载，只用 hidden + 内联 display:none 隐藏；滚动位置、表单输入与内部组件状态在切换后不丢失，代价是首次渲染会挂载全部面板。',
+          en: 'keepAlive keeps inactive panels mounted and hides them with hidden plus an inline display:none, so scroll position, form input and inner component state survive switches, at the cost of mounting every panel up front.',
         },
         demo: () => <TabsKeepAliveDemo />,
         code: `import { InputField, Tabs } from 'ew-solid-ui'
@@ -3429,6 +3429,7 @@ const selectedKey = () => (location.pathname === '/admin' ? 'home' : location.pa
       { name: 'mode', type: "'vertical' | 'horizontal' | 'inline'", default: "'vertical'", desc: { zh: '形态', en: 'Mode' } },
       { name: 'MenuItem.href / target / rel', type: 'string', desc: { zh: '提供后菜单项渲染为原生链接', en: 'When set the item renders as a native link' } },
       { name: 'ariaLabel', type: 'string', default: "'menu'", desc: { zh: '导航区的可访问名称', en: 'Accessible name of the nav landmark' } },
+      { name: 'ariaCurrent', type: "'page' | 'step' | 'location' | 'date' | 'time' | 'true' | false", default: "'page'", desc: { zh: '选中项写入的 aria-current，传 false 关闭', en: 'aria-current written to the selected item; pass false to disable' } },
       { name: 'onSelect', type: '(key: string) => void', desc: { zh: '选中回调', en: 'Select handler' } },
     ],
   },

@@ -223,6 +223,10 @@ export const enUS: LocaleMessages = {
   tabs: {
     close: 'Close tab',
   },
+  rate: {
+    label: 'Rating',
+    star: 'Star',
+  },
   theme: {
     label: 'Theme',
     custom: 'Custom',

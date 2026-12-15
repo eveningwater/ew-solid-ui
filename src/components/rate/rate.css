@@ -57,3 +57,16 @@
 .ew-rate--disabled {
   opacity: 0.6;
 }
+
+/* 读屏专用：视觉隐藏但仍进入可访问性树 / Screen-reader only: visually hidden but still in the accessibility tree */
+.ew-rate__value {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  border: 0;
+  white-space: nowrap;
+}

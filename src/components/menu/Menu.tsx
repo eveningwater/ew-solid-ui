@@ -24,6 +24,8 @@ export interface MenuProps {
   mode?: 'vertical' | 'horizontal' | 'inline'
   /** 导航区的可访问名称，默认 menu / Accessible name of the nav landmark, defaults to menu */
   ariaLabel?: string
+  /** 选中项写入的 aria-current，默认 page；传 false 关闭 / aria-current written to the selected item, page by default; pass false to disable */
+  ariaCurrent?: 'page' | 'step' | 'location' | 'date' | 'time' | 'true' | false
   class?: string
 }
 
@@ -41,6 +43,7 @@ export function Menu(props: MenuProps) {
     'onSelect',
     'mode',
     'ariaLabel',
+    'ariaCurrent',
     'class',
   ])
   const [inner, setInner] = createSignal(local.defaultSelectedKey ?? '')
@@ -83,6 +86,11 @@ export function Menu(props: MenuProps) {
                 target={item.target}
                 rel={item.rel}
                 aria-expanded={hasChildren() ? open() : undefined}
+                aria-current={
+                  item.key === selected() && !hasChildren() && local.ariaCurrent !== false
+                    ? (local.ariaCurrent ?? 'page')
+                    : undefined
+                }
                 onClick={() => {
                   if (hasChildren()) toggle(item.key)
                   else if (!item.children?.length) select(item.key)

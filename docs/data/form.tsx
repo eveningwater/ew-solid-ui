@@ -3774,8 +3774,8 @@ const marks = { 0: '0°C', 26: '26°C', 37: '37°C', 100: '100°C' }
     group: 'form',
     name: { zh: 'Rate 评分', en: 'Rate' },
     desc: {
-      zh: '固定数量星星，支持半星、再次点击清零与键盘操作。',
-      en: 'Fixed star count with half stars, clear-on-click and keyboard support.',
+      zh: '固定数量星星，支持半星、再次点击清零与键盘操作；评分组有可访问名称，星星名称带单位，小数分值由读屏专用文本读出。',
+      en: 'Fixed star count with half stars, clear-on-click and keyboard support; the group has an accessible name, star names carry the unit, and fractional scores are read from screen-reader-only text.',
     },
     demo: () => <RateDemo />,
     code: `import { Rate } from 'ew-solid-ui'
@@ -3832,6 +3832,7 @@ const [score, setScore] = createSignal(7)
       { name: 'value / onChange', type: 'number / (v: number) => void', desc: { zh: '分值', en: 'Score' } },
       { name: 'count', type: 'number', default: '5', desc: { zh: '星星数量', en: 'Star count' } },
       { name: 'size', type: 'number | string', desc: { zh: '星星尺寸，数字按 px 写入 --ew-rate-size', en: 'Star size; numbers are written as px into --ew-rate-size' } },
+      { name: 'ariaLabel', type: 'string', default: "'评分'", desc: { zh: '评分组的可访问名称；星星名称带单位，「1 星」，当前分值由读屏专用文本暴露', en: 'Accessible name of the group; star names include the unit ("1 Star") and the current score is exposed through screen-reader-only text' } },
       { name: 'allowHalf', type: 'boolean', default: 'false', desc: { zh: '允许半星', en: 'Allow half' } },
       { name: 'allowClear', type: 'boolean', default: 'true', desc: { zh: '再次点击清零', en: 'Clear on repeat click' } },
       { name: 'disabled', type: 'boolean', default: 'false', desc: { zh: '禁用', en: 'Disabled' } },

@@ -10,6 +10,22 @@
 - `ew-solid-bits@0.0.6`：Typewriter 受控模式（`value` / `setValue` / `skip(text)` / `render` /
   `cursor`）转正，单独发版，宿主可直接退出 beta 区间
 
+## [0.0.13-beta.3] - 2026-12-15
+
+### 新增
+
+- `Menu`：新增 `ariaCurrent`（默认 `page`），选中项写入 `aria-current`，父级菜单项不写，传 `false` 可关闭
+- `Rate`：新增 `ariaLabel`，评分组带可访问名称；星星名称改为「1 星 / 1 Star」带单位，当前分值（含 4.2 这类小数）通过读屏专用文本暴露
+
+### 修复
+
+- `Tabs`：`keepAlive` 的非激活面板在 `hidden` 之外再写内联 `display: none`，业务侧给 `.ew-tabs__panel` 设置
+  `display: flex` 时隐藏面板不会再一起显示
+
+### 文档
+
+- 补充 `Tabs` 面板隐藏机制、`Menu` 的 `ariaCurrent` 与 `Rate` 的 `ariaLabel` / 星星名称说明
+
 ## [0.0.13-beta.2] - 2026-12-14
 
 ### 新增
