@@ -1,5 +1,6 @@
 import { Show, createSignal, createUniqueId, splitProps } from 'solid-js'
 import { cn } from '../../utils/cn'
+import { devWarn } from '../../utils/logger'
 import { useFormItemContext, useFormItemControlId, useFormItemField } from '../form/FormItemContext'
 
 export interface SliderProps {
@@ -10,6 +11,13 @@ export interface SliderProps {
   disabled?: boolean
   /** 右侧显示当前值 / Show the current value on the right */
   showValue?: boolean
+  /**
+   * 读数格式化：右侧显示值与 aria-valuetext 都走这里，
+   * 用于固定小数位（0.1 + 0.2 → 0.3）或拼百分比后缀
+   * Readout formatter used by both the displayed value and aria-valuetext, for fixing
+   * decimals (0.1 + 0.2 → 0.3) or appending a percent suffix
+   */
+  formatValue?: (value: number) => string
   onChange?: (value: number) => void
   /** 拖动结束（pointerup / keyup）时触发 / Fired when dragging ends (pointerup / keyup) */
   onAfterChange?: (value: number) => void
@@ -32,6 +40,7 @@ export function Slider(props: SliderProps) {
     'step',
     'disabled',
     'showValue',
+    'formatValue',
     'onChange',
     'onAfterChange',
     'ariaLabel',
@@ -44,6 +53,12 @@ export function Slider(props: SliderProps) {
   // 显式 id 优先，其次复用 FormItem 的 controlId，让 label 的 for 指向滑块
   // Explicit id first, then the FormItem controlId so the label's for targets the slider
   useFormItemControlId(() => local.id)
+
+  // FormItem 的 label 会通过 for 指向滑块，此时已有可访问名称；其余场景必须显式给 ariaLabel
+  // Inside a FormItem the label names the slider through for, so only standalone sliders must pass ariaLabel
+  if (!local.ariaLabel && !formItem) {
+    devWarn('Slider: pass "ariaLabel" so the inner range input has an accessible name.')
+  }
   // 读数 output 通过 for 关联到 range，读屏会把两者当成一组；外部传 id 时沿用
   // The readout output links to the range with for so assistive tech treats them as a pair;
   // an external id wins over the generated one
@@ -67,6 +82,9 @@ export function Slider(props: SliderProps) {
   const bound = () => (local.value === undefined ? formField : undefined)
   const percent = () => ((current() - min()) / (max() - min() || 1)) * 100
 
+  /** 读数：有格式化钩子时交给调用方，否则直接用原始数值 / Readout: the formatter takes over when provided, otherwise the raw number is shown */
+  const readout = () => (local.formatValue ? local.formatValue(current()) : current())
+
   const update = (value: number) => {
     setInner(value)
     bound()?.onInput(value)
@@ -85,6 +103,9 @@ export function Slider(props: SliderProps) {
         value={current()}
         disabled={local.disabled}
         aria-label={local.ariaLabel}
+        // 有格式化钩子时同步 aria-valuetext，读屏听到的文字与界面一致
+        // With a formatter the aria-valuetext follows it, so assistive tech reads the same text as the screen
+        aria-valuetext={local.formatValue ? String(readout()) : undefined}
         style={{ '--ew-slider-percent': `${percent()}%` }}
         onInput={event => update(Number(event.currentTarget.value))}
         onBlur={() => bound()?.onBlur()}
@@ -92,7 +113,7 @@ export function Slider(props: SliderProps) {
         onKeyUp={() => local.onAfterChange?.(current())}
       />
       <Show when={local.showValue}>
-        <output class="ew-slider__value" for={inputId()}>{current()}</output>
+        <output class="ew-slider__value" for={inputId()}>{readout()}</output>
       </Show>
     </div>
   )

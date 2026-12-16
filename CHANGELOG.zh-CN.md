@@ -3,6 +3,17 @@
 本项目的所有重要变更都记录在这里，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)，
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.0.13-beta.6] - 2026-12-16
+
+### 新增
+
+- `Slider`：新增 `formatValue`，右侧读数与 `aria-valuetext` 都走格式化钩子，
+  可直接修掉 `0.1 + 0.2 = 0.30000000000000004` 这类浮点尾巴或拼百分比后缀，不必再在 `value` 上兜底
+- `Typography`：`Text` / `Title` / `Paragraph` 新增 `classList`，与 `Button` / `Switch` / `Segmented`
+  语义一致，两态文字不必先拼 `class` 字符串
+- `Slider`：缺少可访问名称（`ariaLabel`，且不在 `FormItem` 内）时输出开发期告警，避免出现无标签的
+  原生 `range`；文档示例与代码片段同步补上 `ariaLabel`，并把 `/slider` 加入 e2e 无障碍扫描
+
 ## [0.0.13-beta.5] - 2026-12-15
 
 ### 新增

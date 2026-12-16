@@ -40,6 +40,13 @@ interface TypographyBaseProps
   for?: string
   /** 单行或多行省略 / Single-line or multi-line ellipsis */
   ellipsis?: boolean | EllipsisConfig
+  /**
+   * 动态类名：true 加上、false 去掉，与 Button / Switch / Segmented 的 classList 语义一致，
+   * 无需先把两态拼成 class 字符串
+   * Dynamic class toggles with the same semantics as classList on Button / Switch / Segmented,
+   * so two-state text no longer has to build a class string first
+   */
+  classList?: JSX.ClassList
   class?: string
   children?: JSX.Element
 }
@@ -164,6 +171,7 @@ export function Text(props: TextProps) {
     'mark',
     'copyable',
     'ellipsis',
+    'classList',
     'class',
     'style',
     'children',
@@ -201,6 +209,7 @@ export function Text(props: TextProps) {
         ellipsisClass(local.ellipsis),
         local.class,
       )}
+      classList={local.classList}
       style={style()}
     >
       {content()}
@@ -219,6 +228,7 @@ export function Title(props: TitleProps) {
     'inherit',
     'type',
     'ellipsis',
+    'classList',
     'class',
     'style',
     'children',
@@ -242,6 +252,7 @@ export function Title(props: TitleProps) {
         ellipsisClass(local.ellipsis),
         local.class,
       )}
+      classList={local.classList}
       style={style()}
     >
       {local.children}
@@ -263,6 +274,7 @@ export function Paragraph(props: ParagraphProps) {
     'mark',
     'copyable',
     'ellipsis',
+    'classList',
     'class',
     'style',
     'children',
@@ -294,6 +306,7 @@ export function Paragraph(props: ParagraphProps) {
         ellipsisClass(local.ellipsis),
         local.class,
       )}
+      classList={local.classList}
       style={style()}
     >
       {local.children}

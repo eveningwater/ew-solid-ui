@@ -1,4 +1,5 @@
 import { fireEvent, render, waitFor } from '@solidjs/testing-library'
+import { createSignal } from 'solid-js'
 import { Link, Paragraph, Text, Title, Typography } from './Typography'
 
 describe('Typography', () => {
@@ -68,6 +69,23 @@ describe('Typography', () => {
 
     expect(node.style.color).toBe('')
     expect(node.style.fontSize).toBe('')
+  })
+
+  it('classList 支持两态类名切换', () => {
+    const [active, setActive] = createSignal(true)
+    const { getByText } = render(() => (
+      <Text classList={{ 'is-active': active(), 'is-idle': !active() }}>
+        状态文案
+      </Text>
+    ))
+    const node = getByText('状态文案') as HTMLElement
+
+    expect(node.classList.contains('is-active')).toBe(true)
+    expect(node.classList.contains('is-idle')).toBe(false)
+
+    setActive(false)
+    expect(node.classList.contains('is-active')).toBe(false)
+    expect(node.classList.contains('is-idle')).toBe(true)
   })
 
   it('Title 按 level 渲染对应标题标签', () => {
