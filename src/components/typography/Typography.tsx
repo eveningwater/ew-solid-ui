@@ -1,7 +1,7 @@
 import { Show, splitProps, type JSX } from 'solid-js'
 import { Dynamic } from 'solid-js/web'
 import { isNumber, isShallowObject, isString } from '@ew-color-picker/utils'
-import { Button, type ButtonProps } from '../button'
+import { Button } from '../button'
 import { Icon } from '../icon'
 import { toast } from '../toast'
 import { useCopy } from '../../headless/useCopy'
@@ -32,6 +32,12 @@ interface TypographyBaseProps
   /** 任意 data-* 属性，落到根元素 / Arbitrary data-* attributes land on the root element */
   [key: `data-${string}`]: string | number | boolean | undefined
   type?: TypographyType
+  /**
+   * `as="label"` / `as="output"` 时的关联目标；HTMLAttributes 只在元素级类型里声明 for
+   * The associated target for `as="label"` / `as="output"`; HTMLAttributes only declares for
+   * on the element-level types
+   */
+  for?: string
   /** 单行或多行省略 / Single-line or multi-line ellipsis */
   ellipsis?: boolean | EllipsisConfig
   class?: string
@@ -74,7 +80,23 @@ export interface TitleProps extends TypographyBaseProps {
 
 export interface ParagraphProps extends TextProps {}
 
-export interface LinkProps extends TypographyBaseProps {
+/**
+ * 链接基于 Button 渲染，因此只承诺 Button 真正会处理的原生能力（id / data-* / onClick / style），
+ * 不继承 Typography 的全量原生属性，避免出现「传了 onFocus 却不触发」的假承诺
+ * The link renders through Button, so it only promises the native capabilities Button really
+ * handles (id / data-* / onClick / style) instead of inheriting every Typography native
+ * attribute, which would advertise handlers such as onFocus that never fire.
+ */
+export interface LinkProps {
+  /** 根元素 id / Root element id */
+  id?: string
+  /** 任意 data-* 属性，落到根元素 / Arbitrary data-* attributes land on the root element */
+  [key: `data-${string}`]: string | number | boolean | undefined
+  type?: TypographyType
+  class?: string
+  /** 内联样式：链接基于 Button，只接受对象形式 / Inline style: the link is Button-based, so only an object style is accepted */
+  style?: JSX.CSSProperties
+  children?: JSX.Element
   href?: string
   target?: string
   rel?: string
@@ -88,8 +110,6 @@ export interface LinkProps extends TypographyBaseProps {
    * type to opt back into a semantic color.
    */
   bare?: boolean
-  /** 内联样式：链接基于 Button，只接受对象形式的 style / Inline style: the link is Button-based, so only an object style is accepted */
-  style?: JSX.CSSProperties
   onClick?: (event: MouseEvent) => void
 }
 
@@ -294,7 +314,6 @@ export function Link(props: LinkProps) {
     'underline',
     'bare',
     'type',
-    'ellipsis',
     'class',
     'style',
     'children',
@@ -303,10 +322,7 @@ export function Link(props: LinkProps) {
 
   return (
     <Button
-      // 链接复用 Button，原生属性交给 Button 继续透传；classList 的宽松类型在 Button 侧更严格，这里统一收敛
-      // The link reuses Button and forwards native attributes through it; classList is looser here
-      // than in ButtonProps, so it is narrowed at this boundary
-      {...(rest as unknown as ButtonProps)}
+      {...rest}
       variant={local.bare ? 'plain' : 'link'}
       href={local.href}
       target={local.target}

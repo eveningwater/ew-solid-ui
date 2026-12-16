@@ -1665,6 +1665,7 @@ export const layoutEntries: DocEntry[] = [
       zh: '只负责最大宽度、左右内边距与水平居中，等价于手写的 width: min(1180px, 100% - 32px)，可以嵌套复用。',
       en: 'Owns max width, horizontal padding and centring only, equivalent to a hand-written width: min(1180px, 100% - 32px); safe to nest.',
     },
+    badge: { zh: '0.0.13 新增', en: 'Added in 0.0.13' },
     demo: () => <ContainerDemo />,
     code: `import { Container } from 'ew-solid-ui'
 

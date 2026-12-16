@@ -43,7 +43,7 @@ export function Breadcrumb(props: BreadcrumbProps) {
 
   const onLinkClick = (item: BreadcrumbItem, event: MouseEvent) => {
     // 站内跳转：交给业务路由，避免整页刷新 / In-app navigation: hand it to the consumer's router instead of a full reload
-    if (item.href && local.onNavigate && shouldHandleNav(event)) {
+    if (item.href && local.onNavigate && shouldHandleNav(event, item.target)) {
       event.preventDefault()
       local.onNavigate(item, event)
       return

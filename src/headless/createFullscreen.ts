@@ -103,9 +103,10 @@ export function createFullscreen(
   const enter = async (element?: HTMLElement) => {
     if (!canUseDOM()) throw noTargetError()
     const el = (element ?? defaultElement()) as FullscreenElement | undefined
-    // 目标缺失显式失败：业务能立刻发现 ref 还没挂载或被卸载
-    // A missing target fails explicitly so consumers notice an unmounted ref right away
-    if (!el) throw noTargetError()
+    // 目标缺失或已从文档中移除都显式失败：业务能立刻发现 ref 还没挂载或被卸载
+    // A missing target, or one already detached from the document, fails explicitly so consumers notice
+    // an unmounted ref right away
+    if (!el || !el.isConnected) throw noTargetError()
     const request = el.requestFullscreen ?? el.webkitRequestFullscreen
     if (request) {
       try {

@@ -39,11 +39,26 @@ export interface UseStorageReturn<T> {
   manager: IStorageManager<T>
 }
 
-/** 暂时屏蔽 console.error，保证 silent 时创建阶段不产生噪声 / Mutes console.error during creation so silent mode stays quiet */
-const withoutConsoleError = <R>(fn: () => R): R => {
+/** 底层解析失败日志的前缀 / Prefix of the upstream parse-failure log */
+const PARSE_ERROR_PREFIX = '[rds error]'
+
+/**
+ * silent 只在实例创建期间过滤底层「解析失败」这一类日志，其它 console.error 原样透出，
+ * 因此 onError 回调与 initialValue 里打印的错误不会被吞掉。
+ * 这里无法从适配层关闭底层日志，只能按前缀过滤，并保证同步恢复。
+ * silent only filters the upstream parse-failure log while the instance is created and lets
+ * every other console.error through, so errors logged inside onError or initialValue still
+ * surface. The adapter cannot turn the upstream log off, hence the prefix filter plus a
+ * synchronous restore.
+ */
+const withoutParseErrorLog = <R>(fn: () => R): R => {
   if (typeof console === 'undefined') return fn()
   const original = console.error
-  console.error = () => {}
+  console.error = (...args: unknown[]) => {
+    const [first] = args
+    if (typeof first === 'string' && first.includes(PARSE_ERROR_PREFIX)) return
+    original.apply(console, args)
+  }
   try {
     return fn()
   } finally {
@@ -70,7 +85,7 @@ export function useStorage<T>(
   const resolved: SolidStoreOptions<T> = raw ? { ...rest, parse: 'auto' } : rest
 
   const create = () => useSolidStorage<T>(key, initialValue, resolved)
-  const [value, setValue, actions] = silent ? withoutConsoleError(create) : create()
+  const [value, setValue, actions] = silent ? withoutParseErrorLog(create) : create()
 
   return {
     value,

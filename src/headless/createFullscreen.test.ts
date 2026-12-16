@@ -195,6 +195,12 @@ describe('createFullscreen', () => {
     await expect(view.enter()).rejects.toMatchObject({ code: 'no-target' })
     await expect(view.toggle()).rejects.toMatchObject({ code: 'no-target' })
 
+    // 元素仍在引用中但已脱离文档 / Element still referenced but detached from the document
+    const detached = document.createElement('section')
+    const detachedView = mount(() => detached)
+    await expect(detachedView.view.enter()).rejects.toMatchObject({ code: 'no-target' })
+    detachedView.dispose()
+
     dispose()
     element.remove()
   })

@@ -17,7 +17,7 @@
 
 /* 数值在前时标题落到下方，间距换到上方 / With value-first the label sits below, so the spacing moves above it */
 .ew-statistic--value-first .ew-statistic__title {
-  margin-top: 4px;
+  margin-top: var(--ew-space-1);
   margin-bottom: 0;
 }
 

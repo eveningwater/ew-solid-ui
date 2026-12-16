@@ -134,7 +134,9 @@ export function VideoPlayer(props: VideoPlayerProps) {
     pause: () => instance.video.pause(),
     seek: time => {
       const video = instance.video
-      const max = Number.isFinite(video.duration) ? video.duration : time
+      // 时长未知时只做下界裁剪，避免把负值写进 currentTime
+      // With an unknown duration only the lower bound is clamped, so a negative value never reaches currentTime
+      const max = Number.isFinite(video.duration) ? video.duration : Number.POSITIVE_INFINITY
       video.currentTime = Math.min(Math.max(0, time), max)
     },
     instance,

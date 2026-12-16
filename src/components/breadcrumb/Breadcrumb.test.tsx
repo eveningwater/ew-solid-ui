@@ -61,4 +61,18 @@ describe('Breadcrumb', () => {
 
     expect(fireEvent.click(link)).toBe(true)
   })
+
+  it('target 指向其它窗口的链接不拦截', () => {
+    const onNavigate = vi.fn()
+    const { getByText } = render(() => (
+      <Breadcrumb
+        onNavigate={onNavigate}
+        items={[{ title: '首页', href: '#/', target: '_blank' }, { title: '当前页' }]}
+      />
+    ))
+    const link = getByText('首页').closest('a') as HTMLAnchorElement
+
+    expect(fireEvent.click(link)).toBe(true)
+    expect(onNavigate).not.toHaveBeenCalled()
+  })
 })

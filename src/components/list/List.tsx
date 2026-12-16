@@ -1,4 +1,4 @@
-import { For, Show, createMemo, createSignal, splitProps, type JSX } from 'solid-js'
+import { For, Show, createContext, createMemo, createSignal, splitProps, useContext, type JSX } from 'solid-js'
 import { isFunction, isString } from '@ew-color-picker/utils'
 import { Empty } from '../empty'
 import { Pagination } from '../pagination'
@@ -98,14 +98,26 @@ export interface ListItemMetaProps {
  * 列表条目：语义上用 li，套 Button/div 会破坏 ul > li 结构，因此保留原生标签。
  * List item: uses li semantically; wrapping it in Button/div would break the ul > li structure, so the native tag is kept.
  */
+const ListVariantContext = createContext<'default' | 'plain'>('default')
+
 function ListItemRoot(props: ListItemProps) {
   const [local, rest] = splitProps(props, ['actions', 'extra', 'variant', 'class', 'children'])
-  const plain = () => local.variant === 'plain'
+  // 未显式指定 variant 时跟随外层 List，避免 <List variant="plain"> 里的条目退回默认形态
+  // Without an explicit variant the item follows the enclosing List, so items inside a plain List
+  // do not fall back to the default shape
+  const inherited = useContext(ListVariantContext)
+  const variant = () => local.variant ?? inherited
+  const plain = () => variant() === 'plain'
 
   return (
     <li
       {...rest}
-      class={cn('ew-list__item', plain() && 'ew-list__item--plain', local.class)}
+      class={cn(
+        'ew-list__item',
+        plain() && 'ew-list__item--plain',
+        local.variant === 'default' && 'ew-list__item--default',
+        local.class,
+      )}
     >
       {plain() ? (
         local.children
@@ -233,8 +245,9 @@ function ListRoot<T>(props: ListProps<T>) {
   const showPager = () => !!local.pagination && source().length > pageSize()
 
   return (
-    <div
-      class={cn(
+    <ListVariantContext.Provider value={local.variant ?? 'default'}>
+      <div
+        class={cn(
         'ew-list',
         local.bordered && 'ew-list--bordered',
         local.split === false && 'ew-list--no-split',
@@ -326,7 +339,8 @@ function ListRoot<T>(props: ListProps<T>) {
       <Show when={local.footer}>
         <div class="ew-list__footer">{local.footer}</div>
       </Show>
-    </div>
+      </div>
+    </ListVariantContext.Provider>
   )
 }
 

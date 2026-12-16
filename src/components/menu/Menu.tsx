@@ -76,7 +76,9 @@ export function Menu(props: MenuProps) {
   const matchesPath = (item: MenuItem, path: string) => {
     if (local.matchPath) return local.matchPath(item, path)
     if (!item.href) return false
-    const href = item.href.endsWith('/') ? item.href.slice(0, -1) : item.href
+    // href 与 currentPath 用同一套规范化，避免 /docs?tab=api 与 /docs 匹配失败
+    // Normalise both sides the same way so /docs?tab=api still matches /docs
+    const href = normalizePath(item.href).replace(/\/$/, '')
     if (href === '') return path === '/'
     return path === href || path.startsWith(`${href}/`)
   }
@@ -149,15 +151,20 @@ export function Menu(props: MenuProps) {
                     : undefined
                 }
                 onClick={event => {
+                  // 父项仍以展开子菜单为主，href 不改变折叠语义
+                  // Parent items keep toggling their submenu; href does not change the collapse behaviour
+                  if (hasChildren()) {
+                    toggle(item.key)
+                    return
+                  }
                   // 站内跳转：交给业务路由，选中态由 selectedKey / currentPath 驱动
                   // In-app navigation: hand it to the consumer's router; selection comes from selectedKey / currentPath
-                  if (item.href && local.onNavigate && shouldHandleNav(event)) {
+                  if (item.href && local.onNavigate && shouldHandleNav(event, item.target)) {
                     event.preventDefault()
                     local.onNavigate(item, event)
                     return
                   }
-                  if (hasChildren()) toggle(item.key)
-                  else if (!item.children?.length) select(item.key)
+                  if (!item.children?.length) select(item.key)
                 }}
               >
                 <Show when={item.icon}>

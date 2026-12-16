@@ -79,11 +79,20 @@
   list-style: disc;
 }
 
-.ew-list--plain .ew-list__item,
+/* 条目级 plain 自己声明项目符号，父级 list-style: none 不再盖住它；显式 default 的条目保持默认形态 */
+/* Item-level plain declares its own marker so the parent's list-style: none cannot suppress it, while items explicitly marked default keep the default shape */
+.ew-list--plain .ew-list__item:not(.ew-list__item--default),
 .ew-list__item--plain {
   display: list-item;
+  list-style: disc;
   gap: 0;
   padding: 0;
+  padding-inline-start: 1.25em;
+}
+
+/* 外层已是 plain 时缩进由 ul 负责，条目不再重复缩进 / Inside a plain List the ul owns the indent, so items do not indent twice */
+.ew-list--plain .ew-list__item:not(.ew-list__item--default) {
+  padding-inline-start: 0;
 }
 
 .ew-list--plain .ew-list__item + .ew-list__item,

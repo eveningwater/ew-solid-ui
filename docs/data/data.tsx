@@ -3458,9 +3458,10 @@ const selectedKey = () => (location.pathname === '/admin' ? 'home' : location.pa
           en: 'With currentPath the item whose href matches the longest prefix is selected and gets aria-current, so selectedKey no longer needs to be computed by hand; with onNavigate a plain left click on an href item prevents the browser navigation and calls back into your router, while modifier keys and middle clicks are let through. Tabs href tabs and Breadcrumb support onNavigate as well.',
         },
         demo: () => <MenuPathDemo />,
-        code: `import { useNavigate } from '@solidjs/router'
+        code: `import { useLocation, useNavigate } from '@solidjs/router'
 import { Menu } from 'ew-solid-ui'
 
+const location = useLocation()
 const navigate = useNavigate()
 
 <Menu
@@ -3475,7 +3476,7 @@ const navigate = useNavigate()
     ],
     props: [
       { name: 'items', type: 'MenuItem[]', desc: { zh: '菜单项，children 为子菜单', en: 'Menu items with children' } },
-      { name: 'selectedKey / defaultSelectedKey', type: 'string', desc: { zh: '受控 / 默认选中，优先级最高', en: 'Controlled / default key; highest priority' } },
+      { name: 'selectedKey / defaultSelectedKey', type: 'string', desc: { zh: '受控 / 默认选中：selectedKey 优先级最高，defaultSelectedKey 只初始化内部状态，存在 currentPath 匹配时会被路径匹配覆盖', en: 'Controlled / default selection: selectedKey wins, defaultSelectedKey only seeds internal state and is overridden by a currentPath match' } },
       { name: 'currentPath / matchPath', type: 'string / (item, path) => boolean', desc: { zh: '按路径自动选中，最长 href 前缀优先', en: 'Select by path, longest href prefix wins' } },
       { name: 'onNavigate', type: '(item, event) => void', desc: { zh: '拦截带 href 项的站内跳转', en: 'Intercepts in-app navigation of href items' } },
       { name: 'mode', type: "'vertical' | 'horizontal' | 'inline'", default: "'vertical'", desc: { zh: '形态', en: 'Mode' } },

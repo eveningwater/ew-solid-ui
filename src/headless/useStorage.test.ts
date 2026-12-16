@@ -150,6 +150,29 @@ describe('useStorage', () => {
     dispose()
   })
 
+  it('silent 只过滤解析失败日志，initialValue 里的其它错误照常输出', () => {
+    const key = uniqueKey()
+    localStorage.setItem(key, 'not-json')
+
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const { dispose } = withRoot(() =>
+      useStorage(
+        key,
+        () => {
+          console.error('boom')
+          return 'fallback'
+        },
+        { silent: true },
+      ),
+    )
+
+    expect(error).toHaveBeenCalledWith('boom')
+
+    error.mockRestore()
+    localStorage.removeItem(key)
+    dispose()
+  })
+
   it('支持模块作用域初始化（无响应式 owner）', () => {
     const key = uniqueKey()
     localStorage.setItem(key, JSON.stringify('scoped'))

@@ -1,60 +1,141 @@
 /* ===== Flex ===== */
 
 /*
- * 基础规则同时充当变量路径的兜底：direction / wrap / gap / align / justify 走 CSS 变量，
- * 因此媒体查询可以覆盖；旧的标量 props 仍写内联样式，会直接压过这里。
- * The base rules double as the fallback of the variable path: direction / wrap / gap /
- * align / justify read CSS variables so media queries can override them, while the legacy
- * scalar props still write inline styles and simply win over these rules.
+ * 方向 / 换行 / 间距 / 对齐统一走 CSS 变量，因此媒体查询可以覆盖；
+ * 旧的标量 props 仍写内联样式，会直接压过这里。
+ * Direction / wrap / gap / alignment all read CSS variables so media queries can override
+ * them, while the legacy scalar props still write inline styles and win over these rules.
+ *
+ * 两条隔离规则：
+ * 1. 基础变量在本规则里声明，嵌套 Flex 因此不会读到外层的 --ew-flex-* 值；
+ * 2. 断点变量默认置为 initial（无效值），只有本实例用 data-ew-{断点} 标记时才被激活，
+ *    未被祖先污染。
+ * Two isolation rules:
+ * 1. the base variables are declared here, so a nested Flex never reads the parent's
+ *    --ew-flex-* values;
+ * 2. breakpoint variables default to initial (an invalid value) and only become active when
+ *    this very instance carries the matching data-ew-{breakpoint} marker, so ancestors cannot
+ *    leak into them.
  */
 .ew-flex {
   box-sizing: border-box;
   min-width: 0;
-  flex-direction: var(--ew-flex-direction, row);
-  flex-wrap: var(--ew-flex-wrap, nowrap);
-  gap: var(--ew-flex-gap, 0);
-  align-items: var(--ew-flex-align, normal);
-  justify-content: var(--ew-flex-justify, normal);
+
+  --ew-flex-direction: row;
+  --ew-flex-wrap: nowrap;
+  --ew-flex-gap: 0;
+  --ew-flex-align: normal;
+  --ew-flex-justify: normal;
+
+  --ew-flex-direction-sm: initial;
+  --ew-flex-direction-md: initial;
+  --ew-flex-direction-lg: initial;
+  --ew-flex-direction-xl: initial;
+  --ew-flex-wrap-sm: initial;
+  --ew-flex-wrap-md: initial;
+  --ew-flex-wrap-lg: initial;
+  --ew-flex-wrap-xl: initial;
+  --ew-flex-gap-sm: initial;
+  --ew-flex-gap-md: initial;
+  --ew-flex-gap-lg: initial;
+  --ew-flex-gap-xl: initial;
+  --ew-flex-align-sm: initial;
+  --ew-flex-align-md: initial;
+  --ew-flex-align-lg: initial;
+  --ew-flex-align-xl: initial;
+  --ew-flex-justify-sm: initial;
+  --ew-flex-justify-md: initial;
+  --ew-flex-justify-lg: initial;
+  --ew-flex-justify-xl: initial;
+
+  --ew-flex-direction-applied: var(--ew-flex-direction);
+  --ew-flex-wrap-applied: var(--ew-flex-wrap);
+  --ew-flex-gap-applied: var(--ew-flex-gap);
+  --ew-flex-align-applied: var(--ew-flex-align);
+  --ew-flex-justify-applied: var(--ew-flex-justify);
+
+  flex-direction: var(--ew-flex-direction-applied);
+  flex-wrap: var(--ew-flex-wrap-applied);
+  gap: var(--ew-flex-gap-applied);
+  align-items: var(--ew-flex-align-applied);
+  justify-content: var(--ew-flex-justify-applied);
 }
 
-/* 断点值与 utils/breakpoint.ts 的 BREAKPOINTS 一一对应 / Breakpoint values mirror BREAKPOINTS in utils/breakpoint.ts */
+/*
+ * 断点值与 utils/breakpoint.ts 的 BREAKPOINTS 一一对应。
+ * 每个断点都按「本级 → 更小的已设置断点 → 基础值」回退，避免只声明 md 时
+ * 在 lg 宽度上把属性重置回初始值。
+ * Breakpoint values mirror BREAKPOINTS in utils/breakpoint.ts. Each breakpoint falls back
+ * through the smaller breakpoints to the base value, so a property declared only at md is not
+ * reset to its initial value at lg.
+ */
 
 @media (min-width: 640px) {
   .ew-flex[data-ew-sm] {
-    flex-direction: var(--ew-flex-direction-sm, var(--ew-flex-direction, row));
-    flex-wrap: var(--ew-flex-wrap-sm, var(--ew-flex-wrap, nowrap));
-    gap: var(--ew-flex-gap-sm, var(--ew-flex-gap, 0));
-    align-items: var(--ew-flex-align-sm, var(--ew-flex-align, normal));
-    justify-content: var(--ew-flex-justify-sm, var(--ew-flex-justify, normal));
+    --ew-flex-direction-applied: var(--ew-flex-direction-sm, var(--ew-flex-direction));
+    --ew-flex-wrap-applied: var(--ew-flex-wrap-sm, var(--ew-flex-wrap));
+    --ew-flex-gap-applied: var(--ew-flex-gap-sm, var(--ew-flex-gap));
+    --ew-flex-align-applied: var(--ew-flex-align-sm, var(--ew-flex-align));
+    --ew-flex-justify-applied: var(--ew-flex-justify-sm, var(--ew-flex-justify));
   }
 }
 
 @media (min-width: 768px) {
   .ew-flex[data-ew-md] {
-    flex-direction: var(--ew-flex-direction-md, var(--ew-flex-direction, row));
-    flex-wrap: var(--ew-flex-wrap-md, var(--ew-flex-wrap, nowrap));
-    gap: var(--ew-flex-gap-md, var(--ew-flex-gap, 0));
-    align-items: var(--ew-flex-align-md, var(--ew-flex-align, normal));
-    justify-content: var(--ew-flex-justify-md, var(--ew-flex-justify, normal));
+    --ew-flex-direction-applied: var(--ew-flex-direction-md, var(--ew-flex-direction-sm, var(--ew-flex-direction)));
+    --ew-flex-wrap-applied: var(--ew-flex-wrap-md, var(--ew-flex-wrap-sm, var(--ew-flex-wrap)));
+    --ew-flex-gap-applied: var(--ew-flex-gap-md, var(--ew-flex-gap-sm, var(--ew-flex-gap)));
+    --ew-flex-align-applied: var(--ew-flex-align-md, var(--ew-flex-align-sm, var(--ew-flex-align)));
+    --ew-flex-justify-applied: var(--ew-flex-justify-md, var(--ew-flex-justify-sm, var(--ew-flex-justify)));
   }
 }
 
 @media (min-width: 1024px) {
   .ew-flex[data-ew-lg] {
-    flex-direction: var(--ew-flex-direction-lg, var(--ew-flex-direction, row));
-    flex-wrap: var(--ew-flex-wrap-lg, var(--ew-flex-wrap, nowrap));
-    gap: var(--ew-flex-gap-lg, var(--ew-flex-gap, 0));
-    align-items: var(--ew-flex-align-lg, var(--ew-flex-align, normal));
-    justify-content: var(--ew-flex-justify-lg, var(--ew-flex-justify, normal));
+    --ew-flex-direction-applied: var(
+      --ew-flex-direction-lg,
+      var(--ew-flex-direction-md, var(--ew-flex-direction-sm, var(--ew-flex-direction)))
+    );
+    --ew-flex-wrap-applied: var(
+      --ew-flex-wrap-lg,
+      var(--ew-flex-wrap-md, var(--ew-flex-wrap-sm, var(--ew-flex-wrap)))
+    );
+    --ew-flex-gap-applied: var(
+      --ew-flex-gap-lg,
+      var(--ew-flex-gap-md, var(--ew-flex-gap-sm, var(--ew-flex-gap)))
+    );
+    --ew-flex-align-applied: var(
+      --ew-flex-align-lg,
+      var(--ew-flex-align-md, var(--ew-flex-align-sm, var(--ew-flex-align)))
+    );
+    --ew-flex-justify-applied: var(
+      --ew-flex-justify-lg,
+      var(--ew-flex-justify-md, var(--ew-flex-justify-sm, var(--ew-flex-justify)))
+    );
   }
 }
 
 @media (min-width: 1280px) {
   .ew-flex[data-ew-xl] {
-    flex-direction: var(--ew-flex-direction-xl, var(--ew-flex-direction, row));
-    flex-wrap: var(--ew-flex-wrap-xl, var(--ew-flex-wrap, nowrap));
-    gap: var(--ew-flex-gap-xl, var(--ew-flex-gap, 0));
-    align-items: var(--ew-flex-align-xl, var(--ew-flex-align, normal));
-    justify-content: var(--ew-flex-justify-xl, var(--ew-flex-justify, normal));
+    --ew-flex-direction-applied: var(
+      --ew-flex-direction-xl,
+      var(--ew-flex-direction-lg, var(--ew-flex-direction-md, var(--ew-flex-direction-sm, var(--ew-flex-direction))))
+    );
+    --ew-flex-wrap-applied: var(
+      --ew-flex-wrap-xl,
+      var(--ew-flex-wrap-lg, var(--ew-flex-wrap-md, var(--ew-flex-wrap-sm, var(--ew-flex-wrap))))
+    );
+    --ew-flex-gap-applied: var(
+      --ew-flex-gap-xl,
+      var(--ew-flex-gap-lg, var(--ew-flex-gap-md, var(--ew-flex-gap-sm, var(--ew-flex-gap))))
+    );
+    --ew-flex-align-applied: var(
+      --ew-flex-align-xl,
+      var(--ew-flex-align-lg, var(--ew-flex-align-md, var(--ew-flex-align-sm, var(--ew-flex-align))))
+    );
+    --ew-flex-justify-applied: var(
+      --ew-flex-justify-xl,
+      var(--ew-flex-justify-lg, var(--ew-flex-justify-md, var(--ew-flex-justify-sm, var(--ew-flex-justify))))
+    );
   }
 }

@@ -296,27 +296,41 @@ const EP_ROWS: MigrationRow[] = [
 
 /**
  * 0.0.13 升级对照：三处破坏性默认值刻意保留，这里列出「坑 → 开关」。
+ * 每行都提供中英双语，避免英文界面出现中文。
  * 0.0.13 upgrade map: three breaking defaults are kept on purpose, so this lists trap → escape hatch.
+ * Every row is bilingual so the English UI never shows Chinese.
  */
-const UPGRADE_ROWS: MigrationRow[] = [
+interface UpgradeRow {
+  trap: { zh: string; en: string }
+  ew: string
+  desc: { zh: string; en: string }
+}
+
+const UPGRADE_ROWS: UpgradeRow[] = [
   {
-    legacy: "useStorage('sso_token', '') 读到初始值",
-    ew: "{ raw: true }",
+    trap: {
+      zh: "useStorage('sso_token', '') 读到初始值",
+      en: "useStorage('sso_token', '') reads the initial value",
+    },
+    ew: '{ raw: true }',
     desc: {
       zh: '默认仍按 JSON 解析；其它子系统写入的裸字符串要显式开启，raw 与 parse 类型互斥，silent 可关掉解析失败日志',
       en: 'Parsing is still JSON by default; raw strings written by other systems need the flag, raw and parse are mutually exclusive, and silent drops the parse-error log',
     },
   },
   {
-    legacy: 'Menu / Breadcrumb 点击整页刷新',
+    trap: {
+      zh: 'Menu / Breadcrumb 点击整页刷新',
+      en: 'Menu / Breadcrumb trigger a full page reload',
+    },
     ew: 'onNavigate={(item, event) => navigate(item.href)}',
     desc: {
-      zh: '只在传了 onNavigate 时拦截；修饰键与中键照常新开窗口',
-      en: 'Only intercepts when onNavigate is passed; modifier keys and middle clicks still open a new tab',
+      zh: '只在传了 onNavigate 时拦截；修饰键、中键与 target="_blank" 照常新开窗口',
+      en: 'Only intercepts when onNavigate is passed; modifier keys, middle clicks and target="_blank" still open a new tab',
     },
   },
   {
-    legacy: 'Menu 选中态要自己算',
+    trap: { zh: 'Menu 选中态要自己算', en: 'Menu selection has to be computed by hand' },
     ew: 'currentPath="/docs/api"',
     desc: {
       zh: '按 href 最长前缀匹配并写 aria-current；需要自定义规则时用 matchPath，selectedKey 优先级最高',
@@ -324,7 +338,10 @@ const UPGRADE_ROWS: MigrationRow[] = [
     },
   },
   {
-    legacy: 'Flex 的 gap / direction 盖不住媒体查询',
+    trap: {
+      zh: 'Flex 的 gap / direction 盖不住媒体查询',
+      en: 'Flex gap / direction cannot be overridden by media queries',
+    },
     ew: "gap={{ base: 8, md: 16 }} / direction={{ base: 'column', md: 'row' }}",
     desc: {
       zh: '断点映射走 CSS 变量 + 媒体查询，SSR 首屏即正确；标量写法与旧版一样仍是内联样式',
@@ -332,7 +349,10 @@ const UPGRADE_ROWS: MigrationRow[] = [
     },
   },
   {
-    legacy: '换成 Text / Title 后颜色、字号变了',
+    trap: {
+      zh: '换成 Text / Title 后颜色、字号变了',
+      en: 'Colour and font size change after switching to Text / Title',
+    },
     ew: 'inherit / as="span"',
     desc: {
       zh: '默认仍写主题色与字号；需要跟随父级时显式传 inherit（颜色、字号、字族、行高一起继承）',
@@ -340,7 +360,10 @@ const UPGRADE_ROWS: MigrationRow[] = [
     },
   },
   {
-    legacy: '每页手写 width: min(1180px, 100% - 32px)',
+    trap: {
+      zh: '每页手写 width: min(1180px, 100% - 32px)',
+      en: 'Every page hand-writes width: min(1180px, 100% - 32px)',
+    },
     ew: '<Container>',
     desc: {
       zh: 'size / maxWidth / padding 走 CSS 变量，可嵌套复用，页面级 main 仍交给 LayoutContent',
@@ -348,7 +371,10 @@ const UPGRADE_ROWS: MigrationRow[] = [
     },
   },
   {
-    legacy: 'repeat(auto-fit, minmax(230px, 1fr)) 拼不出来',
+    trap: {
+      zh: 'repeat(auto-fit, minmax(230px, 1fr)) 拼不出来',
+      en: 'repeat(auto-fit, minmax(230px, 1fr)) cannot be expressed',
+    },
     ew: 'templateColumns + templateGap',
     desc: {
       zh: 'Row 直通 CSS Grid 模板，子元素直接放内容，不再用 Col 的百分比宽度',
@@ -356,7 +382,10 @@ const UPGRADE_ROWS: MigrationRow[] = [
     },
   },
   {
-    legacy: '歌词跟随直接摸 player.audio',
+    trap: {
+      zh: '歌词跟随直接摸 player.audio',
+      en: 'Lyric following reaches into player.audio',
+    },
     ew: 'onTimeUpdate + controllerRef',
     desc: {
       zh: 'AudioPlayer / VideoPlayer 提供同一组进度与播放态事件，controllerRef 给出 play / pause / seek',
@@ -364,7 +393,10 @@ const UPGRADE_ROWS: MigrationRow[] = [
     },
   },
   {
-    legacy: 'List 想还原带项目符号的清单',
+    trap: {
+      zh: 'List 想还原带项目符号的清单',
+      en: 'List needs to render a bulleted list again',
+    },
     ew: 'variant="plain"',
     desc: {
       zh: '去掉包裹层、内边距与分隔线，仍是语义 li；List 与 List.Item 都可传',
@@ -372,7 +404,10 @@ const UPGRADE_ROWS: MigrationRow[] = [
     },
   },
   {
-    legacy: '只想用存储却打进整包',
+    trap: {
+      zh: '只想用存储却打进整包',
+      en: 'Only need storage but pull in the whole bundle',
+    },
     ew: "import { useStorage } from 'ew-solid-ui/storage'",
     desc: {
       zh: '另有 ew-solid-ui/headless/* 逐个引入，主包导出保持不变',
@@ -394,11 +429,11 @@ export function Overview(props: { lang: Lang }) {
     },
   ]
 
-  const upgradeColumns = (): TableColumn<MigrationRow>[] => [
+  const upgradeColumns = (): TableColumn<UpgradeRow>[] => [
     {
-      key: 'legacy',
+      key: 'trap',
       title: props.lang === 'zh' ? '仍然会踩到' : 'Still bites',
-      render: row => <code>{row.legacy}</code>,
+      render: row => <code>{row.trap[props.lang]}</code>,
     },
     {
       key: 'ew',
@@ -498,7 +533,7 @@ export function Overview(props: { lang: Lang }) {
             ? '三处破坏性默认值是有意保留的：useStorage 仍按 JSON 解析、Typography 仍写主题墨色与字号、Flex 仍把方向与 gap 写成内联样式。它们都是生态兼容锚点，升级后同样的坑还会踩到，只是现在有明确的开关。'
             : 'Three breaking defaults are kept on purpose: useStorage still parses JSON, Typography still applies the theme ink and font size, and Flex still writes direction and gap inline. They anchor ecosystem compatibility, so the same traps survive an upgrade — there is simply an explicit switch now.'}
         </p>
-        <GuideTable columns={upgradeColumns()} rows={UPGRADE_ROWS} rowKey={row => row.legacy} />
+        <GuideTable columns={upgradeColumns()} rows={UPGRADE_ROWS} rowKey={row => row.ew} />
       </section>
 
       <section class="doc-section">

@@ -135,7 +135,9 @@ export function AudioPlayer(props: AudioPlayerProps) {
     pause: () => instance.audio.pause(),
     seek: time => {
       const audio = instance.audio
-      const max = Number.isFinite(audio.duration) ? audio.duration : time
+      // 时长未知时只做下界裁剪，避免把负值写进 currentTime
+      // With an unknown duration only the lower bound is clamped, so a negative value never reaches currentTime
+      const max = Number.isFinite(audio.duration) ? audio.duration : Number.POSITIVE_INFINITY
       audio.currentTime = Math.min(Math.max(0, time), max)
     },
     instance,

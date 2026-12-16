@@ -159,4 +159,50 @@ describe('Menu', () => {
       'page',
     )
   })
+
+  it('href 带 query 时仍能匹配 currentPath', () => {
+    const { getByRole } = render(() => (
+      <Menu
+        currentPath="/docs?tab=api"
+        items={[{ key: 'docs', label: '文档', href: '/docs?tab=api' }]}
+      />
+    ))
+
+    expect(getByRole('menuitem', { name: '文档' }).getAttribute('aria-current')).toBe('page')
+  })
+
+  it('target 指向其它窗口的项不拦截', () => {
+    const onNavigate = vi.fn()
+    const { getByRole } = render(() => (
+      <Menu
+        onNavigate={onNavigate}
+        items={[{ key: 'out', label: '外链', href: 'https://example.com', target: '_blank' }]}
+      />
+    ))
+
+    expect(fireEvent.click(getByRole('menuitem', { name: '外链' }))).toBe(true)
+    expect(onNavigate).not.toHaveBeenCalled()
+  })
+
+  it('同时带 href 与子菜单的父项仍然只切换展开', () => {
+    const onNavigate = vi.fn()
+    const { getByRole, queryByText } = render(() => (
+      <Menu
+        onNavigate={onNavigate}
+        items={[
+          {
+            key: 'more',
+            label: '更多',
+            href: '/more',
+            children: [{ key: 'child', label: '子项' }],
+          },
+        ]}
+      />
+    ))
+
+    expect(queryByText('子项')).toBeNull()
+    fireEvent.click(getByRole('menuitem', { name: '更多' }))
+    expect(onNavigate).not.toHaveBeenCalled()
+    expect(queryByText('子项')).toBeTruthy()
+  })
 })

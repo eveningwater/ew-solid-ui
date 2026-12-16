@@ -150,4 +150,26 @@ describe('List', () => {
     expect(container.querySelector('.ew-list__item--plain')).toBeTruthy()
     expect(container.querySelector('.ew-list__main')).toBeNull()
   })
+
+  it('List 的 plain 通过上下文下发给未指定 variant 的条目', () => {
+    const { container } = render(() => (
+      <List variant="plain">
+        <List.Item>条款</List.Item>
+      </List>
+    ))
+
+    expect(container.querySelector('.ew-list__item--plain')).toBeTruthy()
+    expect(container.querySelector('.ew-list__main')).toBeNull()
+  })
+
+  it('显式 variant="default" 可退出列表级 plain', () => {
+    const { container } = render(() => (
+      <List variant="plain">
+        <List.Item variant="default">条款</List.Item>
+      </List>
+    ))
+
+    expect(container.querySelector('.ew-list__item--default')).toBeTruthy()
+    expect(container.querySelector('.ew-list__main')).toBeTruthy()
+  })
 })
