@@ -1624,6 +1624,7 @@ function SliderStepDemo() {
         showValue
         onChange={setValue}
         onAfterChange={setCommitted}
+        ariaLabel={t('Step slider', '步进滑块')}
       />
       <div class="doc-note">
         {t(
@@ -1640,8 +1641,23 @@ function SliderRangeDemo() {
   const [temp, setTemp] = createSignal(24)
   return (
     <div class="doc-col" style={{ 'max-width': '320px' }}>
-      <Slider value={temp()} min={16} max={32} step={0.5} showValue onChange={setTemp} />
-      <Slider value={temp()} min={16} max={32} step={0.5} disabled />
+      <Slider
+        value={temp()}
+        min={16}
+        max={32}
+        step={0.5}
+        showValue
+        onChange={setTemp}
+        ariaLabel={t('Temperature', '温度')}
+      />
+      <Slider
+        value={temp()}
+        min={16}
+        max={32}
+        step={0.5}
+        disabled
+        ariaLabel={t('Temperature (disabled)', '温度（禁用）')}
+      />
       <Text type="secondary">
         {t(`Current temperature: ${temp()} ℃`, `当前温度：${temp()} ℃`)}
       </Text>
@@ -1650,12 +1666,38 @@ function SliderRangeDemo() {
 }
 
 function SliderDemo() {
+  const t = useDocT()
   const [value, setValue] = createSignal(40)
+  const [ratio, setRatio] = createSignal(0.1 + 0.2)
   return (
     <div class="doc-col" style={{ 'max-width': '320px' }}>
-      <Slider value={value()} onChange={setValue} showValue />
-      <Slider value={value()} onChange={setValue} showValue min={0} max={10} step={0.5} />
-      <Slider value={30} disabled />
+      <Slider
+        value={value()}
+        onChange={setValue}
+        showValue
+        ariaLabel={t('Basic slider', '基础滑块')}
+      />
+      <Slider
+        value={value()}
+        onChange={setValue}
+        showValue
+        min={0}
+        max={10}
+        step={0.5}
+        ariaLabel={t('Zero to ten', '0 到 10')}
+      />
+      {/* 读数交给 formatValue，浮点尾巴不会漏到界面上 / The readout goes through formatValue, so float noise never reaches the UI */}
+      <Slider
+        value={ratio()}
+        onChange={setRatio}
+        min={0}
+        max={1}
+        step={0.05}
+        showValue
+        formatValue={next => `${Math.round(next * 100)}%`}
+        ariaLabel={t('Percentage', '百分比')}
+      />
+      <Slider value={30} disabled ariaLabel={t('Disabled slider', '禁用滑块')} />
     </div>
   )
 }
@@ -3711,8 +3753,18 @@ const [checked, setChecked] = createSignal(true)
     demo: () => <SliderDemo />,
     code: `import { Slider } from 'ew-solid-ui'
 
-<Slider value={value()} onChange={setValue} showValue />
-<Slider value={value()} onChange={setValue} min={0} max={10} step={0.5} />`,
+<Slider value={value()} onChange={setValue} showValue ariaLabel="Volume" />
+<Slider value={value()} onChange={setValue} min={0} max={10} step={0.5} ariaLabel="Score" />
+<Slider
+  value={ratio()}
+  onChange={setRatio}
+  min={0}
+  max={1}
+  step={0.05}
+  showValue
+  ariaLabel="Progress"
+  formatValue={value => \`\${Math.round(value * 100)}%\`}
+/>`,
     demos: [
       {
         title: { zh: '步长与拖动结束', en: 'Step and after-change' },
@@ -3733,6 +3785,7 @@ const [committed, setCommitted] = createSignal(30)
   showValue
   onChange={setValue}
   onAfterChange={setCommitted}
+  ariaLabel="Step slider"
 />`,
       },
       {
@@ -3747,14 +3800,30 @@ import { Slider } from 'ew-solid-ui'
 
 const [temp, setTemp] = createSignal(24)
 
-<Slider value={temp()} min={16} max={32} step={0.5} showValue onChange={setTemp} />
-<Slider value={temp()} min={16} max={32} step={0.5} disabled />`,
+<Slider
+  value={temp()}
+  min={16}
+  max={32}
+  step={0.5}
+  showValue
+  onChange={setTemp}
+  ariaLabel="Temperature"
+/>
+<Slider value={temp()} min={16} max={32} step={0.5} disabled ariaLabel="Temperature (disabled)" />`,
       },
     ],
     props: [
       { name: 'value', type: 'number', desc: { zh: '受控值', en: 'Value' } },
       { name: 'min / max / step', type: 'number', default: '0 / 100 / 1', desc: { zh: '范围与步长', en: 'Range and step' } },
       { name: 'showValue', type: 'boolean', default: 'false', desc: { zh: '显示当前值', en: 'Show value' } },
+      {
+        name: 'formatValue',
+        type: '(value: number) => string',
+        desc: {
+          zh: '读数格式化（0.0.13 新增）：右侧显示值与 aria-valuetext 都走这里，可修掉 0.1 + 0.2 这类浮点尾巴或拼百分比后缀',
+          en: 'Readout formatter (added in 0.0.13) for both the displayed value and aria-valuetext, handy for float noise such as 0.1 + 0.2 or a percent suffix',
+        },
+      },
       {
         name: 'id',
         type: 'string',
@@ -3764,7 +3833,7 @@ const [temp, setTemp] = createSignal(24)
         },
       },
       { name: 'onChange / onAfterChange', type: '(v: number) => void', desc: { zh: '变化 / 拖动结束', en: 'Change / after change' } },
-      { name: 'ariaLabel', type: 'string', desc: { zh: '无可见文字时的可访问名称', en: 'Accessible name when no visible label is present' } },
+      { name: 'ariaLabel', type: 'string', desc: { zh: '无可见文字时的可访问名称；放在 FormItem 内由 label 自动命名，其余场景缺失时开发期告警（0.0.13 起）', en: 'Accessible name when no visible label is present; inside a FormItem the label names it, elsewhere a dev warning is emitted (since 0.0.13)' } },
     ],
   },
   {

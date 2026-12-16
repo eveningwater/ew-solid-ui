@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file. Versions follow
 [Semantic Versioning](https://semver.org/) and the format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.0.13-beta.6] - 2026-12-16
+
+### Added
+
+- `Slider`: new `formatValue` hook used by both the displayed value and `aria-valuetext`, so float noise such as
+  `0.1 + 0.2 = 0.30000000000000004` can be fixed and percent suffixes added without patching `value`
+- `Typography`: `Text` / `Title` / `Paragraph` accept `classList` with the same semantics as
+  `Button` / `Switch` / `Segmented`, so two-state text no longer builds a class string
+- `Slider`: warns in development when no accessible name is available (`ariaLabel` missing and not inside a
+  `FormItem`), so unlabelled native `range` inputs no longer slip through; docs examples and code snippets now
+  pass `ariaLabel`, and `/slider` joined the e2e accessibility scan
+
 ## [0.0.13-beta.5] - 2026-12-15
 
 ### Added

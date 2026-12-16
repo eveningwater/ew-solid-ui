@@ -1496,14 +1496,15 @@ const types = ['default', 'secondary', 'success', 'warning', 'danger'] as const
         title: { zh: '原生属性、as 与 inherit', en: 'Native attributes, as and inherit' },
         since: '0.0.13',
         desc: {
-          zh: 'Text / Title / Paragraph 现在透传原生属性：style 就地写间距、aria-hidden 标注装饰文字、onClick 等事件也能直接用。as 可以换渲染标签；inherit 让颜色、字号、字族、行高全部跟随父级——深色封面、品牌区这类「父级已经定好文字样式」的场景用它，默认仍是主题墨色与基准字号。',
-          en: 'Text / Title / Paragraph now forward native attributes: inline style for spacing, aria-hidden for decorative glyphs, and events such as onClick. as changes the rendered tag; inherit makes colour, font size, family and line height follow the parent, which is what dark covers and brand strips need, while the theme ink and base size stay the default.',
+          zh: 'Text / Title / Paragraph 现在透传原生属性：style 就地写间距、aria-hidden 标注装饰文字、onClick 等事件也能直接用，classList 与 Button / Switch / Segmented 一致，可直接做两态类名切换。as 可以换渲染标签；inherit 让颜色、字号、字族、行高全部跟随父级——深色封面、品牌区这类「父级已经定好文字样式」的场景用它，默认仍是主题墨色与基准字号。',
+          en: 'Text / Title / Paragraph now forward native attributes: inline style for spacing, aria-hidden for decorative glyphs, and events such as onClick. classList works like it does on Button / Switch / Segmented, so two-state class toggles need no string building. as changes the rendered tag; inherit makes colour, font size, family and line height follow the parent, which is what dark covers and brand strips need, while the theme ink and base size stay the default.',
         },
         demo: () => <TypographyInheritDemo />,
         code: `import { Text, Title } from 'ew-solid-ui'
 
 <Text style={{ 'margin-right': '8px' }} aria-hidden="true">▶</Text>
 <Text as="div">Rendered as a div</Text>
+<Text classList={{ 'is-active': active() }}>Two-state text</Text>
 
 <div style={{ color: '#fff', 'font-size': '20px', background: '#1b1f2a', padding: '12px' }}>
   <Title level={3} inherit>
@@ -1522,6 +1523,7 @@ const types = ['default', 'secondary', 'success', 'warning', 'danger'] as const
       { name: 'href / target / rel', type: 'string', desc: { zh: 'Link 链接属性', en: 'Link attributes' } },
       { name: 'bare', type: 'boolean', default: 'false', desc: { zh: '裸链接：直出原生 <a>，不带 Button 外观，字号与颜色跟随父级；传 type 可指定语义色', en: 'Bare link: renders a native <a> without Button chrome; font and color inherit from the parent, while type still applies a semantic color' } },
       { name: 'id / data-*', type: 'string', desc: { zh: '原生 id 与 data-* 属性，直接落到根元素', en: 'Native id and data-* attributes land on the root element' } },
+      { name: 'classList', type: 'JSX.ClassList', desc: { zh: '动态类名开关，与 Button / Switch / Segmented 一致（0.0.13 新增）', en: 'Dynamic class toggles, same as Button / Switch / Segmented (added in 0.0.13)' } },
     ],
   },
   {

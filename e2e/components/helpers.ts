@@ -8,6 +8,7 @@ export type ComponentId =
   | 'popover'
   | 'dropdown'
   | 'select'
+  | 'slider'
   | 'switch'
   | 'tabs'
   | 'date-picker'
