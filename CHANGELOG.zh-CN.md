@@ -3,6 +3,16 @@
 本项目的所有重要变更都记录在这里，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)，
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.0.13-beta.7] - 2026-12-16
+
+### 修复
+
+- 按需引入入口改为扫描 `src/components` 下带 `index.ts` 的目录，不再手写清单：补上此前漏登记的
+  `container`、`markdown`、`scrollbar`、`slider-pro`。这四个组件此前没有 `dist/components/<name>.mjs`，
+  `ew-solid-ui/components/container` 这类子路径无法按需引入，只能从主入口取，会把 `dist/index.mjs`
+  整段作用域（图标表、`Markdown`、`Viewer`、locale）一起打进业务包。
+  Rollup/Vite 实测只取 `Container`：主入口 133.2 kB（gzip 35.2 kB）→ 子路径 1.6 kB（gzip 0.7 kB）
+
 ## [0.0.13-beta.6] - 2026-12-16
 
 ### 新增

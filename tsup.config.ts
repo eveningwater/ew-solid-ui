@@ -1,5 +1,5 @@
 import { defineConfig, type Options } from 'tsup'
-import { readdirSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
 import { solidPlugin } from 'esbuild-plugin-solid'
 
 /**
@@ -12,100 +12,20 @@ const headlessEntries = readdirSync('src/headless')
   .filter(file => file.endsWith('.ts') && !file.endsWith('.test.ts') && file !== 'index.ts')
   .map(file => file.replace(/\.ts$/, ''))
 
-/** 按需引入入口：每个组件目录都产出独立 chunk，支持 `ew-solid-ui/components/button` */
-const componentEntries = [
-  'button',
-  'typography',
-  'field',
-  'checkbox',
-  'chip',
-  'badge',
-  'icon',
-  'code-block',
-  'card',
-  'alert',
-  'tag',
-  'avatar',
-  'empty',
-  'spin',
-  'skeleton',
-  'form',
-  'radio',
-  'switch',
-  'slider',
-  'rate',
-  'tabs',
-  'menu',
-  'dropdown',
-  'drawer',
-  'popover',
-  'descriptions',
-  'list',
-  'statistic',
-  'progress',
-  'timeline',
-  'collapse',
-  'upload',
-  'tree',
-  'cascader',
-  'tree-select',
-  'transfer',
-  'auto-complete',
-  'space',
-  'divider',
-  'flex',
-  'grid',
-  'layout',
-  'select',
-  'tooltip',
-  'modal',
-  'confirm',
-  'toast',
-  'table',
-  'pc-mob-data',
-  'pagination',
-  'date-picker',
-  'color-picker',
-  'number-input',
-  'image',
-  'kbd',
-  'auto-image',
-  'bubble',
-  'bubble-list',
-  'sender',
-  'conversations',
-  'welcome',
-  'prompts',
-  'suggestion',
-  'video-player',
-  'audio-player',
-  'read-aloud',
-  'segmented',
-  'theme-switcher',
-  'result',
-  'float-button',
-  'carousel',
-  'notification',
-  'splitter',
-  'back-top',
-  'affix',
-  'calendar',
-  'input-otp',
-  'anchor',
-  'breadcrumb',
-  'mentions',
-  'watermark',
-  'masonry',
-  'qrcode',
-  'tour',
-  'slider-captcha',
-  'share-poster',
-  'canvas',
-  'loading-overlay',
-  'control-panel',
-  'rich-text-editor',
-  'code-editor',
-]
+/**
+ * 按需引入入口：src/components 下每个带 index.ts 的目录都产出独立 chunk，
+ * 支持 `ew-solid-ui/components/button` 这类按需引入。
+ * 用目录扫描而不是手写清单：漏登记时组件只会内联在 dist/index.mjs 里，
+ * 按需引入反而把整包（图标表、Markdown、Viewer、locale）一起拽进来。
+ * Per-component entries: every directory under src/components that has an index.ts gets its
+ * own chunk, so `ew-solid-ui/components/button` can be imported without the whole bundle.
+ * The directory is scanned instead of hand-listed: a missed entry stays inlined in
+ * dist/index.mjs and drags the entire module scope into the consumer's bundle.
+ */
+const componentEntries = readdirSync('src/components', { withFileTypes: true })
+  .filter(entry => entry.isDirectory() && existsSync(`src/components/${entry.name}/index.ts`))
+  .map(entry => entry.name)
+  .sort()
 
 const shared: Options = {
   entry: {
