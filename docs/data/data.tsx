@@ -1304,7 +1304,7 @@ function MenuLinksDemo() {
     {
       key: 'docs',
       label: t('Docs (new tab)', '文档（新标签）'),
-      href: 'https://github.com/eveningwater/ew-solid-ui',
+      href: 'https://github.com/ew-solid-ui/ew-solid-ui',
       target: '_blank',
       rel: 'noreferrer',
     },

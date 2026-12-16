@@ -447,7 +447,7 @@ function Shell(props: {
             <a href="https://www.eveningwater.com" target="_blank" rel="noreferrer">
               eveningwater.com
             </a>
-            <a href="https://github.com/eveningwater/ew-solid-ui" target="_blank" rel="noreferrer">
+            <a href="https://github.com/ew-solid-ui/ew-solid-ui" target="_blank" rel="noreferrer">
               GitHub
             </a>
             <a href="https://www.npmjs.com/package/ew-solid-ui" target="_blank" rel="noreferrer">

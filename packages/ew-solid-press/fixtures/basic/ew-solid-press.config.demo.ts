@@ -12,7 +12,7 @@ import themeConfig, { KATEX_CSS } from './ew-solid-press.config.theme'
 const base = process.env.EW_SOLID_PRESS_BASE ?? '/ew-solid-ui/ew-solid-press/'
 const siteUrl =
   process.env.EW_SOLID_PRESS_SITE_URL ??
-  'https://eveningwater.github.io/ew-solid-ui/ew-solid-press/'
+  'https://ew-solid-ui.github.io/ew-solid-ui/ew-solid-press/'
 
 export default defineDocsConfig({
   ...themeConfig,

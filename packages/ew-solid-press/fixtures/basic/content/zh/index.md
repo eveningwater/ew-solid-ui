@@ -63,5 +63,5 @@ export default defineDocsConfig({
 ## 案例
 
 用 `ew-solid-press` 构建的文档站——包括从 VitePress 迁移过来的 ew-color-picker 文档——都收录在
-[案例页](/zh/guide/showcase)。[提交你的站点](https://github.com/eveningwater/ew-solid-ui/issues/new?template=use-case-press.yml)，
+[案例页](/zh/guide/showcase)。[提交你的站点](https://github.com/ew-solid-ui/ew-solid-ui/issues/new?template=use-case-press.yml)，
 随下一次部署上线。

@@ -89,7 +89,7 @@ themeConfig: {
   footer: {
     message: 'MIT Licensed',
     links: [
-      { text: 'ew-solid-ui', link: 'https://eveningwater.github.io/ew-solid-ui/' },
+      { text: 'ew-solid-ui', link: 'https://ew-solid-ui.github.io/ew-solid-ui/' },
       { text: 'ew-color-picker', link: 'https://eveningwater.github.io/ew-color-picker/' },
     ],
   },
@@ -101,7 +101,7 @@ matching VitePress:
 
 ```ts
 themeConfig: {
-  socialLinks: [{ icon: 'github', link: 'https://github.com/eveningwater/ew-solid-ui' }],
+  socialLinks: [{ icon: 'github', link: 'https://github.com/ew-solid-ui/ew-solid-ui' }],
 }
 ```
 

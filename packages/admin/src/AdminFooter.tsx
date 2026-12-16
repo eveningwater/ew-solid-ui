@@ -26,7 +26,7 @@ export function AdminFooter(props: AdminFooterProps) {
   const links = (): AdminFooterLink[] =>
     local.links ?? [
       { label: 'eveningwater.com', href: 'https://www.eveningwater.com' },
-      { label: 'GitHub', href: 'https://github.com/eveningwater/ew-solid-ui' },
+      { label: 'GitHub', href: 'https://github.com/ew-solid-ui/ew-solid-ui' },
       { label: 'npm', href: 'https://www.npmjs.com/package/ew-solid-ui' },
       { label: t.admin.codeEditor, href: 'https://ew-code-editor.eveningwater.com' },
     ]

@@ -6,7 +6,7 @@ description: 用 ew-solid-press 构建的文档站点。
 `ew-solid-press` 已在多个 Solid.js 项目中承担文档站：从 VitePress 迁移过来的站点、带自动生成
 API 参考的组件库，以及内部手册。下面是收录的站点，也欢迎提交你的项目。
 
-<a class="ew-case-submit" href="https://github.com/eveningwater/ew-solid-ui/issues/new?template=use-case-press.yml" target="_blank" rel="noreferrer">提交你的站点</a>
+<a class="ew-case-submit" href="https://github.com/ew-solid-ui/ew-solid-ui/issues/new?template=use-case-press.yml" target="_blank" rel="noreferrer">提交你的站点</a>
 
 <div class="ew-case-grid">
 <article class="ew-case-card">
@@ -25,6 +25,6 @@ API 参考的组件库，以及内部手册。下面是收录的站点，也欢�
 <article class="ew-case-card ew-case-card--submit">
 <h3>你的项目</h3>
 <p>提交 issue，写清站点名称、一句话简介和链接。维护者整理后会加到这一页，随下一次部署上线。</p>
-<p class="ew-case-card__links"><a href="https://github.com/eveningwater/ew-solid-ui/issues/new?template=use-case-press.yml" target="_blank" rel="noreferrer">提交案例 →</a></p>
+<p class="ew-case-card__links"><a href="https://github.com/ew-solid-ui/ew-solid-ui/issues/new?template=use-case-press.yml" target="_blank" rel="noreferrer">提交案例 →</a></p>
 </article>
 </div>

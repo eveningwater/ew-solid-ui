@@ -1340,7 +1340,7 @@ const MARKDOWN_IMAGE = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
 
 const MARKDOWN_SAMPLE = `# Markdown 渲染
 
-支持 **加粗**、*斜体*、\`行内代码\` 与 [链接](https://github.com/eveningwater/ew-solid-ui)。
+支持 **加粗**、*斜体*、\`行内代码\` 与 [链接](https://github.com/ew-solid-ui/ew-solid-ui)。
 
 > 引用块：每种节点的渲染都可以替换。
 

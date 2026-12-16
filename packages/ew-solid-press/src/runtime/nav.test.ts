@@ -105,7 +105,7 @@ describe('resolvePrevNext', () => {
   it('ignores external and unknown sidebar links', () => {
     const config: ThemeConfig = {
       sidebar: {
-        '/guide/': [{ text: 'Guide', items: [{ text: 'GitHub', link: 'https://github.com/eveningwater/ew-solid-ui' }] }],
+        '/guide/': [{ text: 'Guide', items: [{ text: 'GitHub', link: 'https://github.com/ew-solid-ui/ew-solid-ui' }] }],
       },
     }
 

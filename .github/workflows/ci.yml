@@ -67,6 +67,9 @@ jobs:
       # Preview builds let reviewers install the exact PR artifact before release.
       - name: Publish PR preview
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        # 预览包依赖 pkg-pr-new GitHub App；组织未安装该 App 时不应阻塞 PR 校验
+        # The preview needs the pkg-pr-new GitHub App; a missing app must not block PR checks
+        continue-on-error: true
         run: |
           pnpm exec pkg-pr-new publish \
             './' \

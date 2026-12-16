@@ -24,7 +24,7 @@ export function Changelog(props: { lang: Lang }) {
       <Markdown content={stripTitle(SOURCES[props.lang])} class="doc-changelog" />
       <p class="doc-note">
         <a
-          href={`https://github.com/eveningwater/ew-solid-ui/blob/main/${props.lang === 'zh' ? 'CHANGELOG.zh-CN.md' : 'CHANGELOG.md'}`}
+          href={`https://github.com/ew-solid-ui/ew-solid-ui/blob/main/${props.lang === 'zh' ? 'CHANGELOG.zh-CN.md' : 'CHANGELOG.md'}`}
           target="_blank"
           rel="noreferrer"
         >

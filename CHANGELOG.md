@@ -762,8 +762,8 @@ All notable changes to this project are documented in this file. Versions follow
 - First release: the complete Solid.js component library with components, 5 themes, zh/en copy,
   headless hooks and pure utils
 
-[0.0.5]: https://github.com/eveningwater/ew-solid-ui/compare/v0.0.4...v0.0.5
-[0.0.4]: https://github.com/eveningwater/ew-solid-ui/compare/v0.0.3...v0.0.4
-[0.0.3]: https://github.com/eveningwater/ew-solid-ui/compare/v0.0.2...v0.0.3
-[0.0.2]: https://github.com/eveningwater/ew-solid-ui/compare/v0.0.1...v0.0.2
-[0.0.1]: https://github.com/eveningwater/ew-solid-ui/releases
+[0.0.5]: https://github.com/ew-solid-ui/ew-solid-ui/compare/v0.0.4...v0.0.5
+[0.0.4]: https://github.com/ew-solid-ui/ew-solid-ui/compare/v0.0.3...v0.0.4
+[0.0.3]: https://github.com/ew-solid-ui/ew-solid-ui/compare/v0.0.2...v0.0.3
+[0.0.2]: https://github.com/ew-solid-ui/ew-solid-ui/compare/v0.0.1...v0.0.2
+[0.0.1]: https://github.com/ew-solid-ui/ew-solid-ui/releases

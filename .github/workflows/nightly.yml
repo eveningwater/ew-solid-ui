@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   publish:
-    if: github.repository == 'eveningwater/ew-solid-ui'
+    if: github.repository == 'ew-solid-ui/ew-solid-ui'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

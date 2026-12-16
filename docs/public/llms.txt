@@ -5,9 +5,9 @@
 - Version: 0.0.12
 - Framework: Solid.js >= 1.9 (peer dependency)
 - Styling: plain CSS variables (`--ew-*`), no runtime style injection
-- Repository: https://github.com/eveningwater/ew-solid-ui
-- Docs: https://eveningwater.github.io/ew-solid-ui/
-- AI best practices: https://eveningwater.github.io/ew-solid-ui/#/en/ai-best-practices
+- Repository: https://github.com/ew-solid-ui/ew-solid-ui
+- Docs: https://ew-solid-ui.github.io/ew-solid-ui/
+- AI best practices: https://ew-solid-ui.github.io/ew-solid-ui/#/en/ai-best-practices
 - License: MIT
 
 ## Install
@@ -134,7 +134,7 @@ import 'ew-solid-ui/components/button.css'
 
 ## Component index
 
-All components, grouped by docs section — every entry has a live demo and API table at `https://eveningwater.github.io/ew-solid-ui/#/en/<id>`.
+All components, grouped by docs section — every entry has a live demo and API table at `https://ew-solid-ui.github.io/ew-solid-ui/#/en/<id>`.
 
 - basic: auto-image, badge, button, chip, code-block, icon, image, markdown, tooltip, typography
 - layout: affix, anchor, breadcrumb, divider, flex, grid, layout, masonry, space, splitter
@@ -154,10 +154,10 @@ All components, grouped by docs section — every entry has a live demo and API 
 
 ## Optional
 
-- [AI best practices](https://eveningwater.github.io/ew-solid-ui/#/en/ai-best-practices): per-package conventions for core, pro, bits, charts, press, admin and the CLI
-- [Design variables](https://eveningwater.github.io/ew-solid-ui/#/en/variables): full list of global tokens and per-component variables
-- [Themes](https://eveningwater.github.io/ew-solid-ui/#/en/theme): theming guide and presets
-- [Headless](https://eveningwater.github.io/ew-solid-ui/#/en/headless): hook layer
-- [Changelog](https://eveningwater.github.io/ew-solid-ui/#/en/changelog): release notes
-- [Playground](https://eveningwater.github.io/ew-solid-ui/#/en/playground): interactive samples
-- [README](https://github.com/eveningwater/ew-solid-ui#readme): packages, utilities and development guide
+- [AI best practices](https://ew-solid-ui.github.io/ew-solid-ui/#/en/ai-best-practices): per-package conventions for core, pro, bits, charts, press, admin and the CLI
+- [Design variables](https://ew-solid-ui.github.io/ew-solid-ui/#/en/variables): full list of global tokens and per-component variables
+- [Themes](https://ew-solid-ui.github.io/ew-solid-ui/#/en/theme): theming guide and presets
+- [Headless](https://ew-solid-ui.github.io/ew-solid-ui/#/en/headless): hook layer
+- [Changelog](https://ew-solid-ui.github.io/ew-solid-ui/#/en/changelog): release notes
+- [Playground](https://ew-solid-ui.github.io/ew-solid-ui/#/en/playground): interactive samples
+- [README](https://github.com/ew-solid-ui/ew-solid-ui#readme): packages, utilities and development guide

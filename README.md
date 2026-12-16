@@ -10,20 +10,20 @@
 
 A complete Solid.js component library driven by plain CSS design tokens — 90 core components, ProComponents (`ProTable` / `ProForm` / `ProLayout` / `JsonSchemaForm`), bits micro-interactions, ECharts charts, 6 themes (including the translucent Glass layer), built-in zh/en copy, a headless hook layer and 133 bundled icons. No CSS-in-JS runtime, no business dependencies.
 
-**[Documentation](https://eveningwater.github.io/ew-solid-ui/)** · **[Domestic mirror](https://ew-solid-ui.eveningwater.com/#/)** · **[Playground](https://eveningwater.github.io/ew-solid-ui/#/en/playground)** · **[Examples](https://eveningwater.github.io/ew-solid-ui/examples/)** · **[Full admin demo](https://eveningwater.github.io/ew-solid-ui/full/)** · **[Website](https://www.eveningwater.com)**
+**[Documentation](https://ew-solid-ui.github.io/ew-solid-ui/)** · **[Domestic mirror](https://ew-solid-ui.eveningwater.com/#/)** · **[Playground](https://ew-solid-ui.github.io/ew-solid-ui/#/en/playground)** · **[Examples](https://ew-solid-ui.github.io/ew-solid-ui/examples/)** · **[Full admin demo](https://ew-solid-ui.github.io/ew-solid-ui/full/)** · **[Website](https://www.eveningwater.com)**
 
-![ew-solid-ui in action: switching themes and scrolling through the component showcase](https://raw.githubusercontent.com/eveningwater/ew-solid-ui/main/docs/public/demo.gif)
+![ew-solid-ui in action: switching themes and scrolling through the component showcase](https://raw.githubusercontent.com/ew-solid-ui/ew-solid-ui/main/docs/public/demo.gif)
 
 ```bash
 pnpm add ew-solid-ui solid-js
 ```
 
-- Repository: https://github.com/eveningwater/ew-solid-ui
+- Repository: https://github.com/ew-solid-ui/ew-solid-ui
 - Documentation: `docs/` — `pnpm docs:dev` → http://localhost:5181
 - Domestic mirror: https://ew-solid-ui.eveningwater.com/#/
-- Playground (interactive samples + embedded online editor): https://eveningwater.github.io/ew-solid-ui/#/en/playground
-- Examples page: https://eveningwater.github.io/ew-solid-ui/examples/ (local: `pnpm dev` → http://localhost:5180)
-- Full admin demo: https://eveningwater.github.io/ew-solid-ui/full/ (accounts: `admin / admin123`, `viewer / viewer123`)
+- Playground (interactive samples + embedded online editor): https://ew-solid-ui.github.io/ew-solid-ui/#/en/playground
+- Examples page: https://ew-solid-ui.github.io/ew-solid-ui/examples/ (local: `pnpm dev` → http://localhost:5180)
+- Full admin demo: https://ew-solid-ui.github.io/ew-solid-ui/full/ (accounts: `admin / admin123`, `viewer / viewer123`)
 - My website: https://www.eveningwater.com
 
 ## Table of contents
@@ -548,7 +548,7 @@ ships RBAC roles and permissions, login guards, keep-alive route cache, a mock s
 you can point at a real API, and complete users / orders / products flows.
 
 A complete chat app is one command away: `pnpm create ew-solid-ui my-chat --template chat`.
-The generated project shares its source with the [live AI chat page](https://eveningwater.github.io/ew-solid-ui/#/en/chat):
+The generated project shares its source with the [live AI chat page](https://ew-solid-ui.github.io/ew-solid-ui/#/en/chat):
 conversation list, streaming answers, Markdown rendering, stop / regenerate, export and theme switching.
 Without an API key it runs in demo mode; add a key to talk to a real model.
 
@@ -752,7 +752,7 @@ pnpm docs:dev    # docs site with zh/en switch, 5 live themes, Playground (http:
 pnpm docs:build  # static build into docs-dist/
 ```
 
-- Published site: https://eveningwater.github.io/ew-solid-ui/ (deployed by the `Deploy Docs` GitHub Actions workflow on every push to `main`)
+- Published site: https://ew-solid-ui.github.io/ew-solid-ui/ (deployed by the `Deploy Docs` GitHub Actions workflow on every push to `main`)
 - The site is a small Vite + Solid app that reuses the library itself: every component page carries live demos, props tables and copyable code
 - The Playground offers interactive samples and embeds the online editor via `ew-iframe-editor`, preloading each sample as Solid TypeScript code
 
@@ -821,7 +821,7 @@ scripts/                    # build-css.mjs / vendor-color-picker-css.mjs / rele
 
 ## Changelog
 
-Release notes live in [CHANGELOG.md](./CHANGELOG.md) (Chinese: [CHANGELOG.zh-CN.md](./CHANGELOG.zh-CN.md)) and are also rendered on the docs site: https://eveningwater.github.io/ew-solid-ui/#/en/changelog
+Release notes live in [CHANGELOG.md](./CHANGELOG.md) (Chinese: [CHANGELOG.zh-CN.md](./CHANGELOG.zh-CN.md)) and are also rendered on the docs site: https://ew-solid-ui.github.io/ew-solid-ui/#/en/changelog
 
 ## Release
 
@@ -859,4 +859,4 @@ MIT License
 ---
 
 **Author**: eveningwater
-**Repository**: https://github.com/eveningwater/ew-solid-ui
+**Repository**: https://github.com/ew-solid-ui/ew-solid-ui

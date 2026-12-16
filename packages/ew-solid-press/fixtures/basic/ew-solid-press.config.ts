@@ -5,7 +5,7 @@ const repoRoot = fileURLToPath(new URL('../../../..', import.meta.url))
 
 /** 页脚友情链接：与 ew-solid-ui 文档站保持一致，并指向组件库官网 */
 const FRIEND_LINKS = [
-  { text: 'ew-solid-ui', link: 'https://eveningwater.github.io/ew-solid-ui/' },
+  { text: 'ew-solid-ui', link: 'https://ew-solid-ui.github.io/ew-solid-ui/' },
   { text: 'ew-color-picker', link: 'https://eveningwater.github.io/ew-color-picker/' },
   { text: 'ew-audio-player', link: 'https://www.npmjs.com/package/ew-audio-player' },
   { text: 'ew-video-player-pro', link: 'https://www.npmjs.com/package/ew-video-player-pro' },

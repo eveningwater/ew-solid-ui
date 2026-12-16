@@ -16,7 +16,7 @@
 
 **文档**（`pnpm docs:dev` 启动的本地文档站） · **[国内访问地址](https://ew-solid-ui.eveningwater.com/#/)** · **[Playground](https://ew-solid-ui.eveningwater.com/#/zh/playground)** · **[示例页](https://ew-solid-ui.eveningwater.com/examples/)** · **[完整后台演示](https://ew-solid-ui.eveningwater.com/full/)** · **[个人网站](https://www.eveningwater.com)**
 
-- 仓库：https://github.com/eveningwater/ew-solid-ui
+- 仓库：https://github.com/ew-solid-ui/ew-solid-ui
 - 文档站：`docs/` — `pnpm docs:dev` → http://localhost:5181
 - 国内访问地址：https://ew-solid-ui.eveningwater.com/#/
 - Playground（在线示例 + 内嵌在线编辑器）：https://ew-solid-ui.eveningwater.com/#/zh/playground
@@ -24,7 +24,7 @@
 - 完整后台演示：https://ew-solid-ui.eveningwater.com/full/（账号：`admin / admin123`、`viewer / viewer123`）
 - 个人网站：https://www.eveningwater.com
 
-![ew-solid-ui 演示：切换主题并浏览组件示例](https://raw.githubusercontent.com/eveningwater/ew-solid-ui/main/docs/public/demo.gif)
+![ew-solid-ui 演示：切换主题并浏览组件示例](https://raw.githubusercontent.com/ew-solid-ui/ew-solid-ui/main/docs/public/demo.gif)
 
 ## 目录
 
@@ -529,7 +529,7 @@ RBAC 角色与权限、登录拦截、keep-alive 路由缓存、可切真实接�
 以及用户 / 订单 / 商品完整业务闭环都已接好。
 
 完整对话应用可以直接生成：`pnpm create ew-solid-ui my-chat --template chat`，
-生成的工程与文档站 [AI 在线对话](https://eveningwater.github.io/ew-solid-ui/#/zh/chat) 共用同一份源码，
+生成的工程与文档站 [AI 在线对话](https://ew-solid-ui.github.io/ew-solid-ui/#/zh/chat) 共用同一份源码，
 会话列表、流式回答、Markdown 渲染、停止与重新生成、导出、主题切换都已接好。
 没有 API Key 时是本地演示模式，填 Key 后直连真实模型。
 
@@ -757,7 +757,7 @@ pnpm docs:build     # 构建静态文档站到 docs-dist/
 提交前的质量门槛：`pnpm typecheck` + `pnpm test`，当前覆盖 117 个测试文件 / 562 条用例，
 包含组件层、无头 hooks、纯函数工具与后台工具。
 
-文档站：https://eveningwater.github.io/ew-solid-ui/ —— 每次 push 到 `main` 由 `Deploy Docs`
+文档站：https://ew-solid-ui.github.io/ew-solid-ui/ —— 每次 push 到 `main` 由 `Deploy Docs`
 GitHub Actions 工作流自动构建部署。站点支持中 / 英切换、5 套主题实时预览、每个组件的示例与 API 表；
 Playground 提供可交互示例，并通过 `ew-iframe-editor` 内嵌在线编辑器，切换示例时会把对应代码以 Solid TypeScript 注入编辑器。
 
@@ -798,7 +798,7 @@ vendor 样式按需内联进各自的组件 CSS。
 
 ## 更新日志
 
-版本变更记录在 [CHANGELOG.zh-CN.md](./CHANGELOG.zh-CN.md)（英文版见 [CHANGELOG.md](./CHANGELOG.md)），文档站也有一份：https://eveningwater.github.io/ew-solid-ui/#/zh/changelog
+版本变更记录在 [CHANGELOG.zh-CN.md](./CHANGELOG.zh-CN.md)（英文版见 [CHANGELOG.md](./CHANGELOG.md)），文档站也有一份：https://ew-solid-ui.github.io/ew-solid-ui/#/zh/changelog
 
 ## 发布
 

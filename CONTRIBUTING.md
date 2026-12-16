@@ -19,7 +19,7 @@ Thanks for contributing to ew-solid-ui — bug fixes, new components, documentat
 - Solid.js `^1.9`
 
 ```bash
-git clone https://github.com/eveningwater/ew-solid-ui.git
+git clone https://github.com/ew-solid-ui/ew-solid-ui.git
 cd ew-solid-ui
 pnpm install
 

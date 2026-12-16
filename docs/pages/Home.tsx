@@ -430,7 +430,7 @@ export function Home(props: { lang: Lang }) {
             </Link>
             <Link
               class="landing__footer-link"
-              href="https://github.com/eveningwater/ew-solid-ui"
+              href="https://github.com/ew-solid-ui/ew-solid-ui"
               target="_blank"
               rel="noreferrer"
               underline={false}

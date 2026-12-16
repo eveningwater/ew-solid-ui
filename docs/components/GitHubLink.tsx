@@ -2,7 +2,7 @@ import { Button, Icon } from 'ew-solid-ui'
 import type { Lang } from '../types'
 
 /** 仓库地址：顶栏、落地页与侧栏的统一来源 */
-export const GITHUB_URL = 'https://github.com/eveningwater/ew-solid-ui'
+export const GITHUB_URL = 'https://github.com/ew-solid-ui/ew-solid-ui'
 
 export interface GitHubLinkProps {
   lang: Lang

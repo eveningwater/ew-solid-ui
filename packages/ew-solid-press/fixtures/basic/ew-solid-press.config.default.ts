@@ -10,7 +10,7 @@ import themeConfig, { KATEX_CSS } from './ew-solid-press.config.theme'
 const siteBase = process.env.EW_SOLID_PRESS_BASE ?? '/ew-solid-ui/ew-solid-press/'
 const base = `${siteBase}themes/default/`
 const siteUrl =
-  process.env.EW_SOLID_PRESS_SITE_URL ?? 'https://eveningwater.github.io/ew-solid-ui/ew-solid-press/'
+  process.env.EW_SOLID_PRESS_SITE_URL ?? 'https://ew-solid-ui.github.io/ew-solid-ui/ew-solid-press/'
 
 /** 预览站自己不再嵌预览，避免 iframe 套 iframe 与相对路径错位 */
 const stripGallery = (html: string): string =>

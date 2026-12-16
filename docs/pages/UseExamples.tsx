@@ -6,7 +6,7 @@ import type { Lang } from '../types'
 
 /** 提交案例 issue 模板地址 / Issue template for new submissions */
 export const USE_CASE_SUBMIT_URL =
-  'https://github.com/eveningwater/ew-solid-ui/issues/new?template=use-example.yml'
+  'https://github.com/ew-solid-ui/ew-solid-ui/issues/new?template=use-example.yml'
 
 export function UseExamples(props: { lang: Lang }) {
   const t = (zh: string, en: string) => (props.lang === 'zh' ? zh : en)
