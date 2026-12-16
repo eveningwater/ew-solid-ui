@@ -52,6 +52,38 @@ export const useExamples: UseExample[] = [
     "html": "<h2>项目简介</h2>\n<p>这是 <code>ew-solid-ui</code> 仓库自带的在线后台演示，用来验证组件库在真实后台场景下的组合效果。它把\n布局、权限、增删改查、值班表和图表串成一条完整链路，也是新项目用 CLI 脚手架生成的默认模板。</p>\n<h2>用到的能力</h2>\n<ul>\n<li>布局与导航：<code>ProLayout</code>，侧边栏、面包屑和账号菜单开箱即用</li>\n<li>数据展示：<code>ProTable</code> / <code>DataTable</code>，含排序、树形、行编辑与虚拟滚动</li>\n<li>表单：<code>ProForm</code> 配合 <code>Form</code>，同一份 schema 生成查询区和编辑弹窗</li>\n<li>业务组件：<code>ProDutyRoster</code> 值班表，支持按日期聚合发布与恢复</li>\n<li>图表：<code>ew-solid-charts</code> 的 ECharts 封装</li>\n</ul>\n<h2>本地体验</h2>\n<pre><code class=\"language-bash\">pnpm create ew-solid-ui\n# 选择 admin 模板，安装后 pnpm dev\n</code></pre>\n"
   },
   {
+    "slug": "ew-solid-ui-sell",
+    "title": "粥品香坊外卖（ew-solid-ui-sell）",
+    "titleEn": "Mobile food ordering (ew-solid-ui-sell)",
+    "summary": "用 Solid.js + ew-solid-ui 重写的移动端外卖应用，界面、交互与数据形态对齐经典 vue-sell，组件层尽量换成 ew-solid-ui。",
+    "summaryEn": "A mobile food-ordering app rebuilt with Solid.js and ew-solid-ui, keeping the UI, interactions and data shape of the classic vue-sell while swapping the component layer for ew-solid-ui.",
+    "author": "ew-solid-ui",
+    "authorUrl": "https://github.com/ew-solid-ui",
+    "site": "https://ew-solid-ui.github.io/ew-solid-ui-sell/",
+    "repo": "https://github.com/ew-solid-ui/ew-solid-ui-sell",
+    "screenshot": "use-examples/images/ew-solid-ui-sell.webp",
+    "tags": [
+      "mobile",
+      "ecommerce",
+      "demo"
+    ],
+    "components": [
+      "Layout",
+      "Tabs",
+      "List",
+      "Menu",
+      "Drawer",
+      "Modal",
+      "Rate",
+      "Badge",
+      "Avatar",
+      "EWImage"
+    ],
+    "date": "2026-12-16",
+    "featured": false,
+    "html": "<h2>项目简介</h2>\n<p><code>ew-solid-ui-sell</code> 是把黄轶的经典课程项目 <code>vue-sell</code> 用 Solid.js + TypeScript 重写的版本：商品列表、\n分类侧栏、评价页、商家页、购物车与商品详情弹层都按原版还原，数据形态也保持一致，差异在于组件层\n尽量替换成 <code>ew-solid-ui</code> 的实现，用来验证这套组件在移动端真实业务里的组合效果。</p>\n<p>它同时是一个「移动端适配」的参考实现：外层用 <code>Layout</code> 固定手机宽度并居中，桌面浏览时不会把\n移动布局摊成整屏。</p>\n<h2>用到的能力</h2>\n<ul>\n<li>结构与适配：<code>Layout</code> / <code>LayoutHeader</code> / <code>LayoutContent</code> / <code>LayoutFooter</code> 加 <code>Flex</code>，外层固定手机宽度</li>\n<li>导航与切换：<code>Tabs</code> 承载商品 / 评论 / 商家三个页签，<code>Menu</code> 渲染左侧分类与排序</li>\n<li>列表与商品：<code>List</code> 展示商品与评价，<code>EWImage</code> 负责商品图，<code>Rate</code> 显示评分，<code>Badge</code> / <code>Tag</code> / <code>Avatar</code> 组合店铺信息</li>\n<li>交互层：<code>Drawer</code> 做商品详情与购物车，<code>Modal</code> 做提示，<code>Button</code> / <code>Checkbox</code> 复用库内样式</li>\n<li>主题：<code>ThemeProvider</code> + 设计令牌，暗色模式直接跟随系统</li>\n</ul>\n<h2>本地体验</h2>\n<pre><code class=\"language-bash\">git clone https://github.com/ew-solid-ui/ew-solid-ui-sell.git\ncd ew-solid-ui-sell\npnpm install\npnpm dev\n</code></pre>\n<p>在线体验：<a href=\"https://ew-solid-ui.github.io/ew-solid-ui-sell/\" target=\"_blank\" rel=\"noreferrer\">https://ew-solid-ui.github.io/ew-solid-ui-sell/</a></p>\n<h2>踩坑或经验</h2>\n<ul>\n<li>移动端弹层要注意底部安全区，<code>Drawer</code> 的底部操作条建议叠加 <code>env(safe-area-inset-bottom)</code></li>\n<li>商品列表滚动位置与分类联动时，用信号驱动 <code>List</code> 的滚动容器，避免在 <code>For</code> 里直接操作 DOM</li>\n<li><code>Layout</code> 的窄宽度容器是纯 CSS 约束，路由切换不会重建外层，切页时动画更稳定</li>\n</ul>\n"
+  },
+  {
     "slug": "tami-deploy",
     "title": "獭米部署平台",
     "titleEn": "Tami deploy platform",
