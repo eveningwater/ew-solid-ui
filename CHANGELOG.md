@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file. Versions follow
 [Semantic Versioning](https://semver.org/) and the format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.0.13-beta.7] - 2026-12-16
+
+### Fixed
+
+- Per-component entries are now discovered by scanning `src/components` for directories with an `index.ts`
+  instead of a hand-maintained list. This restores the four that had been missed: `container`, `markdown`,
+  `scrollbar` and `slider-pro`. They had no `dist/components/<name>.mjs`, so subpaths such as
+  `ew-solid-ui/components/container` could not be imported on demand and consumers had to go through the main
+  entry, which drags the whole `dist/index.mjs` module scope (icon table, `Markdown`, `Viewer`, locale) into
+  the app bundle. Measured with Rollup/Vite for `Container` alone: main entry 133.2 kB (gzip 35.2 kB) versus
+  1.6 kB (gzip 0.7 kB) through the subpath
+
 ## [0.0.13-beta.6] - 2026-12-16
 
 ### Added
