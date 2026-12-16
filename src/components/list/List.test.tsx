@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render } from '@solidjs/testing-library'
+import { createSignal } from 'solid-js'
 import { List } from './List'
 
 const data = ['一', '二', '三', '四', '五']
@@ -171,5 +172,24 @@ describe('List', () => {
 
     expect(container.querySelector('.ew-list__item--default')).toBeTruthy()
     expect(container.querySelector('.ew-list__main')).toBeTruthy()
+  })
+
+  it('外层 variant 切换时条目形态跟随变化', () => {
+    const [variant, setVariant] = createSignal<'default' | 'plain'>('plain')
+    const { container } = render(() => (
+      <List variant={variant()}>
+        <List.Item>条款</List.Item>
+      </List>
+    ))
+
+    expect(container.querySelector('.ew-list__main')).toBeNull()
+    expect(container.querySelector('.ew-list__item--plain')).toBeTruthy()
+
+    setVariant('default')
+    expect(container.querySelector('.ew-list__main')).toBeTruthy()
+    expect(container.querySelector('.ew-list__item--plain')).toBeNull()
+
+    setVariant('plain')
+    expect(container.querySelector('.ew-list__main')).toBeNull()
   })
 })

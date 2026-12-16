@@ -1,4 +1,4 @@
-import { For, Show, createContext, createMemo, createSignal, splitProps, useContext, type JSX } from 'solid-js'
+import { For, Show, createContext, createMemo, createSignal, splitProps, useContext, type Accessor, type JSX } from 'solid-js'
 import { isFunction, isString } from '@ew-color-picker/utils'
 import { Empty } from '../empty'
 import { Pagination } from '../pagination'
@@ -98,7 +98,9 @@ export interface ListItemMetaProps {
  * 列表条目：语义上用 li，套 Button/div 会破坏 ul > li 结构，因此保留原生标签。
  * List item: uses li semantically; wrapping it in Button/div would break the ul > li structure, so the native tag is kept.
  */
-const ListVariantContext = createContext<'default' | 'plain'>('default')
+// Context 传访问器而不是字符串快照，外层 variant 变化时条目才能跟着切换
+// The context carries an accessor instead of a string snapshot so items follow the outer variant when it changes
+const ListVariantContext = createContext<Accessor<'default' | 'plain'>>(() => 'default' as const)
 
 function ListItemRoot(props: ListItemProps) {
   const [local, rest] = splitProps(props, ['actions', 'extra', 'variant', 'class', 'children'])
@@ -106,7 +108,7 @@ function ListItemRoot(props: ListItemProps) {
   // Without an explicit variant the item follows the enclosing List, so items inside a plain List
   // do not fall back to the default shape
   const inherited = useContext(ListVariantContext)
-  const variant = () => local.variant ?? inherited
+  const variant = () => local.variant ?? inherited()
   const plain = () => variant() === 'plain'
 
   return (
@@ -245,7 +247,7 @@ function ListRoot<T>(props: ListProps<T>) {
   const showPager = () => !!local.pagination && source().length > pageSize()
 
   return (
-    <ListVariantContext.Provider value={local.variant ?? 'default'}>
+    <ListVariantContext.Provider value={() => local.variant ?? 'default'}>
       <div
         class={cn(
         'ew-list',

@@ -323,7 +323,7 @@ const UPGRADE_ROWS: UpgradeRow[] = [
       zh: 'Menu / Breadcrumb 点击整页刷新',
       en: 'Menu / Breadcrumb trigger a full page reload',
     },
-    ew: 'onNavigate={(item, event) => navigate(item.href)}',
+    ew: 'onNavigate={item => item.href && navigate(item.href)}',
     desc: {
       zh: '只在传了 onNavigate 时拦截；修饰键、中键与 target="_blank" 照常新开窗口',
       en: 'Only intercepts when onNavigate is passed; modifier keys, middle clicks and target="_blank" still open a new tab',

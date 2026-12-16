@@ -201,7 +201,8 @@ describe('Menu', () => {
     ))
 
     expect(queryByText('子项')).toBeNull()
-    fireEvent.click(getByRole('menuitem', { name: '更多' }))
+    // 父项仍要取消默认导航，否则浏览器会离开当前页 / The parent must still cancel the default navigation
+    expect(fireEvent.click(getByRole('menuitem', { name: '更多' }))).toBe(false)
     expect(onNavigate).not.toHaveBeenCalled()
     expect(queryByText('子项')).toBeTruthy()
   })

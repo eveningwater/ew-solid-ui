@@ -151,9 +151,13 @@ export function Menu(props: MenuProps) {
                     : undefined
                 }
                 onClick={event => {
-                  // 父项仍以展开子菜单为主，href 不改变折叠语义
-                  // Parent items keep toggling their submenu; href does not change the collapse behaviour
+                  // 父项只切换展开：带 href 的父项也要取消默认导航，否则浏览器会离开当前页，
+                  // 刚展开的子菜单形同虚设；修饰键与非当前窗口仍然放行
+                  // Parent items only toggle: an href parent still cancels the default navigation,
+                  // otherwise the browser leaves the page and the freshly expanded submenu is useless;
+                  // modifier keys and other targets are still let through
                   if (hasChildren()) {
+                    if (item.href && shouldHandleNav(event, item.target)) event.preventDefault()
                     toggle(item.key)
                     return
                   }
