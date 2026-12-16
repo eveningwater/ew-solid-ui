@@ -15,6 +15,12 @@
   font-size: var(--ew-font-size-sm);
 }
 
+/* 数值在前时标题落到下方，间距换到上方 / With value-first the label sits below, so the spacing moves above it */
+.ew-statistic--value-first .ew-statistic__title {
+  margin-top: var(--ew-space-1);
+  margin-bottom: 0;
+}
+
 .ew-statistic__value {
   display: flex;
   align-items: baseline;

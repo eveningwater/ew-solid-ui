@@ -34,6 +34,7 @@
 @import '../components/divider/divider.css';
 @import '../components/flex/flex.css';
 @import '../components/grid/grid.css';
+@import '../components/container/container.css';
 @import '../components/layout/layout.css';
 @import '../components/field/field.css';
 @import '../components/checkbox/checkbox.css';

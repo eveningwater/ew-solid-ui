@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render } from '@solidjs/testing-library'
+import { createSignal } from 'solid-js'
 import { List } from './List'
 
 const data = ['一', '二', '三', '四', '五']
@@ -127,5 +128,68 @@ describe('List', () => {
     expect(root.className).toContain('ew-list--grid-auto')
     expect(root.style.getPropertyValue('--ew-list-min-column')).toBe('180px')
     expect(root.style.getPropertyValue('--ew-list-columns')).toBe('auto-fit')
+  })
+
+  it('variant="plain" 去掉包裹层，仍是语义 li', () => {
+    const { container, getAllByRole } = render(() => (
+      <List variant="plain" dataSource={['条款一', '条款二']} />
+    ))
+    const root = container.firstElementChild as HTMLElement
+
+    expect(root.className).toContain('ew-list--plain')
+    expect(container.querySelector('.ew-list__main')).toBeNull()
+    expect(getAllByRole('listitem')).toHaveLength(2)
+  })
+
+  it('List.Item 单独传 variant="plain" 时只保留内容层', () => {
+    const { container } = render(() => (
+      <ul>
+        <List.Item variant="plain">条款</List.Item>
+      </ul>
+    ))
+
+    expect(container.querySelector('.ew-list__item--plain')).toBeTruthy()
+    expect(container.querySelector('.ew-list__main')).toBeNull()
+  })
+
+  it('List 的 plain 通过上下文下发给未指定 variant 的条目', () => {
+    const { container } = render(() => (
+      <List variant="plain">
+        <List.Item>条款</List.Item>
+      </List>
+    ))
+
+    expect(container.querySelector('.ew-list__item--plain')).toBeTruthy()
+    expect(container.querySelector('.ew-list__main')).toBeNull()
+  })
+
+  it('显式 variant="default" 可退出列表级 plain', () => {
+    const { container } = render(() => (
+      <List variant="plain">
+        <List.Item variant="default">条款</List.Item>
+      </List>
+    ))
+
+    expect(container.querySelector('.ew-list__item--default')).toBeTruthy()
+    expect(container.querySelector('.ew-list__main')).toBeTruthy()
+  })
+
+  it('外层 variant 切换时条目形态跟随变化', () => {
+    const [variant, setVariant] = createSignal<'default' | 'plain'>('plain')
+    const { container } = render(() => (
+      <List variant={variant()}>
+        <List.Item>条款</List.Item>
+      </List>
+    ))
+
+    expect(container.querySelector('.ew-list__main')).toBeNull()
+    expect(container.querySelector('.ew-list__item--plain')).toBeTruthy()
+
+    setVariant('default')
+    expect(container.querySelector('.ew-list__main')).toBeTruthy()
+    expect(container.querySelector('.ew-list__item--plain')).toBeNull()
+
+    setVariant('plain')
+    expect(container.querySelector('.ew-list__main')).toBeNull()
   })
 })

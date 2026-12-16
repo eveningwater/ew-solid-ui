@@ -1,5 +1,5 @@
 import { render } from '@solidjs/testing-library'
-import { AudioPlayer } from './AudioPlayer'
+import { AudioPlayer, type AudioPlayerController } from './AudioPlayer'
 import { createAudioPlayer } from 'ew-audio-player'
 
 const { createAudioPlayerMock, instance } = vi.hoisted(() => {
@@ -69,5 +69,49 @@ describe('AudioPlayer', () => {
     const { unmount } = render(() => <AudioPlayer tracks={TRACKS} />)
     unmount()
     expect(instance.destroy).toHaveBeenCalledTimes(1)
+  })
+
+  it('controllerRef 暴露 play / pause / seek，进度事件走公开 API', () => {
+    const onTimeUpdate = vi.fn()
+    const onPlayingChange = vi.fn()
+    const onDurationChange = vi.fn()
+    let controller: AudioPlayerController | null = null
+
+    const { unmount } = render(() => (
+      <AudioPlayer
+        tracks={TRACKS}
+        onTimeUpdate={onTimeUpdate}
+        onPlayingChange={onPlayingChange}
+        onDurationChange={onDurationChange}
+        controllerRef={value => {
+          controller = value
+        }}
+      />
+    ))
+
+    expect(controller).not.toBeNull()
+    expect(controller!.instance).toBe(instance)
+
+    Object.defineProperty(instance.audio, 'duration', { configurable: true, value: 180 })
+    instance.audio.currentTime = 12
+    instance.audio.dispatchEvent(new Event('durationchange'))
+    instance.audio.dispatchEvent(new Event('timeupdate'))
+
+    expect(onDurationChange).toHaveBeenCalledWith(180)
+    expect(onTimeUpdate).toHaveBeenCalledWith({ currentTime: 12, duration: 180 })
+
+    instance.audio.dispatchEvent(new Event('play'))
+    expect(onPlayingChange).toHaveBeenLastCalledWith(true)
+    instance.audio.dispatchEvent(new Event('pause'))
+    expect(onPlayingChange).toHaveBeenLastCalledWith(false)
+
+    // seek 自动裁剪到 [0, duration] / seek is clamped to [0, duration]
+    controller!.seek(500)
+    expect(instance.audio.currentTime).toBe(180)
+    controller!.seek(-3)
+    expect(instance.audio.currentTime).toBe(0)
+
+    unmount()
+    expect(controller).toBeNull()
   })
 })

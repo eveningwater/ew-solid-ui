@@ -24,6 +24,52 @@ describe('Typography', () => {
     expect(node.getAttribute('data-role')).toBe('title')
   })
 
+  it('原生属性透传：style / aria-hidden / onClick', () => {
+    const onClick = vi.fn()
+    const { getByText } = render(() => (
+      <Text style={{ 'margin-right': '8px' }} aria-hidden="true" onClick={onClick}>
+        ▶
+      </Text>
+    ))
+    const node = getByText('▶') as HTMLElement
+
+    expect(node.getAttribute('aria-hidden')).toBe('true')
+    expect(node.style.marginRight).toBe('8px')
+
+    fireEvent.click(node)
+    expect(onClick).toHaveBeenCalledTimes(1)
+  })
+
+  it('as 可切换渲染标签', () => {
+    const block = render(() => <Text as="div">块级文案</Text>)
+    expect((block.container.firstElementChild as HTMLElement).tagName).toBe('DIV')
+
+    const heading = render(() => (
+      <Title level={2} as="span">
+        行内标题
+      </Title>
+    ))
+    expect((heading.container.firstElementChild as HTMLElement).tagName).toBe('SPAN')
+  })
+
+  it('inherit 时颜色、字号、字族与行高全部继承父级', () => {
+    const { getByText } = render(() => <Title inherit>继承标题</Title>)
+    const node = getByText('继承标题') as HTMLElement
+
+    expect(node.style.color).toBe('inherit')
+    expect(node.style.fontSize).toBe('inherit')
+    expect(node.style.fontFamily).toBe('inherit')
+    expect(node.style.lineHeight).toBe('inherit')
+  })
+
+  it('未传 inherit 时不写内联颜色，保持主题默认', () => {
+    const { getByText } = render(() => <Text>默认文案</Text>)
+    const node = getByText('默认文案') as HTMLElement
+
+    expect(node.style.color).toBe('')
+    expect(node.style.fontSize).toBe('')
+  })
+
   it('Title 按 level 渲染对应标题标签', () => {
     const { getByRole } = render(() => <Title level={3}>章节标题</Title>)
     const heading = getByRole('heading', { level: 3 })

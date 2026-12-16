@@ -3,6 +3,47 @@
 本项目的所有重要变更都记录在这里，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)，
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.0.13-beta.5] - 2026-12-15
+
+### 新增
+
+- `useStorage`：新增 `raw`（`parse: 'auto'` 的简写，用于读取其它子系统写入的裸字符串）与 `silent`
+  （创建实例时不输出解析错误日志，错误仍从 `onError` 取得）；`raw` 与 `parse` 在类型上互斥；
+  明确支持模块作用域初始化
+- `Menu` / `Breadcrumb` / `Tabs`：新增 `onNavigate`，传入后左键点击带 `href` 的项会阻止浏览器默认跳转
+  并回调，修饰键与中键仍然放行，可直接接 `@solidjs/router`
+- `Menu`：新增 `currentPath` 与 `matchPath`，按 `href` 最长前缀自动匹配选中项并写入 `aria-current`，
+  `selectedKey` 优先级最高
+- `Flex`：`direction` / `gap` / `align` / `justify` / `wrap` 支持断点映射（`base / sm / md / lg / xl`），
+  走 CSS 变量与媒体查询，SSR 首屏即正确；标量写法与旧版一样仍是内联样式
+- `Typography`：`Text` / `Title` / `Paragraph` 透传原生属性（`style` / `aria-*` / 事件等），
+  新增 `as` 切换渲染标签与 `inherit`（颜色、字号、字族、行高全部继承父级）
+- 新增 `Container`：只负责最大宽度、左右内边距与水平居中，等价于 `width: min(1180px, 100% - 32px)`，
+  可嵌套复用
+- `Row`：新增 `templateColumns` / `templateGap`，直通 CSS Grid，支持
+  `repeat(auto-fit, minmax(230px, 1fr))` 这类卡片流
+- `Segmented`：支持字面量泛型 `Segmented<T extends string>`，`onChange` 参数不再需要断言
+- `Statistic`：新增 `layout`，`value-first` 让数值在前、标签在后，DOM 顺序与读屏顺序一致
+- `List` / `List.Item`：新增 `variant="plain"`，去掉包裹层、内边距与分隔线，还原带项目符号的语义清单
+- `ThemeSwitcher`：新增 `size`（预设或数字 px），不再需要改私有变量 `--ew-theme-switcher-size`
+- `AudioPlayer` / `VideoPlayer`：新增 `onTimeUpdate` / `onPlayingChange` / `onDurationChange` 与
+  `controllerRef`（`play` / `pause` / `seek` / `instance`），业务不必再直接操作底层 audio / video
+- `Icon`：新增 `music` / `disc` / `waveform`
+- `useCopy`：新增 `feedback`，开启后复用 toast 与语言包给出成功提示
+- 构建产物新增 `ew-solid-ui/storage` 与 `ew-solid-ui/headless/*` 子路径，只用某个 hook 时不必引入主包
+
+### 修复
+
+- `createFullscreen`：目标元素缺失（未挂载、已卸载或选择器未命中）时 `enter()` / `toggle()` 返回带
+  `code: 'no-target'` 的 rejected Promise，不再静默通过；只在未传 `target` 时才回退 `documentElement`
+
+### 文档
+
+- 新增「0.0.13 升级对照」：三处刻意保留的破坏性默认值（`useStorage` 解析、`Typography` 默认颜色、
+  `Flex` 内联方向与 gap）逐条给出对应的新 prop
+- 新增 `Container`、`Flex` 断点映射、`Menu` 路径匹配与站内跳转、`Typography` 原生属性 / `as` / `inherit`
+  的文档示例（均带 `since: '0.0.13'`）
+
 ## [0.0.13-beta.4] - 2026-12-15
 
 ### 新增

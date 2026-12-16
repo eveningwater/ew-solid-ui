@@ -85,4 +85,63 @@ describe('Flex', () => {
     expect(el.hasAttribute('hidden')).toBe(false)
     expect(el.style.gap).toBe('8px')
   })
+
+  it('标量 direction 仍写内联，与 vertical 等价', () => {
+    const { container } = render(() => <Flex direction="column">内容</Flex>)
+    expect(root(container).style.flexDirection).toBe('column')
+  })
+
+  it('断点映射改走 CSS 变量并打 data 标记，不再写内联方向', () => {
+    const { container } = render(() => (
+      <Flex direction={{ base: 'column', md: 'row' }} gap={{ base: 12, lg: 24 }}>
+        内容
+      </Flex>
+    ))
+    const el = root(container)
+
+    expect(el.style.flexDirection).toBe('')
+    expect(el.style.gap).toBe('')
+    expect(el.style.getPropertyValue('--ew-flex-direction')).toBe('column')
+    expect(el.style.getPropertyValue('--ew-flex-direction-md')).toBe('row')
+    expect(el.style.getPropertyValue('--ew-flex-gap')).toBe('12px')
+    expect(el.style.getPropertyValue('--ew-flex-gap-lg')).toBe('24px')
+    expect(el.hasAttribute('data-ew-sm')).toBe(false)
+    expect(el.hasAttribute('data-ew-md')).toBe(true)
+    expect(el.hasAttribute('data-ew-lg')).toBe(true)
+  })
+
+  it('align / justify / wrap 也支持断点映射', () => {
+    const { container } = render(() => (
+      <Flex
+        align={{ base: 'start', lg: 'center' }}
+        justify={{ md: 'between' }}
+        wrap={{ base: false, lg: true }}
+      >
+        内容
+      </Flex>
+    ))
+    const el = root(container)
+
+    expect(el.style.getPropertyValue('--ew-flex-align')).toBe('flex-start')
+    expect(el.style.getPropertyValue('--ew-flex-align-lg')).toBe('center')
+    expect(el.style.getPropertyValue('--ew-flex-justify-md')).toBe('space-between')
+    expect(el.style.getPropertyValue('--ew-flex-wrap')).toBe('nowrap')
+    expect(el.style.getPropertyValue('--ew-flex-wrap-lg')).toBe('wrap')
+    expect(el.style.alignItems).toBe('')
+    expect(el.hasAttribute('data-ew-md')).toBe(true)
+    expect(el.hasAttribute('data-ew-lg')).toBe(true)
+  })
+
+  it('vertical 与 direction 同时传时以 vertical 为准并忽略 direction 的断点', () => {
+    const { container } = render(() => (
+      <Flex vertical direction={{ md: 'row' }}>
+        内容
+      </Flex>
+    ))
+    const el = root(container)
+
+    expect(el.style.flexDirection).toBe('column')
+    expect(el.style.getPropertyValue('--ew-flex-direction-md')).toBe('')
+    expect(el.hasAttribute('data-ew-md')).toBe(false)
+  })
 })

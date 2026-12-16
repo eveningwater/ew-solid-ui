@@ -1313,6 +1313,34 @@ function MenuLinksDemo() {
   return <Menu ariaLabel={t('Admin navigation', '后台导航')} items={items()} />
 }
 
+function MenuPathDemo() {
+  const t = useDocT()
+  const [path, setPath] = createSignal('/docs/api')
+  return (
+    <div class="doc-col">
+      <Menu
+        mode="horizontal"
+        currentPath={path()}
+        onNavigate={item => setPath(item.href ?? path())}
+        items={[
+          { key: 'docs', label: t('Docs', '文档'), href: '/docs' },
+          { key: 'api', label: 'API', href: '/docs/api' },
+          { key: 'guide', label: t('Guide', '指南'), href: '/docs/guide' },
+        ]}
+      />
+      <div class="doc-note">
+        {t(
+          'currentPath picks the longest matching href and writes aria-current; onNavigate turns the click into a client-side route change instead of a full reload.',
+          'currentPath 会按最长 href 前缀选中并写入 aria-current；onNavigate 把点击交给客户端路由，不再整页刷新。',
+        )}
+      </div>
+      <Button variant="ghost" size="sm" onClick={() => setPath('/docs/guide')}>
+        {t('Simulate navigating to /docs/guide', '模拟导航到 /docs/guide')}
+      </Button>
+    </div>
+  )
+}
+
 function MenuDemo() {
   const t = useDocT()
   const [selected, setSelected] = createSignal('home')
@@ -3422,10 +3450,35 @@ const selectedKey = () => (location.pathname === '/admin' ? 'home' : location.pa
   ]}
 />`,
       },
+      {
+        title: { zh: '按路径自动选中 + 站内跳转拦截', en: 'Path-driven selection with in-app navigation' },
+        since: '0.0.13',
+        desc: {
+          zh: '传 currentPath 后按 href 最长前缀自动选中并写 aria-current，不必再自己算 selectedKey；传 onNavigate 后左键点击带 href 的项会先阻止浏览器跳转再回调，交给自己的路由，修饰键与中键仍然放行。Tabs 的 href 标签与 Breadcrumb 同样支持 onNavigate。',
+          en: 'With currentPath the item whose href matches the longest prefix is selected and gets aria-current, so selectedKey no longer needs to be computed by hand; with onNavigate a plain left click on an href item prevents the browser navigation and calls back into your router, while modifier keys and middle clicks are let through. Tabs href tabs and Breadcrumb support onNavigate as well.',
+        },
+        demo: () => <MenuPathDemo />,
+        code: `import { useLocation, useNavigate } from '@solidjs/router'
+import { Menu } from 'ew-solid-ui'
+
+const location = useLocation()
+const navigate = useNavigate()
+
+<Menu
+  currentPath={location.pathname}
+  onNavigate={item => item.href && navigate(item.href)}
+  items={[
+    { key: 'docs', label: 'Docs', href: '/docs' },
+    { key: 'api', label: 'API', href: '/docs/api' },
+  ]}
+/>`,
+      },
     ],
     props: [
       { name: 'items', type: 'MenuItem[]', desc: { zh: '菜单项，children 为子菜单', en: 'Menu items with children' } },
-      { name: 'selectedKey / defaultSelectedKey', type: 'string', desc: { zh: '受控 / 默认选中；路由场景由 pathname 推导', en: 'Controlled / default key; derive it from the pathname in router setups' } },
+      { name: 'selectedKey / defaultSelectedKey', type: 'string', desc: { zh: '受控 / 默认选中：selectedKey 优先级最高，defaultSelectedKey 只初始化内部状态，存在 currentPath 匹配时会被路径匹配覆盖', en: 'Controlled / default selection: selectedKey wins, defaultSelectedKey only seeds internal state and is overridden by a currentPath match' } },
+      { name: 'currentPath / matchPath', type: 'string / (item, path) => boolean', desc: { zh: '按路径自动选中，最长 href 前缀优先', en: 'Select by path, longest href prefix wins' } },
+      { name: 'onNavigate', type: '(item, event) => void', desc: { zh: '拦截带 href 项的站内跳转', en: 'Intercepts in-app navigation of href items' } },
       { name: 'mode', type: "'vertical' | 'horizontal' | 'inline'", default: "'vertical'", desc: { zh: '形态', en: 'Mode' } },
       { name: 'MenuItem.href / target / rel', type: 'string', desc: { zh: '提供后菜单项渲染为原生链接', en: 'When set the item renders as a native link' } },
       { name: 'ariaLabel', type: 'string', default: "'menu'", desc: { zh: '导航区的可访问名称', en: 'Accessible name of the nav landmark' } },

@@ -179,6 +179,32 @@ describe('createFullscreen', () => {
     element.remove()
   })
 
+  it('目标元素缺失时 enter 返回 code=no-target 的 rejection', async () => {
+    const element = document.createElement('section')
+    document.body.appendChild(element)
+
+    let mounted: HTMLElement | undefined = element
+    const { view, dispose } = mount(() => mounted)
+
+    await view.enter()
+    expect(requestFullscreen).not.toHaveBeenCalled()
+
+    // 目标卸载后再进入全屏，应立即失败而不是静默通过
+    // Entering after the target unmounts must fail instead of silently resolving
+    mounted = undefined
+    await expect(view.enter()).rejects.toMatchObject({ code: 'no-target' })
+    await expect(view.toggle()).rejects.toMatchObject({ code: 'no-target' })
+
+    // 元素仍在引用中但已脱离文档 / Element still referenced but detached from the document
+    const detached = document.createElement('section')
+    const detachedView = mount(() => detached)
+    await expect(detachedView.view.enter()).rejects.toMatchObject({ code: 'no-target' })
+    detachedView.dispose()
+
+    dispose()
+    element.remove()
+  })
+
   it('卸载后移除 fullscreenchange 监听', async () => {
     const { view, dispose } = mount()
     dispose()

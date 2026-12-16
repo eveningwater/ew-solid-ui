@@ -1,5 +1,5 @@
 import { render } from '@solidjs/testing-library'
-import { VideoPlayer } from './VideoPlayer'
+import { VideoPlayer, type VideoPlayerController } from './VideoPlayer'
 import { createPlayer } from 'ew-video-player-pro'
 
 const { createPlayerMock, instance } = vi.hoisted(() => {
@@ -77,5 +77,46 @@ describe('VideoPlayer', () => {
     const { unmount } = render(() => <VideoPlayer src={SRC} />)
     unmount()
     expect(instance.destroy).toHaveBeenCalledTimes(1)
+  })
+
+  it('controllerRef 暴露 play / pause / seek，播放态与时长走公开事件', () => {
+    const onTimeUpdate = vi.fn()
+    const onPlayingChange = vi.fn()
+    const onDurationChange = vi.fn()
+    let controller: VideoPlayerController | null = null
+
+    const { unmount } = render(() => (
+      <VideoPlayer
+        src={SRC}
+        onTimeUpdate={onTimeUpdate}
+        onPlayingChange={onPlayingChange}
+        onDurationChange={onDurationChange}
+        controllerRef={value => {
+          controller = value
+        }}
+      />
+    ))
+
+    expect(controller).not.toBeNull()
+    expect(controller!.instance).toBe(instance)
+
+    Object.defineProperty(instance.video, 'duration', { configurable: true, value: 90 })
+    instance.video.currentTime = 6
+    instance.video.dispatchEvent(new Event('durationchange'))
+    instance.video.dispatchEvent(new Event('timeupdate'))
+
+    expect(onDurationChange).toHaveBeenCalledWith(90)
+    expect(onTimeUpdate).toHaveBeenCalledWith(6, 90)
+
+    instance.video.dispatchEvent(new Event('play'))
+    expect(onPlayingChange).toHaveBeenLastCalledWith(true)
+    instance.video.dispatchEvent(new Event('pause'))
+    expect(onPlayingChange).toHaveBeenLastCalledWith(false)
+
+    controller!.seek(120)
+    expect(instance.video.currentTime).toBe(90)
+
+    unmount()
+    expect(controller).toBeNull()
   })
 })

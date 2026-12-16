@@ -45,4 +45,21 @@ describe('Grid', () => {
     expect(el.style.getPropertyValue('--ew-col-md-span')).toBe('12')
     expect(el.hasAttribute('data-xs')).toBe(false)
   })
+
+  it('templateColumns 直通 CSS Grid，不再使用栅格负边距', () => {
+    const { container } = render(() => (
+      <Row templateColumns="repeat(auto-fit, minmax(230px, 1fr))" templateGap={20}>
+        <div>A</div>
+        <div>B</div>
+      </Row>
+    ))
+    const el = root(container)
+
+    expect(el.style.display).toBe('grid')
+    expect(el.style.gridTemplateColumns).toBe('repeat(auto-fit, minmax(230px, 1fr))')
+    expect(el.style.gap).toBe('20px')
+    expect(el.style.marginLeft).toBe('')
+    expect(el.style.marginRight).toBe('')
+    expect(el.style.flexWrap).toBe('')
+  })
 })

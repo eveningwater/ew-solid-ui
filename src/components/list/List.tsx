@@ -1,4 +1,4 @@
-import { For, Show, createMemo, createSignal, splitProps, type JSX } from 'solid-js'
+import { For, Show, createContext, createMemo, createSignal, splitProps, useContext, type Accessor, type JSX } from 'solid-js'
 import { isFunction, isString } from '@ew-color-picker/utils'
 import { Empty } from '../empty'
 import { Pagination } from '../pagination'
@@ -60,6 +60,12 @@ export interface ListProps<T> {
   /** 底部分页，传 false 关闭 / Bottom pagination; pass false to disable */
   pagination?: false | ListPagination
   /**
+   * 条目形态：default 保留内边距与分隔线；plain 去掉包裹层，还原成带项目符号的语义清单
+   * Item shape: default keeps padding and separators, while plain drops the wrappers and
+   * restores a bulleted semantic list
+   */
+  variant?: 'default' | 'plain'
+  /**
    * 固定行高虚拟滚动：只渲染窗口内的条目。
    * Fixed-height virtual scrolling: renders only the items inside the window.
    * 与 children / grid / pagination 互斥，同时使用会被忽略并给出开发环境告警。
@@ -76,6 +82,8 @@ export interface ListItemProps extends Omit<JSX.IntrinsicElements['li'], 'childr
   actions?: JSX.Element[]
   /** 附加内容，固定在条目最右侧 / Extra content pinned to the item's far right */
   extra?: JSX.Element
+  /** 条目形态，优先于 List 的同名属性；plain 下 actions / extra 不渲染 / Item shape that wins over the List prop; actions / extra are not rendered in plain mode */
+  variant?: 'default' | 'plain'
   children?: JSX.Element
 }
 
@@ -90,19 +98,44 @@ export interface ListItemMetaProps {
  * 列表条目：语义上用 li，套 Button/div 会破坏 ul > li 结构，因此保留原生标签。
  * List item: uses li semantically; wrapping it in Button/div would break the ul > li structure, so the native tag is kept.
  */
+// Context 传访问器而不是字符串快照，外层 variant 变化时条目才能跟着切换
+// The context carries an accessor instead of a string snapshot so items follow the outer variant when it changes
+const ListVariantContext = createContext<Accessor<'default' | 'plain'>>(() => 'default' as const)
+
 function ListItemRoot(props: ListItemProps) {
-  const [local, rest] = splitProps(props, ['actions', 'extra', 'class', 'children'])
+  const [local, rest] = splitProps(props, ['actions', 'extra', 'variant', 'class', 'children'])
+  // 未显式指定 variant 时跟随外层 List，避免 <List variant="plain"> 里的条目退回默认形态
+  // Without an explicit variant the item follows the enclosing List, so items inside a plain List
+  // do not fall back to the default shape
+  const inherited = useContext(ListVariantContext)
+  const variant = () => local.variant ?? inherited()
+  const plain = () => variant() === 'plain'
+
   return (
-    <li {...rest} class={cn('ew-list__item', local.class)}>
-      <div class="ew-list__main">{local.children}</div>
-      <Show when={local.extra}>
-        <div class="ew-list__extra">{local.extra}</div>
-      </Show>
-      <Show when={local.actions?.length}>
-        <ul class="ew-list__actions">
-          <For each={local.actions}>{action => <li class="ew-list__action">{action}</li>}</For>
-        </ul>
-      </Show>
+    <li
+      {...rest}
+      class={cn(
+        'ew-list__item',
+        plain() && 'ew-list__item--plain',
+        local.variant === 'default' && 'ew-list__item--default',
+        local.class,
+      )}
+    >
+      {plain() ? (
+        local.children
+      ) : (
+        <>
+          <div class="ew-list__main">{local.children}</div>
+          <Show when={local.extra}>
+            <div class="ew-list__extra">{local.extra}</div>
+          </Show>
+          <Show when={local.actions?.length}>
+            <ul class="ew-list__actions">
+              <For each={local.actions}>{action => <li class="ew-list__action">{action}</li>}</For>
+            </ul>
+          </Show>
+        </>
+      )}
     </li>
   )
 }
@@ -141,6 +174,7 @@ function ListRoot<T>(props: ListProps<T>) {
     'loading',
     'empty',
     'pagination',
+    'variant',
     'virtual',
     'class',
     'children',
@@ -200,7 +234,7 @@ function ListRoot<T>(props: ListProps<T>) {
     local.renderItem ? (
       local.renderItem(item, index)
     ) : (
-      <ListItemRoot>
+      <ListItemRoot variant={local.variant}>
         <ListItemMetaRoot title={String(item)} />
       </ListItemRoot>
     )
@@ -213,11 +247,13 @@ function ListRoot<T>(props: ListProps<T>) {
   const showPager = () => !!local.pagination && source().length > pageSize()
 
   return (
-    <div
-      class={cn(
+    <ListVariantContext.Provider value={() => local.variant ?? 'default'}>
+      <div
+        class={cn(
         'ew-list',
         local.bordered && 'ew-list--bordered',
         local.split === false && 'ew-list--no-split',
+        local.variant === 'plain' && 'ew-list--plain',
         local.size === 'sm' && 'ew-list--sm',
         local.size === 'lg' && 'ew-list--lg',
         local.itemLayout === 'vertical' && 'ew-list--vertical',
@@ -305,7 +341,8 @@ function ListRoot<T>(props: ListProps<T>) {
       <Show when={local.footer}>
         <div class="ew-list__footer">{local.footer}</div>
       </Show>
-    </div>
+      </div>
+    </ListVariantContext.Provider>
   )
 }
 

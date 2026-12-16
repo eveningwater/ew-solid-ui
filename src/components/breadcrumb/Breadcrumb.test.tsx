@@ -40,4 +40,39 @@ describe('Breadcrumb', () => {
     ))
     expect(getByRole('navigation', { name: '当前位置' })).toBeTruthy()
   })
+
+  it('传 onNavigate 时拦截站内跳转，修饰键与中键仍放行', () => {
+    const onNavigate = vi.fn()
+    const { getByText } = render(() => <Breadcrumb items={items} onNavigate={onNavigate} />)
+    const link = getByText('组件').closest('a') as HTMLAnchorElement
+
+    expect(fireEvent.click(link)).toBe(false)
+    expect(onNavigate).toHaveBeenCalledTimes(1)
+    expect(onNavigate.mock.calls[0][0].title).toBe('组件')
+
+    expect(fireEvent.click(link, { metaKey: true })).toBe(true)
+    expect(fireEvent.click(link, { ctrlKey: true })).toBe(true)
+    expect(onNavigate).toHaveBeenCalledTimes(1)
+  })
+
+  it('未传 onNavigate 时链接保持浏览器默认跳转', () => {
+    const { getByText } = render(() => <Breadcrumb items={items} />)
+    const link = getByText('组件').closest('a') as HTMLAnchorElement
+
+    expect(fireEvent.click(link)).toBe(true)
+  })
+
+  it('target 指向其它窗口的链接不拦截', () => {
+    const onNavigate = vi.fn()
+    const { getByText } = render(() => (
+      <Breadcrumb
+        onNavigate={onNavigate}
+        items={[{ title: '首页', href: '#/', target: '_blank' }, { title: '当前页' }]}
+      />
+    ))
+    const link = getByText('首页').closest('a') as HTMLAnchorElement
+
+    expect(fireEvent.click(link)).toBe(true)
+    expect(onNavigate).not.toHaveBeenCalled()
+  })
 })

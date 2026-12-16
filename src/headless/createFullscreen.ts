@@ -15,12 +15,29 @@ export interface FullscreenReturn {
   isSupported: Accessor<boolean>
   /** 是否处于全屏 / Whether the document is currently fullscreen */
   isFullscreen: Accessor<boolean>
-  /** 进入全屏，可临时指定元素 / Enter fullscreen, optionally with an element */
+  /**
+   * 进入全屏，可临时指定元素；目标元素缺失（未挂载 / 已卸载）时返回 rejected Promise，
+   * 错误带 `code: 'no-target'`
+   * Enter fullscreen, optionally with an element; a missing target (not mounted or already
+   * unmounted) rejects with `code: 'no-target'`.
+   */
   enter: (element?: HTMLElement) => Promise<void>
   /** 退出全屏 / Exit fullscreen */
   exit: () => Promise<void>
   /** 切换全屏 / Toggle fullscreen */
   toggle: (element?: HTMLElement) => Promise<void>
+}
+
+/** 目标缺失时的错误码 / Error code for a missing target */
+export type FullscreenErrorCode = 'no-target'
+
+/** 目标元素不可用时构造错误，便于业务按 code 判断 / Builds the error for an unusable target so consumers can branch on code */
+const noTargetError = () => {
+  const error = new Error('[ew-solid-ui] createFullscreen: fullscreen target is not available.') as Error & {
+    code: FullscreenErrorCode
+  }
+  error.code = 'no-target'
+  return error
 }
 
 type FullscreenDocument = Document & {
@@ -69,12 +86,27 @@ export function createFullscreen(
     return typeof el?.webkitEnterFullscreen === 'function'
   }
 
-  const defaultElement = () => resolveElement(target) ?? (canUseDOM() ? document.documentElement : undefined)
+  /**
+   * 未传 target 时才回落到 documentElement；显式传了 target（元素 / 选择器 / getter）
+   * 却取不到元素时不静默回退，交给 enter 报 no-target
+   * Only fall back to documentElement when no target was given; an explicit target (element,
+   * selector or getter) that resolves to nothing must not silently fall back, and enter
+   * reports no-target instead.
+   */
+  const defaultElement = () =>
+    target === undefined
+      ? canUseDOM()
+        ? document.documentElement
+        : undefined
+      : resolveElement(target)
 
   const enter = async (element?: HTMLElement) => {
-    if (!canUseDOM()) return
+    if (!canUseDOM()) throw noTargetError()
     const el = (element ?? defaultElement()) as FullscreenElement | undefined
-    if (!el) return
+    // 目标缺失或已从文档中移除都显式失败：业务能立刻发现 ref 还没挂载或被卸载
+    // A missing target, or one already detached from the document, fails explicitly so consumers notice
+    // an unmounted ref right away
+    if (!el || !el.isConnected) throw noTargetError()
     const request = el.requestFullscreen ?? el.webkitRequestFullscreen
     if (request) {
       try {

@@ -157,4 +157,18 @@ describe('ThemeSwitcher', () => {
     expect(document.documentElement.style.getPropertyValue('--ew-accent')).toBe('')
     expect(getByRole('button', { name: '自定义' }).getAttribute('aria-pressed')).toBe('false')
   })
+
+  it('size 写入 --ew-theme-switcher-size，不传时不写', () => {
+    const preset = renderWithProvider(() => <ThemeSwitcher size="sm" />)
+    const presetRoot = preset.container.firstElementChild as HTMLElement
+    expect(presetRoot.style.getPropertyValue('--ew-theme-switcher-size')).toBe('14px')
+
+    const numeric = renderWithProvider(() => <ThemeSwitcher size={20} />)
+    const numericRoot = numeric.container.firstElementChild as HTMLElement
+    expect(numericRoot.style.getPropertyValue('--ew-theme-switcher-size')).toBe('20px')
+
+    const fallback = renderWithProvider(() => <ThemeSwitcher />)
+    const fallbackRoot = fallback.container.firstElementChild as HTMLElement
+    expect(fallbackRoot.style.getPropertyValue('--ew-theme-switcher-size')).toBe('')
+  })
 })

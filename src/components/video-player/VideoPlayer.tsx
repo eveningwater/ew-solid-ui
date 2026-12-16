@@ -8,6 +8,15 @@ import {
 import { off, on } from '@ew-color-picker/utils'
 import { cn } from '../../utils/cn'
 
+export interface VideoPlayerController {
+  play: () => void
+  pause: () => void
+  /** 跳到指定秒数，自动裁剪到 [0, duration] / Seek to a second, clamped to [0, duration] */
+  seek: (time: number) => void
+  /** 底层厂商实例 / Underlying vendor instance */
+  instance: PlayerInstance
+}
+
 export interface VideoPlayerProps {
   src: string
   poster?: string
@@ -29,6 +38,16 @@ export interface VideoPlayerProps {
   onPlay?: () => void
   onPause?: () => void
   onTimeUpdate?: (currentTime: number, duration: number) => void
+  /** 播放 / 暂停状态变化 / Play / pause state changes */
+  onPlayingChange?: (playing: boolean) => void
+  /** 时长变化 / Duration changes */
+  onDurationChange?: (duration: number) => void
+  /**
+   * 播放控制器：拿到 play / pause / seek 与底层实例，卸载或重建时回调 null
+   * Playback controller exposing play / pause / seek and the vendor instance; it is called
+   * with null on unmount or rebuild.
+   */
+  controllerRef?: (controller: VideoPlayerController | null) => void
   onEnded?: () => void
   onError?: (error: Error) => void
 }
@@ -61,6 +80,9 @@ export function VideoPlayer(props: VideoPlayerProps) {
     'onPlay',
     'onPause',
     'onTimeUpdate',
+    'onPlayingChange',
+    'onDurationChange',
+    'controllerRef',
     'onEnded',
     'onError',
   ])
@@ -85,13 +107,41 @@ export function VideoPlayer(props: VideoPlayerProps) {
       local.theme ?? 'blue',
     ])
 
-  const handlePlay = () => local.onPlay?.()
-  const handlePause = () => local.onPause?.()
+  const handlePlay = () => {
+    local.onPlay?.()
+    local.onPlayingChange?.(true)
+  }
+  const handlePause = () => {
+    local.onPause?.()
+    local.onPlayingChange?.(false)
+  }
   const handleTimeUpdate = (event: Event) => {
     const video = event.currentTarget as HTMLVideoElement
     local.onTimeUpdate?.(video.currentTime, Number.isFinite(video.duration) ? video.duration : 0)
   }
+  const handleDurationChange = (event: Event) => {
+    const video = event.currentTarget as HTMLVideoElement
+    local.onDurationChange?.(Number.isFinite(video.duration) ? video.duration : 0)
+  }
   const handleEnded = () => local.onEnded?.()
+
+  /** 对外控制器：封装 video 的播放控制 / Public controller wrapping video playback */
+  const toController = (instance: PlayerInstance): VideoPlayerController => ({
+    play: () => {
+      // 自动播放策略会 reject，忽略即可 / Autoplay policies reject; the rejection is ignored
+      void instance.video.play().catch(() => {})
+    },
+    pause: () => instance.video.pause(),
+    seek: time => {
+      const video = instance.video
+      // 时长未知时只做下界裁剪，避免把负值写进 currentTime
+      // With an unknown duration only the lower bound is clamped, so a negative value never reaches currentTime
+      const max = Number.isFinite(video.duration) ? video.duration : Number.POSITIVE_INFINITY
+      video.currentTime = Math.min(Math.max(0, time), max)
+    },
+    instance,
+  })
+
   const handleError = () => {
     local.onError?.(player?.video.error?.message ? new Error(player.video.error.message) : new Error('视频加载失败'))
   }
@@ -100,6 +150,7 @@ export function VideoPlayer(props: VideoPlayerProps) {
     on(instance.video, 'play', handlePlay)
     on(instance.video, 'pause', handlePause)
     on(instance.video, 'timeupdate', handleTimeUpdate)
+    on(instance.video, 'durationchange', handleDurationChange)
     on(instance.video, 'ended', handleEnded)
     on(instance.video, 'error', handleError)
   }
@@ -108,6 +159,7 @@ export function VideoPlayer(props: VideoPlayerProps) {
     off(instance.video, 'play', handlePlay)
     off(instance.video, 'pause', handlePause)
     off(instance.video, 'timeupdate', handleTimeUpdate)
+    off(instance.video, 'durationchange', handleDurationChange)
     off(instance.video, 'ended', handleEnded)
     off(instance.video, 'error', handleError)
   }
@@ -135,6 +187,7 @@ export function VideoPlayer(props: VideoPlayerProps) {
     if (local.poster) instance.video.poster = local.poster
     bindEvents(instance)
     local.onReady?.(instance)
+    local.controllerRef?.(toController(instance))
   }
 
   const destroy = () => {
@@ -142,6 +195,7 @@ export function VideoPlayer(props: VideoPlayerProps) {
     unbindEvents(player)
     player.destroy()
     player = undefined
+    local.controllerRef?.(null)
   }
 
   /** customControls 增删改走厂商实例方法，避免重建打断播放 / Adds, updates and removals of customControls go through the vendor instance methods so playback is not interrupted by a rebuild */
