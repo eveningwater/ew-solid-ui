@@ -52,6 +52,45 @@ export const useExamples: UseExample[] = [
     "html": "<h2>项目简介</h2>\n<p>这是 <code>ew-solid-ui</code> 仓库自带的在线后台演示，用来验证组件库在真实后台场景下的组合效果。它把\n布局、权限、增删改查、值班表和图表串成一条完整链路，也是新项目用 CLI 脚手架生成的默认模板。</p>\n<h2>用到的能力</h2>\n<ul>\n<li>布局与导航：<code>ProLayout</code>，侧边栏、面包屑和账号菜单开箱即用</li>\n<li>数据展示：<code>ProTable</code> / <code>DataTable</code>，含排序、树形、行编辑与虚拟滚动</li>\n<li>表单：<code>ProForm</code> 配合 <code>Form</code>，同一份 schema 生成查询区和编辑弹窗</li>\n<li>业务组件：<code>ProDutyRoster</code> 值班表，支持按日期聚合发布与恢复</li>\n<li>图表：<code>ew-solid-charts</code> 的 ECharts 封装</li>\n</ul>\n<h2>本地体验</h2>\n<pre><code class=\"language-bash\">pnpm create ew-solid-ui\n# 选择 admin 模板，安装后 pnpm dev\n</code></pre>\n"
   },
   {
+    "slug": "black-rain-requiem",
+    "title": "黑雨：安魂曲（black-rain-requiem）",
+    "titleEn": "BLACK RAIN · REQUIEM (black-rain-requiem)",
+    "summary": "用 Solid.js + Three.js + ew-solid-ui 打造的第一人称波次生存射击，雨夜旧城的场景、武器、特效与音效全部程序化生成。",
+    "summaryEn": "A first-person wave-survival shooter built with Solid.js, Three.js and ew-solid-ui, with the rain-soaked city, weapons, effects and audio all generated procedurally.",
+    "author": "ew-solid-ui",
+    "authorUrl": "https://github.com/ew-solid-ui",
+    "site": "https://ew-solid-ui.github.io/black-rain-requiem/",
+    "repo": "https://github.com/ew-solid-ui/black-rain-requiem",
+    "screenshot": "use-examples/images/black-rain-requiem.webp",
+    "tags": [
+      "game",
+      "threejs",
+      "3d",
+      "webgl"
+    ],
+    "components": [
+      "Button",
+      "Card",
+      "ControlPanel",
+      "Flex",
+      "Grid",
+      "Kbd",
+      "Layout",
+      "List",
+      "Modal",
+      "Progress",
+      "Select",
+      "Slider",
+      "Statistic",
+      "Switch",
+      "Tag",
+      "Text"
+    ],
+    "date": "2026-12-16",
+    "featured": false,
+    "html": "<h2>项目简介</h2>\n<p><code>black-rain-requiem</code> 是一款纯前端的第一人称波次生存射击：雨夜中的旧城已被感染者占据，\n玩家驻守旧邮局街，用一把 VXR-30 全自动步枪顶住一波强过一波的感染潮。场景建筑、霓虹灯、\n路面积水、雨幕、闪电、火焰与 WebAudio 音效全部由代码生成，感染者网格数据随项目本地打包，\n没有后端服务，也不依赖外部资源 CDN。</p>\n<p>UI 层（标题页、战斗 HUD、暂停菜单、设置面板、结算页）几乎全部由 <code>ew-solid-ui</code> 搭建，\n三维战斗在 Three.js 里跑，两者通过回调与信号解耦。</p>\n<h2>用到的能力</h2>\n<ul>\n<li>布局与骨架：<code>Layout</code> / <code>Flex</code> / <code>Grid</code> 铺标题页与结算页，<code>Card</code> 承载行动简报与统计分栏</li>\n<li>战斗 HUD：<code>Progress</code> 画生命与换弹进度，<code>Statistic</code> 展示波次、剩余感染者和得分，<code>Tag</code> 标注武器状态</li>\n<li>设置面板：<code>Slider</code> 调灵敏度与主音量，<code>Select</code> 选渲染质量，<code>Switch</code> 控制减少闪电，<code>ControlPanel</code> 统一栅格与间距</li>\n<li>交互与提示：<code>Button</code> 做开始 / 继续 / 重开，<code>Modal</code> 做暂停与结算弹层，<code>Kbd</code> 排操作说明，<code>List</code> 列按键表</li>\n<li>文本与图标：<code>Text</code> / <code>Title</code> 配合设计令牌处理标题层级与暗色对比度</li>\n<li>状态持久化：<code>ew-solid-ui/headless</code> 的 <code>useStorage</code> 保存设置、最高分与静音状态</li>\n</ul>\n<h2>本地体验</h2>\n<pre><code class=\"language-bash\">git clone https://github.com/ew-solid-ui/black-rain-requiem.git\ncd black-rain-requiem\npnpm install\npnpm dev\n</code></pre>\n<p>在线体验：<a href=\"https://ew-solid-ui.github.io/black-rain-requiem/\" target=\"_blank\" rel=\"noreferrer\">https://ew-solid-ui.github.io/black-rain-requiem/</a></p>\n<p>需要桌面浏览器、键盘鼠标与指针锁定；手机可以打开页面，但无法正常游玩，建议戴耳机。</p>\n<h2>踩坑或经验</h2>\n<ul>\n<li>渲染循环与响应式要分层：<code>Game.ts</code> 每帧只更新 Three.js 对象，HUD 数值按变化节流写回信号，\n否则 60 帧的刷新会把 Solid 的更新队列打满</li>\n<li>指针锁定丢失时必须自动暂停，<code>Esc</code> 与切标签页都要覆盖，否则玩家回来时角色已经在挨打</li>\n<li>游戏内 UI 大量是半透明浮层，暗色令牌要单独覆写一层，避免标题页与 HUD 共用同一套对比度假设</li>\n<li>大体积二进制模型（约 4 MB）要在 <code>onMount</code> 里异步解码，加载完成前不生成感染者，避免首屏卡顿</li>\n</ul>\n"
+  },
+  {
     "slug": "ew-solid-ui-sell",
     "title": "粥品香坊外卖（ew-solid-ui-sell）",
     "titleEn": "Mobile food ordering (ew-solid-ui-sell)",
