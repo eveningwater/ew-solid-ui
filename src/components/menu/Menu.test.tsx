@@ -206,4 +206,16 @@ describe('Menu', () => {
     expect(onNavigate).not.toHaveBeenCalled()
     expect(queryByText('子项')).toBeTruthy()
   })
+
+  it('未传 onNavigate 时父项普通点击不拦截导航', () => {
+    const { getByRole } = render(() => (
+      <Menu
+        items={[
+          { key: 'more', label: '更多', href: '/more', children: [{ key: 'child', label: '子项' }] },
+        ]}
+      />
+    ))
+
+    expect(fireEvent.click(getByRole('menuitem', { name: '更多' }))).toBe(true)
+  })
 })

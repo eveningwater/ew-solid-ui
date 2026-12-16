@@ -151,13 +151,15 @@ export function Menu(props: MenuProps) {
                     : undefined
                 }
                 onClick={event => {
-                  // 父项只切换展开：带 href 的父项也要取消默认导航，否则浏览器会离开当前页，
-                  // 刚展开的子菜单形同虚设；修饰键与非当前窗口仍然放行
-                  // Parent items only toggle: an href parent still cancels the default navigation,
-                  // otherwise the browser leaves the page and the freshly expanded submenu is useless;
-                  // modifier keys and other targets are still let through
+                  // 父项只切换展开：配了 onNavigate 时顺带取消默认导航，否则刚展开的子菜单会被整页刷新带走；
+                  // 未配置 onNavigate 时保留旧行为（展开 + 浏览器原生跳转），修饰键与其它窗口始终放行
+                  // Parent items only toggle: with onNavigate configured the default navigation is also
+                  // cancelled, otherwise the fresh submenu disappears on reload; without onNavigate the old
+                  // behaviour (toggle plus native navigation) is kept, and modifier keys / other targets always pass
                   if (hasChildren()) {
-                    if (item.href && shouldHandleNav(event, item.target)) event.preventDefault()
+                    if (item.href && local.onNavigate && shouldHandleNav(event, item.target)) {
+                      event.preventDefault()
+                    }
                     toggle(item.key)
                     return
                   }
