@@ -187,11 +187,11 @@ describe('absolutePageUrl', () => {
   it('uses only the origin when siteUrl already contains the mount path', () => {
     expect(
       absolutePageUrl(
-        'https://eveningwater.github.io/ew-solid-ui/ew-solid-press/',
+        'https://ew-solid-ui.github.io/ew-solid-ui/ew-solid-press/',
         '/ew-solid-ui/ew-solid-press/',
         '/zh/guide/plugins',
       ),
-    ).toBe('https://eveningwater.github.io/ew-solid-ui/ew-solid-press/zh/guide/plugins')
+    ).toBe('https://ew-solid-ui.github.io/ew-solid-ui/ew-solid-press/zh/guide/plugins')
   })
 
   it('keeps the trailing slash of the home page', () => {

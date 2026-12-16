@@ -7,7 +7,7 @@ export const ADMIN_DEMO_URL = import.meta.env.PROD ? './admin/' : 'http://localh
 export const FULL_DEMO_URL = import.meta.env.PROD ? './full/' : 'http://localhost:5187'
 
 /** 官方演示在 GitHub Pages 上的绝对地址前缀 */
-const OFFICIAL_GITHUB_BASE = 'https://eveningwater.github.io/ew-solid-ui/'
+const OFFICIAL_GITHUB_BASE = 'https://ew-solid-ui.github.io/ew-solid-ui/'
 
 /**
  * 案例数据里可能带着 GitHub 绝对地址；在 ESA 镜像上访问时应留在当前主机。

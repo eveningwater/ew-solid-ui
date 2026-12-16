@@ -4,7 +4,7 @@ import type { Lang } from '../types'
 
 /** 相对站点根路径：GitHub Pages 与国内镜像各自解析到自己的 /ew-solid-press/ */
 const PRESS_DOCS_URL = './ew-solid-press/'
-const PRESS_REPO_URL = 'https://github.com/eveningwater/ew-solid-ui/tree/main/packages/ew-solid-press'
+const PRESS_REPO_URL = 'https://github.com/ew-solid-ui/ew-solid-ui/tree/main/packages/ew-solid-press'
 
 const QUICK_START_CODE = `pnpm dlx ew-solid-press init my-docs --theme ew-solid-ui
 cd my-docs

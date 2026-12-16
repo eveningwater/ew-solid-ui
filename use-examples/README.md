@@ -6,12 +6,12 @@ after the next deploy.
 
 ## 怎么提交 / How to submit
 
-1. 用 [提交案例](https://github.com/eveningwater/ew-solid-ui/issues/new?template=use-example.yml) 模板开一个 issue，
+1. 用 [提交案例](https://github.com/ew-solid-ui/ew-solid-ui/issues/new?template=use-example.yml) 模板开一个 issue，
    填写项目名称、简介、在线地址 / 仓库地址、截图和作者信息。
 2. 维护者确认后，会把 issue 内容整理成 `use-examples/<slug>.md` 并合并。
 3. 合并到 `main` 后，`Deploy Docs` 自动重新构建并发布，无需额外操作。
 
-1. Open an issue with the [use case template](https://github.com/eveningwater/ew-solid-ui/issues/new?template=use-example.yml).
+1. Open an issue with the [use case template](https://github.com/ew-solid-ui/ew-solid-ui/issues/new?template=use-example.yml).
 2. A maintainer turns it into `use-examples/<slug>.md` and merges it.
 3. The docs site rebuilds and deploys on merge — no extra steps.
 

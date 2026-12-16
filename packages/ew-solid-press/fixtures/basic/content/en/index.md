@@ -68,5 +68,5 @@ Continue with [Getting started](/guide/getting-started) to install the CLI and b
 
 Documentation sites built with `ew-solid-press` — including the ew-color-picker docs migrated from
 VitePress — are collected on the [showcase page](/guide/showcase).
-[Submit your site](https://github.com/eveningwater/ew-solid-ui/issues/new?template=use-case-press.yml)
+[Submit your site](https://github.com/ew-solid-ui/ew-solid-ui/issues/new?template=use-case-press.yml)
 and it ships with the next deploy.

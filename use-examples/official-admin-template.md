@@ -5,8 +5,8 @@ summary: 基于 ew-solid-ui + ew-solid-pro 的后台模板，包含布局、权�
 summaryEn: An admin template built on ew-solid-ui and ew-solid-pro with layout, auth, CRUD, a duty roster and charts.
 author: eveningwater
 authorUrl: https://github.com/eveningwater
-site: https://eveningwater.github.io/ew-solid-ui/admin/
-repo: https://github.com/eveningwater/ew-solid-ui
+site: https://ew-solid-ui.github.io/ew-solid-ui/admin/
+repo: https://github.com/ew-solid-ui/ew-solid-ui
 screenshot: images/official-admin-template.webp
 tags: [admin, pro, charts]
 components: [ProLayout, ProTable, ProForm, ProDutyRoster]

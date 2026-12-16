@@ -586,8 +586,8 @@
 
 - 首个版本：完整 Solid.js 组件库，包含组件、5 套主题、中英文案、headless hooks 与纯函数工具
 
-[0.0.5]: https://github.com/eveningwater/ew-solid-ui/compare/v0.0.4...v0.0.5
-[0.0.4]: https://github.com/eveningwater/ew-solid-ui/compare/v0.0.3...v0.0.4
-[0.0.3]: https://github.com/eveningwater/ew-solid-ui/compare/v0.0.2...v0.0.3
-[0.0.2]: https://github.com/eveningwater/ew-solid-ui/compare/v0.0.1...v0.0.2
-[0.0.1]: https://github.com/eveningwater/ew-solid-ui/releases
+[0.0.5]: https://github.com/ew-solid-ui/ew-solid-ui/compare/v0.0.4...v0.0.5
+[0.0.4]: https://github.com/ew-solid-ui/ew-solid-ui/compare/v0.0.3...v0.0.4
+[0.0.3]: https://github.com/ew-solid-ui/ew-solid-ui/compare/v0.0.2...v0.0.3
+[0.0.2]: https://github.com/ew-solid-ui/ew-solid-ui/compare/v0.0.1...v0.0.2
+[0.0.1]: https://github.com/ew-solid-ui/ew-solid-ui/releases

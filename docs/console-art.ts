@@ -27,7 +27,7 @@ export function printConsoleArt() {
   )
 
   console.log(
-    '%c docs %chttps://eveningwater.github.io/ew-solid-ui/  %c GitHub %chttps://github.com/eveningwater/ew-solid-ui',
+    '%c docs %chttps://ew-solid-ui.github.io/ew-solid-ui/  %c GitHub %chttps://github.com/ew-solid-ui/ew-solid-ui',
     'color:#2d8f73;font-weight:600',
     'color:#7d4523;text-decoration:underline',
     'color:#c98a2e;font-weight:600',

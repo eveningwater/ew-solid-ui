@@ -33,8 +33,8 @@ export const useExamples: UseExample[] = [
     "summaryEn": "An admin template built on ew-solid-ui and ew-solid-pro with layout, auth, CRUD, a duty roster and charts.",
     "author": "eveningwater",
     "authorUrl": "https://github.com/eveningwater",
-    "site": "https://eveningwater.github.io/ew-solid-ui/admin/",
-    "repo": "https://github.com/eveningwater/ew-solid-ui",
+    "site": "https://ew-solid-ui.github.io/ew-solid-ui/admin/",
+    "repo": "https://github.com/ew-solid-ui/ew-solid-ui",
     "screenshot": "use-examples/images/official-admin-template.webp",
     "tags": [
       "admin",

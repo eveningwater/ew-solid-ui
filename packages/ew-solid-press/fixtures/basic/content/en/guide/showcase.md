@@ -7,7 +7,7 @@ description: Documentation sites built with ew-solid-press.
 component libraries with generated API references, and internal handbooks. Browse the list below, or
 share your own site.
 
-<a class="ew-case-submit" href="https://github.com/eveningwater/ew-solid-ui/issues/new?template=use-case-press.yml" target="_blank" rel="noreferrer">Submit your site</a>
+<a class="ew-case-submit" href="https://github.com/ew-solid-ui/ew-solid-ui/issues/new?template=use-case-press.yml" target="_blank" rel="noreferrer">Submit your site</a>
 
 <div class="ew-case-grid">
 <article class="ew-case-card">
@@ -26,6 +26,6 @@ share your own site.
 <article class="ew-case-card ew-case-card--submit">
 <h3>Your project here</h3>
 <p>Open an issue with the site name, a one-line summary and a link. A maintainer adds it to this page and it ships with the next deploy.</p>
-<p class="ew-case-card__links"><a href="https://github.com/eveningwater/ew-solid-ui/issues/new?template=use-case-press.yml" target="_blank" rel="noreferrer">Submit a case →</a></p>
+<p class="ew-case-card__links"><a href="https://github.com/ew-solid-ui/ew-solid-ui/issues/new?template=use-case-press.yml" target="_blank" rel="noreferrer">Submit a case →</a></p>
 </article>
 </div>
