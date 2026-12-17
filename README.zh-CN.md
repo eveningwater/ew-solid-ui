@@ -4,7 +4,7 @@
 
 夕水前端组件库：**Solid.js + TypeScript + 原生 CSS（CSS 变量驱动主题）**，一套完整的组件体系。
 
-- 90 个基础组件，覆盖表单、数据展示、导航、反馈、AI 对话与媒体
+- 91 个基础组件，覆盖表单、数据展示、导航、反馈、AI 对话与媒体
 - 配套扩展包：`ew-solid-pro`（ProTable / ProForm / ProLayout / JsonSchemaForm 等）、`ew-solid-bits`（动效与动态背景）、`ew-solid-charts`（ECharts 图表）、`ew-solid-ui-admin`（一站式后台方案）
 - 零业务依赖，可独立发布到 npm
 - 统一设计令牌、统一 `ew-` 类命名空间
@@ -62,7 +62,7 @@ ew-solid-ui 是刻意做成"有主张"的库：交付的是**带样式的、由�
 
 | | ew-solid-ui | Kobalte / Ark UI | Suid | Tailwind 系（Solid Bootstrap / Flowbite SolidJS / Mystic UI） |
 | --- | --- | --- | --- | --- |
-| 定位 | 90 个成品组件，外加 ProComponents、图表、动效与后台方案 | 无样式的可访问基元 | Material-UI（MUI）的 Solid 移植 | 用 Tailwind / Bootstrap 类名上样式 |
+| 定位 | 91 个成品组件，外加 ProComponents、图表、动效与后台方案 | 无样式的可访问基元 | Material-UI（MUI）的 Solid 移植 | 用 Tailwind / Bootstrap 类名上样式 |
 | 样式来源 | CSS 变量即设计令牌；6 套主题 + 亮 / 暗 / 跟随系统 / 自定义四种模式 | 自己配，通常是 Tailwind | MUI 主题体系 | Tailwind 或 Bootstrap 令牌 |
 | 交付形态 | 主包 + `ew-solid-pro` / `ew-solid-charts` / `ew-solid-bits` / `ew-solid-ui-admin` | 单一包 | 单一包 | 单一包 |
 | 起项目 | `pnpm create ew-solid-ui my-app --template full` | 自行搭建 | 自行搭建 | 自行搭建 |
@@ -80,7 +80,7 @@ ew-solid-ui 是刻意做成"有主张"的库：交付的是**带样式的、由�
 
 | 包名 | 内容 | peerDependencies |
 | --- | --- | --- |
-| `ew-solid-ui` | 90 个有样式组件、6 套主题、中英文案、无头 hooks、纯函数工具、图标集 | `solid-js` ^1.9 |
+| `ew-solid-ui` | 91 个有样式组件、6 套主题、中英文案、无头 hooks、纯函数工具、图标集 | `solid-js` ^1.9 |
 | `ew-solid-pro` | `ProCard` / `ProDescriptions` / `ProTable` / `ProForm` / `ProList` / `ProLayout` / `JsonSchemaForm` | `ew-solid-ui`、`solid-js` |
 | `ew-solid-bits` | 文字特效、Lottie 播放、边框光束与四种动态背景 | `solid-js`（`lottie-web` 可选） |
 | `ew-solid-charts` | ECharts 封装：line / area / bar / pie / donut / scatter | `solid-js`（`echarts` 可选） |
@@ -250,6 +250,7 @@ const ja: LocaleMessages = {
 |---|---|
 | `Button` | 基于 `@ew-color-picker/button`：变体/尺寸/block，有 `href` 时渲染 `<a>` |
 | `Typography` | `Text` / `Title` / `Paragraph` / `Link` 原子组件：语义色、强调、行内代码、省略与复制 |
+| `IconText` | 图标 + 文字对齐原语：一行内居中、固定间距，图标对读屏隐藏 |
 | `Space` | flex + gap 间距排列，支持方向、换行、对齐与 `split` |
 | `Divider` | 横向 / 纵向分割线，支持虚线与带文案 |
 | `Flex` | `display: flex` 薄封装：方向、换行、gap、对齐 |

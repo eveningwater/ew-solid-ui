@@ -272,6 +272,25 @@
   width: 100%;
 }
 
+/* 清空按钮：与控制同高、无边框，悬停才加深；放在后缀之前、输入区之后 / Clear button: control height, borderless, darkens on hover, placed after the input and before the suffix */
+.ew-field__clear.ewcp-button {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  height: 100%;
+  padding: 0 8px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ew-muted);
+}
+
+.ew-field__clear.ewcp-button:hover {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ew-ink);
+}
+
 /* 密码切换按钮是控件而不是附加信息，去掉后缀的底色与分隔线，避免输入框内多出一条竖线
    The toggle is a control rather than an addon: drop the suffix fill and divider */
 .ew-password .ew-field__suffix {

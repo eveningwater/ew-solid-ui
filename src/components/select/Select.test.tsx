@@ -57,6 +57,19 @@ describe('Select', () => {
     expect(getByRole('combobox').textContent).toContain('登录可见')
   })
 
+  it('onChange 作为 onSelect 的别名同步触发', () => {
+    const onSelect = vi.fn()
+    const onChange = vi.fn()
+    const { getByRole, getAllByRole } = render(() => (
+      <Select value="public" options={OPTIONS} onSelect={onSelect} onChange={onChange} />
+    ))
+    fireEvent.click(getByRole('combobox'))
+    fireEvent.click(getAllByRole('option')[1])
+
+    expect(onSelect).toHaveBeenCalledWith('login')
+    expect(onChange).toHaveBeenCalledWith('login')
+  })
+
   it('disabled 时触发器不可用且无法展开', () => {
     const { getByRole } = render(() => (
       <Select value="public" options={OPTIONS} disabled onSelect={() => {}} />

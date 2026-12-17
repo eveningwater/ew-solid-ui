@@ -35,6 +35,9 @@ export const enUS: LocaleMessages = {
   modal: {
     close: 'Close',
   },
+  field: {
+    clear: 'Clear',
+  },
   confirm: {
     title: 'Please confirm',
     cancel: 'Cancel',

@@ -13,6 +13,8 @@ export interface DatePickerProps {
   /** 值格式 YYYY-MM-DD / Value format YYYY-MM-DD */
   value: string
   onSelect: (value: string) => void
+  /** onSelect 的兼容别名，0.1.0 起统一为 onChange / Compatibility alias for onSelect, unified in 0.1.0 */
+  onChange?: (value: string) => void
   /** 触发器按钮的 id；未传时复用 FormItemContext 的 controlId / Trigger button id; falls back to the FormItemContext controlId */
   id?: string
   disabled?: boolean
@@ -34,6 +36,7 @@ export function DatePicker(props: DatePickerProps) {
   const [local] = splitProps(props, [
     'value',
     'onSelect',
+    'onChange',
     'id',
     'disabled',
     'placeholder',
@@ -49,7 +52,11 @@ export function DatePicker(props: DatePickerProps) {
 
   const picker = useDatePicker({
     value: () => local.value,
-    onSelect: value => local.onSelect(value),
+    onSelect: value => {
+      local.onSelect(value)
+      // onChange 是 onSelect 的命名别名，两者同步触发 / onChange is the naming alias of onSelect and fires with it
+      local.onChange?.(value)
+    },
     minDate: () => local.minDate,
     maxDate: () => local.maxDate,
     disabled: () => local.disabled,
@@ -264,6 +271,8 @@ export interface TimePickerProps {
   /** 值格式 HH:mm / Value format HH:mm */
   value: string
   onSelect: (value: string) => void
+  /** onSelect 的兼容别名，0.1.0 起统一为 onChange / Compatibility alias for onSelect, unified in 0.1.0 */
+  onChange?: (value: string) => void
   /** 触发器按钮的 id；未传时复用 FormItemContext 的 controlId / Trigger button id; falls back to the FormItemContext controlId */
   id?: string
   disabled?: boolean
@@ -277,7 +286,15 @@ const MINUTES = Array.from({ length: 60 }, (_, index) => index)
 /** 时间选择：时分两列面板 / Time picker: a two-column panel for hour and minute */
 export function TimePicker(props: TimePickerProps) {
   const t = useLocale()
-  const [local] = splitProps(props, ['value', 'onSelect', 'id', 'disabled', 'placeholder', 'class'])
+  const [local] = splitProps(props, [
+    'value',
+    'onSelect',
+    'onChange',
+    'id',
+    'disabled',
+    'placeholder',
+    'class',
+  ])
   const formItem = useFormItemContext()
   const controlId = () => local.id ?? formItem?.controlId
   useFormItemControlId(() => local.id)
@@ -309,7 +326,9 @@ export function TimePicker(props: TimePickerProps) {
   }
 
   const commit = () => {
-    local.onSelect(formatTime(hour(), minute()))
+    const next = formatTime(hour(), minute())
+    local.onSelect(next)
+    local.onChange?.(next)
     setOpen(false)
   }
 
@@ -411,6 +430,8 @@ export interface DateTimePickerProps {
   /** 值格式 YYYY-MM-DDTHH:mm / Value format YYYY-MM-DDTHH:mm */
   value: string
   onSelect: (value: string) => void
+  /** onSelect 的兼容别名，0.1.0 起统一为 onChange / Compatibility alias for onSelect, unified in 0.1.0 */
+  onChange?: (value: string) => void
   /** 日期触发器按钮的 id；时间触发器自动追加 -time，未传时复用 FormItemContext / Date trigger id; the time trigger gets a -time suffix, falls back to the FormItemContext */
   id?: string
   disabled?: boolean
@@ -433,20 +454,26 @@ export function DateTimePicker(props: DateTimePickerProps) {
     return date ? formatTime(date.getHours(), date.getMinutes()) : ''
   }
 
+  /** onSelect 与命名别名 onChange 同步触发 / Fire onSelect and its onChange alias together */
+  const emit = (next: string) => {
+    props.onSelect(next)
+    props.onChange?.(next)
+  }
+
   const onDate = (date: string) => {
     if (!date) {
-      props.onSelect('')
+      emit('')
       return
     }
     const time = timeValue() || (props.requireTime === false ? '' : '00:00')
-    props.onSelect(time ? `${date}T${time}` : date)
+    emit(time ? `${date}T${time}` : date)
   }
 
   const onTime = (time: string) => {
     if (!time) return
     // 未选日期时以今天为基准，避免选完时间无法回填 / With no date picked, fall back to today so a chosen time can still be written back
     const date = dateValue() || formatDate(new Date())
-    props.onSelect(`${date}T${time}`)
+    emit(`${date}T${time}`)
   }
 
   return (

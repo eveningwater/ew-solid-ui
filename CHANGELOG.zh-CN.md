@@ -3,6 +3,21 @@
 本项目的所有重要变更都记录在这里，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)，
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.0.13-beta.10] - 2026-12-17
+
+### 新增
+
+- `Container`：新增 `size="none"` 纯语义壳，去掉最大宽度、左右内边距与居中约束，只保留渲染标签；
+  卡片内部需要 `as="section"` / `as="article"` 时用它
+- `IconText`：新增图标 + 文字对齐原语（核心组件 91 个），支持 `icon` / `size` / `gap` / `as`；
+  图标带 `aria-hidden`，Text / Title 里不必再逐个写 flex 与 gap
+- `InputField`：内置 `clearable` 清空按钮与 `onClear`，清空按输入语义触发
+  `onInput` / `onChange` / `onSelect`；旧的 `options.clearable` 仍然兼容，并从透传选项里剔除，
+  避免同时出现两个按钮
+- 受控回调别名：`InputField` / `NumberInput` 新增 `onSelect` 作为 `onChange` 的别名，
+  `Select` / `DatePicker` / `TimePicker` / `DateTimePicker` 新增 `onChange` 作为 `onSelect` 的别名；
+  `onSelect` 标注为兼容别名，0.1.0 起统一下线
+
 ## [0.0.13-beta.9] - 2026-12-17
 
 ### 新增

@@ -8,7 +8,7 @@
 
 **English | [中文](./README.zh-CN.md)**
 
-A complete Solid.js component library driven by plain CSS design tokens — 90 core components, ProComponents (`ProTable` / `ProForm` / `ProLayout` / `JsonSchemaForm`), bits micro-interactions, ECharts charts, 6 themes (including the translucent Glass layer), built-in zh/en copy, a headless hook layer and 133 bundled icons. No CSS-in-JS runtime, no business dependencies.
+A complete Solid.js component library driven by plain CSS design tokens — 91 core components, ProComponents (`ProTable` / `ProForm` / `ProLayout` / `JsonSchemaForm`), bits micro-interactions, ECharts charts, 6 themes (including the translucent Glass layer), built-in zh/en copy, a headless hook layer and 133 bundled icons. No CSS-in-JS runtime, no business dependencies.
 
 **[Documentation](https://ew-solid-ui.github.io/ew-solid-ui/)** · **[Domestic mirror](https://ew-solid-ui.eveningwater.com/#/)** · **[Playground](https://ew-solid-ui.github.io/ew-solid-ui/#/en/playground)** · **[Examples](https://ew-solid-ui.github.io/ew-solid-ui/examples/)** · **[Full admin demo](https://ew-solid-ui.github.io/ew-solid-ui/full/)** · **[Website](https://www.eveningwater.com)**
 
@@ -60,7 +60,7 @@ pnpm add ew-solid-ui solid-js
 ## Features
 
 - **Token-driven theming** — every component CSS rule references `var(--ew-*)`; a theme is just a set of variable values
-- **Complete component set** — 90 core components, plus companion packages: `ew-solid-pro` (ProCard / ProDescriptions / ProTable / ProForm / ProList / ProLayout / JsonSchemaForm), `ew-solid-bits` (effects and animated backgrounds), `ew-solid-charts` (ECharts wrappers) and `ew-solid-ui-admin` (one-stop admin solution)
+- **Complete component set** — 91 core components, plus companion packages: `ew-solid-pro` (ProCard / ProDescriptions / ProTable / ProForm / ProList / ProLayout / JsonSchemaForm), `ew-solid-bits` (effects and animated backgrounds), `ew-solid-charts` (ECharts wrappers) and `ew-solid-ui-admin` (one-stop admin solution)
 - **6 themes** — Classic / Ink (dark) / Mint / Sakura / Sky plus the Glass layer (backdrop blur, inner rim and specular sheen), switched by a single `data-theme` attribute
 - **Built-in i18n** — `zh-CN` and `en-US` dictionaries for tables, pagination, dialogs, date panels, color picker buttons and more
 - **133 bundled icons** — 130 dependency-free line icons plus GitHub / Gitee / GitCode brand marks, with `size` / `color` / `spin` / `ariaLabel`
@@ -79,7 +79,7 @@ the rest of the Solid ecosystem.
 
 | | ew-solid-ui | Kobalte / Ark UI | Suid | Tailwind-based kits (Solid Bootstrap, Flowbite SolidJS, Mystic UI) |
 | --- | --- | --- | --- | --- |
-| Model | 90 styled components plus ProComponents, charts, bits and an admin shell | Unstyled, accessible primitives | Port of Material-UI (MUI) | Components styled with Tailwind / Bootstrap classes |
+| Model | 91 styled components plus ProComponents, charts, bits and an admin shell | Unstyled, accessible primitives | Port of Material-UI (MUI) | Components styled with Tailwind / Bootstrap classes |
 | Styling | CSS variables as design tokens; 6 themes and light / dark / system / custom modes | Bring your own, usually Tailwind | MUI theme system | Tailwind or Bootstrap tokens |
 | Distribution | Main package + `ew-solid-pro` / `ew-solid-charts` / `ew-solid-bits` / `ew-solid-ui-admin` | Single package | Single package | Single package |
 | Starting a project | `pnpm create ew-solid-ui my-app --template full` | Assemble the stack yourself | Assemble the stack yourself | Assemble the stack yourself |
@@ -102,7 +102,7 @@ the rest of the Solid ecosystem.
 
 | Package | What you get | Peer dependencies |
 | --- | --- | --- |
-| `ew-solid-ui` | 90 styled components, 6 themes, zh/en copy, headless hooks, pure utils, icon set | `solid-js` ^1.9 |
+| `ew-solid-ui` | 91 styled components, 6 themes, zh/en copy, headless hooks, pure utils, icon set | `solid-js` ^1.9 |
 | `ew-solid-pro` | `ProCard` / `ProDescriptions` / `ProTable` / `ProForm` / `ProList` / `ProLayout` / `JsonSchemaForm` | `ew-solid-ui`, `solid-js` |
 | `ew-solid-bits` | Text effects, Lottie playback, border beam and four animated backgrounds | `solid-js` (`lottie-web` optional) |
 | `ew-solid-charts` | ECharts wrappers: line / area / bar / pie / donut / scatter | `solid-js` (`echarts` optional) |
@@ -286,6 +286,7 @@ You can also import from `ew-solid-ui/locale` directly: `LocaleProvider`, `useLo
 | --- | --- |
 | `Button` | Wraps `@ew-color-picker/button`: variants, sizes, block, renders `<a>` when `href` is provided |
 | `Typography` | `Text` / `Title` / `Paragraph` / `Link` atoms: semantic colors, emphasis, inline code, ellipsis, copy |
+| `IconText` | Icon + text alignment atom: one line, centred, fixed gap, icon hidden from screen readers |
 | `Space` | Flex + gap spacing with direction, wrap, alignment and `split` |
 | `Divider` | Horizontal / vertical divider with dashed and labeled variants |
 | `Flex` | Thin `display: flex` wrapper: direction, wrap, gap, align, justify |

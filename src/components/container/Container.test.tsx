@@ -36,4 +36,14 @@ describe('Container', () => {
     expect(el.tagName).toBe('SECTION')
     expect(el.getAttribute('aria-label')).toBe('内容区')
   })
+
+  it('size="none" 是纯语义壳：不限最大宽度、不加内边距', () => {
+    const { container } = render(() => <Container size="none" as="article" />)
+    const el = container.firstElementChild as HTMLElement
+
+    expect(el.tagName).toBe('ARTICLE')
+    expect(el.classList.contains('ew-container--none')).toBe(true)
+    expect(el.style.getPropertyValue('--ew-container-max-width')).toBe('100%')
+    expect(el.style.getPropertyValue('--ew-container-padding')).toBe('0px')
+  })
 })

@@ -40,6 +40,50 @@ describe('InputField', () => {
     const { container } = render(() => <InputField variant="plain" aria-label="消息" />)
     expect(container.querySelector('.ew-field')?.classList.contains('ew-field--plain')).toBe(true)
   })
+
+  it('clearable 渲染库内清空按钮，清空后触发全部输入回调', () => {
+    const onInput = vi.fn()
+    const onChange = vi.fn()
+    const onSelect = vi.fn()
+    const onClear = vi.fn()
+    const { getByRole, queryByRole } = render(() => (
+      <InputField
+        value="草稿"
+        clearable
+        onInput={onInput}
+        onChange={onChange}
+        onSelect={onSelect}
+        onClear={onClear}
+      />
+    ))
+
+    fireEvent.click(getByRole('button', { name: '清空' }))
+
+    expect(onInput).toHaveBeenCalledWith('', expect.anything())
+    expect(onChange).toHaveBeenCalledWith('', expect.anything())
+    expect(onSelect).toHaveBeenCalledWith('', expect.anything())
+    expect(onClear).toHaveBeenCalledTimes(1)
+    expect(queryByRole('button', { name: '清空' })).not.toBeNull()
+  })
+
+  it('值为空或禁用时不渲染清空按钮', () => {
+    const empty = render(() => <InputField value="" clearable />)
+    expect(empty.queryByRole('button', { name: '清空' })).toBeNull()
+
+    const disabled = render(() => <InputField value="内容" clearable disabled />)
+    expect(disabled.queryByRole('button', { name: '清空' })).toBeNull()
+  })
+
+  it('options.clearable 仍然兼容，且不会出现两个清空按钮', () => {
+    const { container, getByRole } = render(() => (
+      <InputField value="内容" options={{ clearable: true }} />
+    ))
+
+    expect(getByRole('button', { name: '清空' })).toBeTruthy()
+    expect(container.querySelectorAll('.ew-field__clear')).toHaveLength(1)
+    // vendor 的 clearable 已从透传选项里剔除，不再生成第二个按钮 / clearable is stripped from the vendor options, so no second button
+    expect(container.querySelector('.ewcp-input__clear')).toBeNull()
+  })
 })
 
 describe('TextareaField', () => {

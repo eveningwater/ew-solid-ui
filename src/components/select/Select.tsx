@@ -44,6 +44,8 @@ export interface SelectProps {
   id?: string
   placeholder?: string
   onSelect?: (value: string) => void
+  /** onSelect 的兼容别名，0.1.0 起统一为 onChange / Compatibility alias for onSelect, unified in 0.1.0 */
+  onChange?: (value: string) => void
   disabled?: boolean
   size?: 'sm' | 'md' | 'lg'
   full?: boolean
@@ -98,6 +100,7 @@ export function Select(props: SelectProps) {
     'id',
     'placeholder',
     'onSelect',
+    'onChange',
     'disabled',
     'size',
     'full',
@@ -300,6 +303,8 @@ export function Select(props: SelectProps) {
       onChange: next => {
         bound()?.onInput(String(next))
         local.onSelect?.(String(next))
+        // onChange 是 onSelect 的命名别名，两者同步触发 / onChange is the naming alias of onSelect and fires together with it
+        local.onChange?.(String(next))
       },
     } satisfies SelectOptions)
     instance.mount(hostEl)

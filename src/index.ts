@@ -13,6 +13,7 @@ export * from './components/checkbox'
 export * from './components/chip'
 export * from './components/badge'
 export * from './components/icon'
+export * from './components/icon-text'
 export * from './components/code-block'
 export * from './components/markdown'
 

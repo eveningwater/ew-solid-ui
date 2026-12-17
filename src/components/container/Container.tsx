@@ -4,15 +4,18 @@ import { isNumber } from '@ew-color-picker/utils'
 import { cn } from '../../utils/cn'
 import { mergeStyle } from '../../utils/style'
 
-export type ContainerSize = 'sm' | 'md' | 'lg' | 'full'
+export type ContainerSize = 'sm' | 'md' | 'lg' | 'full' | 'none'
 export type ContainerTag = 'div' | 'section' | 'article' | 'header' | 'footer' | 'aside' | 'nav'
 
 export interface ContainerProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>, 'children'> {
   /**
    * 预设内容宽度：sm 720 / md 960 / lg 1180 / full 撑满，
-   * 默认 lg；与 maxWidth 同时传时以 maxWidth 为准
+   * 默认 lg；与 maxWidth 同时传时以 maxWidth 为准。
+   * none 是纯语义壳：不限最大宽度、不加左右内边距，只保留渲染标签，
+   * 用于卡片内部换成语义标签的场景
    * Preset content widths: sm 720 / md 960 / lg 1180 / full stretches; defaults to lg.
-   * maxWidth wins when both are set.
+   * maxWidth wins when both are set. none is a bare semantic shell: no max width and no
+   * horizontal padding, keeping only the rendered tag, which suits semantic tags inside cards.
    */
   size?: ContainerSize
   /** 内容最大宽度，数字按 px 处理；默认 1180 / Maximum content width, numbers as px; defaults to 1180 */
@@ -29,6 +32,7 @@ const SIZE: Record<ContainerSize, string> = {
   md: '960px',
   lg: '1180px',
   full: '100%',
+  none: '100%',
 }
 
 const toCss = (value: number | string) => (isNumber(value) ? `${value}px` : value)
@@ -50,13 +54,16 @@ export function Container(props: ContainerProps) {
     'children',
   ])
 
+  /** none 是纯语义壳，默认内边距也要归零 / none is a bare semantic shell, so the default padding drops to zero too */
+  const paddingDefault = () => (local.size === 'none' ? '0px' : '16px')
+
   const style = () =>
     mergeStyle(
       {
         '--ew-container-max-width':
           local.maxWidth === undefined ? SIZE[local.size ?? 'lg'] : toCss(local.maxWidth),
         '--ew-container-padding':
-          local.padding === undefined ? '16px' : toCss(local.padding),
+          local.padding === undefined ? paddingDefault() : toCss(local.padding),
       } as JSX.CSSProperties,
       local.style,
     )

@@ -35,6 +35,9 @@ export const zhCN: LocaleMessages = {
   modal: {
     close: '关闭',
   },
+  field: {
+    clear: '清空',
+  },
   confirm: {
     title: '请确认',
     cancel: '取消',
