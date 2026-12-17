@@ -11,7 +11,7 @@
 - 明暗主题 + 6 套主题（纸韵 / 墨夜 / 薄荷 / 樱粉 / 晴空 + 琉璃），切换只改一个 `data-theme` 属性
 - 三层架构：纯函数 utils → 无头 hooks → 有样式组件
 - 支持按需引入与 tree-shaking
-- 内置 133 个图标（`Icon`）：130 个 24×24 描边图标 + GitHub / Gitee / GitCode 品牌图标，零运行时依赖
+- 内置 142 个图标（`Icon`）：139 个 24×24 描边图标 + GitHub / Gitee / GitCode 品牌图标，零运行时依赖
 - 组件文案内置中文 / 英文，`LocaleProvider` 一行切换
 
 **文档**（`pnpm docs:dev` 启动的本地文档站） · **[国内访问地址](https://ew-solid-ui.eveningwater.com/#/)** · **[Playground](https://ew-solid-ui.eveningwater.com/#/zh/playground)** · **[示例页](https://ew-solid-ui.eveningwater.com/examples/)** · **[完整后台演示](https://ew-solid-ui.eveningwater.com/full/)** · **[个人网站](https://www.eveningwater.com)**
@@ -404,10 +404,11 @@ Object.keys(picturePaths)   // upload-picture
 | 主题配色 | `sun`、`moon`、`palette`、`droplet`、`contrast`、`eyedropper`、`swap` |
 | 沉浸式与 3D | `fullscreen`、`fullscreen-exit`、`gyroscope`、`camera-reset` |
 | 工具与打击 | `bullet`、`shot`、`sledge`、`tape`、`glass-pane` |
+| 业务语义 | `bulb`、`book`、`graduation-cap`、`puzzle`、`flame`、`trophy` |
 | 品牌（实心） | `github`*、`gitee`*、`gitcode`* |
 | 多色插画 | `upload-picture` |
 
-> `*` 标记的是 **0.0.5** 新增的 43 个图标（40 个描边图标 + 3 个品牌图标），其余图标在 0.0.4 及更早版本已提供。四个沉浸式图标（`fullscreen`、`fullscreen-exit`、`gyroscope`、`camera-reset`）与五个工具图标（`bullet`、`shot`、`sledge`、`tape`、`glass-pane`）在 **0.0.12** 新增。
+> `*` 标记的是 **0.0.5** 新增的 43 个图标（40 个描边图标 + 3 个品牌图标），其余图标在 0.0.4 及更早版本已提供。四个沉浸式图标（`fullscreen`、`fullscreen-exit`、`gyroscope`、`camera-reset`）与五个工具图标（`bullet`、`shot`、`sledge`、`tape`、`glass-pane`）在 **0.0.12** 新增；三个音频图标（`music`、`disc`、`waveform`）与六个业务语义图标（`bulb`、`book`、`graduation-cap`、`puzzle`、`flame`、`trophy`）在 **0.0.13** 新增。
 
 不传 `ariaLabel` 时 SVG 对读屏隐藏；单独承载语义的图标请补上可访问名称。
 

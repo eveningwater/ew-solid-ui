@@ -53,7 +53,7 @@ document.documentElement.setAttribute('data-theme', 'ink') // classic | ink | mi
 ## Rules for generating correct code
 
 - Solid.js, not React: use `class` (not `className`), `onInput` (not `onChange` for text), `createSignal` / `createMemo` / `Show` / `For`, and pass values as functions when they must stay reactive.
-- Import styles once at the app entry: `import 'ew-solid-ui/styles.css'`. For per-component styles use `import 'ew-solid-ui/styles/core.css'` plus `import 'ew-solid-ui/components/button.css'`; the per-component files already carry their vendor styles. The `glass` theme needs the full stylesheet, or `ew-solid-ui/styles/glass.css` alongside core + per-component files.
+- Import styles once at the app entry: `import 'ew-solid-ui/styles.css'`. For per-component styles use `import 'ew-solid-ui/styles/core.css'` plus `import 'ew-solid-ui/components/button.css'`; core.css already carries the vendor variable bridge and the per-component files carry their own vendor styles, so `styles/vendor/*` needs no manual imports. The `glass` theme needs the full stylesheet, or `ew-solid-ui/styles/glass.css` alongside core + per-component files.
 - Reuse library primitives instead of native elements: `Button` (not `<button>`), `InputField` / `Field` (not `<input>`), `Checkbox`, `Select`, `Icon` (not inline `<svg>`), `Modal`, `Toast`.
 - Compose with the base components; do not restyle with new one-off classes when a token or component variable exists.
 - Theme by overriding CSS variables, never by overriding `.ew-*` component selectors.

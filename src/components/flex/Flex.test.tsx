@@ -144,4 +144,34 @@ describe('Flex', () => {
     expect(el.style.getPropertyValue('--ew-flex-direction-md')).toBe('')
     expect(el.hasAttribute('data-ew-md')).toBe(false)
   })
+
+  it('as 渲染成指定的语义标签', () => {
+    const { container } = render(() => (
+      <Flex as="section" aria-label="统计区">
+        内容
+      </Flex>
+    ))
+    const el = root(container)
+
+    expect(el.tagName).toBe('SECTION')
+    expect(el.getAttribute('aria-label')).toBe('统计区')
+    expect(el.style.display).toBe('flex')
+  })
+
+  it('display 可切成 grid 容器，隐藏时仍是 none', () => {
+    const [isHidden, setIsHidden] = createSignal(false)
+    const { container } = render(() => (
+      <Flex as="ul" display="grid" gap={12} hidden={isHidden()}>
+        <li>卡片</li>
+      </Flex>
+    ))
+    const el = root(container)
+
+    expect(el.tagName).toBe('UL')
+    expect(el.style.display).toBe('grid')
+    expect(el.style.gap).toBe('12px')
+
+    setIsHidden(true)
+    expect(el.style.display).toBe('none')
+  })
 })

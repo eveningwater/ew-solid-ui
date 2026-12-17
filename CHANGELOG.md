@@ -4,6 +4,29 @@ All notable changes to this project are documented in this file. Versions follow
 [Semantic Versioning](https://semver.org/) and the format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.0.13-beta.8] - 2026-12-17
+
+### Added
+
+- `Flex`: new `as` (`div` / `section` / `article` / `header` / `footer` / `aside` / `nav` / `main` /
+  `ul` / `ol` / `li` / `form` / `fieldset`) and `display` (`flex` / `inline-flex` / `grid` / `inline-grid`),
+  so it no longer always renders a `<div>` with an inline `display: flex`; card flows and stat grids can act
+  as grid containers directly, and `display` wins over `inline`
+- `createForm` is now generic: `createForm<T>(config)` infers the shape from `initialValues`, so `values()`,
+  `field(name)`, `setField(name, value)` and `setValues(patch)` carry the field types and unknown names fail
+  to compile; dynamic forms can still use `FormValues`, and `Form` / `FormItem` accept any instance through
+  the new `AnyFormInstance`
+- `Icon`: six product-semantic icons — `bulb`, `book`, `graduation-cap`, `puzzle`, `flame`, `trophy`
+- `Icon`: an unknown `name` now warns in development (once per name) instead of silently rendering nothing
+
+### Fixed
+
+- `styles/core.css` now ships the vendor variable bridge (`--ewcp-*` → `--ew-*`). On the on-demand setup
+  (`styles/core.css` + `components/*.css`), components that only use vendor class names in their own
+  stylesheet — `switch`, `tabs` and similar — got no bridge, so the rules were present while the variables
+  were empty, which looked like "styles only half applied". The docs (guide, llms.txt, AI best practices)
+  now say core already carries the bridge and `styles/vendor/*` needs no manual import
+
 ## [0.0.13-beta.7] - 2026-12-16
 
 ### Fixed

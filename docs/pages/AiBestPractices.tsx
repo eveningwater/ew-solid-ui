@@ -221,7 +221,7 @@ const CHECKLIST: ApiRow[] = [
   },
   {
     name: '样式入口明确',
-    desc: { zh: '全量 styles.css，或 core + components/*.css；不要漏引主题与 vendor 样式。', en: 'Either the full styles.css or core plus components/*.css; never skip theme and vendor styles.' },
+    desc: { zh: '全量 styles.css，或 core + components/*.css；core 已含主题与 vendor 变量桥接，不要再手引 styles/vendor/*。', en: 'Either the full styles.css or core plus components/*.css; core already ships themes and the vendor variable bridge, so do not import styles/vendor/* yourself.' },
   },
   {
     name: '客户端组件防护',

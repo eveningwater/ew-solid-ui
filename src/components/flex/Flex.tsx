@@ -1,4 +1,5 @@
 import { createMemo, splitProps, type JSX } from 'solid-js'
+import { Dynamic } from 'solid-js/web'
 import { isNumber } from '@ew-color-picker/utils'
 import { cn } from '../../utils/cn'
 import { mergeStyle } from '../../utils/style'
@@ -8,6 +9,23 @@ import { BREAKPOINT_NAMES, type Breakpoint, type Responsive } from '../../utils/
 export type FlexAlign = 'start' | 'center' | 'end' | 'baseline' | 'stretch'
 export type FlexJustify = 'start' | 'center' | 'end' | 'between' | 'around' | 'evenly'
 export type FlexDirection = 'row' | 'column'
+/** 可渲染的语义标签 / Semantic tags this component can render */
+export type FlexTag =
+  | 'div'
+  | 'section'
+  | 'article'
+  | 'header'
+  | 'footer'
+  | 'aside'
+  | 'nav'
+  | 'main'
+  | 'ul'
+  | 'ol'
+  | 'li'
+  | 'form'
+  | 'fieldset'
+/** 显式 display：grid 用于卡片流、统计栅格这类二维布局 / Explicit display; grid covers two-dimensional layouts such as card flows and stat grids */
+export type FlexDisplay = 'flex' | 'inline-flex' | 'grid' | 'inline-grid'
 
 type BreakpointMap<T> = Partial<Record<Breakpoint, T>>
 
@@ -25,6 +43,10 @@ export interface FlexProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>, 'chi
   /** 自身 flex 简写，用于占满剩余空间 / Own flex shorthand, used to fill the remaining space */
   flex?: number | string
   inline?: boolean
+  /** 渲染标签，默认 div；需要语义结构时用 as="section" 这类 / Rendered tag; defaults to div, pass as="section" for semantic structure */
+  as?: FlexTag
+  /** 显式 display，默认由 inline 推导为 flex / inline-flex；传 grid 当二维容器用 / Explicit display, defaulting to flex / inline-flex from inline; pass grid to use it as a two-dimensional container */
+  display?: FlexDisplay
   children?: JSX.Element
 }
 
@@ -69,6 +91,8 @@ export function Flex(props: FlexProps) {
     'justify',
     'flex',
     'inline',
+    'as',
+    'display',
     'class',
     'style',
     'children',
@@ -133,7 +157,7 @@ export function Flex(props: FlexProps) {
     const base: JSX.CSSProperties = {
       // 内联 display 会覆盖 [hidden] 的 UA 样式，隐藏时需要显式写 none
       // The inline display overrides the UA [hidden] rule, so hiding sets none explicitly
-      display: hidden() ? 'none' : local.inline ? 'inline-flex' : 'flex',
+      display: hidden() ? 'none' : (local.display ?? (local.inline ? 'inline-flex' : 'flex')),
     }
 
     const direction = inlineDirection()
@@ -160,8 +184,9 @@ export function Flex(props: FlexProps) {
     responsiveVars().marks.has(breakpoint) ? '' : undefined
 
   return (
-    <div
+    <Dynamic
       {...rest}
+      component={local.as ?? 'div'}
       class={cn('ew-flex', local.class)}
       style={style()}
       data-ew-sm={marker('sm')}
@@ -170,6 +195,6 @@ export function Flex(props: FlexProps) {
       data-ew-xl={marker('xl')}
     >
       {local.children}
-    </div>
+    </Dynamic>
   )
 }

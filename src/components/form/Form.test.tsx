@@ -3,7 +3,7 @@ import { fireEvent, render, waitFor } from '@solidjs/testing-library'
 import { createSignal } from 'solid-js'
 import { Form } from './Form'
 import { FormItem } from './FormItem'
-import { createForm } from './useForm'
+import { createForm, type AnyFormInstance } from './useForm'
 import { InputField } from '../field'
 import { Checkbox } from '../checkbox'
 import { Switch } from '../switch'
@@ -11,7 +11,7 @@ import { Slider } from '../slider'
 import { RadioGroup } from '../radio'
 import { DateTimePicker } from '../date-picker'
 
-const renderForm = (form: ReturnType<typeof createForm>) =>
+const renderForm = (form: AnyFormInstance) =>
   render(() => (
     <Form form={form} labelWidth="80px">
       <FormItem label="标题" name="title" required help="展示在个人主页">
@@ -139,7 +139,7 @@ describe('Form', () => {
     ))
 
     fireEvent.input(getByRole('textbox'), { target: { value: '未绑定' } })
-    expect(form.values().title).toBeUndefined()
+    expect(form.values()).toEqual({})
   })
 
   it('自动绑定单选组与滑块', () => {
@@ -249,7 +249,7 @@ describe('Form', () => {
     expect(slider.value).toBe('0')
 
     fireEvent.input(slider, { target: { value: '40' } })
-    expect(form.values().volume).toBe(40)
+    expect(form.values()).toEqual({ volume: 40 })
 
     form.reset()
     expect(slider.value).toBe('0')
@@ -432,5 +432,28 @@ describe('createForm', () => {
     expect(triggers).toHaveLength(2)
     expect(new Set(triggers.map(trigger => trigger.id)).size).toBe(2)
     expect(label.getAttribute('for')).toBe(triggers[0].id)
+  })
+
+  it('createForm 泛型让字段名与值类型跟随表单结构', () => {
+    interface ProfileForm {
+      nickname: string
+      age: number
+    }
+
+    const form = createForm<ProfileForm>({
+      initialValues: { nickname: '', age: 18 },
+      rules: { age: [{ type: 'number', min: 18 }] },
+    })
+
+    // values() 与 field() 都带出泛型，不再需要自己断言
+    const nickname: string = form.values().nickname
+    expect(nickname).toBe('')
+    expect(form.field('age').value).toBe(18)
+
+    form.setField('age', 20)
+    expect(form.values().age).toBe(20)
+
+    // @ts-expect-error 未声明的字段名在类型层被拒绝
+    form.setField('nickname2', 'x')
   })
 })

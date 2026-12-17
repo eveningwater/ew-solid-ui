@@ -95,9 +95,9 @@ export function FormItem(props: FormItemProps) {
     if (!name || !form) return undefined
     return {
       name,
-      value: () => form.field<unknown>(name).value,
-      onInput: value => form.field<unknown>(name).onInput(value),
-      onBlur: () => form.field<unknown>(name).onBlur(),
+      value: () => form.field(name).value,
+      onInput: value => form.field(name).onInput(value),
+      onBlur: () => form.field(name).onBlur(),
       error: () => form.errors()[name],
     }
   })
