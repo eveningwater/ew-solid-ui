@@ -55,6 +55,8 @@ export interface NumberInputProps {
   /** 受控值；null 表示空 / Controlled value; null means empty */
   value?: number | null
   onChange?: (value: number | null, info: InputNumberChangeInfo) => void
+  /** onChange 的兼容别名，0.1.0 起统一为 onChange / Compatibility alias for onChange, unified in 0.1.0 */
+  onSelect?: (value: number | null, info: InputNumberChangeInfo) => void
   min?: number
   max?: number
   step?: number
@@ -112,6 +114,7 @@ export function NumberInput(props: NumberInputProps) {
   const [local] = splitProps(props, [
     'value',
     'onChange',
+    'onSelect',
     'min',
     'max',
     'step',
@@ -157,6 +160,8 @@ export function NumberInput(props: NumberInputProps) {
     const next = toNumber(value)
     bound()?.onInput(next)
     local.onChange?.(next, info)
+    // onSelect 只是命名兼容别名，与 onChange 同步触发 / onSelect is only a naming alias and fires with onChange
+    local.onSelect?.(next, info)
   }
 
   /** 底层选项里可序列化的部分，用于判断是否需要重建 / Serializable part of the vendor options, used to decide whether a rebuild is needed */

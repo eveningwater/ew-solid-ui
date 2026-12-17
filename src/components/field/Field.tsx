@@ -83,15 +83,27 @@ export type FieldRawOptions = Omit<
 export interface InputFieldProps extends FieldCommonProps {
   /**
    * 透传给 @ew-color-picker/input 的其余选项，挂载时读取一次。
-   * 例如 clearable / required / minLength / prefix / onEnter。
+   * 例如 required / minLength / prefix / onEnter。
    * value / placeholder / disabled 等受控项请用上面的专用属性，它们会在运行时同步。
    * Extra options forwarded to @ew-color-picker/input, read once at mount.
    * Use the dedicated props above for controlled values because they sync at runtime.
    */
   options?: FieldRawOptions
   type?: 'text' | 'password' | 'search' | 'url' | 'tel' | 'email' | 'number' | 'date' | 'time'
+  /**
+   * 显示清空按钮：清空后按输入语义触发 onInput / onChange / onSelect，并回调 onClear。
+   * options.clearable 仍然兼容，两者同时出现只渲染一个按钮。
+   * Show the clear button; clearing follows the input semantics (onInput / onChange /
+   * onSelect) and also calls onClear. options.clearable still works, and only one button
+   * is rendered when both are set.
+   */
+  clearable?: boolean
+  /** 清空回调，与 onChange('') 一起触发 / Clear handler, fired together with onChange('') */
+  onClear?: () => void
   onInput?: (value: string, event: Event) => void
   onChange?: (value: string, event: Event) => void
+  /** onChange 的兼容别名，0.1.0 起统一为 onChange / Compatibility alias for onChange, unified in 0.1.0 */
+  onSelect?: (value: string, event: Event) => void
   onFocus?: (event: FocusEvent) => void
   onBlur?: (event: FocusEvent) => void
   onKeyDown?: (event: KeyboardEvent) => void
@@ -125,6 +137,7 @@ const fieldClassName = (local: {
 
 /** 通用单行输入框 / Generic single-line input */
 export function InputField(props: InputFieldProps) {
+  const t = useLocale()
   const [local, rest] = splitProps(props, [
     'label',
     'placeholder',
@@ -146,8 +159,11 @@ export function InputField(props: InputFieldProps) {
     'maxLength',
     'type',
     'options',
+    'clearable',
+    'onClear',
     'onInput',
     'onChange',
+    'onSelect',
     'onFocus',
     'onBlur',
     'onKeyDown',
@@ -169,6 +185,19 @@ export function InputField(props: InputFieldProps) {
     local.value !== undefined ? local.value : ((formField?.value() as string | number | undefined) ?? '')
   /** 显式 value 表示调用方接管，不再写入表单 / An explicit value means the caller owns it, so the form is not written */
   const bound = () => (local.value === undefined ? formField : undefined)
+
+  /** 清空能力：专用 prop 优先，options.clearable 作为兼容来源 / Clear capability: the dedicated prop wins and options.clearable remains a compatible source */
+  const clearable = () => Boolean(local.clearable ?? local.options?.clearable)
+  const showClear = () =>
+    clearable() && String(value() ?? '') !== '' && !local.disabled && !local.readonly
+
+  /** vendor 选项去掉 clearable：清空按钮统一由本组件渲染，避免同时出现两个 / Strip clearable from the vendor options because this component renders the button, so only one shows */
+  const vendorOptions = () => {
+    if (!local.options) return {}
+    const next = { ...local.options } as Record<string, unknown>
+    delete next.clearable
+    return next as FieldRawOptions
+  }
 
   let hostEl: HTMLSpanElement | undefined
   let instance: RawInput | undefined
@@ -205,7 +234,7 @@ export function InputField(props: InputFieldProps) {
     instance = new RawInput({
       // 使用方传入的底层选项优先，受控项与回调仍由本组件接管
       // Caller options win, while controlled values and callbacks stay owned by this component
-      ...(local.options ?? {}),
+      ...vendorOptions(),
       value: String(value() ?? ''),
       placeholder: local.placeholder,
       disabled: local.disabled ?? false,
@@ -222,7 +251,11 @@ export function InputField(props: InputFieldProps) {
         bound()?.onInput(value)
         local.onInput?.(value, event as Event)
       },
-      onChange: (value, event) => local.onChange?.(value, event as Event),
+      onChange: (value, event) => {
+        local.onChange?.(value, event as Event)
+        // onSelect 只是命名兼容别名，与 onChange 同步触发 / onSelect is only a naming alias and fires together with onChange
+        local.onSelect?.(value, event as Event)
+      },
       onFocus: (_value, event) => local.onFocus?.(event as FocusEvent),
       onBlur: (_value, event) => {
         bound()?.onBlur()
@@ -259,6 +292,18 @@ export function InputField(props: InputFieldProps) {
     instance = undefined
     inputEl = undefined
   })
+
+  /** 清空：静默写回空值后按输入语义通知调用方，受控模式下由调用方决定 value / Clear: silently write the empty value, then notify callers the way typing would; in controlled mode the caller decides the value */
+  const handleClear = (event: MouseEvent) => {
+    instance?.setValue('', false)
+    const clearEvent = event as unknown as Event
+    bound()?.onInput('')
+    local.onInput?.('', clearEvent)
+    local.onChange?.('', clearEvent)
+    local.onSelect?.('', clearEvent)
+    local.onClear?.()
+    inputEl?.focus()
+  }
 
   return (
     <div
@@ -299,6 +344,17 @@ export function InputField(props: InputFieldProps) {
             />
           </Show>
         </span>
+        <Show when={showClear()}>
+          <Button
+            variant="ghost"
+            size="sm"
+            class="ew-field__clear"
+            aria-label={t.field.clear}
+            onClick={handleClear}
+          >
+            <Icon name="close" size="xs" />
+          </Button>
+        </Show>
         <Show when={local.suffix}>
           <span class="ew-field__suffix">{local.suffix}</span>
         </Show>

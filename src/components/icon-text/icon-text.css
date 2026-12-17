@@ -1,0 +1,40 @@
+/* ===== IconText（图标 + 文字对齐原语 / icon + text alignment atom） ===== */
+
+.ew-icon-text {
+  /* ---------- 可定制变量 / Customizable variables ---------- */
+  /* 图标与文字间距 / Gap between icon and text */
+  --ew-icon-text-gap: 6px;
+  /* 字号 / Font size */
+  --ew-icon-text-font-size: var(--ew-font-size);
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ew-icon-text-gap);
+  max-width: 100%;
+  font-family: inherit;
+  font-size: var(--ew-icon-text-font-size);
+  line-height: var(--ew-line-height);
+}
+
+/* 图标不参与收缩，文字过长时优先截断文字 / The icon never shrinks; long labels truncate first */
+.ew-icon-text__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.ew-icon-text__label {
+  min-width: 0;
+}
+
+.ew-icon-text--xs {
+  --ew-icon-text-font-size: var(--ew-font-size-xs);
+}
+
+.ew-icon-text--sm {
+  --ew-icon-text-font-size: var(--ew-font-size-sm);
+}
+
+.ew-icon-text--lg {
+  --ew-icon-text-font-size: var(--ew-font-size-lg);
+}

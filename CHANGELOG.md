@@ -4,6 +4,21 @@ All notable changes to this project are documented in this file. Versions follow
 [Semantic Versioning](https://semver.org/) and the format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.0.13-beta.10] - 2026-12-17
+
+### Added
+
+- `Container`: `size="none"` — a bare semantic shell that drops the max width, horizontal padding and
+  centring constraints while keeping the rendered tag, for `as="section"` / `as="article"` inside cards
+- `IconText`: new icon + text alignment atom (91 core components) with `icon`, `size`, `gap` and `as`;
+  the icon is `aria-hidden`, so Text / Title no longer need per-case flex and gap styles
+- `InputField`: built-in `clearable` button plus `onClear`; clearing follows the input semantics and
+  fires `onInput` / `onChange` / `onSelect`. The legacy `options.clearable` still works and is stripped
+  from the forwarded options so only one button renders
+- Controlled callback aliases: `InputField` / `NumberInput` gain `onSelect` as an alias of `onChange`,
+  while `Select` / `DatePicker` / `TimePicker` / `DateTimePicker` gain `onChange` as an alias of
+  `onSelect`; the `onSelect` names are documented as compatibility aliases and will be removed in 0.1.0
+
 ## [0.0.13-beta.9] - 2026-12-17
 
 ### Added

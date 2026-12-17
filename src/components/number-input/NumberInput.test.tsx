@@ -23,6 +23,21 @@ describe('NumberInput', () => {
     expect(onChange.mock.calls.at(-1)?.[1]).toEqual({ type: 'blur' })
   })
 
+  it('onSelect 作为 onChange 的别名同步触发', () => {
+    const onChange = vi.fn()
+    const onSelect = vi.fn()
+    const { getByRole } = render(() => (
+      <NumberInput value={1} onChange={onChange} onSelect={onSelect} />
+    ))
+    const input = getByRole('spinbutton')
+    fireEvent.input(input, { target: { value: '25' } })
+    fireEvent.blur(input)
+
+    expect(onChange).toHaveBeenCalled()
+    expect(onSelect).toHaveBeenCalled()
+    expect(onSelect.mock.calls.at(-1)?.[0]).toBe(25)
+  })
+
   it('键盘 ArrowUp 触发步进回调', () => {
     const onChange = vi.fn()
     const { getByRole } = render(() => <NumberInput value={5} step={2} onChange={onChange} />)

@@ -141,6 +141,7 @@ function FieldVendorOptionsDemo() {
   const t = useDocT()
   const [value, setValue] = createSignal('')
   const [submitted, setSubmitted] = createSignal('')
+  const [cleared, setCleared] = createSignal(false)
   return (
     <div class="doc-col" style={{ 'max-width': '320px' }}>
       <InputField
@@ -149,15 +150,19 @@ function FieldVendorOptionsDemo() {
         value={value()}
         onInput={setValue}
         onChange={setValue}
-        options={{ clearable: true, onEnter: text => setSubmitted(text) }}
+        clearable
+        onClear={() => setCleared(true)}
+        options={{ onEnter: text => setSubmitted(text) }}
       />
       <div class="doc-note">
-        {submitted()
-          ? t(`Submitted: ${submitted()}`, `已提交：${submitted()}`)
-          : t(
-              'options is forwarded to @ew-color-picker/input; clearable and onEnter come straight from it.',
-              'options 原样透传给 @ew-color-picker/input，clearable 与 onEnter 都直接来自底层。',
-            )}
+        {cleared()
+          ? t('Cleared: onClear, onChange and onInput all fire', '已清空：onClear、onChange 与 onInput 都会触发')
+          : submitted()
+            ? t(`Submitted: ${submitted()}`, `已提交：${submitted()}`)
+            : t(
+                'clearable is built in now; options still forwards the rest, such as onEnter.',
+                'clearable 已由组件自带，options 仍透传其余选项（如 onEnter）。',
+              )}
       </div>
     </div>
   )
@@ -4040,11 +4045,11 @@ const [score, setScore] = createSignal(7)
 <TextareaField label="Summary" rows={3} maxRows={5} maxLength={50} value={summary()} onInput={setSummary} />`,
       },
       {
-        title: { zh: '透传底层选项', en: 'Forward vendor options' },
+        title: { zh: '清空与透传底层选项', en: 'Clearable and vendor options' },
         since: '0.0.7',
         desc: {
-          zh: 'options 会原样透传给 @ew-color-picker/input：clearable 打开清空按钮，onEnter 接管回车，只在挂载时读取一次。',
-          en: 'options is forwarded as-is to @ew-color-picker/input: clearable adds the clear button and onEnter handles Enter; they are read once at mount.',
+          zh: 'clearable 现在由 InputField 自带：按钮样式、可访问名称与回调都在库内，清空会同时触发 onInput / onChange / onSelect 并回调 onClear；options 继续透传其余底层选项（如 onEnter），并且不会再生成第二个清空按钮。',
+          en: 'clearable is built into InputField now: the button, its accessible name and the callbacks all live in the library, clearing fires onInput / onChange / onSelect plus onClear, while options still forwards the rest (such as onEnter) without creating a second clear button.',
         },
         demo: () => <FieldVendorOptionsDemo />,
         code: `import { createSignal } from 'solid-js'
@@ -4057,7 +4062,9 @@ const [value, setValue] = createSignal('')
   value={value()}
   onInput={setValue}
   onChange={setValue}
-  options={{ clearable: true, onEnter: text => console.log(text) }}
+  clearable
+  onClear={() => console.log('cleared')}
+  options={{ onEnter: text => console.log(text) }}
 />`,
       },
       {
@@ -4111,6 +4118,28 @@ const [value, setValue] = createSignal('')
         name: 'onInput',
         type: '(value: string) => void',
         desc: { zh: '输入回调（已剥离事件对象）', en: 'Input handler with raw value' },
+      },
+      {
+        name: 'clearable',
+        type: 'boolean',
+        default: 'false',
+        desc: {
+          zh: '显示库内清空按钮；清空会触发 onInput / onChange / onSelect 与 onClear（0.0.13-beta.10 起内置，options.clearable 仍兼容）',
+          en: 'Show the built-in clear button; clearing fires onInput / onChange / onSelect and onClear (built in since 0.0.13-beta.10, options.clearable still works)',
+        },
+      },
+      {
+        name: 'onClear',
+        type: '() => void',
+        desc: { zh: '清空回调，与 onChange(\'\') 同时触发', en: 'Clear handler, fired together with onChange(\'\')' },
+      },
+      {
+        name: 'onSelect',
+        type: '(value: string, event: Event) => void',
+        desc: {
+          zh: 'onChange 的兼容别名，两者同步触发；0.1.0 起统一为 onChange',
+          en: 'Compatibility alias for onChange, fired together with it; unified to onChange in 0.1.0',
+        },
       },
       {
         name: 'controlClass',
@@ -4385,6 +4414,14 @@ const [open, setOpen] = createSignal(false)
         type: '(value: string) => void',
         desc: { zh: '选中回调', en: 'Select handler' },
       },
+      {
+        name: 'onChange',
+        type: '(value: string) => void',
+        desc: {
+          zh: 'onSelect 的兼容别名，两者同步触发；0.1.0 起统一为 onChange（0.0.13-beta.10 新增）',
+          en: 'Compatibility alias for onSelect, fired together with it; unified to onChange in 0.1.0 (added in 0.0.13-beta.10)',
+        },
+      },
       { name: 'placeholder', type: 'string', desc: { zh: '占位文案', en: 'Placeholder' } },
       { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", desc: { zh: '尺寸', en: 'Size' } },
       {
@@ -4478,6 +4515,14 @@ const [value, setValue] = createSignal('2026-12-01T09:30')
         name: 'onSelect',
         type: '(value: string) => void',
         desc: { zh: '选中 / 清空回调', en: 'Select / clear handler' },
+      },
+      {
+        name: 'onChange',
+        type: '(value: string) => void',
+        desc: {
+          zh: 'onSelect 的兼容别名，两者同步触发；0.1.0 起统一为 onChange（0.0.13-beta.10 新增）',
+          en: 'Compatibility alias for onSelect, fired together with it; unified to onChange in 0.1.0 (added in 0.0.13-beta.10)',
+        },
       },
       {
         name: 'clearable',
@@ -5062,6 +5107,14 @@ const [amount, setAmount] = createSignal(1234567)
         name: 'onChange',
         type: '(value: number | null, info) => void',
         desc: { zh: '值变化回调', en: 'Change handler' },
+      },
+      {
+        name: 'onSelect',
+        type: '(value: number | null, info) => void',
+        desc: {
+          zh: 'onChange 的兼容别名，两者同步触发；0.1.0 起统一为 onChange（0.0.13-beta.10 新增）',
+          en: 'Compatibility alias for onChange, fired together with it; unified to onChange in 0.1.0 (added in 0.0.13-beta.10)',
+        },
       },
       {
         name: 'aria-label',

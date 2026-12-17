@@ -1719,13 +1719,17 @@ export const layoutEntries: DocEntry[] = [
 
 <Container>…</Container>
 <Container size="sm" padding={24}>…</Container>
-<Container as="section" maxWidth={1440}>…</Container>`,
+<Container as="section" maxWidth={1440}>…</Container>
+<Container size="none" as="article">…</Container>`,
     props: [
       {
         name: 'size',
-        type: "'sm' | 'md' | 'lg' | 'full'",
+        type: "'sm' | 'md' | 'lg' | 'full' | 'none'",
         default: "'lg'",
-        desc: { zh: '内容宽度预设：720 / 960 / 1180 / 撑满', en: 'Content width presets: 720 / 960 / 1180 / full' },
+        desc: {
+          zh: '内容宽度预设：720 / 960 / 1180 / 撑满；none 是纯语义壳，不限宽度也不加内边距',
+          en: 'Content width presets: 720 / 960 / 1180 / full; none is a bare semantic shell with no max width and no padding',
+        },
       },
       {
         name: 'maxWidth',

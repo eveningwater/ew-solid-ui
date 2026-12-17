@@ -33,6 +33,10 @@ export interface LocaleMessages {
   modal: {
     close: string
   }
+  field: {
+    /** 清空输入框的可访问名称 / Accessible name of the input clear button */
+    clear: string
+  }
   confirm: {
     title: string
     cancel: string

@@ -33,6 +33,19 @@ describe('DatePicker', () => {
     expect(onSelect).toHaveBeenCalledWith('2026-11-20')
   })
 
+  it('onChange 作为 onSelect 的别名同步触发', () => {
+    const onSelect = vi.fn()
+    const onChange = vi.fn()
+    const { getByRole } = render(() => (
+      <DatePicker value="2026-11-15" onSelect={onSelect} onChange={onChange} />
+    ))
+    fireEvent.click(getByRole('button', { name: /2026-11-15/ }))
+    fireEvent.click(getByRole('button', { name: '20' }))
+
+    expect(onSelect).toHaveBeenCalledWith('2026-11-20')
+    expect(onChange).toHaveBeenCalledWith('2026-11-20')
+  })
+
   it('点击“今天”回调当天日期', () => {
     const onSelect = vi.fn()
     const { getByRole } = render(() => (

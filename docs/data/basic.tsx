@@ -8,6 +8,7 @@ import {
   escapeCodeHtml,
   EWImage,
   Icon,
+  IconText,
   InputField,
   Kbd,
   Link,
@@ -1393,6 +1394,42 @@ function TypographySizeDemo() {
   )
 }
 
+/* ---------------- IconText ---------------- */
+
+function IconTextDemo() {
+  const t = useDocT()
+  return (
+    <div class="doc-col">
+      <div class="doc-row">
+        <IconText icon={<Icon name="check" size="sm" />} style={{ color: 'var(--ew-ok)' }}>
+          {t('Passed', '已通过')}
+        </IconText>
+        <IconText
+          icon={<Icon name="clock" size="sm" />}
+          size="sm"
+          style={{ color: 'var(--ew-muted)' }}
+        >
+          {t('Updated 2 minutes ago', '2 分钟前更新')}
+        </IconText>
+        <IconText icon={<Icon name="flame" size="sm" />} size="lg">
+          {t('7-day streak', '连续点亮 7 天')}
+        </IconText>
+      </div>
+      <div class="doc-row">
+        <IconText as="p" gap={10} icon={<Icon name="bulb" size="sm" />}>
+          {t('as changes the tag; gap controls the icon spacing', 'as 换渲染标签，gap 控制图标间距')}
+        </IconText>
+      </div>
+      <div class="doc-note">
+        {t(
+          'IconText centres the icon and label in one line and hides the icon from screen readers, so Text and Title no longer need per-case flex styles.',
+          'IconText 把图标与文字在一行内垂直居中，图标对读屏隐藏；Text / Title 里不必再逐个写 flex 与 gap。',
+        )}
+      </div>
+    </div>
+  )
+}
+
 /* ---------------- Markdown ---------------- */
 
 /** 离线可用的示例图，避免文档站依赖外链 */
@@ -1602,6 +1639,28 @@ const types = ['default', 'secondary', 'success', 'warning', 'danger'] as const
       { name: 'bare', type: 'boolean', default: 'false', desc: { zh: '裸链接：直出原生 <a>，不带 Button 外观，字号与颜色跟随父级；传 type 可指定语义色', en: 'Bare link: renders a native <a> without Button chrome; font and color inherit from the parent, while type still applies a semantic color' } },
       { name: 'id / data-*', type: 'string', desc: { zh: '原生 id 与 data-* 属性，直接落到根元素', en: 'Native id and data-* attributes land on the root element' } },
       { name: 'classList', type: 'JSX.ClassList', desc: { zh: '动态类名开关，与 Button / Switch / Segmented 一致（0.0.13 新增）', en: 'Dynamic class toggles, same as Button / Switch / Segmented (added in 0.0.13)' } },
+    ],
+  },
+  {
+    id: 'icon-text',
+    group: 'basic',
+    name: { zh: 'IconText 图标文字', en: 'IconText' },
+    desc: {
+      zh: '图标 + 文字的对齐原语：一行内垂直居中、固定间距，图标对读屏隐藏；size 走 --ew-font-size-* 令牌，as 可换语义标签。',
+      en: 'Icon + text alignment atom: one line, vertically centred, fixed gap, with the icon hidden from screen readers; size uses the --ew-font-size-* tokens and as swaps the semantic tag.',
+    },
+    badge: { zh: '0.0.13 新增', en: 'Added in 0.0.13' },
+    demo: () => <IconTextDemo />,
+    code: `import { Icon, IconText } from 'ew-solid-ui'
+
+<IconText icon={<Icon name="check" size="sm" />}>Passed</IconText>
+<IconText size="sm" gap={10} icon={<Icon name="clock" size="sm" />}>Updated 2 minutes ago</IconText>
+<IconText as="p" icon={<Icon name="bulb" size="sm" />}>as changes the tag</IconText>`,
+    props: [
+      { name: 'icon', type: 'JSX.Element', desc: { zh: '前置图标，直接传 <Icon /> 节点', en: 'Leading icon; pass an <Icon /> node' } },
+      { name: 'size', type: "'xs' | 'sm' | 'md' | 'lg'", default: "'md'", desc: { zh: '字号，走 --ew-font-size-* 令牌', en: 'Font size from the --ew-font-size-* tokens' } },
+      { name: 'gap', type: 'number | string', default: '6', desc: { zh: '图标与文字间距，数字按 px', en: 'Gap between icon and text; number = px' } },
+      { name: 'as', type: "'span' | 'div' | 'p' | 'label'", default: "'span'", desc: { zh: '渲染标签', en: 'Rendered tag' } },
     ],
   },
   {
