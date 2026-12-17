@@ -8,15 +8,17 @@
 
 **English | [中文](./README.zh-CN.md)**
 
-A complete Solid.js component library driven by plain CSS design tokens — 91 core components, ProComponents (`ProTable` / `ProForm` / `ProLayout` / `JsonSchemaForm`), bits micro-interactions, ECharts charts, 6 themes (including the translucent Glass layer), built-in zh/en copy, a headless hook layer and 133 bundled icons. No CSS-in-JS runtime, no business dependencies.
+**A styled Solid.js + TypeScript component library — 91 ready-to-use components, ProTable / ProForm, ECharts charts, built-in themes and a full admin scaffold. CSS design tokens, no CSS-in-JS runtime.**
 
-**[Documentation](https://ew-solid-ui.github.io/ew-solid-ui/)** · **[Domestic mirror](https://ew-solid-ui.eveningwater.com/#/)** · **[Playground](https://ew-solid-ui.github.io/ew-solid-ui/#/en/playground)** · **[Examples](https://ew-solid-ui.github.io/ew-solid-ui/examples/)** · **[Full admin demo](https://ew-solid-ui.github.io/ew-solid-ui/full/)** · **[Website](https://www.eveningwater.com)**
-
-![ew-solid-ui in action: switching themes and scrolling through the component showcase](https://raw.githubusercontent.com/ew-solid-ui/ew-solid-ui/main/docs/public/demo.gif)
+91 core components, ProComponents (`ProTable` / `ProForm` / `ProLayout` / `JsonSchemaForm`), bits micro-interactions, ECharts charts, 6 themes (including the translucent Glass layer), built-in zh/en copy, a headless hook layer and 142 bundled icons. No CSS-in-JS runtime, no business dependencies.
 
 ```bash
 pnpm add ew-solid-ui solid-js
 ```
+
+**[Documentation](https://ew-solid-ui.github.io/ew-solid-ui/)** · **[Domestic mirror](https://ew-solid-ui.eveningwater.com/#/)** · **[Playground](https://ew-solid-ui.github.io/ew-solid-ui/#/en/playground)** · **[Examples](https://ew-solid-ui.github.io/ew-solid-ui/examples/)** · **[Full admin demo](https://ew-solid-ui.github.io/ew-solid-ui/full/)** · **[Website](https://www.eveningwater.com)**
+
+![ew-solid-ui in action: switching themes and scrolling through the component showcase](https://raw.githubusercontent.com/ew-solid-ui/ew-solid-ui/main/docs/public/demo.gif)
 
 - Repository: https://github.com/ew-solid-ui/ew-solid-ui
 - Documentation: `docs/` — `pnpm docs:dev` → http://localhost:5181
@@ -63,7 +65,7 @@ pnpm add ew-solid-ui solid-js
 - **Complete component set** — 91 core components, plus companion packages: `ew-solid-pro` (ProCard / ProDescriptions / ProTable / ProForm / ProList / ProLayout / JsonSchemaForm), `ew-solid-bits` (effects and animated backgrounds), `ew-solid-charts` (ECharts wrappers) and `ew-solid-ui-admin` (one-stop admin solution)
 - **6 themes** — Classic / Ink (dark) / Mint / Sakura / Sky plus the Glass layer (backdrop blur, inner rim and specular sheen), switched by a single `data-theme` attribute
 - **Built-in i18n** — `zh-CN` and `en-US` dictionaries for tables, pagination, dialogs, date panels, color picker buttons and more
-- **133 bundled icons** — 130 dependency-free line icons plus GitHub / Gitee / GitCode brand marks, with `size` / `color` / `spin` / `ariaLabel`
+- **142 bundled icons** — 139 dependency-free line icons plus GitHub / Gitee / GitCode brand marks, with `size` / `color` / `spin` / `ariaLabel`
 - **Three layers** — pure utilities → headless hooks (`useSelect`, `useModal`, `useDatePicker`, `useStorage`, `createChat`) → styled components
 - **No runtime styling** — plain CSS; import everything or only the components you use
 - **Fully typed** — TypeScript everywhere with shipped declarations

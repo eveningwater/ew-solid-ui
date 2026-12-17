@@ -4,13 +4,22 @@
   "description": "A complete Solid.js UI library: 91 token-driven components, ProComponents, bits effects, ECharts charts, 6 themes, zh/en copy and a one-command admin scaffold (pnpm create ew-solid-ui)",
   "keywords": [
     "solid-js",
+    "solidjs",
+    "solid",
     "ui",
     "components",
+    "component-library",
+    "ui-components",
     "pro-components",
+    "admin-template",
+    "datatable",
     "charts",
+    "echarts",
     "design-tokens",
-    "css-variables"
+    "css-variables",
+    "typescript"
   ],
+  "homepage": "https://ew-solid-ui.github.io/ew-solid-ui/",
   "type": "module",
   "license": "MIT",
   "author": "eveningwater",

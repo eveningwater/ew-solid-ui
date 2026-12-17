@@ -2,7 +2,11 @@
 
 **[English](./README.md) | 中文**
 
-夕水前端组件库：**Solid.js + TypeScript + 原生 CSS（CSS 变量驱动主题）**，一套完整的组件体系。
+**Solid.js + TypeScript 组件库：91 个开箱即用组件 + ProTable / ProForm + ECharts 图表 + 完整后台脚手架，纯 CSS 令牌驱动，无 CSS-in-JS 运行时。**
+
+```bash
+pnpm add ew-solid-ui solid-js
+```
 
 - 91 个基础组件，覆盖表单、数据展示、导航、反馈、AI 对话与媒体
 - 配套扩展包：`ew-solid-pro`（ProTable / ProForm / ProLayout / JsonSchemaForm 等）、`ew-solid-bits`（动效与动态背景）、`ew-solid-charts`（ECharts 图表）、`ew-solid-ui-admin`（一站式后台方案）
@@ -455,7 +459,7 @@ import { CodeBlock } from 'ew-solid-ui'
 ```
 
 支持 `ts/tsx`、`js/jsx`、`css`、`html/vue/svg`、`json`、`bash`、`markdown`；未注册语言按转义后的纯文本展示。
-颜色全部来自 `--ew-*` 令牌，5 套主题（含墨夜深色）自动适配。
+颜色全部来自 `--ew-*` 令牌，6 套主题（含墨夜深色）自动适配。
 `collapsible` 折叠态默认高度由 `maxHeight` 控制（默认 200px），底部开关文案随 `LocaleProvider` 切换中英文。
 
 ## 无头组件（headless）
@@ -760,7 +764,7 @@ pnpm docs:build     # 构建静态文档站到 docs-dist/
 包含组件层、无头 hooks、纯函数工具与后台工具。
 
 文档站：https://ew-solid-ui.github.io/ew-solid-ui/ —— 每次 push 到 `main` 由 `Deploy Docs`
-GitHub Actions 工作流自动构建部署。站点支持中 / 英切换、5 套主题实时预览、每个组件的示例与 API 表；
+GitHub Actions 工作流自动构建部署。站点支持中 / 英切换、6 套主题实时预览、每个组件的示例与 API 表；
 Playground 提供可交互示例，并通过 `ew-iframe-editor` 内嵌在线编辑器，切换示例时会把对应代码以 Solid TypeScript 注入编辑器。
 
 在线编辑器的 Solid 模板通过 import map 从 npm（esm.sh）加载 `ew-solid-ui` 与各扩展包，
@@ -790,7 +794,7 @@ Playground 提供可交互示例，并通过 `ew-iframe-editor` 内嵌在线编�
   并把 `.ew-` 前缀改写为 `.ewcp-`、`:root` 变量收敛到 `.ewcp-scope`，避免与库内 `.ew-*` 类冲突。
   产物：`ew-color-picker.css`（面板）、`ew-color-picker-{input,button,checkbox,select,tooltip,input-number}.css`、`ew-message.css`
 - `src/styles/vendor/ew-color-picker-tokens.css` 把全部 `--ewcp-*` 变量桥接到本库 `--ew-*` 令牌，
-  因此 5 套主题（含墨夜深色）无需逐条覆盖即可生效
+  因此 6 套主题（含墨夜深色）无需逐条覆盖即可生效
 - 升级 `ew-color-picker` 后需重新执行 `pnpm vendor:css`（`pnpm build` 已内置该步骤）
 - 面板主题由 `color-picker.css` 完整接管：容器、色相条、滑块、SL 光标、输入框、模式切换、预置色块、
   清空/确定按钮、禁用与 focus-visible 全部映射到 `--ew-*` 令牌
