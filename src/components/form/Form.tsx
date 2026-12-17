@@ -1,11 +1,11 @@
 import { createContext, splitProps, useContext, type JSX } from 'solid-js'
 import { cn } from '../../utils/cn'
-import type { FormInstance } from './useForm'
+import type { AnyFormInstance } from './useForm'
 
 export type FormLayout = 'horizontal' | 'vertical' | 'inline'
 
 export interface FormContextValue {
-  form: FormInstance
+  form: AnyFormInstance
   layout: () => FormLayout
   labelWidth: () => string | undefined
   colon: () => boolean
@@ -17,7 +17,8 @@ const FormContext = createContext<FormContextValue>()
 export const useFormContext = () => useContext(FormContext)
 
 export interface FormProps {
-  form: FormInstance
+  /** createForm 的返回值，带任意泛型都可用 / The createForm instance; any generic instantiation fits */
+  form: AnyFormInstance
   /** 布局，默认 horizontal / Layout; defaults to horizontal */
   layout?: FormLayout
   /** 标签宽度（horizontal / inline 生效） / Label width (applies to horizontal and inline layouts) */

@@ -402,7 +402,7 @@ and each entry registers a `viewBox` plus a default size, so the root never tint
 The full gallery lives in the docs site (`#/en/basic` → Icons), and the keys are always the source of truth:
 
 ```ts
-Object.keys(iconPaths)      // 124 line icons
+Object.keys(iconPaths)      // 140 line icons
 Object.keys(brandIconPaths) // github, gitee, gitcode
 Object.keys(picturePaths)   // upload-picture
 ```
@@ -420,10 +420,11 @@ Object.keys(picturePaths)   // upload-picture
 | Theme & color | `sun`, `moon`, `palette`, `droplet`, `contrast`, `eyedropper`, `swap` |
 | Immersive & 3D | `fullscreen`, `fullscreen-exit`, `gyroscope`, `camera-reset` |
 | Tools & impact | `bullet`, `shot`, `sledge`, `tape`, `glass-pane` |
+| Product semantics | `bulb`, `book`, `graduation-cap`, `puzzle`, `flame`, `trophy` |
 | Brand (filled) | `github`*, `gitee`*, `gitcode`* |
 | Pictures (multi-color) | `upload-picture` |
 
-`*` marks the icons added in **0.0.5** (43 in total: 40 line icons + 3 brand marks); everything else shipped in 0.0.4 and earlier. The four immersive icons (`fullscreen`, `fullscreen-exit`, `gyroscope`, `camera-reset`) and the five tool icons (`bullet`, `shot`, `sledge`, `tape`, `glass-pane`) were added in **0.0.12**.
+`*` marks the icons added in **0.0.5** (43 in total: 40 line icons + 3 brand marks); everything else shipped in 0.0.4 and earlier. The four immersive icons (`fullscreen`, `fullscreen-exit`, `gyroscope`, `camera-reset`) and the five tool icons (`bullet`, `shot`, `sledge`, `tape`, `glass-pane`) were added in **0.0.12**; the three audio icons (`music`, `disc`, `waveform`) and the six product-semantic icons (`bulb`, `book`, `graduation-cap`, `puzzle`, `flame`, `trophy`) were added in **0.0.13**.
 
 When `ariaLabel` is omitted the SVG is hidden from assistive technology; provide it for standalone meaningful icons.
 

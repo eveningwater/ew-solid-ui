@@ -10,6 +10,7 @@ import {
   cn,
   createForm,
   useLocale,
+  type AnyFormInstance,
   type FormInstance,
   type FormLayout,
   type FormRule,
@@ -55,7 +56,7 @@ export interface ProFormField {
 
 export interface ProFormProps {
   /** 外部表单实例；不传时内部按 fields 的 rules 创建 */
-  form?: FormInstance
+  form?: AnyFormInstance
   fields: ProFormField[]
   initialValues?: FormValues
   rules?: Record<string, FormRule[]>

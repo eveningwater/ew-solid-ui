@@ -3,6 +3,26 @@
 本项目的所有重要变更都记录在这里，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)，
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.0.13-beta.8] - 2026-12-17
+
+### 新增
+
+- `Flex`：新增 `as`（`div` / `section` / `article` / `header` / `footer` / `aside` / `nav` / `main` /
+  `ul` / `ol` / `li` / `form` / `fieldset`）与 `display`（`flex` / `inline-flex` / `grid` / `inline-grid`），
+  不再只能输出 `<div>` + 内联 `display: flex`；卡片流、统计栅格可以直接当网格容器用，`display` 优先于 `inline`
+- `createForm` 泛型化：`createForm<T>(config)` 从 `initialValues` 推断结构，`values()`、`field(name)`、
+  `setField(name, value)`、`setValues(patch)` 都带出字段类型，未声明的字段名在编译期报错；
+  动态表单仍可传 `FormValues`，`Form` / `FormItem` 用新增的 `AnyFormInstance` 接收任意实例
+- `Icon`：新增 `bulb`、`book`、`graduation-cap`、`puzzle`、`flame`、`trophy` 六个业务语义图标
+- `Icon`：`name` 传入未知图标名时输出开发期告警（同名只提示一次），不再静默渲染空白
+
+### 修复
+
+- `styles/core.css` 补上 vendor 变量桥接（`--ewcp-*` → `--ew-*`）：此前按需引入
+  `styles/core.css` + `components/*.css` 时，`switch` / `tabs` 这类只在按需文件里用到 vendor 类名的组件
+  拿不到桥接，规则在、变量空，表现成「样式只生效一半」。文档（指南 / llms.txt / AI 最佳实践）同步改正：
+  core 已自带桥接，不需要再手动引 `styles/vendor/*`
+
 ## [0.0.13-beta.7] - 2026-12-16
 
 ### 修复

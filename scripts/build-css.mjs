@@ -155,8 +155,12 @@ async function build() {
   }
   await writeFile(path.join(distDir, 'styles', vendorTokens), tokensCss)
 
-  /* core.css：reset + 令牌 + 主题，搭配 components/*.css 按需引入；
-     vendor 变量桥接随各自的按需文件输出，保证排在同文件 vendor 样式之后 */
+  /* core.css：reset + 令牌 + 主题 + vendor 变量桥接，搭配 components/*.css 按需引入。
+     vendor 桥接（--ewcp-* → --ew-*）必须进 core：按需文件里只有带 vendor 样式的组件才会内联它，
+     switch / tabs 这类只用到 vendor 类名、没有独立 vendor 文件的组件拿不到；
+     漏了它，按需组合就是「规则在、变量空」，表现成样式只生效一半。
+     The vendor variable bridge must ship in core: only per-component files that inline vendor
+     styles carry it, so components such as switch / tabs would be left with empty variables. */
   const coreChunks = [
     '/* ==========================================================================' +
       '\n * ew-solid-ui · core styles' +
@@ -167,6 +171,7 @@ async function build() {
     const css = await read(`styles/${file}`)
     coreChunks.push(`\n/* ---------- styles/${file} ---------- */\n${stripImports(css)}`)
   }
+  coreChunks.push(`\n/* ---------- styles/${vendorTokens} ---------- */\n${tokensCss}`)
   await writeFile(path.join(distDir, 'styles', 'core.css'), coreChunks.join('\n'))
 
   /* 3. dist/components/*.css —— 按需引入单个组件样式（color-picker / tooltip / number-input 内联各自的 vendor 样式，保持自包含） */

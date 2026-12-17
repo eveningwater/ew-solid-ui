@@ -1,6 +1,7 @@
 import { For, splitProps, type JSX } from 'solid-js'
 import { isNumber, isString } from '@ew-color-picker/utils'
 import { cn } from '../../utils/cn'
+import { devWarn } from '../../utils/logger'
 import {
   brandIconPaths,
   iconPaths,
@@ -97,6 +98,9 @@ const resolveViewBox = (
   override ??
   (fromRegistry(name, paths) && isPicture(name!) ? picturePaths[name as PictureName].viewBox : '0 0 24 24')
 
+/** 未知图标名只提示一次，避免列表渲染把控制台刷满 / Warn once per unknown name so long lists stay readable */
+const warnedUnknownIcons = new Set<string>()
+
 const resolvePaths = (
   name: string | undefined,
   paths: readonly IconPart[] | undefined,
@@ -108,7 +112,16 @@ const resolvePaths = (
   if (isBrandIcon(name)) return brandIconPaths[name]
   if (isPicture(name)) return picturePaths[name].parts
   if (isIllustration(name)) return illustrationPaths[name]
-  return iconPaths[name as keyof typeof iconPaths] ?? []
+  const preset = iconPaths[name as keyof typeof iconPaths]
+  // name 收 string，拼错时 TS 不会拦，运行时又只是一片空白，只能在开发期提示
+  // name accepts any string, so a typo compiles and silently renders nothing; warn in development
+  if (!preset && !warnedUnknownIcons.has(name)) {
+    warnedUnknownIcons.add(name)
+    devWarn(
+      `Icon: "${name}" is not a built-in icon and renders nothing. Check the spelling, or register it with registerIcon().`,
+    )
+  }
+  return preset ?? []
 }
 
 /** 把节点上的可选样式转成 SVG 呈现属性；未设置的字段不写 DOM / Turns optional part styles into SVG presentation attributes; unset fields are left out of the DOM */

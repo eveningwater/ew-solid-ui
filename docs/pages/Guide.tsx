@@ -469,8 +469,8 @@ export function Overview(props: { lang: Lang }) {
         <CodeBlock language="bash" title="Terminal" code="pnpm add ew-solid-ui solid-js" />
         <p class="doc-note">
           {props.lang === 'zh'
-            ? 'peerDependency 只有 solid-js ^1.9；样式有两种接法：全量引入 ew-solid-ui/styles.css（约 490 kB / gzip 100 kB），或按需引入——先引 ew-solid-ui/styles/core.css（reset + 令牌 + 主题，约 16 kB），再引用到组件的 ew-solid-ui/components/*.css。每个按需文件顶部已 @import 它依赖的组件（如 tabs 自动带上 button、icon），不需要手工补依赖；只用到 5~10 个组件时，CSS 通常能压到 10 kB 左右（gzip）。'
-            : 'The only peer dependency is solid-js ^1.9. For styles, either import ew-solid-ui/styles.css globally (about 490 kB / 100 kB gzip), or go on demand: import ew-solid-ui/styles/core.css (reset + tokens + themes, about 16 kB) and then the per-component files under ew-solid-ui/components/*.css. Each on-demand file already @imports the components it depends on (tabs brings its own button and icon), so no manual dependency chasing; with 5~10 components the CSS usually lands around 10 kB gzip.'}
+            ? 'peerDependency 只有 solid-js ^1.9；样式有两种接法：全量引入 ew-solid-ui/styles.css（约 490 kB / gzip 100 kB），或按需引入——先引 ew-solid-ui/styles/core.css（reset + 令牌 + 主题 + vendor 变量桥接，约 16 kB），再引用到组件的 ew-solid-ui/components/*.css。core.css 已经把 --ewcp-* 桥接到本库令牌，按需文件顶部又 @import 了它依赖的组件（如 tabs 自动带上 button、icon），所以不需要再手工补 styles/vendor/*；只用到 5~10 个组件时，CSS 通常能压到 10 kB 左右（gzip）。'
+            : 'The only peer dependency is solid-js ^1.9. For styles, either import ew-solid-ui/styles.css globally (about 490 kB / 100 kB gzip), or go on demand: import ew-solid-ui/styles/core.css (reset + tokens + themes + the vendor variable bridge, about 16 kB) and then the per-component files under ew-solid-ui/components/*.css. core.css already maps --ewcp-* onto the library tokens, and each on-demand file @imports the components it depends on (tabs brings its own button and icon), so styles/vendor/* needs no manual wiring; with 5~10 components the CSS usually lands around 10 kB gzip.'}
         </p>
       </section>
 

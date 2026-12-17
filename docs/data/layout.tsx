@@ -327,6 +327,31 @@ function FlexNativeDemo() {
   )
 }
 
+function FlexSemanticDemo() {
+  const t = useDocT()
+  return (
+    <div class="doc-col">
+      <Flex
+        as="section"
+        display="grid"
+        gap={12}
+        aria-label={t('Stat grid', '统计栅格')}
+        style={{ 'grid-template-columns': 'repeat(auto-fit, minmax(120px, 1fr))' }}
+      >
+        <div style={{ ...box, height: '56px' }}>{t('Card 1', '卡片 1')}</div>
+        <div style={{ ...box, height: '56px' }}>{t('Card 2', '卡片 2')}</div>
+        <div style={{ ...box, height: '56px' }}>{t('Card 3', '卡片 3')}</div>
+      </Flex>
+      <div class="doc-note">
+        {t(
+          'as renders a semantic tag, and display="grid" turns the same component into a grid container, so card flows no longer patch display through style.',
+          'as 换成语义标签，display="grid" 让同一个组件直接当网格容器用，卡片流不必再通过 style 打补丁。',
+        )}
+      </div>
+    </div>
+  )
+}
+
 function FlexResponsiveDemo() {
   const t = useDocT()
   return (
@@ -1645,6 +1670,27 @@ export const layoutEntries: DocEntry[] = [
 
 <Flex align={{ base: 'start', lg: 'center' }} justify={{ md: 'between' }}>…</Flex>`,
       },
+      {
+        title: { zh: '语义标签与 grid 容器', en: 'Semantic tags and grid containers' },
+        since: '0.0.13',
+        desc: {
+          zh: 'as 让 Flex 渲染成 section / ul / nav 这类语义标签，display="grid" 则把它当网格容器用（grid / inline-grid），卡片流、统计栅格不必再用 style 覆盖 display。display 优先于 inline。',
+          en: 'as renders Flex as a semantic tag such as section / ul / nav, while display="grid" turns it into a grid container (grid / inline-grid), so card flows and stat grids no longer override display through style. display wins over inline.',
+        },
+        demo: () => <FlexSemanticDemo />,
+        code: `import { Flex } from 'ew-solid-ui'
+
+<Flex
+  as="section"
+  display="grid"
+  gap={12}
+  aria-label="Stat grid"
+  style={{ 'grid-template-columns': 'repeat(auto-fit, minmax(120px, 1fr))' }}
+>
+  <div>Card 1</div>
+  <div>Card 2</div>
+</Flex>`,
+      },
     ],
     props: [
       { name: 'vertical', type: 'boolean', default: 'false', desc: { zh: '纵向排列，优先于 direction', en: 'Column direction; wins over direction' } },
@@ -1654,7 +1700,9 @@ export const layoutEntries: DocEntry[] = [
       { name: 'align / justify', type: 'string | 断点映射', desc: { zh: '交叉轴 / 主轴对齐', en: 'Cross / main axis alignment' } },
       { name: 'flex', type: 'number | string', desc: { zh: '自身 flex 简写', en: 'Self flex shorthand' } },
       { name: 'inline', type: 'boolean', default: 'false', desc: { zh: 'inline-flex', en: 'inline-flex' } },
-      { name: 'class / style / onClick / ref / aria-*', type: '原生属性', desc: { zh: '透传到根 div，style 与内置布局样式合并', en: 'Forwarded to the root div; style merges with the built-in layout rules' } },
+      { name: 'as', type: "'div' | 'section' | 'article' | 'header' | 'footer' | 'aside' | 'nav' | 'main' | 'ul' | 'ol' | 'li' | 'form' | 'fieldset'", default: "'div'", desc: { zh: '渲染的语义标签（0.0.13 起）', en: 'Rendered semantic tag (since 0.0.13)' } },
+      { name: 'display', type: "'flex' | 'inline-flex' | 'grid' | 'inline-grid'", desc: { zh: '显式 display，默认由 inline 推导；传 grid 即网格容器（0.0.13 起）', en: 'Explicit display, derived from inline by default; grid turns it into a grid container (since 0.0.13)' } },
+      { name: 'class / style / onClick / ref / aria-*', type: '原生属性', desc: { zh: '透传到根节点，style 与内置布局样式合并', en: 'Forwarded to the root element; style merges with the built-in layout rules' } },
     ],
   },
   {

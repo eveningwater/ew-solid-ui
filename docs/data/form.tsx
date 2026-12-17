@@ -1130,7 +1130,7 @@ function FormVerticalDemo() {
       <FormItem label={t('Role', '角色')} name="role">
         <RadioGroup
           value={String(form.values().role ?? '')}
-          onChange={value => form.setField('role', value)}
+          onChange={value => form.setField('role', String(value))}
           options={[
             { label: t('Developer', '开发'), value: 'developer' },
             { label: t('Designer', '设计'), value: 'designer' },
@@ -3398,7 +3398,7 @@ const form = createForm({
   <FormItem label="Role" name="role">
     <RadioGroup
       value={String(form.values().role ?? '')}
-      onChange={value => form.setField('role', value)}
+      onChange={value => form.setField('role', String(value))}
       options={[{ label: 'Developer', value: 'developer' }, { label: 'Designer', value: 'designer' }]}
     />
   </FormItem>
@@ -3553,6 +3553,7 @@ const form = createForm({
       { name: 'colon', type: 'boolean', default: 'true', desc: { zh: '标签冒号', en: 'Label colon' } },
       { name: 'disabled', type: 'boolean', desc: { zh: '统一禁用', en: 'Disabled context' } },
       { name: 'rules', type: 'Record<string, FormRule[]>', desc: { zh: 'createForm 配置：required / min / max / type / pattern / validator', en: 'createForm rules' } },
+      { name: 'createForm<T>(config)', type: 'FormInstance<T>', desc: { zh: '泛型随 initialValues 推断：values() 与 field(name) 直接带出字段类型，未声明的字段名会报错（0.0.13 起）', en: 'The generic is inferred from initialValues, so values() and field(name) carry the field types and unknown names fail to compile (since 0.0.13)' } },
     ],
   },
   {

@@ -1,4 +1,5 @@
 import { render } from '@solidjs/testing-library'
+import { vi } from 'vitest'
 import { Icon, registerIcon, unregisterIcon } from './Icon'
 
 describe('Icon', () => {
@@ -144,5 +145,28 @@ describe('Icon', () => {
       expect(svg?.getAttribute('viewBox')).toBe('0 0 24 24')
       expect(svg?.querySelectorAll('path').length).toBeGreaterThan(0)
     }
+  })
+
+  it('0.0.13 新增的语义图标都能渲染出路径', () => {
+    const names = ['bulb', 'book', 'graduation-cap', 'puzzle', 'flame', 'trophy'] as const
+    for (const name of names) {
+      const { container } = render(() => <Icon name={name} />)
+      const svg = container.querySelector('svg')
+      expect(svg?.getAttribute('viewBox')).toBe('0 0 24 24')
+      expect(svg?.querySelectorAll('path').length).toBeGreaterThan(0)
+    }
+  })
+
+  it('未知图标名在开发期只提示一次，不再静默空白', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    render(() => <Icon name="definitely-not-an-icon" />)
+    expect(warn.mock.calls.flat().join(' ')).toContain('definitely-not-an-icon')
+
+    warn.mockClear()
+    render(() => <Icon name="definitely-not-an-icon" />)
+    expect(warn).not.toHaveBeenCalled()
+
+    warn.mockRestore()
   })
 })
