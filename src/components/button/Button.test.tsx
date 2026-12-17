@@ -281,4 +281,58 @@ describe('Button', () => {
     expect(warn).not.toHaveBeenCalled()
     warn.mockRestore()
   })
+
+  it('loading 时渲染加载图标、标记 aria-busy 并拦截点击', () => {
+    const onClick = vi.fn()
+    const { container, getByRole } = render(() => (
+      <Button loading onClick={onClick}>
+        提交
+      </Button>
+    ))
+    const button = getByRole('button')
+
+    expect(button.getAttribute('aria-busy')).toBe('true')
+    expect(container.querySelector('.ew-btn__loading')).toBeTruthy()
+    // loading 不写 disabled，避免按钮掉进禁用态灰色 / loading does not set disabled, so the variant colors survive
+    expect(button).toHaveProperty('disabled', false)
+
+    fireEvent.click(button)
+    expect(onClick).not.toHaveBeenCalled()
+  })
+
+  it('loading 可响应式切换，恢复后重新可点击', async () => {
+    const [loading, setLoading] = createSignal(true)
+    const onClick = vi.fn()
+    const { container, getByRole } = render(() => (
+      <Button loading={loading()} onClick={onClick}>
+        保存
+      </Button>
+    ))
+    const button = getByRole('button')
+    expect(button.classList.contains('ew-btn--loading')).toBe(true)
+
+    setLoading(false)
+    await Promise.resolve()
+    expect(button.classList.contains('ew-btn--loading')).toBe(false)
+    expect(container.querySelector('.ew-btn__loading')).toBeNull()
+    expect(button.getAttribute('aria-busy')).toBeNull()
+
+    fireEvent.click(button)
+    expect(onClick).toHaveBeenCalledTimes(1)
+  })
+
+  it('plain 变体的 loading 同样拦截点击并标记 aria-busy', () => {
+    const onClick = vi.fn()
+    const { getByRole } = render(() => (
+      <Button variant="plain" loading onClick={onClick}>
+        Cell
+      </Button>
+    ))
+    const button = getByRole('button')
+
+    expect(button.getAttribute('aria-busy')).toBe('true')
+    expect(button.classList.contains('ew-btn--loading')).toBe(true)
+    fireEvent.click(button)
+    expect(onClick).not.toHaveBeenCalled()
+  })
 })

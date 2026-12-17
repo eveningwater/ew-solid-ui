@@ -4,6 +4,21 @@ All notable changes to this project are documented in this file. Versions follow
 [Semantic Versioning](https://semver.org/) and the format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.0.13-beta.9] - 2026-12-17
+
+### Added
+
+- `Button`: new `loading` — renders a built-in spinner, blocks clicks and sets `aria-busy` without
+  switching to `disabled`, so the variant colors survive while an async submit is in flight
+- `Tabs`: `TabItem.icon` places an `<Icon />` before the label, consistent with `Menu.icon`; spacing
+  comes from the content layer, so no extra styles are needed
+- `Modal` / `Drawer`: `title` now accepts `JSX.Element` instead of only `string`, so headers can carry
+  icons or rich text while `aria-labelledby` still points at the title element
+- `Text` / `Paragraph`: new `size` (`xs` / `sm` / `md` / `lg`) taken from the `--ew-font-size-*`
+  tokens, mirroring `Title.level`; an explicit `inherit` still wins over it
+- `Progress`: new `strokeWidth` — track height on the line form and ring thickness on the circle form,
+  overriding the default that `size` would give
+
 ## [0.0.13-beta.8] - 2026-12-17
 
 ### Added

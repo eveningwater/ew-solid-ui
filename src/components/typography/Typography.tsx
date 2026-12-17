@@ -13,6 +13,8 @@ export type TypographyType = 'default' | 'secondary' | 'success' | 'warning' | '
 
 export type TextTag = 'span' | 'div' | 'p' | 'strong' | 'em' | 'label'
 export type TitleTag = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'div' | 'span'
+/** Text 字号：与 Title 的 level 对称，全部走 --ew-font-size-* 令牌 / Text sizes, symmetric with Title's level, all taken from the --ew-font-size-* tokens */
+export type TextSize = 'xs' | 'sm' | 'md' | 'lg'
 
 export interface EllipsisConfig {
   /** 最多显示几行，默认 1 / Maximum number of visible rows, defaults to 1 */
@@ -64,6 +66,8 @@ export interface TextProps extends TypographyBaseProps {
   as?: TextTag
   /** 字号与颜色完全继承父级，不写主题墨色 / Inherit font size and color from the parent instead of using the theme ink */
   inherit?: boolean
+  /** 字号：xs / sm / md / lg，走 --ew-font-size-* 令牌，与 Title 的 level 对称 / Font size from the --ew-font-size-* tokens, symmetric with Title's level */
+  size?: TextSize
   strong?: boolean
   italic?: boolean
   underline?: boolean
@@ -162,6 +166,7 @@ export function Text(props: TextProps) {
   const [local, rest] = splitProps(props, [
     'as',
     'inherit',
+    'size',
     'type',
     'strong',
     'italic',
@@ -202,6 +207,7 @@ export function Text(props: TextProps) {
         'ew-typography',
         'ew-typography--text',
         typeClass(local.type),
+        local.size && `ew-typography--size-${local.size}`,
         local.strong && 'ew-typography--strong',
         local.italic && 'ew-typography--italic',
         local.underline && 'ew-typography--underline',
@@ -265,6 +271,7 @@ export function Paragraph(props: ParagraphProps) {
   const [local, rest] = splitProps(props, [
     'as',
     'inherit',
+    'size',
     'type',
     'strong',
     'italic',
@@ -299,6 +306,7 @@ export function Paragraph(props: ParagraphProps) {
         'ew-typography',
         'ew-typography--paragraph',
         typeClass(local.type),
+        local.size && `ew-typography--size-${local.size}`,
         local.strong && 'ew-typography--strong',
         local.italic && 'ew-typography--italic',
         local.underline && 'ew-typography--underline',

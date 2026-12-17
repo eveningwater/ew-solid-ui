@@ -179,4 +179,18 @@ describe('Modal', () => {
     fireEvent.keyDown(document, { key: 'Tab', shiftKey: true })
     expect(document.activeElement).toBe(last)
   })
+
+  it('title 支持节点：图标与富文本一起渲染，并作为对话框名称', () => {
+    render(() => (
+      <Modal open title={<><span class="probe-title-icon">★</span>新建作品</>} onClose={() => {}}>
+        <p>弹窗正文</p>
+      </Modal>
+    ))
+
+    const dialog = screen.getByRole('dialog')
+    const heading = dialog.querySelector('.ew-modal__title') as HTMLElement
+    expect(heading.querySelector('.probe-title-icon')).toBeTruthy()
+    expect(heading.textContent).toBe('★新建作品')
+    expect(dialog.getAttribute('aria-labelledby')).toBe(heading.id)
+  })
 })

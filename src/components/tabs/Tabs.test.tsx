@@ -277,4 +277,26 @@ describe('Tabs', () => {
     expect(fireEvent.click(link, { metaKey: true })).toBe(true)
     expect(onNavigate).toHaveBeenCalledTimes(1)
   })
+
+  it('item.icon 渲染在标签文案之前', () => {
+    const { getAllByRole } = render(() => (
+      <Tabs
+        items={[
+          {
+            key: 'home',
+            label: '首页',
+            icon: <span class="probe-icon">★</span>,
+            children: '首页面板',
+          },
+          { key: 'api', label: 'API', children: 'API 面板' },
+        ]}
+      />
+    ))
+
+    const tab = getAllByRole('tab')[0]
+    const icon = tab.querySelector('.probe-icon')
+    expect(icon).toBeTruthy()
+    expect(icon?.textContent).toBe('★')
+    expect(tab.textContent).toBe('★首页')
+  })
 })

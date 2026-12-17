@@ -1,4 +1,4 @@
-import { Show, splitProps } from 'solid-js'
+import { Show, splitProps, type JSX } from 'solid-js'
 import { Icon } from '../icon'
 import { cn } from '../../utils/cn'
 
@@ -11,6 +11,12 @@ export interface ProgressProps {
   status?: ProgressStatus
   size?: 'sm' | 'md' | 'lg'
   showInfo?: boolean
+  /**
+   * 线宽（px）：线性形态是轨道高度，环形形态是圆环粗细，优先于 size 给出的默认值
+   * Stroke width in px: the track height for the line form and the ring thickness for
+   * the circle form; it wins over the default that size would give.
+   */
+  strokeWidth?: number
   /** 自定义文案 / Custom label */
   format?: (percent: number) => string
   class?: string
@@ -18,9 +24,18 @@ export interface ProgressProps {
 
 /** 进度条：线性 / 环形，状态色走令牌 / Progress bar: line or circle, with status colors taken from tokens */
 export function Progress(props: ProgressProps) {
-  const [local] = splitProps(props, ['percent', 'type', 'status', 'size', 'showInfo', 'format', 'class'])
+  const [local] = splitProps(props, ['percent', 'type', 'status', 'size', 'showInfo', 'strokeWidth', 'format', 'class'])
   const percent = () => Math.min(100, Math.max(0, local.percent))
   const label = () => local.format?.(percent()) ?? `${Math.round(percent())}%`
+
+  /** strokeWidth 走 CSS 变量，线性与环形共用同一个值 / strokeWidth goes through CSS variables, shared by the line and circle forms */
+  const style = (): JSX.CSSProperties | undefined =>
+    local.strokeWidth === undefined
+      ? undefined
+      : {
+          '--ew-progress-track-height': `${local.strokeWidth}px`,
+          '--ew-progress-stroke-width': String(local.strokeWidth),
+        }
 
   return (
     <div
@@ -31,6 +46,7 @@ export function Progress(props: ProgressProps) {
         local.size && local.size !== 'md' && `ew-progress--${local.size}`,
         local.class,
       )}
+      style={style()}
       role="progressbar"
       aria-valuenow={percent()}
       aria-valuemin={0}

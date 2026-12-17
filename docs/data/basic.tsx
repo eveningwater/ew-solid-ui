@@ -199,6 +199,44 @@ function ButtonShapeDemo() {
   )
 }
 
+/* ---------------- Button loading ---------------- */
+
+function ButtonLoadingDemo() {
+  const t = useDocT()
+  const [saving, setSaving] = createSignal(false)
+
+  const save = () => {
+    setSaving(true)
+    setTimeout(() => setSaving(false), 1200)
+  }
+
+  return (
+    <div class="doc-col">
+      <div class="doc-row">
+        <Button variant="primary" loading>
+          {t('Submitting', '提交中')}
+        </Button>
+        <Button loading>{t('Saving', '保存中')}</Button>
+        <Button variant="ghost" loading>
+          <Icon name="refresh" size="sm" />
+          {t('Syncing', '同步中')}
+        </Button>
+      </div>
+      <div class="doc-row">
+        <Button variant="primary" loading={saving()} onClick={save}>
+          {saving() ? t('Saving…', '保存中…') : t('Click to save', '点击保存')}
+        </Button>
+        <span class="doc-note">
+          {t(
+            'While loading the button blocks clicks but keeps its variant colors instead of turning grey.',
+            'loading 期间按钮拦住点击，但保留变体配色，不会变成禁用态的灰色。',
+          )}
+        </span>
+      </div>
+    </div>
+  )
+}
+
 /* ---------------- Icon ---------------- */
 
 /** progress-ring 是 100 网格的图形原语，供 Progress 内部使用，不列入图标总览 */
@@ -1331,6 +1369,30 @@ function TypographyInheritDemo() {
   )
 }
 
+/* ---------------- Typography size ---------------- */
+
+function TypographySizeDemo() {
+  const t = useDocT()
+  return (
+    <div class="doc-col">
+      <Text size="lg">{t('lg: page-level emphasis', 'lg：页面级强调')}</Text>
+      <Text size="md">{t('md: the base size, same as default', 'md：基准字号，与默认一致')}</Text>
+      <Text size="sm" type="secondary">
+        {t('sm: helper text and form labels', 'sm：辅助说明与表单标签')}
+      </Text>
+      <Text size="xs" type="secondary">
+        {t('xs: captions and meta info', 'xs：说明文字与元信息')}
+      </Text>
+      <div class="doc-note">
+        {t(
+          'size uses the --ew-font-size-* tokens and mirrors Title level; inherit still wins over size.',
+          'size 走 --ew-font-size-* 令牌，与 Title 的 level 对称；同时传 inherit 时仍然以父级为准。',
+        )}
+      </div>
+    </div>
+  )
+}
+
 /* ---------------- Markdown ---------------- */
 
 /** 离线可用的示例图，避免文档站依赖外链 */
@@ -1512,9 +1574,25 @@ const types = ['default', 'secondary', 'success', 'warning', 'danger'] as const
   </Title>
 </div>`,
       },
+      {
+        title: { zh: 'Text 字号', en: 'Text sizes' },
+        since: '0.0.13',
+        desc: {
+          zh: 'size 提供 xs / sm / md / lg 四档，取值来自 --ew-font-size-* 令牌，与 Title 的 level 对称；与 inherit 同时使用时以父级为准。',
+          en: 'size offers xs / sm / md / lg from the --ew-font-size-* tokens, mirroring Title level; combined with inherit the parent still wins.',
+        },
+        demo: () => <TypographySizeDemo />,
+        code: `import { Text } from 'ew-solid-ui'
+
+<Text size="lg">lg: page-level emphasis</Text>
+<Text size="md">md: the base size</Text>
+<Text size="sm" type="secondary">sm: helper text</Text>
+<Text size="xs" type="secondary">xs: captions</Text>`,
+      },
     ],
     props: [
       { name: 'type', type: "'default' | 'secondary' | 'success' | 'warning' | 'danger'", desc: { zh: '语义色', en: 'Semantic color' } },
+      { name: 'size', type: "'xs' | 'sm' | 'md' | 'lg'", desc: { zh: 'Text / Paragraph 字号，走 --ew-font-size-* 令牌（0.0.13 新增）', en: 'Font size for Text / Paragraph from the --ew-font-size-* tokens (added in 0.0.13)' } },
       { name: 'strong / italic / underline / delete', type: 'boolean', desc: { zh: '文字强调样式', en: 'Emphasis styles' } },
       { name: 'code / mark', type: 'boolean', desc: { zh: '行内代码 / 高亮', en: 'Inline code / mark' } },
       { name: 'ellipsis', type: 'boolean | { rows?: number }', desc: { zh: '单行或多行省略', en: 'Single or multi-line ellipsis' } },
@@ -1620,6 +1698,24 @@ const types = ['default', 'secondary', 'success', 'warning', 'danger'] as const
 </Button>`,
       },
       {
+        title: { zh: '加载中按钮', en: 'Loading button' },
+        since: '0.0.13',
+        desc: {
+          zh: 'loading 内置转圈图标、拦住点击并标记 aria-busy；它不写 disabled，所以按钮仍保留变体配色，适合提交、保存这类异步动作。',
+          en: 'loading adds a spinner, blocks clicks and marks aria-busy without setting disabled, so the variant colors survive — handy for async submit and save actions.',
+        },
+        demo: () => <ButtonLoadingDemo />,
+        code: `import { Button } from 'ew-solid-ui'
+
+<Button variant="primary" loading>Submitting</Button>
+<Button loading>Saving</Button>
+
+// 受控写法：提交期间切到 loading，完成后恢复
+<Button variant="primary" loading={saving()} onClick={save}>
+  {saving() ? 'Saving…' : 'Save'}
+</Button>`,
+      },
+      {
         title: { zh: '局部覆盖主题色', en: 'Scoped accent override' },
         since: '0.0.11',
         desc: {
@@ -1668,6 +1764,15 @@ const types = ['default', 'secondary', 'success', 'warning', 'danger'] as const
         desc: {
           zh: '仅图标按钮：去掉左右内边距；开发期缺少 aria-label 会给出提示',
           en: 'Icon-only button without horizontal padding; a missing aria-label warns in development',
+        },
+      },
+      {
+        name: 'loading',
+        type: 'boolean',
+        default: 'false',
+        desc: {
+          zh: '加载中：内置转圈图标、阻止点击并标记 aria-busy；不改 disabled，保留变体配色（0.0.13 新增）',
+          en: 'Loading: adds a spinner, blocks clicks and marks aria-busy without setting disabled, so the variant colors stay (added in 0.0.13)',
         },
       },
       {

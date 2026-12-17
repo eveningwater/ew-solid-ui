@@ -40,4 +40,23 @@ describe('Progress', () => {
     expect(getByText('72%')).toBeTruthy()
     expect((container.querySelector('.ew-progress') as HTMLElement).classList.contains('ew-progress--success')).toBe(true)
   })
+
+  it('strokeWidth 通过 CSS 变量同时作用于线性轨道与环形线宽', () => {
+    const line = render(() => <Progress percent={40} strokeWidth={14} />)
+    const lineRoot = line.getByRole('progressbar') as HTMLElement
+    expect(lineRoot.style.getPropertyValue('--ew-progress-track-height')).toBe('14px')
+    expect(lineRoot.style.getPropertyValue('--ew-progress-stroke-width')).toBe('14')
+    line.unmount()
+
+    const circle = render(() => <Progress percent={40} type="circle" strokeWidth={6} />)
+    const circleRoot = circle.getByRole('progressbar') as HTMLElement
+    expect(circleRoot.style.getPropertyValue('--ew-progress-stroke-width')).toBe('6')
+  })
+
+  it('未传 strokeWidth 时不写内联变量，保持 size 的默认值', () => {
+    const { getByRole } = render(() => <Progress percent={40} />)
+    const root = getByRole('progressbar') as HTMLElement
+    expect(root.style.getPropertyValue('--ew-progress-track-height')).toBe('')
+    expect(root.style.getPropertyValue('--ew-progress-stroke-width')).toBe('')
+  })
 })

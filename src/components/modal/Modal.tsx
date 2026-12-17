@@ -8,7 +8,11 @@ import { cn } from '../../utils/cn'
 
 export interface ModalProps {
   open: boolean
-  title?: string
+  /**
+   * 标题：支持节点，可放图标或带计数的富文本
+   * Title: accepts a node, so icons or rich text with counts also work
+   */
+  title?: JSX.Element
   /** 宽版弹窗 / Wide dialog */
   wide?: boolean
   onClose: () => void

@@ -12,6 +12,8 @@
   --ew-progress-track-bg: var(--ew-fill-strong);
   /* 轨道高度 / Track height */
   --ew-progress-track-height: 8px;
+  /* 环形线宽 / Ring stroke width */
+  --ew-progress-stroke-width: 8;
   /* 轨道圆角 / Track radius */
   --ew-progress-track-radius: var(--ew-radius-full);
   font-family: inherit;
@@ -111,7 +113,7 @@
 .ew-progress__ring .ew-icon-progress-ring__track,
 .ew-progress__ring .ew-icon-progress-ring__fill {
   fill: none;
-  stroke-width: 8;
+  stroke-width: var(--ew-progress-stroke-width, 8);
 }
 
 .ew-progress__ring .ew-icon-progress-ring__track {

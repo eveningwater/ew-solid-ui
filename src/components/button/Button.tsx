@@ -1,4 +1,4 @@
-import { createEffect, createRoot, onCleanup, onMount, splitProps, type JSX } from 'solid-js'
+import { Show, createEffect, createRoot, onCleanup, onMount, splitProps, type JSX } from 'solid-js'
 import { insert, isServer } from 'solid-js/web'
 import {
   Button as RawButton,
@@ -7,6 +7,7 @@ import {
   type ButtonType as RawButtonType,
 } from '@ew-color-picker/button'
 import { off, on } from '@ew-color-picker/utils'
+import { Icon } from '../icon'
 import { cn } from '../../utils/cn'
 import { UI_PREFIX, withStaticPrefix } from '../../utils/prefix'
 import { staticText } from '../../utils/ssr'
@@ -30,6 +31,13 @@ export interface ButtonProps {
   /** 仅图标：去掉左右内边距，并要求提供 aria-label / Icon-only: removes horizontal padding and requires an aria-label */
   iconOnly?: boolean
   disabled?: boolean
+  /**
+   * 加载中：内置转圈图标、阻止点击并标记 aria-busy；不改 disabled，
+   * 因此按钮仍保留变体配色，不会掉进禁用态的灰色外观
+   * Loading: shows a spinner, blocks clicks and marks aria-busy without setting
+   * disabled, so the button keeps its variant colors instead of the disabled grey.
+   */
+  loading?: boolean
   /** 占满父容器宽度 / Takes the full width of the parent container */
   block?: boolean
   type?: 'button' | 'submit' | 'reset'
@@ -125,6 +133,7 @@ export function Button(props: ButtonProps) {
     'shape',
     'iconOnly',
     'disabled',
+    'loading',
     'block',
     'type',
     'class',
@@ -179,11 +188,35 @@ const enabledClassList = (value?: Record<string, boolean>) =>
 
   const plain = () => local.variant === 'plain'
 
+  /** 不可点击：disabled 或 loading，两者都拦住 click / Not clickable: disabled or loading, both of which block click */
+  const busy = () => local.disabled || local.loading
+
+  /**
+   * 透传给 vendor / 原生元素的属性：加载中补上 aria-busy，其余保持原样
+   * Attributes forwarded to the vendor or the native element: aria-busy is added
+   * while loading and everything else is passed through untouched.
+   */
+  const forwardAttrs = () => {
+    const base = rest as Record<string, string | number | boolean | null | undefined>
+    return local.loading ? { ...base, 'aria-busy': 'true' } : base
+  }
+
+  /** 按钮内容：加载图标在前，children 在后 / Button content: the loading icon first, then children */
+  const buttonContent = () => (
+    <>
+      <Show when={local.loading}>
+        <Icon name="loading" size="sm" spin class="ew-btn__loading" />
+      </Show>
+      {local.children}
+    </>
+  )
+
   /** 形状类名：圆形、仅图标，plain 额外补尺寸类 / Shape tokens: circle, icon-only and a plain-only size token */
   const shapeTokens = () => {
     const tokens: string[] = []
     if (local.shape === 'circle') tokens.push('ew-btn--circle')
     if (local.iconOnly) tokens.push('ew-btn--icon')
+    if (local.loading) tokens.push('ew-btn--loading')
     // plain 没有 vendor 的尺寸类，自己补一个供圆形尺寸使用 / plain has no vendor size class, so add one for circle sizing
     if (plain() && local.size) tokens.push(`ew-btn--${local.size}`)
     return tokens
@@ -191,10 +224,10 @@ const enabledClassList = (value?: Record<string, boolean>) =>
 
   warnMissingLabel(local.iconOnly, props['aria-label'])
 
-  // 原生 button 禁用后不会派发 click，链接形态需要自己拦住
-  // A disabled native button dispatches no click, so the link form needs its own guard
+  // 原生 button 禁用后不会派发 click，链接形态与 loading 需要自己拦住
+  // A disabled native button dispatches no click, so the link form and loading need their own guard
   const handleClick = (event: MouseEvent) => {
-    if (local.disabled) {
+    if (busy()) {
       event.preventDefault()
       return
     }
@@ -221,7 +254,7 @@ const enabledClassList = (value?: Record<string, boolean>) =>
 
   const createInstance = () => {
     if (!hostEl) return
-    const attrs = rest as Record<string, string | number | boolean | null | undefined>
+    const attrs = forwardAttrs()
     signature = currentSignature()
 
     instance = new RawButton({
@@ -237,7 +270,14 @@ const enabledClassList = (value?: Record<string, boolean>) =>
       prefix: UI_PREFIX,
       className: cn('ew-btn', shapeTokens().join(' '), local.class),
       attrs,
-      onClick: event => props.onClick?.(event),
+      onClick: event => {
+        // loading 期间拦住点击，避免重复提交 / Block clicks while loading to avoid duplicate submits
+        if (local.loading) {
+          event.preventDefault()
+          return
+        }
+        props.onClick?.(event)
+      },
     } satisfies ButtonComponentOptions)
     instance.mount(hostEl)
     const element = instance.getElement()
@@ -276,10 +316,10 @@ const enabledClassList = (value?: Record<string, boolean>) =>
     hostEl.innerHTML = ''
     contentEl = document.createElement('span')
     contentEl.className = cn('ew-btn__content', local.contentClass)
-    // 用 insert 建立响应式插入，children 变化时（含纯文本）能实时更新
-    // insert creates a reactive insertion so children changes (including plain text) update live
+    // 用 insert 建立响应式插入，children 变化时（含纯文本、加载图标）能实时更新
+    // insert creates a reactive insertion so children changes (including plain text and the loading icon) update live
     disposeContent = createRoot(dispose => {
-      insert(contentEl!, () => local.children)
+      insert(contentEl!, () => buttonContent())
       return dispose
     })
     createInstance()
@@ -302,7 +342,7 @@ const enabledClassList = (value?: Record<string, boolean>) =>
     instance.setDisabled(local.disabled ?? false)
     instance.setBlock(local.block ?? false)
     instance.setNativeType(local.type ?? 'button')
-    instance.setAttrs(rest as Record<string, string | number | boolean | null | undefined>)
+    instance.setAttrs(forwardAttrs())
     syncClass()
   })
 
@@ -342,6 +382,7 @@ const enabledClassList = (value?: Record<string, boolean>) =>
           target={local.target}
           rel={local.rel}
           aria-disabled={local.disabled ? 'true' : undefined}
+          aria-busy={local.loading ? 'true' : undefined}
           onClick={handleClick}
           onMouseDown={handleMouseDown}
           onMouseEnter={handleMouseEnter}
@@ -352,7 +393,7 @@ const enabledClassList = (value?: Record<string, boolean>) =>
           onWheel={handleWheel}
           onKeyDown={handleKeyDown}
         >
-          {local.children}
+          {buttonContent()}
         </a>
       )
     }
@@ -366,6 +407,7 @@ const enabledClassList = (value?: Record<string, boolean>) =>
         style={local.style}
         type={local.type ?? 'button'}
         disabled={local.disabled}
+        aria-busy={local.loading ? 'true' : undefined}
         onClick={handleClick}
         onMouseDown={handleMouseDown}
         onMouseEnter={handleMouseEnter}
@@ -376,7 +418,7 @@ const enabledClassList = (value?: Record<string, boolean>) =>
         onWheel={handleWheel}
         onKeyDown={handleKeyDown}
       >
-        {local.children}
+        {buttonContent()}
       </button>
     )
   }
@@ -404,7 +446,7 @@ const enabledClassList = (value?: Record<string, boolean>) =>
             target: local.target,
             rel: local.rel,
             className: cn('ew-btn', shapeTokens().join(' '), local.class, enabledClassList(local.classList).join(' ')),
-            attrs: rest as Record<string, string | number | boolean | null | undefined>,
+            attrs: forwardAttrs(),
           } satisfies ButtonComponentOptions),
         )}
       />
