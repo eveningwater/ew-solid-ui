@@ -10,6 +10,8 @@ import { shouldHandleNav } from '../../utils/navigation'
 export interface TabItem {
   key: string
   label: JSX.Element | string
+  /** 标签前置图标，与 Menu 的 icon 一致，直接传 <Icon /> 节点 / Icon before the label, consistent with Menu's icon; pass an <Icon /> node */
+  icon?: JSX.Element
   children?: JSX.Element
   disabled?: boolean
   /** 单独控制该标签是否可关闭，优先于 Tabs 的 closable / Per-tab close switch that takes precedence over the Tabs closable prop */
@@ -236,6 +238,7 @@ export function Tabs(props: TabsProps) {
                   }}
                   onKeyDown={onKeyDown}
                 >
+                  {item.icon}
                   {item.label}
                 </Button>
                 <Show when={canClose(item)}>

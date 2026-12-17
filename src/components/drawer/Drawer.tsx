@@ -8,7 +8,11 @@ import { cn } from '../../utils/cn'
 
 export interface DrawerProps {
   open: boolean
-  title?: string
+  /**
+   * 标题：支持节点，可放图标或带计数的富文本
+   * Title: accepts a node, so icons or rich text with counts also work
+   */
+  title?: JSX.Element
   placement?: 'right' | 'left' | 'top' | 'bottom'
   /** 面板宽度（left/right）或高度（top/bottom），默认 360px / Panel width (left/right) or height (top/bottom); defaults to 360px */
   size?: string

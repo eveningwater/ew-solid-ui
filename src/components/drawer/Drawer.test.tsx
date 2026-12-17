@@ -62,4 +62,18 @@ describe('Drawer', () => {
     fireEvent.click(screen.getByRole('dialog').parentElement as HTMLElement)
     expect(onClose2).toHaveBeenCalledTimes(1)
   })
+
+  it('title 支持节点：图标与富文本一起渲染，并作为抽屉名称', () => {
+    render(() => (
+      <Drawer open title={<><span class="probe-title-icon">★</span>抽屉标题</>} onClose={() => {}}>
+        <p>抽屉内容</p>
+      </Drawer>
+    ))
+
+    const dialog = screen.getByRole('dialog')
+    const heading = dialog.querySelector('.ew-drawer__title') as HTMLElement
+    expect(heading.querySelector('.probe-title-icon')).toBeTruthy()
+    expect(heading.textContent).toBe('★抽屉标题')
+    expect(dialog.getAttribute('aria-labelledby')).toBe(heading.id)
+  })
 })

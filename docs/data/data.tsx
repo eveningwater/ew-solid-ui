@@ -1296,6 +1296,34 @@ function TabsKeepAliveDemo() {
   )
 }
 
+function TabsIconDemo() {
+  const t = useDocT()
+  return (
+    <Tabs
+      items={[
+        {
+          key: 'overview',
+          label: t('Overview', '概览'),
+          icon: <Icon name="home" size="sm" />,
+          children: <Text>{t('Overview panel', '概览面板')}</Text>,
+        },
+        {
+          key: 'members',
+          label: t('Members', '成员'),
+          icon: <Icon name="users" size="sm" />,
+          children: <Text>{t('Members panel', '成员面板')}</Text>,
+        },
+        {
+          key: 'settings',
+          label: t('Settings', '设置'),
+          icon: <Icon name="settings" size="sm" />,
+          children: <Text>{t('Settings panel', '设置面板')}</Text>,
+        },
+      ]}
+    />
+  )
+}
+
 function MenuLinksDemo() {
   const t = useDocT()
   // 每项读取当前语言，语言切换后不会保留旧语言的首页链接 / Read the current language per item so a language switch does not keep the old home link
@@ -1978,6 +2006,27 @@ function ProgressVariableDemo() {
         {t(
           'Override --ew-progress-color, --ew-progress-track-bg, --ew-progress-track-height, --ew-progress-track-radius, --ew-progress-text-color and --ew-progress-font-size from a class.',
           '通过类名覆盖 --ew-progress-color、--ew-progress-track-bg、--ew-progress-track-height、--ew-progress-track-radius、--ew-progress-text-color 与 --ew-progress-font-size。',
+        )}
+      </div>
+    </div>
+  )
+}
+
+function ProgressStrokeDemo() {
+  const t = useDocT()
+
+  return (
+    <div class="doc-col" style={{ 'max-width': '420px' }}>
+      <Progress percent={40} strokeWidth={14} />
+      <Progress percent={64} size="lg" strokeWidth={4} />
+      <div class="doc-row">
+        <Progress percent={72} type="circle" strokeWidth={4} />
+        <Progress percent={72} type="circle" size="lg" strokeWidth={10} />
+      </div>
+      <div class="doc-note">
+        {t(
+          'strokeWidth sets the track height on the line form and the ring thickness on the circle form; it wins over the default that size would give.',
+          'strokeWidth 在线性形态控制轨道高度、环形形态控制圆环粗细，并优先于 size 给出的默认值。',
         )}
       </div>
     </div>
@@ -3049,12 +3098,27 @@ const clamp = (value: number) => Math.min(100, Math.max(0, value))
   --ew-progress-text-color: #4b3f8f;
 }`,
       },
+      {
+        title: { zh: '线宽 strokeWidth', en: 'Stroke width' },
+        since: '0.0.13',
+        desc: {
+          zh: 'strokeWidth 用像素值同时控制线性轨道高度与环形圆环粗细，优先于 size 的默认值，不用再覆盖内部类或变量。',
+          en: 'strokeWidth sets the line track height and the circle ring thickness in px, overriding the default from size without touching inner classes or variables.',
+        },
+        demo: () => <ProgressStrokeDemo />,
+        code: `import { Progress } from 'ew-solid-ui'
+
+<Progress percent={40} strokeWidth={14} />
+<Progress percent={64} size="lg" strokeWidth={4} />
+<Progress percent={72} type="circle" strokeWidth={4} />`,
+      },
     ],
     props: [
       { name: 'percent', type: 'number', desc: { zh: '0-100', en: '0-100' } },
       { name: 'type', type: "'line' | 'circle'", default: "'line'", desc: { zh: '形态', en: 'Type' } },
       { name: 'status', type: "'normal' | 'active' | 'success' | 'error'", default: "'normal'", desc: { zh: '状态', en: 'Status' } },
       { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", desc: { zh: '尺寸', en: 'Size' } },
+      { name: 'strokeWidth', type: 'number', desc: { zh: '线宽（px）：线性为轨道高度，环形为圆环粗细（0.0.13 新增）', en: 'Stroke width in px: track height for line, ring thickness for circle (added in 0.0.13)' } },
       { name: 'format', type: '(percent: number) => string', desc: { zh: '自定义文案', en: 'Custom label' } },
     ],
   },
@@ -3338,10 +3402,28 @@ const [active, setActive] = createSignal('week')
   ]}
 />`,
       },
+    {
+        title: { zh: '图标标签', en: 'Tabs with icons' },
+        since: '0.0.13',
+        desc: {
+          zh: 'TabItem.icon 与 Menu 的 icon 一致，直接传 <Icon /> 节点，图标排在文案之前；间距复用内容层的 gap，不需要自己写样式。',
+          en: 'TabItem.icon matches Menu icon and takes an <Icon /> node placed before the label; spacing comes from the content gap, so no extra styling is needed.',
+        },
+        demo: () => <TabsIconDemo />,
+        code: `import { Icon, Tabs } from 'ew-solid-ui'
+
+<Tabs
+  items={[
+    { key: 'overview', label: 'Overview', icon: <Icon name="home" size="sm" />, children: <Overview /> },
+    { key: 'members', label: 'Members', icon: <Icon name="users" size="sm" />, children: <Members /> },
+  ]}
+/>`,
+      },
     ],
     props: [
       { name: 'items', type: 'TabItem[]', desc: { zh: '标签与面板；不传 children 时只渲染标签栏', en: 'Tabs and panels; items without children render a tab list only' } },
       { name: 'TabItem.href / target / rel', type: 'string', desc: { zh: '提供后标签渲染为原生链接', en: 'When set the tab renders as a native link' } },
+      { name: 'TabItem.icon', type: 'JSX.Element', desc: { zh: '标签前置图标，与 Menu 的 icon 一致（0.0.13 新增）', en: 'Icon before the label, consistent with Menu icon (added in 0.0.13)' } },
       { name: 'activeKey / defaultActiveKey', type: 'string', desc: { zh: '受控 / 默认选中', en: 'Controlled / default key' } },
       { name: 'position', type: "'top' | 'bottom' | 'left' | 'right'", default: "'top'", desc: { zh: '位置', en: 'Position' } },
       { name: 'type', type: "'line' | 'card'", default: "'line'", desc: { zh: '形态', en: 'Style' } },

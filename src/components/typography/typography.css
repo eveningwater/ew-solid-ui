@@ -17,6 +17,25 @@
   line-height: var(--ew-line-height);
 }
 
+/* ---------- 字号 / Font sizes ---------- */
+
+/* Text 的 size：与 Title 的 level 对称，按令牌取值；inherit 的内联样式优先级更高，仍然生效 / Text size, symmetric with Title's level and token-based; the inline inherit style still wins */
+.ew-typography--size-xs {
+  font-size: var(--ew-font-size-xs);
+}
+
+.ew-typography--size-sm {
+  font-size: var(--ew-font-size-sm);
+}
+
+.ew-typography--size-md {
+  font-size: var(--ew-font-size);
+}
+
+.ew-typography--size-lg {
+  font-size: var(--ew-font-size-lg);
+}
+
 .ew-typography--secondary {
   color: var(--ew-muted);
 }

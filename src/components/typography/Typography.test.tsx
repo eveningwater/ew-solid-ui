@@ -148,4 +148,18 @@ describe('Typography', () => {
     expect(Typography.Paragraph).toBe(Paragraph)
     expect(Typography.Link).toBe(Link)
   })
+
+  it('Text 与 Paragraph 的 size 输出对应字号类名', () => {
+    const text = render(() => <Text size="sm">小字</Text>)
+    expect(
+      (text.getByText('小字') as HTMLElement).classList.contains('ew-typography--size-sm'),
+    ).toBe(true)
+
+    const paragraph = render(() => <Paragraph size="lg">大字段落</Paragraph>)
+    expect(
+      (paragraph.container.querySelector('p') as HTMLElement).classList.contains(
+        'ew-typography--size-lg',
+      ),
+    ).toBe(true)
+  })
 })

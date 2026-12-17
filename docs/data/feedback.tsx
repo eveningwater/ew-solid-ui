@@ -185,6 +185,33 @@ function ModalFooterDemo() {
   )
 }
 
+function ModalTitleNodeDemo() {
+  const t = useDocT()
+  const [open, setOpen] = createSignal(false)
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>{t('Title with icon', '带图标的标题')}</Button>
+      <Modal
+        open={open()}
+        title={
+          <span class="doc-row" style={{ gap: '8px' }}>
+            <Icon name="bulb" size="sm" />
+            {t('Create from a template', '从模板新建')}
+          </span>
+        }
+        onClose={() => setOpen(false)}
+      >
+        <Text>
+          {t(
+            'title now accepts a node, so an icon or a count can sit beside the text without a custom header slot.',
+            'title 现在支持节点，图标或计数可以直接和文字并排，不必再自定义头部。',
+          )}
+        </Text>
+      </Modal>
+    </>
+  )
+}
+
 function ConfirmDemo() {
   const t = useDocT()
   const askConfirm = async () => {
@@ -708,6 +735,33 @@ function DrawerDemo() {
         }
       >
         <Text>{t('Drawer body: put forms, details or any other content here.', '抽屉内容区，可放置表单、详情或其他任意内容。')}</Text>
+      </Drawer>
+    </>
+  )
+}
+
+function DrawerTitleNodeDemo() {
+  const t = useDocT()
+  const [open, setOpen] = createSignal(false)
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>{t('Title with icon', '带图标的标题')}</Button>
+      <Drawer
+        open={open()}
+        title={
+          <span class="doc-row" style={{ gap: '8px' }}>
+            <Icon name="settings" size="sm" />
+            {t('Advanced settings', '高级设置')}
+          </span>
+        }
+        onClose={() => setOpen(false)}
+      >
+        <Text>
+          {t(
+            'title accepts a node, so the drawer header can carry an icon or a rich label.',
+            'title 支持节点，抽屉头部可以放图标或富文本标签。',
+          )}
+        </Text>
       </Drawer>
     </>
   )
@@ -1686,12 +1740,30 @@ export const feedbackEntries: DocEntry[] = [
   <TextareaField label="Bio" rows={3} placeholder="Introduce yourself in one line" />
 </Drawer>`,
       },
+      {
+        title: { zh: '标题放节点', en: 'Title as a node' },
+        since: '0.0.13',
+        desc: {
+          zh: 'title 支持 JSX 节点，图标或富文本标签可以直接写进抽屉头部；aria-labelledby 仍然指向标题元素。',
+          en: 'title accepts a JSX node, so icons or rich labels can sit in the drawer header while aria-labelledby still points at the title element.',
+        },
+        demo: () => <DrawerTitleNodeDemo />,
+        code: `import { Icon, Drawer } from 'ew-solid-ui'
+
+<Drawer
+  open={open()}
+  title={<><Icon name="settings" size="sm" /> Advanced settings</>}
+  onClose={() => setOpen(false)}
+>
+  …
+</Drawer>`,
+      },
     ],
     props: [
       { name: 'open', type: 'boolean', desc: { zh: '是否打开', en: 'Open state' } },
       { name: 'placement', type: "'right' | 'left' | 'top' | 'bottom'", default: "'right'", desc: { zh: '滑入方向', en: 'Placement' } },
       { name: 'size', type: 'string', default: "'360px'", desc: { zh: '宽度或高度', en: 'Width or height' } },
-      { name: 'title / footer', type: 'string / JSX.Element', desc: { zh: '标题与底部', en: 'Title and footer' } },
+      { name: 'title / footer', type: 'JSX.Element', desc: { zh: '标题（0.0.13 起支持节点）与底部', en: 'Title (node since 0.0.13) and footer' } },
       { name: 'onClose', type: '() => void', desc: { zh: '关闭回调', en: 'Close handler' } },
       { name: 'closeOnMask / closeOnEsc', type: 'boolean', default: 'true', desc: { zh: '遮罩 / Esc 关闭', en: 'Close on mask / Esc' } },
     ],
@@ -2092,10 +2164,28 @@ const [size, setSize] = createSignal<'sm' | 'md' | 'lg'>('sm')
   --ew-modal-radius: 20px;
 }`,
       },
+      {
+        title: { zh: '标题放节点', en: 'Title as a node' },
+        since: '0.0.13',
+        desc: {
+          zh: 'title 支持 JSX 节点，图标、计数或富文本可以直接写进标题；aria-labelledby 仍然指向标题元素，读屏名称不变。',
+          en: 'title accepts a JSX node, so icons, counts or rich text can sit in the header; aria-labelledby still points at the title element, so the accessible name is unchanged.',
+        },
+        demo: () => <ModalTitleNodeDemo />,
+        code: `import { Icon, Modal } from 'ew-solid-ui'
+
+<Modal
+  open={open()}
+  title={<><Icon name="bulb" size="sm" /> Create from a template</>}
+  onClose={() => setOpen(false)}
+>
+  …
+</Modal>`,
+      },
     ],
     props: [
       { name: 'open', type: 'boolean', desc: { zh: '是否显示', en: 'Visibility' } },
-      { name: 'title', type: 'string', desc: { zh: '标题', en: 'Title' } },
+      { name: 'title', type: 'string | JSX.Element', desc: { zh: '标题，支持节点（0.0.13 起）', en: 'Title; accepts a node since 0.0.13' } },
       { name: 'onClose', type: '() => void', desc: { zh: '关闭回调', en: 'Close handler' } },
       { name: 'footer', type: 'JSX.Element', desc: { zh: '底部内容', en: 'Footer content' } },
       { name: 'closeOnMask', type: 'boolean', default: 'true', desc: { zh: '点击遮罩关闭', en: 'Close on mask click' } },

@@ -3,6 +3,21 @@
 本项目的所有重要变更都记录在这里，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)，
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.0.13-beta.9] - 2026-12-17
+
+### 新增
+
+- `Button`：新增 `loading`，内置转圈图标、拦住点击并标记 `aria-busy`；它不写 `disabled`，
+  异步提交期间按钮仍保留变体配色，不会掉进禁用态的灰色
+- `Tabs`：`TabItem.icon` 在文案前渲染图标节点，与 `Menu.icon` 一致；间距复用内容层，
+  不需要额外样式
+- `Modal` / `Drawer`：`title` 由 `string` 放宽到 `JSX.Element`，头部可以放图标或富文本，
+  `aria-labelledby` 仍指向标题元素
+- `Text` / `Paragraph`：新增 `size`（`xs` / `sm` / `md` / `lg`），取值来自 `--ew-font-size-*` 令牌，
+  与 `Title.level` 对称；显式传 `inherit` 时仍然以父级为准
+- `Progress`：新增 `strokeWidth`，线性形态控制轨道高度、环形形态控制圆环粗细，
+  优先于 `size` 给出的默认值
+
 ## [0.0.13-beta.8] - 2026-12-17
 
 ### 新增
