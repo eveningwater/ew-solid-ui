@@ -21,6 +21,7 @@ import { LIB_LINKS } from './libLinks'
 import { ADMIN_DEMO_URL, FULL_DEMO_URL, isDomesticMirror } from './site'
 import { DocSearch } from './components/DocSearch'
 import { GITHUB_URL, GitHubLink } from './components/GitHubLink'
+import { StarPrompt } from './components/StarPrompt'
 import { ApiTable } from './components/GuideTable'
 import { I18nGuide, Overview, ThemeGuide } from './pages/Guide'
 import { JsonSchemaFormGuide } from './pages/JsonSchemaFormGuide'
@@ -517,6 +518,8 @@ export function App() {
             <Home lang={route().lang} />
           </Show>
         </DocLangContext.Provider>
+        {/* 首次访问若干秒后提示点 Star，关闭后冷却两周 / Asks for a star a few seconds after the first visit and snoozes for two weeks once dismissed */}
+        <StarPrompt lang={route().lang} />
         {/* 命令式浮层宿主：confirmDialog / toast 依赖它们渲染 */}
         <Toasts />
         <ConfirmHost />

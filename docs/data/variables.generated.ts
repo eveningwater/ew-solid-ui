@@ -1469,6 +1469,28 @@ export const componentVariables: VariableGroup[] = [
     ]
   },
   {
+    "component": "icon-text",
+    "selector": ".ew-icon-text",
+    "vars": [
+      {
+        "name": "--ew-icon-text-gap",
+        "value": "6px",
+        "note": {
+          "zh": "图标与文字间距",
+          "en": "Gap between icon and text"
+        }
+      },
+      {
+        "name": "--ew-icon-text-font-size",
+        "value": "var(--ew-font-size)",
+        "note": {
+          "zh": "字号",
+          "en": "Font size"
+        }
+      }
+    ]
+  },
+  {
     "component": "image",
     "selector": ".ew-image",
     "vars": [
@@ -2250,6 +2272,14 @@ export const componentVariables: VariableGroup[] = [
         "note": {
           "zh": "轨道高度",
           "en": "Track height"
+        }
+      },
+      {
+        "name": "--ew-progress-stroke-width",
+        "value": "8",
+        "note": {
+          "zh": "环形线宽",
+          "en": "Ring stroke width"
         }
       },
       {
